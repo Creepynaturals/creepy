@@ -1,13 +1,43 @@
 import React from "react";
-import { Button } from "primereact/button"; // Import PrimeReact component
+import { Form, Input, Button, Card } from "antd";
+import { UserOutlined, LockOutlined } from "@ant-design/icons";
+import { useNavigate } from "react-router-dom";
 
-const MyPage = () => {
+const LoginPage = () => {
+  const navigate = useNavigate();
+
+  const onFinish = (values) => {
+    console.log("Login Data:", values);
+    navigate("/dashboard"); // Redirect after login
+  };
+
   return (
-    <div>
-      <h2>Welcome to My Page</h2>
-      <Button label="Click Me" icon="pi pi-check" onClick={() => alert("Button clicked!")} />
+    <div className="login-container">
+      <Card title="Admin Login" className="login-card">
+        <Form name="login" onFinish={onFinish} layout="vertical">
+          <Form.Item
+            name="username"
+            rules={[{ required: true, message: "Please enter your username!" }]}
+          >
+            <Input prefix={<UserOutlined />} placeholder="Username" />
+          </Form.Item>
+
+          <Form.Item
+            name="password"
+            rules={[{ required: true, message: "Please enter your password!" }]}
+          >
+            <Input.Password prefix={<LockOutlined />} placeholder="Password" />
+          </Form.Item>
+
+          <Form.Item>
+            <Button type="primary" htmlType="submit" block>
+              Login
+            </Button>
+          </Form.Item>
+        </Form>
+      </Card>
     </div>
   );
 };
 
-export default MyPage;
+export default LoginPage;
