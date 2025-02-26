@@ -1,30 +1,43 @@
-import { Label } from "../../components/ui/label"
-import { Input } from "../../components/ui/input"
-import { Button } from "../../components/ui/button"
-import { Card,CardContent,CardHeader,CardDescription,CardTitle } from "../../components/ui/card"
+import React from "react";
+import { Form, Input, Button, Card } from "antd";
+import { UserOutlined, LockOutlined } from "@ant-design/icons";
+import { useNavigate } from "react-router-dom";
 
-export default function Adminlogin() {
+const LoginPage = () => {
+  const navigate = useNavigate();
+
+  const onFinish = (values) => {
+    console.log("Login Data:", values);
+    navigate("/dashboard"); // Redirect after login
+  };
+
   return (
-    <Card className="mx-auto max-w-sm">
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold">Login</CardTitle>
-        <CardDescription>Enter your email and password to login to your account</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" placeholder="m@example.com" required />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" required />
-          </div>
-          <Button type="submit" className="w-full">
-            Login
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
-  )
-}
+    <div className="login-container">
+      <Card title="Admin Login" className="login-card">
+        <Form name="login" onFinish={onFinish} layout="vertical">
+          <Form.Item
+            name="username"
+            rules={[{ required: true, message: "Please enter your username!" }]}
+          >
+            <Input prefix={<UserOutlined />} placeholder="Username" />
+          </Form.Item>
+
+          <Form.Item
+            name="password"
+            rules={[{ required: true, message: "Please enter your password!" }]}
+          >
+            <Input.Password prefix={<LockOutlined />} placeholder="Password" />
+          </Form.Item>
+
+          <Form.Item>
+            <Button type="primary" htmlType="submit" block>
+              Login
+            </Button>
+          </Form.Item>
+        </Form>
+      </Card>
+    </div>
+  );
+};
+
+export default LoginPage;
