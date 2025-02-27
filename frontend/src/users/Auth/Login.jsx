@@ -1,0 +1,156 @@
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import { Form, Input, Button, Typography, Checkbox, Row, Col } from "antd";
+import { LockOutlined, MailOutlined, GoogleOutlined } from "@ant-design/icons";
+import Header from "../Global/Header";
+import CustomFooter from "../Global/Footer";
+const { Title, Text } = Typography;
+
+const LoginForm = () => {
+  const navigate = useNavigate();
+
+  const onFinish = (values) => {
+    console.log("Success:", values);
+  };
+
+  const handleGoogleSignIn = () => {
+    console.log("Google Sign-In Clicked");
+  };
+
+  return (
+    <div>
+      
+      <Header />
+
+
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          height: "calc(80vh - 64px)",
+          backgroundColor: "#f5f5f5",
+        }}
+      >
+        <div
+          style={{
+            background: "white",
+            padding: "2rem",
+            borderRadius: "8px",
+            boxShadow: "0px 4px 10px rgba(0, 0, 0, 0.1)",
+            maxWidth: "400px",
+            width: "100%",
+            textAlign: "center",
+          }}
+        >
+          <Title level={3} style={{ marginBottom: "1.5rem" }}>
+            Hi, Welcome back!
+          </Title>
+          <Form name="login" onFinish={onFinish} layout="vertical">
+            {/* Email Field */}
+            <Form.Item
+              name="email"
+              rules={[
+                { required: true, message: "Please enter your email!" },
+                { type: "email", message: "Enter a valid email!" },
+              ]}
+            >
+              <Input
+                prefix={<MailOutlined />}
+                placeholder="Username or Email Address"
+                style={{ height: "40px" }}
+              />
+            </Form.Item>
+
+            {/* Password Field */}
+            <Form.Item
+              name="password"
+              rules={[
+                { required: true, message: "Please enter your password!" },
+                { min: 6, message: "Password must be at least 6 characters!" },
+              ]}
+            >
+              <Input.Password
+                prefix={<LockOutlined />}
+                placeholder="Password"
+                style={{ height: "40px" }}
+              />
+            </Form.Item>
+
+            {/* Remember Me & Forgot Password */}
+            <Form.Item>
+              <Row justify="space-between" align="middle">
+                <Col>
+                  <Checkbox>Keep me signed in</Checkbox>
+                </Col>
+                <Col>
+                  <Text
+                    type="secondary"
+                    style={{ cursor: "pointer", color: "#555" }}
+                  >
+                    Forgot?
+                  </Text>
+                </Col>
+              </Row>
+            </Form.Item>
+
+            {/* Sign In Button */}
+            <Form.Item>
+              <Button
+                type="primary"
+                htmlType="submit"
+                block
+                style={{
+                  backgroundColor: "#0a0a44",
+                  color: "white",
+                  fontWeight: "bold",
+                  height: "40px",
+                  borderRadius: "6px",
+                }}
+              >
+                Sign In
+              </Button>
+            </Form.Item>
+
+            {/* Google Sign-In Button */}
+            <Button
+              block
+              onClick={handleGoogleSignIn}
+              style={{
+                height: "40px",
+                borderRadius: "6px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "8px",
+              }}
+            >
+              <GoogleOutlined />
+              Sign in with Google
+            </Button>
+
+            {/* Register Link */}
+            <Text type="secondary">
+              Don't have an account?{" "}
+              <span
+                onClick={() => navigate("/register")}
+                style={{
+                  color: "#0a0a44",
+                  fontWeight: "bold",
+                  cursor: "pointer",
+                  gap: "8px",
+                }}
+              >
+                Register Now
+              </span>
+            </Text>
+          </Form>
+        </div>
+      </div>
+
+      <CustomFooter />
+    </div>
+  );
+};
+
+export default LoginForm;
