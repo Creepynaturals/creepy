@@ -25,10 +25,11 @@ const ScrollToTop = () => {
   };
 
   const getSize = () => {
-    if (window.innerWidth < 480) return 40; // Small screens (mobile)
-    if (window.innerWidth < 768) return 50; // Tablets
-    return 55; // Default for larger screens
+    if (window.innerWidth < 480) return 30; // Small screens (mobile)
+    if (window.innerWidth < 768) return 40; // Tablets
+    return 45; // Default for larger screens
   };
+  
 
   return (
     isVisible && (
@@ -48,7 +49,7 @@ const ScrollToTop = () => {
           cursor: "pointer",
           boxShadow: "0px 4px 10px rgba(0,0,0,0.3)",
           transition: "all 0.3s ease-in-out",
-          border: "2px solid #FFD700", // Gold outline
+          border: "2px  #FFD700", // Gold outline
         }}
       >
         <FaChevronUp size={getSize() * 0.5} color="#fff" />

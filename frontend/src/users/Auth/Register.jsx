@@ -1,12 +1,18 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Form, Input, Button, Typography, Checkbox } from "antd";
+import { Form, Input, Button, Typography, Modal, message } from "antd";
 import {
   UserOutlined,
   MailOutlined,
   LockOutlined,
   PhoneOutlined,
 } from "@ant-design/icons";
+import {
+  useRegisterUserMutation,
+  useVerifyOtpMutation,
+} from "../../Slices/UserApi";
+import { useDispatch } from "react-redux";
+import { setUserCredentials } from "../../Slices/UserSlice";
 import Header from "../Global/Header";
 import CustomFooter from "../Global/Footer";
 
@@ -14,9 +20,42 @@ const { Title, Text } = Typography;
 
 const RegisterForm = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const [register, { isLoading }] = useRegisterUserMutation();
+  const [verifyOtp, { isLoading: verifying }] = useVerifyOtpMutation();
 
-  const onFinish = (values) => {
-    console.log("Success:", values);
+  const [isOtpModalVisible, setOtpModalVisible] = useState(false);
+  const [userEmail, setUserEmail] = useState("");
+  const [otp, setOtp] = useState("");
+
+  // Handle Registration
+  const onFinish = async (values) => {
+    try {
+      const response = await register(values).unwrap();
+      setUserEmail(values.email);
+      setOtpModalVisible(true); // Show OTP modal after successful registration
+    } catch (error) {
+      console.error("Registration Error:", error);
+      message.error("Registration failed! Please try again.");
+    }
+  };
+
+  // Handle OTP Verification
+  const handleOtpVerification = async () => {
+    try {
+      const response = await verifyOtp({ email: userEmail, otp }).unwrap();
+      const { username, email, mobile, profileImage } = response.user;
+      const userData = { username, email, mobile, profileImage };
+
+      dispatch(setUserCredentials(userData));
+      localStorage.setItem("userInfo", JSON.stringify(userData));
+      message.success("OTP Verified Successfully!");
+      setOtpModalVisible(false);
+      navigate("/");
+    } catch (error) {
+      console.error("OTP Verification Failed:", error);
+      message.error("Invalid OTP! Please try again.");
+    }
   };
 
   return (
@@ -27,7 +66,7 @@ const RegisterForm = () => {
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
-          height: "calc(100vh - 64px)",
+          height: "calc(80vh - 64px)",
           backgroundColor: "#f5f5f5",
         }}
       >
@@ -46,7 +85,6 @@ const RegisterForm = () => {
             Create an Account
           </Title>
           <Form name="register" onFinish={onFinish} layout="vertical">
-            {/* Username */}
             <Form.Item
               name="username"
               rules={[
@@ -61,7 +99,6 @@ const RegisterForm = () => {
               />
             </Form.Item>
 
-            {/* Email */}
             <Form.Item
               name="email"
               rules={[
@@ -76,7 +113,6 @@ const RegisterForm = () => {
               />
             </Form.Item>
 
-            {/* Mobile */}
             <Form.Item
               name="mobile"
               rules={[
@@ -94,7 +130,6 @@ const RegisterForm = () => {
               />
             </Form.Item>
 
-            {/* Password */}
             <Form.Item
               name="password"
               rules={[
@@ -109,7 +144,6 @@ const RegisterForm = () => {
               />
             </Form.Item>
 
-            {/* Confirm Password */}
             <Form.Item
               name="confirmPassword"
               dependencies={["password"]}
@@ -131,28 +165,12 @@ const RegisterForm = () => {
               />
             </Form.Item>
 
-            {/* Terms & Conditions */}
-            <Form.Item name="agree" valuePropName="checked">
-              <Checkbox>
-                I agree to the{" "}
-                <span
-                  style={{
-                    color: "#0a0a44",
-                    fontWeight: "bold",
-                    cursor: "pointer",
-                  }}
-                >
-                  Terms & Conditions
-                </span>
-              </Checkbox>
-            </Form.Item>
-
-            {/* Register Button */}
             <Form.Item>
               <Button
                 type="primary"
                 htmlType="submit"
                 block
+                disabled={isLoading}
                 style={{
                   backgroundColor: "#0a0a44",
                   color: "white",
@@ -161,11 +179,10 @@ const RegisterForm = () => {
                   borderRadius: "6px",
                 }}
               >
-                Register
+                {isLoading ? "Registering..." : "Register"}
               </Button>
             </Form.Item>
 
-            {/* Login Link */}
             <Text type="secondary">
               Already have an account?{" "}
               <span
@@ -183,6 +200,35 @@ const RegisterForm = () => {
         </div>
       </div>
       <CustomFooter />
+
+      {/* OTP Modal */}
+      <Modal
+        title="Verify OTP"
+        visible={isOtpModalVisible}
+        onCancel={() => setOtpModalVisible(false)}
+        footer={[
+          <Button key="cancel" onClick={() => setOtpModalVisible(false)}>
+            Cancel
+          </Button>,
+          <Button
+            key="verify"
+            type="primary"
+            loading={verifying}
+            onClick={handleOtpVerification}
+            style={{ backgroundColor: "#0a0a44", color: "white" }}
+          >
+            Verify OTP
+          </Button>,
+        ]}
+      >
+        <p>A verification OTP has been sent to your email.</p>
+        <Input
+          placeholder="Enter OTP"
+          value={otp}
+          onChange={(e) => setOtp(e.target.value)}
+          style={{ height: "40px", marginBottom: "1rem" }}
+        />
+      </Modal>
     </div>
   );
 };

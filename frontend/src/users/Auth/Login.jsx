@@ -2,15 +2,32 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Form, Input, Button, Typography, Checkbox, Row, Col } from "antd";
 import { LockOutlined, MailOutlined, GoogleOutlined } from "@ant-design/icons";
+import { useLoginUserMutation } from "../../Slices/UserApi";
 import Header from "../Global/Header";
 import CustomFooter from "../Global/Footer";
+import { useDispatch } from "react-redux";
+import { setUserCredentials } from "../../Slices/UserSlice";
+
 const { Title, Text } = Typography;
 
 const LoginForm = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const [login, { isLoading }] = useLoginUserMutation();
 
-  const onFinish = (values) => {
-    console.log("Success:", values);
+  const onFinish = async (values) => {
+    try {
+      const response = await login(values).unwrap();
+      const { username, email, mobile, profileImage } = response.user;
+
+      const userData = { username, email, mobile, profileImage };
+
+      dispatch(setUserCredentials(userData));
+      localStorage.setItem("userInfo", JSON.stringify(userData));
+      navigate("/");
+    } catch (error) {
+      console.error("Login Failed:", error);
+    }
   };
 
   const handleGoogleSignIn = () => {
@@ -19,9 +36,7 @@ const LoginForm = () => {
 
   return (
     <div>
-      
       <Header />
-
 
       <div
         style={{
@@ -100,6 +115,7 @@ const LoginForm = () => {
                 type="primary"
                 htmlType="submit"
                 block
+                loading={isLoading}
                 style={{
                   backgroundColor: "#0a0a44",
                   color: "white",
@@ -138,7 +154,6 @@ const LoginForm = () => {
                   color: "#0a0a44",
                   fontWeight: "bold",
                   cursor: "pointer",
-                  gap: "8px",
                 }}
               >
                 Register Now

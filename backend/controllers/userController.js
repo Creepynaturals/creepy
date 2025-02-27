@@ -1,0 +1,209 @@
+const bcrypt = require("bcryptjs");
+const User = require("../models/userModal");
+const Otp = require("../models/otpModel");
+const generateUserToken = require("../authentication/generateUserToken");
+const sendOTP = require("../helper/otpHelper");
+const { default: mongoose } = require("mongoose");
+const userRegister = async (req, res) => {
+  try {
+    const { username, email, mobile, password, confirmPassword } = req.body;
+
+    if (!username || !email || !mobile || !password || !confirmPassword) {
+      return res.status(400).json({ message: "All fields are required!" });
+    }
+
+    if (username.length < 3) {
+      return res
+        .status(400)
+        .json({ message: "Username must be at least 3 characters long!" });
+    }
+
+    if (!/^[0-9]{10}$/.test(mobile)) {
+      return res
+        .status(400)
+        .json({ message: "Enter a valid 10-digit mobile number!" });
+    }
+
+    if (password.length < 6) {
+      return res
+        .status(400)
+        .json({ message: "Password must be at least 6 characters long!" });
+    }
+
+    if (password !== confirmPassword) {
+      return res.status(400).json({ message: "Passwords do not match!" });
+    }
+
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({ message: "Email already in use!" });
+    }
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const newUser = new User({
+      username,
+      email,
+      mobile,
+      password: hashedPassword,
+    });
+    await newUser.save();
+
+    await sendOTPVerificationEmail(
+      { id: newUser._id, email: newUser.email },
+      res
+    );
+
+    const token = generateUserToken(res, newUser._id);
+
+    const userData = await User.findById(newUser._id)
+      .select("-password")
+      .lean();
+
+    return res.status(201).json({
+      message: "User registered successfully!",
+      user: userData,
+      token,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Server Error", error: error.message });
+  }
+};
+
+const userLogin = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({ message: "missing required fields" });
+    }
+
+    const userExist = await User.findOne({ email });
+
+    if (!userExist) {
+      return res.status(402).json({ message: "User dont exists" });
+    }
+
+    if (userExist.is_blocked) {
+      res.status(403).json({ message: "Your account is blocked" });
+      return;
+    }
+
+    const passwordMatch = await bcrypt.compare(password, userExist.password);
+
+    if (!passwordMatch) {
+      res.status(400).json({ message: "Incorrect password" });
+      return;
+    }
+
+    const token = generateUserToken(res, userExist._id);
+    return res.status(200).json({
+      user: userExist,
+      message: "User logged in successfully",
+      token: token,
+    });
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+const sendOTPVerificationEmail = async ({ id, email }, res) => {
+  try {
+    const otp = `${Math.floor(1000 + Math.random() * 9000)}`;
+    const userId = id;
+
+    const saltRounds = 10;
+    const hashedOtp = await bcrypt.hash(otp, saltRounds);
+
+    const newOtpModel = new Otp({
+      _id: userId,
+      otp: hashedOtp,
+      createdAt: Date.now(),
+      expiresAt: Date.now() + 3600000,
+    });
+
+    await newOtpModel.save();
+
+    await sendOTP(email, otp);
+  } catch (error) {
+    if (error) {
+      res.status(500).json({ message: error.message });
+      return;
+    } else {
+      res.status(500).json({ message: "An unknown error occurred" });
+      return;
+    }
+  }
+};
+
+const verifyOtp = async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+    console.log(req.body);
+
+    if (!email || !otp) {
+      res.status(400).json({ message: "Email and OTP are required" });
+      return;
+    }
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      res.status(404).json({ message: "User record not found" });
+      return;
+    }
+
+    const userId = new mongoose.Types.ObjectId(user._id); // Get the user's ObjectId
+    console.log(userId);
+    const OtpVerifyRecord = await Otp.findOne({ _id: userId });
+
+    if (!OtpVerifyRecord) {
+      res.status(404).json({
+        message: "OTP record doesn't exist or has already been verified",
+      });
+      return;
+    }
+
+    const { expiresAt, otp: hashedOtp } = OtpVerifyRecord;
+
+    if (expiresAt.getTime() < Date.now()) {
+      await Otp.deleteMany({ userId });
+      res
+        .status(400)
+        .json({ message: "Code has expired, please request again" });
+      return;
+    }
+
+    const validOtp = await bcrypt.compare(otp, hashedOtp);
+
+    if (!validOtp) {
+      res.status(400).json({
+        message: "The provided code is invalid. Please check your inbox",
+      });
+      return;
+    }
+    await User.updateOne({ _id: userId }, { $set: { is_verified: true } });
+    await Otp.deleteMany({ userId });
+
+    res.status(200).json({ user, status: "verified" });
+  } catch (error) {
+    res.status(500).json({
+      status: "Failed",
+      message: error ? error.message : "An unknown error occurred",
+    });
+  }
+};
+
+const userLogout = async (req, res) => {
+  try {
+    res.cookie("adminjwt", "", {
+      httpOnly: true,
+      expires: new Date(0),
+    });
+    res.status(200).json({ message: "logout user" });
+  } catch (error) {
+    console.error(error.message);
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+module.exports = { userRegister, userLogin, verifyOtp, userLogout };

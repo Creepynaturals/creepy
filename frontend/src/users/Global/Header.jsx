@@ -1,6 +1,6 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Menu, Button, Badge, Drawer } from "antd";
+import React, { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { Menu, Button, Drawer } from "antd";
 import {
   ShoppingCartOutlined,
   UserOutlined,
@@ -10,10 +10,8 @@ import { useMediaQuery } from "react-responsive";
 
 const Header = () => {
   const navigate = useNavigate();
-
+  const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
-
-  // Responsive Breakpoints
   const isMobile = useMediaQuery({ maxWidth: 992 });
 
   const menuItems = [
@@ -23,6 +21,11 @@ const Header = () => {
     { key: "/gallery", label: "Gallery" },
     { key: "/contact", label: "Contact Us" },
   ];
+
+  // Ensure scrolling to top on route change
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
 
   return (
     <div
@@ -47,7 +50,7 @@ const Header = () => {
           src="https://creepysnaturalcare.com/wp-content/uploads/2019/12/creppy-logo-1.png"
           alt="Brand Logo"
           style={{
-            height: isMobile ? "40px" : "50px", // Adjust logo size for mobile
+            height: isMobile ? "40px" : "50px",
             transition: "height 0.3s ease",
           }}
         />
@@ -57,7 +60,7 @@ const Header = () => {
       {!isMobile && (
         <Menu
           mode="horizontal"
-          defaultSelectedKeys={["/"]}
+          selectedKeys={[location.pathname]} // Dynamically set active tab
           onClick={({ key }) => navigate(key)}
           style={{
             flexGrow: 1,
@@ -65,14 +68,22 @@ const Header = () => {
             borderBottom: "none",
             background: "transparent",
           }}
-          items={menuItems.map((item) => ({
-            ...item,
-            label: <span style={{ color: "white" }}>{item.label}</span>, // White text
-          }))}
-        />
+        >
+          {menuItems.map((item) => (
+            <Menu.Item
+              key={item.key}
+              style={{
+                color: "white",
+                fontWeight: location.pathname === item.key ? "bold" : "normal",
+              }}
+            >
+              {item.label}
+            </Menu.Item>
+          ))}
+        </Menu>
       )}
 
-      {/* Right: Only Show Menu Icon on Small Screens */}
+      {/* Right: Icons and Buttons */}
       {isMobile ? (
         <Button
           type="text"
@@ -81,17 +92,9 @@ const Header = () => {
         />
       ) : (
         <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-          {/* Cart Icon */}
-
-          <ShoppingCartOutlined
-            style={{ fontSize: "1.5rem", cursor: "pointer", color: "white" }}
-            onClick={() => navigate("/cart")}
-          />
-
-          {/* Sign Up Button */}
           <Button
             type="primary"
-            onClick={() => navigate("/register")}
+            onClick={() => navigate("/login")}
             icon={<UserOutlined />}
             style={{
               background: "#ffcc00",
@@ -99,7 +102,7 @@ const Header = () => {
               color: "#0c0847",
             }}
           >
-            Sign Up
+            Sign In
           </Button>
         </div>
       )}
@@ -113,14 +116,18 @@ const Header = () => {
       >
         <Menu
           mode="vertical"
+          selectedKeys={[location.pathname]}
           onClick={({ key }) => {
             navigate(key);
             setMenuOpen(false);
           }}
-          items={menuItems}
-        />
+        >
+          {menuItems.map((item) => (
+            <Menu.Item key={item.key}>{item.label}</Menu.Item>
+          ))}
+        </Menu>
 
-        {/* Cart & Sign Up Inside the Drawer for Mobile */}
+        {/* Cart & Sign Up Inside Drawer */}
         <div
           style={{
             marginTop: "1rem",
@@ -130,28 +137,11 @@ const Header = () => {
           }}
         >
           <Button
-            type="default"
-            block
-            icon={<ShoppingCartOutlined />}
-            style={{
-              background: "#ffcc00",
-              borderColor: "#ffcc00",
-              color: "#0c0847",
-            }}
-            onClick={() => {
-              navigate("/cart");
-              setMenuOpen(false);
-            }}
-          >
-            View Cart
-          </Button>
-
-          <Button
             type="primary"
             block
             icon={<UserOutlined />}
             onClick={() => {
-              navigate("/register");
+              navigate("/login");
               setMenuOpen(false);
             }}
             style={{
@@ -160,7 +150,7 @@ const Header = () => {
               color: "#0c0847",
             }}
           >
-            Sign Up
+            Sign In
           </Button>
         </div>
       </Drawer>

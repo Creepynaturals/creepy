@@ -1,11 +1,18 @@
-import React from "react";
+import { React, useEffect } from "react";
 import { Layout, Row, Col, Typography } from "antd";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 const { Footer } = Layout;
 const { Title, Text } = Typography;
 
 const CustomFooter = () => {
+  const location = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
+  const isActive = (path) => location.pathname === path;
   return (
     <Footer style={footerStyle}>
       <Row gutter={[32, 32]} justify="space-between">
@@ -31,27 +38,43 @@ const CustomFooter = () => {
           <Text style={textStyle}>PhonePe: 9042783187</Text>
         </Col>
 
-        {/* Center - Categories */}
+        {/* Center - Quick Links */}
         <Col xs={12} md={4}>
           <Title level={5} style={titleStyle}>
             Quick Links
           </Title>
-          <Link to="/" style={linkStyle}>
+          <Link to="/" style={isActive("/") ? activeLinkStyle : linkStyle}>
             Home
           </Link>
-          <Link to="/about" style={linkStyle}>
+          <Link
+            to="/about"
+            style={isActive("/about") ? activeLinkStyle : linkStyle}
+          >
             About Us
           </Link>
-          <Link to="/courses" style={linkStyle}>
+          <Link
+            to="/courses"
+            style={isActive("/courses") ? activeLinkStyle : linkStyle}
+          >
             Courses
           </Link>
-          <Link to="/courses" style={linkStyle}>
-            Courses
-          </Link>
-          <Link to="/gallery" style={linkStyle}>
+          <Link
+            to="/gallery"
+            style={isActive("/gallery") ? activeLinkStyle : linkStyle}
+          >
             Gallery
           </Link>
-          <Link to="/register" style={linkStyle}>
+          <Link
+            to="/contact"
+            style={isActive("/contact") ? activeLinkStyle : linkStyle}
+          >
+            Contact
+          </Link>
+
+          <Link
+            to="/register"
+            style={isActive("/register") ? activeLinkStyle : linkStyle}
+          >
             Register
           </Link>
         </Col>
@@ -128,6 +151,16 @@ const linkStyle = {
   fontSize: "14px",
   marginBottom: "8px",
   transition: "color 0.3s",
+};
+
+const activeLinkStyle = {
+  ...linkStyle,
+
+  fontWeight: "bold",
+  display: "inline-block",
+  borderBottom: "2px solid #1677ff",
+  paddingBottom: "2px",
+  width: "fit-content",
 };
 
 export default CustomFooter;
