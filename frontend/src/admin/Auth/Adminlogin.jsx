@@ -12,8 +12,24 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="login-container">
-      <Card title="Admin Login" className="login-card">
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        height: "100vh", // Full height of the viewport
+        backgroundColor: "#f0f5ff", // Light blue background
+      }}
+    >
+      <Card
+        title="Admin Login"
+        style={{
+          width: 350,
+          boxShadow: "0 4px 10px rgba(0, 0, 0, 0.1)",
+          borderRadius: 10,
+          textAlign: "center",
+        }}
+      >
         <Form name="login" onFinish={onFinish} layout="vertical">
           <Form.Item
             name="username"
@@ -30,7 +46,12 @@ const LoginPage = () => {
           </Form.Item>
 
           <Form.Item>
-            <Button type="primary" htmlType="submit" block>
+            <Button
+              type="primary"
+              htmlType="submit"
+              block
+              style={{ backgroundColor: "#1890ff", borderColor: "#1890ff" }}
+            >
               Login
             </Button>
           </Form.Item>
