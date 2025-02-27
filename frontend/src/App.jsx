@@ -6,7 +6,7 @@ function App() {
 
   return (
     <>
-      <AppRoutes />  {/* This will now correctly handle all routes */}
+      <AppRoutes /> 
     </>
   );
 }
