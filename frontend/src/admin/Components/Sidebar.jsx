@@ -1,30 +1,40 @@
+import { Layout, Typography } from 'antd';
+import { DashboardOutlined, TeamOutlined, ReadOutlined, BookOutlined } from '@ant-design/icons';
 
-import { Layout, Card, Avatar, Progress, List, Typography,Menu } from "antd";
-import {
-    UserOutlined,
-    DashboardOutlined,
-    ShoppingOutlined,
-    SettingOutlined
-} from "@ant-design/icons";
 const { Sider } = Layout;
+const { Title } = Typography;
 
-
-const Sidebar = () =>{
-    return(
-        <>
-        <Sider theme="light" width={260} style={{ borderRight: "1px solid #f0f0f0" }}>
-                <div style={{ padding: "16px", textAlign: "center", fontWeight: "bold", fontSize: "18px" }}>
-                    Admin Panel
+const Sidebar = () => {
+    return (
+        <Sider width={200} style={{ background: '#597ef7' }}>
+            <div style={{ height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Title level={5} style={{ color: 'white', margin: 0 }}>Akademi</Title>
+            </div>
+            <div>
+                <div style={{
+                    padding: '16px',
+                    color: 'white',
+                    display: 'flex',
+                    alignItems: 'center',
+                    backgroundColor: 'rgba(255,255,255,0.2)'
+                }}>
+                    <DashboardOutlined style={{ marginRight: '10px' }} />
+                    Dashboard
                 </div>
-                <Menu mode="vertical" defaultSelectedKeys={["1"]}>
-                    <Menu.Item key="1" icon={<DashboardOutlined />}>Dashboard</Menu.Item>
-                    <Menu.Item key="2" icon={<ShoppingOutlined />}>Orders</Menu.Item>
-                    <Menu.Item key="3" icon={<UserOutlined />}>Customers</Menu.Item>
-                    <Menu.Item key="4" icon={<SettingOutlined />}>Settings</Menu.Item>
-                </Menu>
-            </Sider>
-        </>
-    )
-}
-
+                <div style={{ padding: '16px', color: 'white', display: 'flex', alignItems: 'center' }}>
+                    <TeamOutlined style={{ marginRight: '10px' }} />
+                    Students
+                </div>
+                <div style={{ padding: '16px', color: 'white', display: 'flex', alignItems: 'center' }}>
+                    <ReadOutlined style={{ marginRight: '10px' }} />
+                    Teachers
+                </div>
+                <div style={{ padding: '16px', color: 'white', display: 'flex', alignItems: 'center' }}>
+                    <BookOutlined style={{ marginRight: '10px' }} />
+                    Courses
+                </div>
+            </div>
+        </Sider>
+    );
+};
 export default Sidebar
