@@ -1,11 +1,146 @@
+import React from "react";
+import { Typography } from "antd";
+import { CheckOutlined } from "@ant-design/icons";
 import Header from "../Global/Header";
 import CustomFooter from "../Global/Footer";
-
+import ReviewsSection from "../Components/ReviewSection";
+import LogoCarousel from "../Components/LogoCarousal";
+import BenefitsSection from "../Components/BenefitsSection";
 const About = () => {
   return (
     <>
       <Header />
-      <h1>About</h1>
+      <div style={{ fontFamily: "Arial, sans-serif" }}>
+        {/* Header Section */}
+        <div
+          style={{
+            backgroundColor: "#0B0B5C",
+            height: "200px",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            textAlign: "center",
+          }}
+        >
+          <Typography.Text
+            style={{
+              color: "#FFC107",
+              textTransform: "uppercase",
+              fontSize: "18px", // Increased font size
+              fontWeight: "bold",
+              letterSpacing: "1px",
+            }}
+          >
+            About Us
+          </Typography.Text>
+          <Typography.Title
+            level={1} // Increased heading level for larger size
+            style={{ color: "#fff", margin: 0, fontSize: "32px" }} // Increased font size
+          >
+            Creepys Natural Care
+          </Typography.Title>
+        </div>
+
+        {/* Content Section */}
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "50px",
+            backgroundColor: "#fff",
+            maxWidth: "1200px",
+            margin: "0 auto",
+          }}
+        >
+          {/* Left Text Content */}
+          <div
+            style={{
+              flex: "1",
+              minWidth: "300px",
+              padding: "20px",
+              textAlign: "center",
+            }}
+          >
+            <Typography.Text
+              style={{
+                color: "#FFC107",
+                textTransform: "uppercase",
+                fontSize: "14px",
+                fontWeight: "bold",
+              }}
+            >
+              About Us
+            </Typography.Text>
+            <Typography.Title level={2} style={{ margin: "10px 0" }}>
+              Hi! I'm Kavitha Anand
+            </Typography.Title>
+            <Typography.Paragraph
+              style={{ fontSize: "16px", color: "#555", lineHeight: "1.6" }}
+            >
+              Creepys Natural Care, is one of the leading herbal cosmetics
+              products like hair care & skin care in Chennai, Tamil Nadu. We
+              have hands-on experience in herbal products manufacturing. With
+              this short period of time, we step into hundreds of attainments
+              and gratification to our treasured customers.
+            </Typography.Paragraph>
+
+            {/* Bullet Points */}
+            <Typography.Paragraph
+              style={{
+                fontSize: "16px",
+                color: "#333",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <CheckOutlined style={{ color: "#FFC107", marginRight: "8px" }} />
+              We don’t teach you to be a recipe follower, we train you to be an
+              innovator.
+            </Typography.Paragraph>
+            <Typography.Paragraph
+              style={{
+                fontSize: "16px",
+                color: "#333",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <CheckOutlined style={{ color: "#FFC107", marginRight: "8px" }} />
+              Life is full of beauty, one just has to notice it.
+            </Typography.Paragraph>
+          </div>
+
+          {/* Right Image Content */}
+          <div
+            style={{
+              flex: "1",
+              minWidth: "300px",
+              display: "flex",
+              justifyContent: "center",
+              padding: "20px",
+            }}
+          >
+            <img
+              src="/about.webp"
+              alt="Kavitha Anand"
+              style={{
+                width: "100%",
+                maxWidth: "450px",
+                borderRadius: "5px",
+                height: "auto",
+              }}
+            />
+          </div>
+        </div>
+      </div>
+      <LogoCarousel />
+      <BenefitsSection />
+      <ReviewsSection />
       <CustomFooter />
     </>
   );
