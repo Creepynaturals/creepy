@@ -1,9 +1,12 @@
 import { Routes, Route } from "react-router-dom";
-import Adminlogin from "./admin/Auth/Adminlogin";
-import LoginForm from "./users/Auth/Login";
-import RegisterForm from "./users/Auth/Register";
+
 import LoginPage from "./admin/Auth/Adminlogin";
 import AdminDashboard from "./admin/Pages/Dasboard";
+import Students from "./admin/Pages/Student";
+
+
+import LoginForm from "./users/Auth/Login";
+import RegisterForm from "./users/Auth/Register";
 import Home from "./users/Pages/Home";
 import About from "./users/Pages/About";
 import Gallery from "./users/Pages/Gallery";
@@ -23,8 +26,9 @@ const AppRoutes = () => {
       <Route path="/register" element={<RegisterForm />} />
 
       {/* Admin routes */}
-      <Route path="/admin/login" element={<LoginPage />} />
       <Route path="/admin" element={<AdminDashboard />} />
+      <Route path="/admin/login" element={<LoginPage />} />
+      <Route path="/admin/students" element={<Students/>} />
     </Routes>
   );
 };

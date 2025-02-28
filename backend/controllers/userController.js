@@ -3,7 +3,9 @@ const User = require("../models/userModal");
 const Otp = require("../models/otpModel");
 const generateUserToken = require("../authentication/generateUserToken");
 const sendOTP = require("../helper/otpHelper");
-const { default: mongoose } = require("mongoose");
+const { mongoose } = require("mongoose");
+
+
 const userRegister = async (req, res) => {
   try {
     const { username, email, mobile, password, confirmPassword } = req.body;
