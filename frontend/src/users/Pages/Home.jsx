@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useContext } from "react";
 import {
   Row,
   Col,
@@ -9,65 +9,60 @@ import {
   Carousel,
   Image,
 } from "antd";
-import { PlayCircleOutlined } from "@ant-design/icons";
+import {
+  PlayCircleOutlined,
+  ShoppingCartOutlined,
+  ArrowRightOutlined,
+} from "@ant-design/icons";
 import Header from "../Global/Header";
 import CustomFooter from "../Global/Footer";
+import LiveTelecast from "../Components/LiveTelecast";
+import PopularCourses from "../Components/PopularCourses";
+import ReviewsSection from "../Components/ReviewSection";
+import HeroSection from "../Components/HeroSection";
+import { useNavigate } from "react-router-dom";
 
 const { Title, Text } = Typography;
-
+const courses = [
+  {
+    name: "Skincare",
+    lessons: 15,
+    duration: "4h 0m",
+    level: "Beginner",
+    price: "₹560",
+  },
+  {
+    name: "Hair Care",
+    lessons: 18,
+    duration: "5h 30m",
+    level: "Intermediate",
+    price: "₹750",
+  },
+  {
+    name: "Soap Making",
+    lessons: 12,
+    duration: "3h 45m",
+    level: "Beginner",
+    price: "₹450",
+  },
+];
 const HomePage = () => {
+  const navigate = useNavigate();
   return (
     <>
       <Header />
       <div className="homepage">
         {/* Hero Section */}
-        <section
-          className="hero"
-          style={{
-            background: "#141414",
-            padding: "80px 50px",
-            color: "white",
-          }}
-        >
-          <Row gutter={[24, 24]} align="middle">
-            <Col xs={24} md={12}>
-              <Title level={1} style={{ color: "#fff" }}>
-                Start your Natural{" "}
-                <span style={{ color: "#FFC107" }}>Skincare</span> Business in
-                any country
-              </Title>
-              <Text style={{ fontSize: 18, color: "#ddd" }}>
-                Build the business of your dreams. <br />
-                Become an Organic Skincare Entrepreneur. <br />
-                Create unique organic cosmetics.
-              </Text>
-              <div style={{ marginTop: "20px" }}>
-                <Button
-                  type="primary"
-                  size="large"
-                  style={{ marginRight: "10px" }}
-                >
-                  Get Started
-                </Button>
-                <Button size="large" icon={<PlayCircleOutlined />} ghost>
-                  Watch Intro
-                </Button>
-              </div>
-            </Col>
-            <Col xs={24} md={12}>
-              <Image
-                src="/assets/hero-image.jpg"
-                width={350}
-                style={{ borderRadius: "50%" }}
-                preview={false}
-              />
-            </Col>
-          </Row>
-        </section>
+        <HeroSection />
 
         {/* Statistics Section */}
         <section
-          style={{ padding: "50px 0", textAlign: "center", background: "#fff" }}
+          style={{
+            padding: "70px 0", // Increased padding for better spacing
+
+            textAlign: "center",
+            background: "#F5F5F5",
+          }}
         >
           <Row justify="center" gutter={[16, 16]}>
             <Col xs={12} md={6}>
@@ -88,125 +83,158 @@ const HomePage = () => {
         {/* Categories Section */}
         <section
           style={{
-            padding: "50px 0",
+            padding: "70px 0",
+            marginBottom: "10px",
             textAlign: "center",
             background: "#F5F5F5",
+            position: "relative",
           }}
         >
           <Title level={2}>Top Categories</Title>
           <Text>
             Pick your favorite course from our hand-picked categories.
           </Text>
-          <Row justify="center" gutter={[16, 16]} style={{ marginTop: 20 }}>
-            {["Skin Care", "Hair Care", "Soap Making", "Wellness Courses"].map(
-              (category, index) => (
-                <Col key={index} xs={12} md={6}>
+
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              marginTop: 30,
+            }}
+          >
+            <Row
+              gutter={[32, 32]} // Increased spacing between cards
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                maxWidth: "1000px",
+              }}
+            >
+              {[
+                { name: "Skin Care", img: "/icon-1.png" },
+                { name: "Hair Care", img: "/icon-2.png" },
+                { name: "Soap Making", img: "/icon-3.png" },
+                { name: "Wellness Courses", img: "/icon-4.png" },
+              ].map((category, index) => (
+                <Col
+                  key={index}
+                  xs={24}
+                  sm={12}
+                  md={6}
+                  style={{ display: "flex", justifyContent: "center" }}
+                >
                   <Card
                     hoverable
                     cover={
                       <img
-                        alt={category}
-                        src={`/assets/${category
-                          .toLowerCase()
-                          .replace(/\s/g, "-")}.png`}
+                        alt={category.name}
+                        src={category.img}
+                        style={{
+                          maxWidth: "100%",
+                          height: "180px",
+                          objectFit: "contain",
+                          padding: "15px",
+                        }}
                       />
                     }
+                    style={{
+                      width: "250px", // Increased card width
+                      height: "300px", // Increased card height
+                      textAlign: "center",
+                      transition: "all 0.3s ease-in-out",
+                      borderRadius: "12px",
+                      boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
+                      margin: "10px", // Extra spacing between cards
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.transform = "scale(1.08)";
+                      e.currentTarget.style.boxShadow =
+                        "0 8px 20px rgba(0,0,0,0.2)"; // Enhanced shadow on hover
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = "scale(1)";
+                      e.currentTarget.style.boxShadow =
+                        "0 4px 10px rgba(0,0,0,0.1)";
+                    }}
                   >
-                    <Card.Meta title={category} />
+                    <Card.Meta title={category.name} />
                   </Card>
                 </Col>
-              )
-            )}
-          </Row>
-        </section>
+              ))}
+            </Row>
+          </div>
 
-        {/* Live Telecast */}
-        <section style={{ padding: "50px 0", textAlign: "center" }}>
-          <Title level={2}>Live Telecast</Title>
-          <Text>Stay tuned for real-time updates!</Text>
-          <div style={{ marginTop: "20px" }}>
-            <iframe
-              width="800"
-              height="450"
-              src="https://www.youtube.com/embed/your-video-id"
-              title="Live Telecast"
-              frameBorder="0"
-              allowFullScreen
-            ></iframe>
+          {/* Button Section */}
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              marginTop: "60px",
+            }}
+          >
+            <Button
+              type="default"
+              style={{
+                padding: "40px 30px", // Bigger size
+                fontSize: "20px", // Larger text
+                fontWeight: "bold",
+                border: "2px solid #03071E", // Dark border
+                borderRadius: "6px", // Slightly curved edges
+                background: "transparent",
+                color: "#03071E",
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
+                transition: "all 0.3s ease-in-out",
+                textTransform: "uppercase", // Bold look
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = "#0C0847"; // Your requested hover color
+                e.currentTarget.style.color = "#FFF"; // White text
+                e.currentTarget.style.border = "2px solid #0C0847"; // Border matches background
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = "transparent";
+                e.currentTarget.style.color = "#03071E";
+                e.currentTarget.style.border = "2px solid #03071E";
+              }}
+              onClick={() => navigate("/courses")}
+            >
+              Explore All Courses
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <path
+                  d="M7 17L17 7M17 7H7M17 7V17"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </Button>
           </div>
         </section>
 
+        {/* Live Telecast */}
+        <section style={{ marginBottom: "10px" }}>
+          <LiveTelecast />
+        </section>
+
         {/* Popular Courses Section */}
-        <section
-          style={{
-            padding: "50px 0",
-            textAlign: "center",
-            background: "#F5F5F5",
-          }}
-        >
-          <Title level={2}>Popular Courses</Title>
-          <Text>A curated collection of amazing courses.</Text>
-          <Row justify="center" gutter={[16, 16]} style={{ marginTop: 20 }}>
-            {["Skincare", "Hair Care", "Soap Making"].map((course, index) => (
-              <Col key={index} xs={24} md={8}>
-                <Card
-                  hoverable
-                  cover={
-                    <img alt={course} src={`/assets/course${index + 1}.png`} />
-                  }
-                >
-                  <Card.Meta
-                    title={`${course} Course`}
-                    description={`15 Lessons • 4h 0m • Beginner`}
-                  />
-                  <div style={{ marginTop: "10px", fontWeight: "bold" }}>
-                    ₹56
-                  </div>
-                </Card>
-              </Col>
-            ))}
-          </Row>
+        <section style={{ marginBottom: "10px" }}>
+          <PopularCourses />
         </section>
 
         {/* Reviews & Ratings */}
-        <section style={{ padding: "50px 0", textAlign: "center" }}>
-          <Title level={2}>Reviews & Ratings</Title>
-          <Text>Average client rating 4.8/5</Text>
-          <Carousel
-            autoplay
-            dots={{ className: "carousel-dots" }}
-            style={{ marginTop: 20 }}
-          >
-            <div>
-              <Card>
-                <Card.Meta
-                  title="⭐ 4.9/5 for Wellness Courses"
-                  description='"Great course! Highly recommended!" - Carter'
-                />
-              </Card>
-            </div>
-            <div>
-              <Card>
-                <Card.Meta
-                  title="⭐ 4.9/5 for Soap Making"
-                  description='"Very detailed and easy to follow!" - Jamie'
-                />
-              </Card>
-            </div>
-          </Carousel>
+        <section style={{ marginBottom: "10px" }}>
+          <ReviewsSection />
         </section>
-
-        {/* Footer */}
-        <footer
-          style={{
-            background: "#141414",
-            color: "white",
-            textAlign: "center",
-            padding: "20px 0",
-          }}
-        >
-          <Text>© 2025 Creepy’s Cosmetics. All rights reserved.</Text>
-        </footer>
       </div>
       <CustomFooter />
     </>
