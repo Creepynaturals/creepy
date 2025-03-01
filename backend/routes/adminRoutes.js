@@ -12,7 +12,7 @@ adminroute.get('/category/:categoryId',authenticateAdmin,viewCategory)
 adminroute.post('/login',adminLogin)
 adminroute.post('/logout',adminLogout)
 adminroute.post('/add-category',authenticateAdmin,addCategory)
-adminroute.post('/edit-category',authenticateAdmin,editCategory)
+adminroute.put('/edit-category/:categoryId',authenticateAdmin,editCategory)
 
 adminroute.delete('/delete/:categoryId',authenticateAdmin,deleteCategory)
 

@@ -26,31 +26,27 @@ const addCategory = async(req,res) =>{
     }
 }
 
-const editCategory = async(req,res) =>{
-    try{
-
-      const { categoryId } = req.params;
-
-      const id = new mongoose.Types.ObjectId(categoryId)
-
-      const category = await Category.find({_id:id})
-
-      if(!category){
-        return res.status(400).json({message:"category not found!"})
-      }
-
-      category.name = req.body.name || category.name
-      category.description = req.body.description || category.description
-
-      await category.save()
-
-      return res.status(200).json({message:"category updated successfully!"})
+const editCategory = async (req, res) => {
+  try {
+    const { categoryId } = req.params; // Validate ObjectId format
+    if (!mongoose.Types.ObjectId.isValid(categoryId)) {
+      return res.status(400).json({ message: "Invalid category ID" });
     }
-    catch(error){
-        console.log(error.message)
-        return res.status(500).json({message:error.message})
-    }
-} 
+    const category = await Category.findById(categoryId);
+    if (!category) {
+      return res.status(404).json({ message: "Category not found!" });
+    } // Update category fields
+    category.name = req.body.name || category.name;
+    category.description = req.body.description || category.description;
+    await category.save();
+    return res
+      .status(200)
+      .json({ message: "Category updated successfully!", category });
+  } catch (error) {
+    console.error(error.message);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
 
 const deleteCategory = async (req, res) => {
     try {
