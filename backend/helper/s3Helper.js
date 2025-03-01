@@ -13,31 +13,25 @@ const s3Client = new S3Client({
     }
 });
 
-const uploadCourseImage = multer({
+const upload = multer({
     storage: multerS3({
         s3: s3Client,
         bucket: process.env.DIGITAL_OCEAN_s3_BUCKET_NAME,
         acl: "public-read",
         contentType: multerS3.AUTO_CONTENT_TYPE,
         key: (req, file, cb) => {
-            cb(null, `lms-images/${Date.now()}_${file.originalname}`);
+            const folder = file.fieldname === "course_image" ? "lms-images" : "lms-videos";
+            cb(null, `${folder}/${Date.now()}_${file.originalname}`);
         }
     })
-}).single("course_image");
+}).fields([
+    { name: 'course_image', maxCount: 1 },
+    { name: 'profileImage', maxCount: 1 },
+    { name: 'coverImage', maxCount: 10 },
+    { name: 'lesson_videos', maxCount: 10 }
+]);
 
-const uploadLessonVideos = multer({
-    storage: multerS3({
-        s3: s3Client,
-        bucket: process.env.DIGITAL_OCEAN_s3_BUCKET_NAME,
-        acl: "public-read",
-        contentType: multerS3.AUTO_CONTENT_TYPE,
-        key: (req, file, cb) => {
-            cb(null, `lms-videos/${Date.now()}_${file.originalname}`);
-        }
-    })
-}).array("lesson_videos", 10);
-
-module.exports = { uploadCourseImage, uploadLessonVideos };
+module.exports = { upload };
 
 
 

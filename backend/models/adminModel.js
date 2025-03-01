@@ -7,6 +7,9 @@ const adminSchema = new mongoose.Schema({
   passkey:{
     type:String
   },
+  profileImage:{
+    type:String
+  },
   lastLogin: {
     type: Date,  
     default: null,

@@ -5,7 +5,7 @@ const multer = require("multer");
 const multerS3 = require("multer-s3");
 require("dotenv").config();
 
-// const { uploadCourseImage, uploadLessonVideos } = require('../helper/s3Helper')
+const { upload } = require('../helper/s3Helper')
 
 const s3Client = new S3Client({
     region: process.env.DIGITAL_OCEAN_REGION,
@@ -71,22 +71,7 @@ const deleteCourse = async (req, res) => {
 
 const addCourse = async (req, res) => {
     try {
-        const upload = multer({
-            storage: multerS3({
-                s3: s3Client,
-                bucket: process.env.DIGITAL_OCEAN_s3_BUCKET_NAME,
-                acl: "public-read",
-                contentType: multerS3.AUTO_CONTENT_TYPE,
-                key: (req, file, cb) => {
-                    const folder = file.fieldname === "course_image" ? "lms-images" : "lms-videos";
-                    cb(null, `${folder}/${Date.now()}_${file.originalname}`);
-                }
-            })
-        }).fields([
-            { name: 'course_image', maxCount: 1 },
-            { name: 'lesson_videos', maxCount: 10 }
-        ]);
-
+        
         upload(req, res, async (err) => {
             if (err) {
                 console.error(err);

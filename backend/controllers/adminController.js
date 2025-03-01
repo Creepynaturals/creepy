@@ -2,6 +2,7 @@ const Admin = require('../models/adminModel')
 const generateAdminToken = require('../authentication/generateAdminToken')
 const User = require('../models/userModal')
 const bcrypt = require('bcryptjs')
+const { upload } = require('../helper/s3Helper')
 
 const adminLogin = async (req, res) => {
     try {
@@ -97,11 +98,57 @@ const getAllusers = async (req, res) => {
     }
 };
 
+const getProfile = async (req, res) => {
+    try {
+        const { name } = req.query;
+        const admin = await Admin.findOne({ name: name })
 
+        if (!admin) {
+            return res.status(404).json({ message: "Admin not found!" })
+        }
+        
+        return res.status(200).json({ message: "profile updated!", admin })
+
+    }
+    catch (error) {
+        console.log(error.message)
+        return res.status(500).json({ message: error.message })
+    }
+}
+
+const updateProfile = async (req, res) => {
+    try {
+        upload(req, res, async (err) => {
+            if (err) {
+                console.error(err);
+                return res.status(500).json({ message: "Error uploading files: " + err.message });
+            }
+
+            const { name } = req.query;
+            const admin = await Admin.findOne({ name: name })
+
+            if (!admin) {
+                return res.status(404).json({ message: "Admin not found!" })
+            }
+
+            admin.profileImage = req.file.location || admin.profileImage
+
+            await admin.save();
+
+            return res.status(200).json({ message: "profile updated!", admin })
+        });
+    }
+    catch (error) {
+        console.log(error.message)
+        return res.status(500).json({ message: error.message })
+    }
+}
 
 
 module.exports = {
     adminLogin,
     adminLogout,
-    getAllusers
+    getAllusers,
+    updateProfile,
+    getProfile
 }

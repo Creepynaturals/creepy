@@ -1,0 +1,132 @@
+const Purchase = require('../models/purchaseModel')
+const Razorpay = require("razorpay");
+const crypto = require("crypto");
+const User = require('../models/userModal')
+const { fetchPaymentDetails } = require('../')
+
+
+
+const razorpay = new Razorpay({
+    key_id: process.env.RAZORPAY_KEY_ID,
+    key_secret: process.env.RAZORPAY_KEY_SECRET,
+});
+
+const createPayment = async (req, res) => {
+    try {
+        const { userId, courseId, amount } = req.body;
+
+        if (!userId || !courseId || !amount) {
+            return res.status(400).json({ error: "Missing required fields" });
+        }
+
+        const options = {
+            amount: amount * 100,
+            currency: "INR",
+            receipt: `receipt_${Date.now()}`,
+        };
+
+        const order = await razorpay.orders.create(options);
+
+        const purchase = new Purchase({
+            user: userId,
+            course: courseId,
+            bookingType: "Online",
+            amount,
+            currency,
+            payment: {
+                razorpayOrderId: order.id,
+                status: "Pending",
+            },
+        });
+
+        await purchase.save();
+
+        res.status(200).json({ message: "Payment verified successfully!", purchase });
+    } catch (error) {
+        console.log("Error creating payment:", error.message);
+        res.status(500).json({ error: "Internal Server Error" });
+    }
+};
+
+
+const verifyPayment = async (req, res) => {
+    try {
+        const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+
+        if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+            return res.status(400).json({ error: "Missing payment details" });
+        }
+
+        const purchase = await Purchase.findOne({ "payment.razorpayOrderId": razorpay_order_id });
+
+        if (!purchase) {
+            return res.status(404).json({ error: "Order not found" });
+        }
+
+        const generatedSignature = crypto
+            .createHmac("sha256", process.env.RAZORPAY_SECRET)
+            .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+            .digest("hex");
+
+        if (generatedSignature !== razorpay_signature) {
+            purchase.payment.status = "Failed";
+            await purchase.save();
+            return res.status(400).json({ error: "Payment verification failed" });
+        }
+
+        const paymentDetails = await fetchPaymentDetails(razorpay_payment_id);
+
+
+        purchase.payment.razorpayPaymentId = razorpay_payment_id;
+        purchase.payment.razorpaySignature = razorpay_signature;
+        purchase.payment.status = "Completed";
+        purchase.payment.method = paymentDetails.method;
+
+        await purchase.save();
+
+        res.status(200).json({ success: true, message: "Payment verified successfully", purchase });
+    } catch (error) {
+        console.log("Error verifying payment:", error.message);
+        res.status(500).json({ error: "Internal Server Error" });
+    }
+};
+
+const getAllpayments = async (req, res) => {
+    try {
+        const payments = await Purchase.find({})
+        if (!payments) {
+            return res.status(404).json({ message: "payments not found!" })
+        }
+
+        return res.status(200).json({ payments })
+    }
+    catch (error) {
+        console.log(error.message)
+        return res.status(500).json({ message: error.message })
+    }
+}
+
+const getPaymentHistory = async (req, res) => {
+    try {
+        const { userId } = req.params;
+
+        const payments = await Purchase.findById({user:userId})
+
+        if(!payments){
+            return res.status(404).json({payments})
+        }
+
+        return res.status(200).json({payments})
+    }
+    catch (error) {
+        console.log(error.message)
+    }
+}
+
+module.exports = {
+    createPayment,
+    verifyPayment,
+    getAllpayments,
+    getPaymentHistory
+}
+

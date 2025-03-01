@@ -208,4 +208,66 @@ const userLogout = async (req, res) => {
   }
 };
 
-module.exports = { userRegister, userLogin, verifyOtp, userLogout };
+const getProfile = async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    const user = await User.findById(userId)
+
+    if (!user) {
+      return res.status(404).json({ message: "user not found!" })
+    }
+
+    return res.status(200).json({ user })
+  }
+  catch (error) {
+    console.log(error.message)
+    return res.status(500).json({ message: error.message })
+  }
+}
+
+const updateProfile = async (req, res) => {
+  try {
+
+    upload(req, res, async (err) => {
+      if (err) {
+        console.error(err);
+        return res.status(500).json({ message: "Error uploading files: " + err.message });
+      }
+
+      const { userId } = req.params;
+
+      const user = await User.findById({ _id: userId })
+
+      if (!user) {
+        return res.status(404).json({ message: "user not found!" })
+      }
+
+      user.name = req.body.name || user.name
+      user.phoneno = req.body.mobile || user.mobile
+      user.city = req.body.city || user.city
+      user.address = req.body.address || user.address
+      user.state = req.body.state || user.state
+      user.profileImage = req.file.location || user.profileImage
+      user.coverImage = req.file.location || user.coverImage
+      user.Institution = req.body.Institution || user.Institution
+      user.company = req.body.company || user.company
+      user.startDate = req.body.date || user.date
+      user.endDate = req.body.endDate || user.endDate
+      user.designation = req.body.designation || user.designation
+
+      await user.save();
+
+      return res.status(200).json({message:"profile updated successfully!",user})
+    })
+  }
+  catch (error) {
+    console.log(error.message)
+    return res.status(500).json({ message: error.message })
+  }
+}
+
+module.exports = {
+  userRegister, userLogin, verifyOtp, userLogout, getProfile,
+  updateProfile
+};
