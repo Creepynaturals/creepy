@@ -77,6 +77,7 @@ export const adminApi = createApi({
         url: "/course",
         method: "POST",
         body: newCourse,
+        formData: true,
       }),
     }),
     deleteCourse: builder.mutation({

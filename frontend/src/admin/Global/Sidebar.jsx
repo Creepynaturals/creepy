@@ -1,163 +1,90 @@
 import React, { useState, useEffect } from "react";
-import { Layout, Menu, Drawer, Button } from "antd";
-import { CloseOutlined } from "@ant-design/icons";
+import { Layout, Menu, Button, Drawer, message } from "antd";
 import {
-  MenuOutlined,
   DashboardOutlined,
   UserOutlined,
   AppstoreOutlined,
   BookOutlined,
+  LogoutOutlined,
+  GiftOutlined,
+  CreditCardOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useLocation } from "react-router-dom";
-
+import { useDispatch } from "react-redux";
+import { useLogoutadminMutation } from "../../Slices/AdminApi";
+import { adminlogout } from "../../Slices/AdminSlice";
 const { Sider } = Layout;
 
-const Sidebar = () => {
+const Sidebar = ({
+  collapsed,
+  setCollapsed,
+  setDrawerVisible,
+  drawerVisible,
+}) => {
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  const [hoveredKey, setHoveredKey] = useState(null);
   const navigate = useNavigate();
   const location = useLocation();
-  const [collapsed, setCollapsed] = useState(
-    localStorage.getItem("sidebarCollapsed") === "true"
-  );
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
-  const [drawerVisible, setDrawerVisible] = useState(false);
-  const [selectedKey, setSelectedKey] = useState(
-    localStorage.getItem("selectedTab") || "/admin"
-  );
+  const selectedKey = location.pathname;
 
-  // Update selected tab based on the route
-  useEffect(() => {
-    setSelectedKey(location.pathname);
-    localStorage.setItem("selectedTab", location.pathname);
-  }, [location.pathname]);
+  const dispatch = useDispatch();
+  const [logoutAdmin] = useLogoutadminMutation();
 
-  // Handle window resize for mobile view
-  useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  const toggleSidebar = () => {
-    const newState = !collapsed;
-    setCollapsed(newState);
-    localStorage.setItem("sidebarCollapsed", newState);
+  const handleLogout = async () => {
+    try {
+      await logoutAdmin().unwrap();
+      dispatch(adminlogout());
+      message.success("Logged out successfully"); // Show success message
+      navigate("/admin/login"); // Redirect to login page
+    } catch (error) {
+      console.error("Logout failed:", error);
+      message.error("Logout failed. Please try again."); // Show error message
+    }
   };
 
+  useEffect(() => {
+    const handleResize = () => {
+      const mobile = window.innerWidth < 768;
+      setIsMobile(mobile);
+      if (mobile) setCollapsed(true);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [setCollapsed]);
+
   const handleMenuClick = (e) => {
-    setSelectedKey(e.key);
-    localStorage.setItem("selectedTab", e.key);
     navigate(e.key);
-    if (isMobile) setDrawerVisible(false); // Close drawer on mobile
+    if (isMobile) setDrawerVisible(false);
   };
 
   const menuItems = [
+    { key: "/admin", icon: <DashboardOutlined />, label: "Dashboard" },
+    { key: "/admin/user", icon: <UserOutlined />, label: "Users" },
+    { key: "/admin/category", icon: <AppstoreOutlined />, label: "Category" },
+    { key: "/admin/course", icon: <BookOutlined />, label: "Course" },
     {
-      key: "/admin",
-      icon: <DashboardOutlined />,
-      label: "Dashboard",
+      key: "/admin/coupon",
+      icon: <GiftOutlined />,
+      label: "Coupon",
     },
     {
-      key: "/admin/user",
-      icon: <UserOutlined />,
-      label: "Users",
-    },
-    {
-      key: "/admin/category",
-      icon: <AppstoreOutlined />,
-      label: "Category",
-    },
-    {
-      key: "/admin/course",
-      icon: <BookOutlined />,
-      label: "Course",
+      key: "/admin/payments",
+      icon: <CreditCardOutlined />,
+      label: "Payment",
     },
   ];
 
-  // For mobile view: Drawer (Sidebar in mobile)
-  if (isMobile) {
-    return (
-      <>
-        <Button
-          type="text"
-          icon={<MenuOutlined />}
-          onClick={() => setDrawerVisible(true)}
-          style={{ fontSize: "18px", margin: "16px" }}
-        />
-
-        <Drawer
-          title={
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}
-            >
-              <img
-                src="https://creepysnaturalcare.com/wp-content/uploads/2019/12/creppy-logo-d-1.png"
-                alt="MyApp Logo"
-                style={{
-                  height: collapsed ? "32px" : "48px",
-                  transition: "height 0.3s",
-                }}
-              />
-              <CloseOutlined
-                onClick={() => setDrawerVisible(false)}
-                style={{ cursor: "pointer", fontSize: "16px" }}
-              />
-            </div>
-          }
-          placement="left"
-          closable={false}
-          onClose={() => setDrawerVisible(false)}
-          open={drawerVisible}
-          bodyStyle={{ padding: 0, background: "#ffffff" }}
-        >
-          <Menu
-            mode="inline"
-            selectedKeys={[selectedKey]}
-            onClick={handleMenuClick}
-            style={{ background: "#ffffff", borderRight: "none" }}
-          >
-            {menuItems.map((item) => (
-              <Menu.Item
-                key={item.key}
-                icon={React.cloneElement(item.icon, {
-                  style: {
-                    color: selectedKey === item.key ? "#ffffff" : "black",
-                  },
-                })}
-                style={{
-                  backgroundColor:
-                    selectedKey === item.key ? "#7367f0" : "transparent",
-                  color: selectedKey === item.key ? "#ffffff" : "black",
-                  fontWeight: selectedKey === item.key ? "bold" : "normal",
-                }}
-              >
-                {item.label}
-              </Menu.Item>
-            ))}
-          </Menu>
-        </Drawer>
-      </>
-    );
-  }
-
-  // For desktop view: Sidebar (Sider in desktop)
-  return (
-    <Sider
-      collapsible
-      collapsed={collapsed}
-      onCollapse={setCollapsed}
+  const SidebarContent = (
+    <div
       style={{
         height: "100vh",
         background: "#ffffff",
-        transition: "width 0.3s",
-        borderRight: "1px solid #e6e6e6",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
       }}
     >
       <div
-        className="logo"
         style={{
           height: "50px",
           margin: "16px",
@@ -170,7 +97,7 @@ const Sidebar = () => {
           src="https://creepysnaturalcare.com/wp-content/uploads/2019/12/creppy-logo-d-1.png"
           alt="MyApp Logo"
           style={{
-            height: collapsed ? "24px" : "36px", // Smaller logo sizes
+            height: collapsed ? "24px" : "36px",
             transition: "height 0.3s",
           }}
         />
@@ -185,20 +112,60 @@ const Sidebar = () => {
         {menuItems.map((item) => (
           <Menu.Item
             key={item.key}
-            icon={React.cloneElement(item.icon, {
-              style: { color: selectedKey === item.key ? "#ffffff" : "black" },
-            })}
+            icon={item.icon}
             style={{
+              color: selectedKey === item.key ? "blueviolet" : "black",
               backgroundColor:
-                selectedKey === item.key ? "#7367f0" : "transparent",
-              color: selectedKey === item.key ? "#ffffff" : "black",
-              fontWeight: selectedKey === item.key ? "bold" : "normal",
+                selectedKey === item.key
+                  ? "lavender"
+                  : hoveredKey === item.key
+                  ? "lavender"
+                  : "transparent",
+              borderRadius: "8px",
+              fontWeight: 500,
+              transition: "background-color 0.3s ease, color 0.3s ease",
             }}
+            onMouseEnter={() => setHoveredKey(item.key)}
+            onMouseLeave={() => setHoveredKey(null)}
           >
             {item.label}
           </Menu.Item>
         ))}
       </Menu>
+
+      <div style={{ padding: "16px", marginTop: "auto" }}>
+        <Button
+          type="primary"
+          danger
+          icon={<LogoutOutlined />}
+          onClick={handleLogout}
+          block={!collapsed}
+          style={{
+            width: "100%",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          {!collapsed && "Logout"}
+        </Button>
+      </div>
+    </div>
+  );
+
+  return isMobile ? (
+    <Drawer
+      placement="left"
+      closable
+      onClose={() => setDrawerVisible(false)}
+      open={drawerVisible} // Changed 'visible' to 'open' (Ant Design v4 update)
+      bodyStyle={{ padding: 0 }}
+    >
+      {SidebarContent}
+    </Drawer>
+  ) : (
+    <Sider collapsible collapsed={collapsed} trigger={null}>
+      {SidebarContent}
     </Sider>
   );
 };

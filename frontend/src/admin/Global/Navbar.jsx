@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import { Layout, Avatar, Dropdown, Menu, Button, Badge } from "antd";
 import {
   UserOutlined,
@@ -6,12 +8,15 @@ import {
   CreditCardOutlined,
   LogoutOutlined,
   BellOutlined,
+  DoubleLeftOutlined, // Import Menu icon
 } from "@ant-design/icons";
 import styled from "styled-components";
+import { useLogoutadminMutation } from "../../Slices/AdminApi";
+import { adminlogout } from "../../Slices/AdminSlice";
 
 const { Header } = Layout;
 
-// Styled AppBar
+// Styled Components
 const AppBar = styled(Header)`
   background: transparent;
   color: ${({ theme }) => theme?.token?.colorText || "#000"};
@@ -32,7 +37,6 @@ const AppBar = styled(Header)`
   `}
 `;
 
-// Styled Toolbar (similar to MUI's)
 const Toolbar = styled.div`
   width: 100%;
   display: flex;
@@ -42,12 +46,26 @@ const Toolbar = styled.div`
   padding: 12px 24px;
 `;
 
-const Navbar = () => {
+const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
   const [notifications] = useState([
     { id: 1, message: "New order received" },
     { id: 2, message: "Payment successfully processed" },
     { id: 3, message: "System update available" },
   ]);
+
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const [logoutAdmin] = useLogoutadminMutation();
+
+  const handleLogout = async () => {
+    try {
+      await logoutAdmin().unwrap();
+      dispatch(adminlogout());
+      navigate("/admin/login");
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
 
   const notificationsMenu = (
     <Menu style={{ width: 250 }}>
@@ -73,7 +91,7 @@ const Navbar = () => {
         Billing
       </Menu.Item>
       <Menu.Divider />
-      <Menu.Item key="logout" icon={<LogoutOutlined />}>
+      <Menu.Item key="logout" icon={<LogoutOutlined />} onClick={handleLogout}>
         Log Out
       </Menu.Item>
     </Menu>
@@ -82,12 +100,20 @@ const Navbar = () => {
   return (
     <AppBar blur>
       <Toolbar>
-        {/* Left Side (Can add logo or other elements) */}
-        <div />
+        {/* Sidebar Toggle Button */}
+        <Button
+          type="text"
+          icon={<DoubleLeftOutlined style={{ fontSize: "18px" }} />}
+          onClick={() => {
+            if (window.innerWidth < 768) {
+              setDrawerVisible(true); // Open the sidebar drawer on mobile
+            } else {
+              setCollapsed(!collapsed);
+            }
+          }}
+        />
 
-        {/* Right Side - Notifications & User Profile */}
         <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-          {/* Notifications Icon */}
           <Dropdown overlay={notificationsMenu} placement="bottomRight">
             <Badge count={notifications.length} offset={[5, 0]}>
               <Button
@@ -100,7 +126,6 @@ const Navbar = () => {
             </Badge>
           </Dropdown>
 
-          {/* User Avatar & Dropdown */}
           <Dropdown overlay={userMenu} placement="bottomRight">
             <Avatar
               style={{

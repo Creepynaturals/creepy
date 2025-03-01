@@ -111,7 +111,7 @@ const addCourse = async (req, res) => {
             });
 
             await newCourse.save();
-            return res.status(201).json({ message: "Course created successfully", course: newCourse });
+            return res.status(200).json({ message: "Course created successfully", course: newCourse });
         });
     } catch (error) {
         console.error(error.message);

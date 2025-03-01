@@ -7,6 +7,8 @@ import User from "./admin/Pages/Users";
 import Category from "./admin/Pages/Category";
 import AdminCourse from "./admin/Pages/Course";
 import CourseDetails from "./admin/Components/CourseDetails";
+import Coupons from "./admin/Pages/Coupons";
+import Payments from "./admin/Pages/Payments";
 
 import LoginForm from "./users/Auth/Login";
 import RegisterForm from "./users/Auth/Register";
@@ -38,7 +40,9 @@ const AppRoutes = () => {
         <Route path="/admin/user" element={<User />} />
         <Route path="/admin/category" element={<Category />} />
         <Route path="/admin/course" element={<AdminCourse />} />
-        <Route path="/admin/course/details" element={<CourseDetails />} />
+        <Route path="/admin/coupon" element={<Coupons />} />
+        <Route path="/admin/payments" element={<Payments />} />
+        <Route path="/admin/course/:id" element={<CourseDetails />} />
       </Route>
     </Routes>
   );

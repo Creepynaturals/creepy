@@ -1,18 +1,15 @@
 import React, { useState, useEffect } from "react";
 import {
-  Card,
-  Row,
-  Col,
+  Table,
   Button,
   message,
-  Popconfirm,
-  Typography,
-  Space,
   Modal,
   Form,
   Input,
   Spin,
-  Descriptions,
+  Typography,
+  Row,
+  Col,
 } from "antd";
 import {
   EyeOutlined,
@@ -28,7 +25,7 @@ import {
   useEditCategoryMutation,
 } from "../../Slices/AdminApi";
 
-const { Title, Paragraph } = Typography;
+const { Title } = Typography;
 
 const Category = () => {
   const {
@@ -44,6 +41,7 @@ const Category = () => {
   const [isAddModalVisible, setIsAddModalVisible] = useState(false);
   const [isViewModalVisible, setIsViewModalVisible] = useState(false);
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
+  const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
 
   const [addForm] = Form.useForm();
   const [editForm] = Form.useForm();
@@ -55,8 +53,6 @@ const Category = () => {
   } = useGetCategoryByIdQuery(selectedCategoryId, {
     skip: !selectedCategoryId,
   });
-
-  const categoryList = categories?.category || [];
 
   useEffect(() => {
     if (isEditModalVisible && categoryDetails?.category) {
@@ -79,18 +75,6 @@ const Category = () => {
     }
   };
 
-  const handleView = (categoryId) => {
-    setSelectedCategoryId(categoryId);
-    setIsViewModalVisible(true);
-    refetchCategoryDetails();
-  };
-
-  const handleEdit = (categoryId) => {
-    setSelectedCategoryId(categoryId);
-    setIsEditModalVisible(true);
-    refetchCategoryDetails();
-  };
-
   const handleEditCategory = async (values) => {
     try {
       await editCategory({
@@ -105,114 +89,116 @@ const Category = () => {
     }
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = async () => {
     try {
-      await deleteCategory(id).unwrap();
+      await deleteCategory(selectedCategoryId).unwrap();
       message.success("Category deleted successfully!");
+      setIsDeleteModalVisible(false);
       refetch();
     } catch (error) {
       message.error("Failed to delete category!");
     }
   };
 
+  const columns = [
+    {
+      title: "Category Name",
+      dataIndex: "name",
+      key: "name",
+      align: "center",
+    },
+    {
+      title: "Description",
+      dataIndex: "description",
+      key: "description",
+      align: "center",
+    },
+    {
+      title: "Actions",
+      key: "actions",
+      align: "center",
+      render: (text, record) => (
+        <Row gutter={[8, 8]} justify="center">
+          <Col>
+            <Button
+              icon={<EyeOutlined />}
+              onClick={() => {
+                setSelectedCategoryId(record._id);
+                setIsViewModalVisible(true);
+                refetchCategoryDetails();
+              }}
+            >
+              View
+            </Button>
+          </Col>
+          <Col>
+            <Button
+              icon={<EditOutlined />}
+              onClick={() => {
+                setSelectedCategoryId(record._id);
+                setIsEditModalVisible(true);
+                refetchCategoryDetails();
+              }}
+            >
+              Edit
+            </Button>
+          </Col>
+          <Col>
+            <Button
+              icon={<DeleteOutlined />}
+              danger
+              onClick={() => {
+                setSelectedCategoryId(record._id);
+                setIsDeleteModalVisible(true);
+              }}
+            >
+              Delete
+            </Button>
+          </Col>
+        </Row>
+      ),
+    },
+  ];
+
   return (
-    <div style={{ padding: "24px", maxWidth: "1200px", margin: "auto" }}>
-      {/* Header Section */}
-      <Row
-        justify="space-between"
-        align="middle"
-        style={{ marginBottom: "24px" }}
-      >
-        <Title level={2} style={{ margin: 0 }}>
-          Course Categories
-        </Title>
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={() => setIsAddModalVisible(true)}
-        >
-          Add Category
-        </Button>
+    <div style={{ padding: "16px", maxWidth: "1200px", margin: "auto" }}>
+      <Row justify="space-between" align="middle" gutter={[16, 16]}>
+        <Col xs={24} sm={12}>
+          <Title level={2}>Course Categories</Title>
+        </Col>
+        <Col xs={24} sm={12} style={{ textAlign: "right" }}>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => setIsAddModalVisible(true)}
+          >
+            Add Category
+          </Button>
+        </Col>
       </Row>
 
-      {/* Loading and Error Handling */}
       {isLoading ? (
         <Spin
           size="large"
-          style={{ display: "block", textAlign: "center", marginTop: "50px" }}
+          style={{ display: "block", textAlign: "center", marginTop: "20px" }}
         />
       ) : error ? (
-        <p style={{ textAlign: "center", color: "red" }}>
+        <p style={{ color: "red", textAlign: "center" }}>
           Error fetching categories!
         </p>
       ) : (
-        <Row gutter={[16, 16]} justify="center">
-          {categoryList.map((category) => (
-            <Col key={category.id} xs={24} sm={12} md={8} lg={6}>
-              <Card
-                title={
-                  <Title level={5} style={{ marginBottom: 0 }}>
-                    {category.name}
-                  </Title>
-                }
-                bordered={false}
-                hoverable
-                style={{
-                  textAlign: "center",
-                  borderRadius: "8px",
-                  boxShadow: "0px 4px 8px rgba(0, 0, 0, 0.1)",
-                  minHeight: "200px",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "space-between",
-                }}
-              >
-                <Paragraph ellipsis={{ rows: 2 }}>
-                  {category.description}
-                </Paragraph>
-
-                {/* Action Buttons */}
-                <Space
-                  direction="vertical"
-                  size="middle"
-                  style={{ width: "100%", display: "flex", marginTop: "12px" }}
-                >
-                  <Button
-                    block
-                    icon={<EyeOutlined />}
-                    onClick={() => handleView(category._id)}
-                  >
-                    View
-                  </Button>
-
-                  <Button
-                    block
-                    icon={<EditOutlined />}
-                    onClick={() => handleEdit(category._id)}
-                  >
-                    Edit
-                  </Button>
-
-                  <Popconfirm
-                    title="Are you sure you want to delete this category?"
-                    onConfirm={() => handleDelete(category._id)}
-                    okText="Yes"
-                    cancelText="No"
-                  >
-                    <Button block danger icon={<DeleteOutlined />}>
-                      Delete
-                    </Button>
-                  </Popconfirm>
-                </Space>
-              </Card>
-            </Col>
-          ))}
-        </Row>
+        <Table
+          columns={columns}
+          dataSource={categories?.category || []}
+          rowKey="_id"
+          style={{ marginTop: "20px" }}
+          scroll={{ x: "max-content" }}
+        />
       )}
 
       {/* Add Category Modal */}
       <Modal
-        title="Add New Category"
+        title="Add Category"
         open={isAddModalVisible}
         onCancel={() => setIsAddModalVisible(false)}
         footer={null}
@@ -227,7 +213,6 @@ const Category = () => {
           >
             <Input />
           </Form.Item>
-
           <Form.Item
             label="Description"
             name="description"
@@ -237,12 +222,9 @@ const Category = () => {
           >
             <Input.TextArea rows={3} />
           </Form.Item>
-
-          <Form.Item>
-            <Button type="primary" htmlType="submit" block>
-              Add Category
-            </Button>
-          </Form.Item>
+          <Button type="primary" htmlType="submit" block>
+            Add Category
+          </Button>
         </Form>
       </Modal>
 
@@ -251,26 +233,20 @@ const Category = () => {
         title="Category Details"
         open={isViewModalVisible}
         onCancel={() => setIsViewModalVisible(false)}
-        footer={[
-          <Button key="close" onClick={() => setIsViewModalVisible(false)}>
-            Close
-          </Button>,
-        ]}
-        width={600}
+        footer={null}
       >
         {isLoadingDetails ? (
-          <div style={{ textAlign: "center", padding: "20px" }}>
-            <Spin size="large" />
-          </div>
+          <Spin size="large" />
         ) : categoryDetails?.category ? (
-          <Descriptions bordered column={1}>
-            <Descriptions.Item label="Name">
-              {categoryDetails.category.name}
-            </Descriptions.Item>
-            <Descriptions.Item label="Description">
+          <>
+            <p>
+              <strong>Name:</strong> {categoryDetails.category.name}
+            </p>
+            <p>
+              <strong>Description:</strong>{" "}
               {categoryDetails.category.description}
-            </Descriptions.Item>
-          </Descriptions>
+            </p>
+          </>
         ) : (
           <p>No category details found.</p>
         )}
@@ -283,39 +259,45 @@ const Category = () => {
         onCancel={() => setIsEditModalVisible(false)}
         footer={null}
       >
-        {isLoadingDetails ? (
-          <div style={{ textAlign: "center", padding: "20px" }}>
-            <Spin size="large" />
-          </div>
-        ) : (
-          <Form form={editForm} layout="vertical" onFinish={handleEditCategory}>
-            <Form.Item
-              label="Category Name"
-              name="name"
-              rules={[
-                { required: true, message: "Please enter the category name" },
-              ]}
-            >
-              <Input />
-            </Form.Item>
+        <Form form={editForm} layout="vertical" onFinish={handleEditCategory}>
+          <Form.Item
+            label="Category Name"
+            name="name"
+            rules={[
+              { required: true, message: "Please enter the category name" },
+            ]}
+          >
+            <Input />
+          </Form.Item>
+          <Form.Item
+            label="Description"
+            name="description"
+            rules={[
+              { required: true, message: "Please enter the description" },
+            ]}
+          >
+            <Input.TextArea rows={3} />
+          </Form.Item>
+          <Button type="primary" htmlType="submit" block>
+            Update Category
+          </Button>
+        </Form>
+      </Modal>
 
-            <Form.Item
-              label="Description"
-              name="description"
-              rules={[
-                { required: true, message: "Please enter the description" },
-              ]}
-            >
-              <Input.TextArea rows={3} />
-            </Form.Item>
-
-            <Form.Item>
-              <Button type="primary" htmlType="submit" block>
-                Update Category
-              </Button>
-            </Form.Item>
-          </Form>
-        )}
+      {/* Delete Confirmation Modal */}
+      <Modal
+        title="Confirm Deletion"
+        open={isDeleteModalVisible}
+        onOk={handleDelete}
+        onCancel={() => setIsDeleteModalVisible(false)}
+        okText="Yes, Delete"
+        okType="danger"
+        cancelText="Cancel"
+      >
+        <p>
+          Are you sure you want to delete this category? This action cannot be
+          undone.
+        </p>
       </Modal>
     </div>
   );

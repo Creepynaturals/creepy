@@ -1,318 +1,198 @@
 import React, { useState } from "react";
 import {
-  Modal,
   Button,
-  Input,
-  Select,
-  Typography,
-  Form,
-  Upload,
-  Steps,
-  Card,
   Row,
-  Col,
+  Table,
+  Typography,
+  Spin,
+  Tag,
+  message,
+  Modal,
 } from "antd";
 import {
   PlusOutlined,
-  UploadOutlined,
   EyeOutlined,
   EditOutlined,
   DeleteOutlined,
+  DollarOutlined,
+  ClockCircleOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
+import CourseModal from "../Components/CourseModal";
+import {
+  useGetAllCoursesQuery,
+  useDeleteCourseMutation,
+  useGetAllCategoriesQuery,
+} from "../../Slices/AdminApi";
 
-const { Option } = Select;
-const { Step } = Steps;
-const { Title, Paragraph } = Typography;
+const { Title } = Typography;
 
 const AdminCourse = () => {
   const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
-  const [isLessonModalOpen, setIsLessonModalOpen] = useState(false);
-  const [lessons, setLessons] = useState([
-    { id: 1, title: "", video: null, duration: "", description: "" },
-  ]);
-  const [courses, setCourses] = useState([]);
-  const [courseImage, setCourseImage] = useState(null);
-  const [form] = Form.useForm();
-  const [lessonForm] = Form.useForm();
+  const [isLessonsModalOpen, setIsLessonsModalOpen] = useState(false);
   const navigate = useNavigate();
 
-  const categories = ["Programming", "Design", "Marketing"];
+  // Fetch all courses from API
+  const { data, isLoading, isError, refetch } = useGetAllCoursesQuery();
+  const courses = data?.courses || [];
 
-  const showCourseModal = () => setIsCourseModalOpen(true);
-  const closeCourseModal = () => setIsCourseModalOpen(false);
+  const [deleteCourse, { isLoading: isDeleting }] = useDeleteCourseMutation();
 
-  const showLessonModal = () => setIsLessonModalOpen(true);
-  const closeLessonModal = () => setIsLessonModalOpen(false);
+  const { data: category } = useGetAllCategoriesQuery();
+  const categories = category?.category;
 
-  const addLesson = () => {
-    setLessons([
-      ...lessons,
-      {
-        id: lessons.length + 1,
-        title: "",
-        video: null,
-        duration: "",
-        description: "",
+  const handleNext = () => {
+    setIsCourseModalOpen(false);
+    setIsLessonsModalOpen(true);
+  };
+
+  const handleCloseCourse = () => {
+    setIsCourseModalOpen(false);
+  };
+
+  const handleCloseLessons = () => {
+    setIsLessonsModalOpen(false);
+  };
+
+  const onCourseCreated = () => {
+    message.success("Course created successfully");
+    setIsLessonsModalOpen(false);
+    refetch();
+  };
+
+  const handleDeleteCourse = async (courseId) => {
+    Modal.confirm({
+      title: "Are you sure you want to delete this course?",
+      content: "This action cannot be undone.",
+      okText: "Yes, Delete",
+      okType: "danger",
+      cancelText: "Cancel",
+      async onOk() {
+        try {
+          await deleteCourse(courseId).unwrap();
+          message.success("Course deleted successfully");
+          refetch();
+        } catch (error) {
+          message.error("Failed to delete course");
+        }
       },
-    ]);
+    });
   };
 
-  const handleLessonChange = (index, field, value) => {
-    const updatedLessons = [...lessons];
-    updatedLessons[index][field] = value;
-    setLessons(updatedLessons);
-  };
-
-  const handleImageUpload = (info) => {
-    setCourseImage(info.file);
-  };
-
-  const handleSaveCourse = () => {
-    form
-      .validateFields()
-      .then((values) => {
-        const newCourse = {
-          id: courses.length + 1,
-          ...values,
-          image: courseImage,
-          lessons,
-        };
-        setCourses([...courses, newCourse]);
-        closeCourseModal();
-        form.resetFields();
-        setCourseImage(null);
-        setLessons([
-          { id: 1, title: "", video: null, duration: "", description: "" },
-        ]);
-      })
-      .catch((error) => console.log("Validation Failed:", error));
-  };
+  const columns = [
+    {
+      title: "Course Image",
+      dataIndex: "course_image",
+      key: "course_image",
+      render: (text) => (
+        <img
+          src={text}
+          alt="Course"
+          style={{ width: "60px", height: "40px", objectFit: "cover" }}
+        />
+      ),
+    },
+    {
+      title: "Course Name",
+      dataIndex: "course_description",
+      key: "course_description",
+      render: (text) =>
+        text && text !== '"estytryt"'
+          ? text.replace(/"/g, "")
+          : "No title available",
+    },
+    {
+      title: "Duration",
+      dataIndex: "course_duration",
+      key: "course_duration",
+      render: (text) => (
+        <Tag color="blue" icon={<ClockCircleOutlined />}>
+          {text} mins
+        </Tag>
+      ),
+    },
+    {
+      title: "Price",
+      dataIndex: "price",
+      key: "price",
+      render: (text) => (
+        <Tag color="green" icon={<DollarOutlined />}>
+          ${text}
+        </Tag>
+      ),
+    },
+    {
+      title: "Lessons",
+      dataIndex: "lessons",
+      key: "lessons",
+      render: (lessons) =>
+        `${lessons?.length || 0} ${
+          lessons?.length === 1 ? "lesson" : "lessons"
+        }`,
+    },
+    {
+      title: "Actions",
+      key: "actions",
+      render: (_, record) => (
+        <>
+          <EyeOutlined
+            style={{ marginRight: 10, cursor: "pointer" }}
+            onClick={() => navigate(`/admin/course/${record._id}`)}
+          />
+          <EditOutlined style={{ marginRight: 10, cursor: "pointer" }} />
+          <DeleteOutlined
+            style={{ color: "red", cursor: "pointer" }}
+            onClick={() => handleDeleteCourse(record._id)}
+          />
+        </>
+      ),
+    },
+  ];
 
   return (
     <div style={{ padding: "20px" }}>
-
-        <Row
-          justify="space-between"
-          align="middle"
-          style={{ marginBottom: "24px" }}
-        >
-          <Title level={2} style={{ margin: 0 }}>
-            Course Details
-          </Title>
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={showCourseModal}
-          >
-            Add Course
-          </Button>
-        </Row>
-
-
-      <Row gutter={[16, 16]}>
-        {courses.map((course) => (
-          <Col key={course.id} xs={24} sm={12} md={8} lg={6}>
-            <Card
-              cover={
-                course.image ? (
-                  <img
-                    alt="Course"
-                    src={URL.createObjectURL(course.image)}
-                    style={{ height: "150px", objectFit: "cover" }}
-                  />
-                ) : (
-                  <div
-                    style={{
-                      height: "150px",
-                      background: "#f0f0f0",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    No Image
-                  </div>
-                )
-              }
-              actions={[
-                <EyeOutlined
-                  key="view"
-                  onClick={() => navigate("/admin/course/details")}
-                />,
-                <EditOutlined key="edit" />,
-                <DeleteOutlined key="delete" />,
-              ]}
-            >
-              <Card.Meta title={course.name} description={course.description} />
-            </Card>
-          </Col>
-        ))}
-      </Row>
-
-      {/* Course Modal */}
-      <Modal
-        title="Add Course"
-        open={isCourseModalOpen}
-        onCancel={closeCourseModal}
-        footer={null}
+      <Row
+        justify="space-between"
+        align="middle"
+        style={{ marginBottom: "24px" }}
       >
-        <Form layout="vertical" form={form}>
-          <Form.Item
-            label="Course Name"
-            name="name"
-            rules={[{ required: true, message: "Please enter course name" }]}
-          >
-            <Input placeholder="Enter course name" />
-          </Form.Item>
-          <Form.Item
-            label="Description"
-            name="description"
-            rules={[{ required: true, message: "Please enter description" }]}
-          >
-            <Input.TextArea placeholder="Enter course description" />
-          </Form.Item>
-          <Form.Item
-            label="Category"
-            name="category"
-            rules={[{ required: true, message: "Please select a category" }]}
-          >
-            <Select placeholder="Select category">
-              {categories.map((cat) => (
-                <Option key={cat} value={cat}>
-                  {cat}
-                </Option>
-              ))}
-            </Select>
-          </Form.Item>
-          <Form.Item
-            label="Price"
-            name="price"
-            rules={[{ required: true, message: "Please enter price" }]}
-          >
-            <Input type="number" placeholder="Enter price" />
-          </Form.Item>
-          <Form.Item
-            label="Duration"
-            name="duration"
-            rules={[{ required: true, message: "Please enter duration" }]}
-          >
-            <Input placeholder="Enter course duration" />
-          </Form.Item>
-          <Form.Item label="Upload Course Image">
-            <Upload beforeUpload={() => false} onChange={handleImageUpload}>
-              <Button icon={<UploadOutlined />}>Upload Image</Button>
-            </Upload>
-          </Form.Item>
-          <Button type="dashed" onClick={showLessonModal}>
-            Add Lesson
-          </Button>
-          <Button
-            type="primary"
-            onClick={handleSaveCourse}
-            style={{ marginLeft: 10 }}
-          >
-            Save Course
-          </Button>
-        </Form>
-      </Modal>
-
-      {/* Lesson Modal */}
-      <Modal
-        title="Add Lessons"
-        open={isLessonModalOpen}
-        onCancel={closeLessonModal}
-        footer={null}
-        width={600}
-        bodyStyle={{ maxHeight: "60vh", overflowY: "auto" }}
-      >
-        <Form layout="vertical" form={lessonForm}>
-          <Steps direction="vertical" current={lessons.length - 1}>
-            {lessons.map((lesson, index) => (
-              <Step
-                key={lesson.id}
-                title={`Lesson ${lesson.id}`}
-                description={
-                  <>
-                    <Form.Item
-                      label="Title"
-                      rules={[
-                        {
-                          required: true,
-                          message: "Please enter lesson title",
-                        },
-                      ]}
-                    >
-                      <Input
-                        placeholder="Enter lesson title"
-                        value={lesson.title}
-                        onChange={(e) =>
-                          handleLessonChange(index, "title", e.target.value)
-                        }
-                      />
-                    </Form.Item>
-                    <Form.Item label="Upload Video">
-                      <Upload
-                        beforeUpload={() => false}
-                        onChange={(info) =>
-                          handleLessonChange(index, "video", info.file)
-                        }
-                      >
-                        <Button icon={<UploadOutlined />}>Upload Video</Button>
-                      </Upload>
-                    </Form.Item>
-                    <Form.Item
-                      label="Duration"
-                      rules={[
-                        {
-                          required: true,
-                          message: "Please enter lesson duration",
-                        },
-                      ]}
-                    >
-                      <Input
-                        placeholder="Enter lesson duration"
-                        value={lesson.duration}
-                        onChange={(e) =>
-                          handleLessonChange(index, "duration", e.target.value)
-                        }
-                      />
-                    </Form.Item>
-                    <Form.Item label="Description">
-                      <Input.TextArea
-                        placeholder="Enter lesson description"
-                        value={lesson.description}
-                        onChange={(e) =>
-                          handleLessonChange(
-                            index,
-                            "description",
-                            e.target.value
-                          )
-                        }
-                      />
-                    </Form.Item>
-                  </>
-                }
-              />
-            ))}
-          </Steps>
-        </Form>
-        <Button
-          type="dashed"
-          icon={<PlusOutlined />}
-          onClick={addLesson}
-          style={{ width: "100%", marginTop: 10 }}
-        >
-          Add Another Lesson
-        </Button>
+        <Title level={2} style={{ margin: 0 }}>
+          Course Details
+        </Title>
         <Button
           type="primary"
-          onClick={closeLessonModal}
-          style={{ marginTop: 10 }}
+          icon={<PlusOutlined />}
+          onClick={() => setIsCourseModalOpen(true)}
         >
-          Save Lessons
+          Add Course
         </Button>
-      </Modal>
+      </Row>
+
+      {isLoading ? (
+        <Spin size="large" />
+      ) : isError ? (
+        <Typography.Text type="danger">Failed to load courses</Typography.Text>
+      ) : (
+        <Table
+          columns={columns}
+          dataSource={courses}
+          rowKey="_id"
+          loading={isDeleting}
+          pagination={{ pageSize: 5 }}
+          scroll={{ x: "max-content" }} // Enables horizontal scrolling if needed
+          responsive
+        />
+      )}
+
+      <CourseModal
+        isCourseModalOpen={isCourseModalOpen}
+        isLessonsModalOpen={isLessonsModalOpen}
+        onCloseCourse={handleCloseCourse}
+        onCloseLessons={handleCloseLessons}
+        onNext={handleNext}
+        onCourseCreated={onCourseCreated}
+        categories={categories}
+      />
     </div>
   );
 };
