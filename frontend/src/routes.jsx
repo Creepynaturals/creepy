@@ -1,9 +1,12 @@
 import { Routes, Route } from "react-router-dom";
 
 import LoginPage from "./admin/Auth/Adminlogin";
-import AdminDashboard from "./admin/Pages/Dasboard";
-import Students from "./admin/Pages/Student";
-
+import AdminHome from "./admin/pages/home";
+import MainLayout from "./admin/Global/Layout";
+import User from "./admin/Pages/Users";
+import Category from "./admin/Pages/Category";
+import AdminCourse from "./admin/Pages/Course";
+import CourseDetails from "./admin/Components/CourseDetails";
 
 import LoginForm from "./users/Auth/Login";
 import RegisterForm from "./users/Auth/Register";
@@ -12,6 +15,7 @@ import About from "./users/Pages/About";
 import Gallery from "./users/Pages/Gallery";
 import Course from "./users/Pages/Courses";
 import Contact from "./users/Pages/Contact";
+import ForgotPassword from "./users/Auth/ForgotPassword";
 
 const AppRoutes = () => {
   return (
@@ -24,11 +28,18 @@ const AppRoutes = () => {
       <Route path="/contact" element={<Contact />} />
       <Route path="/login" element={<LoginForm />} />
       <Route path="/register" element={<RegisterForm />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
 
       {/* Admin routes */}
-      <Route path="/admin" element={<AdminDashboard />} />
+
       <Route path="/admin/login" element={<LoginPage />} />
-      <Route path="/admin/students" element={<Students/>} />
+      <Route element={<MainLayout />}>
+        <Route path="/admin" element={<AdminHome />} />
+        <Route path="/admin/user" element={<User />} />
+        <Route path="/admin/category" element={<Category />} />
+        <Route path="/admin/course" element={<AdminCourse />} />
+        <Route path="/admin/course/details" element={<CourseDetails />} />
+      </Route>
     </Routes>
   );
 };

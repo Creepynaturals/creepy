@@ -3,36 +3,102 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 const baseUrl = "http://localhost:5001/api/admin";
 
 export const adminApi = createApi({
-    reducerPath: "adminApi",
-    baseQuery: fetchBaseQuery({
-        baseUrl,
-        credentials: "include",
+  reducerPath: "adminApi",
+  baseQuery: fetchBaseQuery({
+    baseUrl,
+    credentials: "include",
+  }),
+  endpoints: (builder) => ({
+    getAllUsers: builder.query({
+      query: () => ({
+        url: "/users",
+        method: "GET",
+      }),
     }),
-    endpoints: (builder) => ({
-        getAllUsers: builder.query({
-            query: () => ({
-                url: "/users",
-                method: "GET",
-            }),
-        }),
-        loginadmin: builder.mutation({
-            query: (data) => ({
-                url: "/login",
-                method: "POST",
-                body: data,
-            }),
-        }),
-        logoutadmin: builder.mutation({
-            query: () => ({
-                url: "/logout",
-                method: "POST",
-            }),
-        }),
+    loginadmin: builder.mutation({
+      query: (data) => ({
+        url: "/login",
+        method: "POST",
+        body: data,
+      }),
     }),
+    logoutadmin: builder.mutation({
+      query: () => ({
+        url: "/logout",
+        method: "POST",
+      }),
+    }),
+    getAllCategories: builder.query({
+      query: () => ({
+        url: "/all-categories",
+        method: "GET",
+      }),
+    }),
+    getCategoryById: builder.query({
+      query: (categoryId) => ({
+        url: `/category/${categoryId}`,
+        method: "GET",
+      }),
+    }),
+    addCategory: builder.mutation({
+      query: (data) => ({
+        url: "/add-category",
+        method: "POST",
+        body: data,
+      }),
+    }),
+    editCategory: builder.mutation({
+      query: ({ categoryId, ...data }) => ({
+        url: `/edit-category/${categoryId}`,
+        method: "PUT",
+        body: data,
+      }),
+    }),
+    deleteCategory: builder.mutation({
+      query: (categoryId) => ({
+        url: `/delete/${categoryId}`,
+        method: "DELETE",
+      }),
+    }),
+    getAllCourses: builder.query({
+      query: () => ({
+        url: "/all-course",
+        method: "GET",
+      }),
+    }),
+    getCourseById: builder.query({
+      query: (courseId) => ({
+        url: `/course/${courseId}`,
+        method: "GET",
+      }),
+    }),
+    addCourse: builder.mutation({
+      query: (newCourse) => ({
+        url: "/course",
+        method: "POST",
+        body: newCourse,
+      }),
+    }),
+    deleteCourse: builder.mutation({
+      query: (courseId) => ({
+        url: `/course/${courseId}`,
+        method: "DELETE",
+      }),
+    }),
+  }),
 });
 
 export const {
-    useLoginadminMutation,
-    useLogoutadminMutation,
-    useGetAllUsersQuery
+  useGetAllCategoriesQuery,
+  useGetCategoryByIdQuery,
+  useAddCategoryMutation,
+  useEditCategoryMutation,
+  useDeleteCategoryMutation,
+  useLoginadminMutation,
+  useLogoutadminMutation,
+  useGetAllUsersQuery,
+  useGetAllCoursesQuery,
+  useGetCourseByIdQuery,
+  useAddCourseMutation,
+  useDeleteCourseMutation,
 } = adminApi;

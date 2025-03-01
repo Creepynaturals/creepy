@@ -23,6 +23,7 @@ adminroute.get('/coupon/:couponId',authenticateAdmin,viewCoupon)
 adminroute.post('/login',adminLogin)
 adminroute.post('/logout',adminLogout)
 adminroute.post('/add-category',authenticateAdmin,addCategory)
+adminroute.put('/edit-category/:categoryId',authenticateAdmin,editCategory)
 adminroute.post('/course',authenticateAdmin,addCourse)
 adminroute.post('/coupon',authenticateAdmin,addCoupon)
 

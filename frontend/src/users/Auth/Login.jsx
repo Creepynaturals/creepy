@@ -102,6 +102,7 @@ const LoginForm = () => {
                   <Text
                     type="secondary"
                     style={{ cursor: "pointer", color: "#555" }}
+                    onClick={() => navigate("/forgot-password")} // Navigate to forgot password page
                   >
                     Forgot?
                   </Text>
