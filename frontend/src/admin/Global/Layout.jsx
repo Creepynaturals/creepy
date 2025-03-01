@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Layout } from "antd";
 import Sidebar from "./SideBar";
 import Navbar from "./Navbar";
@@ -7,12 +7,20 @@ import { Outlet } from "react-router-dom";
 const { Content } = Layout;
 
 const MainLayout = () => {
+  const [collapsed, setCollapsed] = useState(false);
+  const [drawerVisible, setDrawerVisible] = useState(false);
   return (
     <Layout style={{ minHeight: "100vh" }}>
-      <Sidebar />
+      <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
       <Layout>
-        <Navbar />
-        <Content style={{ margin: "24px", padding: "24px", background: "#fff" }}>
+        <Navbar
+          collapsed={collapsed}
+          setCollapsed={setCollapsed}
+          setDrawerVisible={setDrawerVisible}
+        />
+        <Content
+          style={{ margin: "24px", padding: "24px", background: "#fff" }}
+        >
           <Outlet /> {/* This renders the admin page inside MainLayout */}
         </Content>
       </Layout>
@@ -21,4 +29,3 @@ const MainLayout = () => {
 };
 
 export default MainLayout;
-

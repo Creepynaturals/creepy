@@ -1,108 +1,201 @@
-import { useParams } from "react-router-dom";
-import { Card, Tag, Button, Row, Col, List } from "antd";
-import { useNavigate } from "react-router-dom";
+import { useState, useRef } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { Card, Tag, Button, Row, Col, Collapse, Typography, Spin } from "antd";
 import {
   PlayCircleOutlined,
-  UserOutlined,
+  PauseCircleOutlined,
+  StepBackwardOutlined,
+  StepForwardOutlined,
   ClockCircleOutlined,
-  CheckCircleOutlined,
 } from "@ant-design/icons";
+import { useGetCourseByIdQuery } from "../../Slices/AdminApi"; // API Hook
+
+const { Title, Text } = Typography;
+const { Panel } = Collapse;
 
 const CourseDetails = () => {
+  const { id: courseId } = useParams();
   const navigate = useNavigate();
-  const { courseId } = useParams();
+  const videoRef = useRef(null); // Video Ref
 
-  // Dummy course data (replace with API response)
-  const course = {
-    id: courseId,
-    title: "UI/UX Basic Fundamentals",
-    instructor: "Prof. Devonne Wallbridge",
-    category: "UI/UX",
-    videoUrl:
-      "https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-576p.mp4",
-    description:
-      "Learn web design in 1 hour with 25+ simple-to-use rules and guidelines...",
-    duration: "1.5 total hours",
-    lectures: 19,
-    requirements: [
-      "Basic knowledge of design principles",
-      "No prior coding experience required",
-      "A computer with internet access",
-    ],
-    courseContent: [
-      { title: "Introduction to UI/UX", duration: "10 min" },
-      { title: "Typography & Color Theory", duration: "15 min" },
-      { title: "Wireframing Basics", duration: "20 min" },
-      { title: "Prototyping in Figma", duration: "30 min" },
-    ],
+  // Fetch course details
+  const { data, isLoading, isError } = useGetCourseByIdQuery(courseId);
+  const course = data?.course;
+
+  // State to track the selected video
+  const [currentLessonIndex, setCurrentLessonIndex] = useState(0);
+
+  if (isLoading) return <Spin size="large" />;
+  if (isError || !course || course.lessons.length === 0)
+    return <Text type="danger">Failed to load course details</Text>;
+
+  const currentLesson = course.lessons[currentLessonIndex];
+
+  // Handle Previous Lesson
+  const handlePrevious = () => {
+    if (currentLessonIndex > 0) {
+      setCurrentLessonIndex((prevIndex) => prevIndex - 1);
+    }
+  };
+
+  // Handle Next Lesson
+  const handleNext = () => {
+    if (currentLessonIndex < course.lessons.length - 1) {
+      setCurrentLessonIndex((prevIndex) => prevIndex + 1);
+    }
+  };
+
+  // Play Selected Lesson
+  const playSelectedLesson = (index) => {
+    setCurrentLessonIndex(index);
+    setTimeout(() => {
+      if (videoRef.current) {
+        videoRef.current.load();
+        videoRef.current.play();
+      }
+    }, 200);
   };
 
   return (
-    <div className="course-details-container">
-      {/* Video on Left - Course Content on Right */}
+    <div className="course-details-container" style={{ padding: "20px" }}>
       <Row gutter={[24, 24]}>
-        {/* Left: Course Video */}
+        {/* Left: Video Player */}
         <Col xs={24} md={16}>
           <Card className="video-card">
-            <video
-              width="100%"
-              controls
-              poster="https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-HD.jpg"
-            >
-              <source src={course.videoUrl} type="video/mp4" />
-            </video>
+            {currentLesson.video_url ? (
+              <>
+                <video
+                  ref={videoRef}
+                  key={currentLessonIndex} // Ensure re-render
+                  width="100%"
+                  height="350px"
+                  controls
+                  poster={course.course_image}
+                  style={{ objectFit: "cover" }}
+                >
+                  <source
+                    src={`https://${currentLesson.video_url}`}
+                    type="video/mp4"
+                  />
+                  Your browser does not support the video tag.
+                </video>
+
+                {/* Video Controls */}
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "center",
+                    gap: 10,
+                    marginTop: 10,
+                  }}
+                >
+                  <Button
+                    onClick={handlePrevious}
+                    disabled={currentLessonIndex === 0}
+                    icon={<StepBackwardOutlined />}
+                  >
+                    Previous
+                  </Button>
+
+                  <Button
+                    onClick={() =>
+                      videoRef.current.paused
+                        ? videoRef.current.play()
+                        : videoRef.current.pause()
+                    }
+                    icon={
+                      videoRef.current?.paused ? (
+                        <PlayCircleOutlined />
+                      ) : (
+                        <PauseCircleOutlined />
+                      )
+                    }
+                  />
+
+                  <Button
+                    onClick={handleNext}
+                    disabled={currentLessonIndex === course.lessons.length - 1}
+                    icon={<StepForwardOutlined />}
+                  >
+                    Next
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <Text type="danger">No video available</Text>
+            )}
           </Card>
         </Col>
 
-        {/* Right: Course Content */}
+        {/* Right: Course Lessons (Sidebar) */}
         <Col xs={24} md={8}>
-          <Card title="Course Content" className="course-content-card">
-            <List
-              itemLayout="horizontal"
-              dataSource={course.courseContent}
-              renderItem={(item, index) => (
-                <List.Item>
-                  <List.Item.Meta
-                    title={`${index + 1}. ${item.title}`}
-                    description={`Duration: ${item.duration}`}
-                  />
-                </List.Item>
-              )}
-            />
+          <Card title="Course Lessons" className="course-content-card">
+            <Collapse accordion>
+              {course.lessons.map((lesson, index) => (
+                <Panel
+                  key={lesson.id || index}
+                  header={
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        cursor: "pointer",
+                      }}
+                      onClick={() => playSelectedLesson(index)}
+                    >
+                      <PlayCircleOutlined
+                        style={{
+                          marginRight: 8,
+                          color:
+                            currentLessonIndex === index ? "blue" : "black",
+                        }}
+                      />
+                      <span>{lesson.title || `Lesson ${index + 1}`}</span>
+                    </div>
+                  }
+                >
+                  {lesson.video_url && (
+                    <video
+                      width="100%"
+                      height="200px"
+                      poster={course.course_image}
+                      controls
+                      style={{ objectFit: "cover" }}
+                    >
+                      <source
+                        src={`https://${lesson.video_url}`}
+                        type="video/mp4"
+                      />
+                      Your browser does not support the video tag.
+                    </video>
+                  )}
+                  <Text strong>Description:</Text>
+                  <p>{lesson.description || "No description available"}</p>
+                </Panel>
+              ))}
+            </Collapse>
           </Card>
         </Col>
       </Row>
 
       {/* Course Details Below */}
-      <Card className="course-info-card">
-        <h2>{course.title}</h2>
-        <p>
-          <UserOutlined /> Instructor: {course.instructor}
-        </p>
-        <Tag color="red">{course.category}</Tag>
+      <Card className="course-info-card" style={{ marginTop: "20px" }}>
+        <Title level={2}>{course.course_title}</Title>
+
+        <Tag color="blue">{course.category}</Tag>
 
         {/* About the Course */}
-        <h3>About this Course</h3>
-        <p>{course.description}</p>
+        <Title level={4}>About this Course</Title>
+        <Text>{course.course_description}</Text>
 
         {/* Course Stats */}
-        <h3>By the Numbers</h3>
+        <Title level={4}>Course Details</Title>
         <p>
-          <ClockCircleOutlined /> Duration: {course.duration}
+          <ClockCircleOutlined /> Duration: {course.course_duration} mins
         </p>
         <p>
-          <PlayCircleOutlined /> Lectures: {course.lectures}
+          <PlayCircleOutlined /> Lessons: {course.lessons.length || 0}
         </p>
-
-        {/* Course Requirements */}
-        <h3>Requirements</h3>
-        <ul>
-          {course.requirements.map((req, index) => (
-            <li key={index}>
-              <CheckCircleOutlined style={{ color: "green" }} /> {req}
-            </li>
-          ))}
-        </ul>
 
         {/* Back Button */}
         <Button type="default" onClick={() => navigate("/admin/course")}>
