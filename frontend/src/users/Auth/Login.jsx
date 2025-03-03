@@ -24,7 +24,7 @@ const LoginForm = () => {
 
       dispatch(setUserCredentials(userData));
       localStorage.setItem("userInfo", JSON.stringify(userData));
-      navigate("/");
+      navigate("/dashboard");
     } catch (error) {
       console.error("Login Failed:", error);
     }
@@ -43,8 +43,9 @@ const LoginForm = () => {
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
-          height: "calc(80vh - 64px)",
+          minHeight: "80vh",
           backgroundColor: "#f5f5f5",
+          padding: "1rem",
         }}
       >
         <div
@@ -94,15 +95,15 @@ const LoginForm = () => {
 
             {/* Remember Me & Forgot Password */}
             <Form.Item>
-              <Row justify="space-between" align="middle">
-                <Col>
+              <Row justify="space-between" align="middle" gutter={[8, 8]}>
+                <Col xs={24} sm={12}>
                   <Checkbox>Keep me signed in</Checkbox>
                 </Col>
-                <Col>
+                <Col xs={24} sm={12} style={{ textAlign: "right" }}>
                   <Text
                     type="secondary"
                     style={{ cursor: "pointer", color: "#555" }}
-                    onClick={() => navigate("/forgot-password")} // Navigate to forgot password page
+                    onClick={() => navigate("/forgot-password")}
                   >
                     Forgot?
                   </Text>
@@ -147,7 +148,10 @@ const LoginForm = () => {
             </Button>
 
             {/* Register Link */}
-            <Text type="secondary">
+            <Text
+              type="secondary"
+              style={{ display: "block", marginTop: "1rem" }}
+            >
               Don't have an account?{" "}
               <span
                 onClick={() => navigate("/register")}

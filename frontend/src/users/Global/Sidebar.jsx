@@ -1,0 +1,168 @@
+import React, { useState, useEffect } from "react";
+import { Layout, Menu, Button, Drawer, message } from "antd";
+import {
+  DashboardOutlined,
+  UserOutlined,
+  AppstoreOutlined,
+  BookOutlined,
+  LogoutOutlined,
+  GiftOutlined,
+  SettingOutlined,
+  CreditCardOutlined,
+} from "@ant-design/icons";
+import { useNavigate, useLocation } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { useLogoutUserMutation } from "../../Slices/UserApi";
+import { Userlogout } from "../../Slices/UserSlice";
+import { useSelector } from "react-redux";
+const { Sider } = Layout;
+
+const Sidebar = ({
+  collapsed,
+  setCollapsed,
+  setDrawerVisible,
+  drawerVisible,
+}) => {
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  const [hoveredKey, setHoveredKey] = useState(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const selectedKey = location.pathname;
+  const userInfo = useSelector((state) => state.userAuth.userInfo);
+  console.log(userInfo);
+
+  const dispatch = useDispatch();
+  const [logoutUser] = useLogoutUserMutation();
+
+  const handleLogout = async () => {
+    try {
+      await logoutUser().unwrap();
+      dispatch(Userlogout());
+      message.success("Logged out successfully"); // Show success message
+      navigate("/login"); // Redirect to login page
+    } catch (error) {
+      console.error("Logout failed:", error);
+      message.error("Logout failed. Please try again."); // Show error message
+    }
+  };
+
+  useEffect(() => {
+    const handleResize = () => {
+      const mobile = window.innerWidth < 768;
+      setIsMobile(mobile);
+      if (mobile) setCollapsed(true);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [setCollapsed]);
+
+  const handleMenuClick = (e) => {
+    navigate(e.key);
+    if (isMobile) setDrawerVisible(false);
+  };
+
+  const menuItems = [
+    { key: "/dashboard", icon: <DashboardOutlined />, label: "Dashboard" },
+    { key: "/course", icon: <BookOutlined />, label: "My Courses" },
+    {
+      key: "/payments",
+      icon: <CreditCardOutlined />,
+      label: "Payment",
+    },
+    {
+      key: "/settings", // Add the new Settings tab
+      icon: <SettingOutlined />,
+      label: "Settings",
+    },
+  ];
+
+  const SidebarContent = (
+    <div
+      style={{
+        height: "100vh",
+        background: "#ffffff",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+      }}
+    >
+      <div
+        style={{
+          height: "50px",
+          margin: "16px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        {userInfo?.username ? `Welcome, ${userInfo.username}!` : "Welcome!"}
+      </div>
+
+      <Menu
+        mode="inline"
+        selectedKeys={[selectedKey]}
+        onClick={handleMenuClick}
+        style={{ background: "#ffffff", borderRight: "none" }}
+      >
+        {menuItems.map((item) => (
+          <Menu.Item
+            key={item.key}
+            icon={item.icon}
+            style={{
+              color: selectedKey === item.key ? "blueviolet" : "black",
+              backgroundColor:
+                selectedKey === item.key
+                  ? "lavender"
+                  : hoveredKey === item.key
+                  ? "lavender"
+                  : "transparent",
+              borderRadius: "8px",
+              fontWeight: 500,
+              transition: "background-color 0.3s ease, color 0.3s ease",
+            }}
+            onMouseEnter={() => setHoveredKey(item.key)}
+            onMouseLeave={() => setHoveredKey(null)}
+          >
+            {item.label}
+          </Menu.Item>
+        ))}
+      </Menu>
+
+      <div style={{ padding: "16px", marginTop: "auto" }}>
+        <Button
+          type="primary"
+          danger
+          icon={<LogoutOutlined />}
+          onClick={handleLogout}
+          block={!collapsed}
+          style={{
+            width: "100%",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          {!collapsed && "Logout"}
+        </Button>
+      </div>
+    </div>
+  );
+
+  return isMobile ? (
+    <Drawer
+      placement="left"
+      closable
+      onClose={() => setDrawerVisible(false)}
+      open={drawerVisible} // Changed 'visible' to 'open' (Ant Design v4 update)
+      bodyStyle={{ padding: 0 }}
+    >
+      {SidebarContent}
+    </Drawer>
+  ) : (
+    <Sider collapsible collapsed={collapsed} trigger={null}>
+      {SidebarContent}
+    </Sider>
+  );
+};
+
+export default Sidebar;

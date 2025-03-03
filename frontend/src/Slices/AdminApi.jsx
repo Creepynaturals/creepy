@@ -86,6 +86,40 @@ export const adminApi = createApi({
         method: "DELETE",
       }),
     }),
+    getCoupons: builder.query({
+      query: () => "/coupon",
+      providesTags: ["Coupon"],
+    }),
+    viewCoupon: builder.query({
+      query: (couponId) => `/coupon/${couponId}`,
+      providesTags: (result, error, couponId) => [
+        { type: "Coupon", id: couponId },
+      ],
+    }),
+    addCoupon: builder.mutation({
+      query: (newCoupon) => ({
+        url: "/coupon",
+        method: "POST",
+        body: newCoupon,
+      }),
+      invalidatesTags: ["Coupon"],
+    }),
+    editCoupon: builder.mutation({
+      query: ({ id, ...updatedCoupon }) => ({
+        url: `/edit-coupon/${id}`, // Send ID in the URL
+        method: "PUT",
+        body: updatedCoupon, // Send remaining data in the body
+      }),
+      invalidatesTags: ["Coupon"],
+    }),
+
+    deleteCoupon: builder.mutation({
+      query: (couponId) => ({
+        url: `/coupon/${couponId}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Coupon"],
+    }),
   }),
 });
 
@@ -102,4 +136,9 @@ export const {
   useGetCourseByIdQuery,
   useAddCourseMutation,
   useDeleteCourseMutation,
+  useGetCouponsQuery,
+  useViewCouponQuery,
+  useAddCouponMutation,
+  useEditCouponMutation,
+  useDeleteCouponMutation,
 } = adminApi;

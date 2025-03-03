@@ -3,10 +3,6 @@ import {
   Table,
   Button,
   Modal,
-  Form,
-  Input,
-  Select,
-  DatePicker,
   message,
   Row,
   Col,
@@ -14,35 +10,101 @@ import {
   Typography,
   Empty,
 } from "antd";
-import { DownloadOutlined, PlusOutlined } from "@ant-design/icons";
-import * as XLSX from "xlsx";
+import {
+  EditOutlined,
+  DeleteOutlined,
+  EyeOutlined,
+  PlusOutlined,
+} from "@ant-design/icons";
+import {
+  useGetCouponsQuery,
+  useDeleteCouponMutation,
+} from "../../Slices/AdminApi";
+import AddCouponModal from "../Components/AddCouponModal";
+import ViewCouponModal from "../Components/ViewCouponModa";
+import EditCouponModal from "../Components/EditCouponModal";
 
 const { Title } = Typography;
-const { Option } = Select;
 
 const Coupons = () => {
-  const [coupons, setCoupons] = useState([]);
-  const [modalVisible, setModalVisible] = useState(false);
-  const [form] = Form.useForm();
+  const [addModalVisible, setAddModalVisible] = useState(false);
+  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [viewModalVisible, setViewModalVisible] = useState(false);
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+  const [selectedCoupon, setSelectedCoupon] = useState(null);
 
-  const handleAddCoupon = (values) => {
-    const newCoupon = {
-      id: coupons.length + 1,
-      ...values,
-      expireDate: values.expireDate.format("YYYY-MM-DD"),
-    };
-    setCoupons([...coupons, newCoupon]);
-    message.success("Coupon added successfully");
-    setModalVisible(false);
-    form.resetFields();
+  const { data, isLoading } = useGetCouponsQuery();
+  const [deleteCoupon] = useDeleteCouponMutation();
+
+  const coupons = data?.coupon || [];
+
+  const handleDelete = async () => {
+    console.log("Selected Coupon:", selectedCoupon); // Debugging step
+
+    if (!selectedCoupon || !selectedCoupon._id) {
+      message.error("Invalid coupon selected");
+      return;
+    }
+
+    try {
+      const response = await deleteCoupon(selectedCoupon._id).unwrap();
+
+      if (response?.message === "Category deleted successfully!") {
+        message.success("Coupon deleted successfully");
+      } else {
+        message.error(response?.message || "Failed to delete coupon");
+      }
+    } catch (error) {
+      console.error("Error deleting coupon:", error);
+      message.error(error?.data?.message || "Failed to delete coupon");
+    } finally {
+      setDeleteModalVisible(false);
+      setSelectedCoupon(null);
+    }
   };
 
   const columns = [
-    { title: "Discount Type", dataIndex: "discountType", key: "discountType" },
-    { title: "Discount", dataIndex: "discount", key: "discount" },
-    { title: "Expire Date", dataIndex: "expireDate", key: "expireDate" },
-    { title: "Max Usable", dataIndex: "maxUsable", key: "maxUsable" },
-    { title: "Minimum Order", dataIndex: "minOrder", key: "minOrder" },
+    { title: "Coupon Code", dataIndex: "coupon_code", key: "coupon_code" },
+    { title: "Discount Type", dataIndex: "coupon_type", key: "coupon_type" },
+    { title: "Discount", dataIndex: "percentage", key: "percentage" },
+    {
+      title: "Expire Date",
+      dataIndex: "expiry",
+      key: "expiry",
+      render: (text) => new Date(text).toLocaleDateString(),
+    },
+    { title: "Max Usable", dataIndex: "max_times", key: "max_times" },
+    { title: "Minimum Order", dataIndex: "min_order", key: "min_order" },
+    {
+      title: "Actions",
+      key: "actions",
+      render: (record) => (
+        <Space>
+          <Button
+            icon={<EyeOutlined />}
+            onClick={() => {
+              setSelectedCoupon(record);
+              setViewModalVisible(true);
+            }}
+          />
+          <Button
+            icon={<EditOutlined />}
+            onClick={() => {
+              setSelectedCoupon(record);
+              setEditModalVisible(true);
+            }}
+          />
+          <Button
+            danger
+            icon={<DeleteOutlined />}
+            onClick={() => {
+              setSelectedCoupon(record);
+              setDeleteModalVisible(true);
+            }}
+          />
+        </Space>
+      ),
+    },
   ];
 
   return (
@@ -55,13 +117,15 @@ const Coupons = () => {
           <Button
             type="primary"
             icon={<PlusOutlined />}
-            onClick={() => setModalVisible(true)}
+            onClick={() => setAddModalVisible(true)}
           >
             Add Coupon
           </Button>
         </Col>
       </Row>
-      {coupons.length > 0 ? (
+      {isLoading ? (
+        <p>Loading coupons...</p>
+      ) : coupons.length > 0 ? (
         <Table
           columns={columns}
           dataSource={coupons}
@@ -71,64 +135,32 @@ const Coupons = () => {
       ) : (
         <Empty description="No coupons available" />
       )}
+
+      {/* Modals */}
+      <AddCouponModal
+        visible={addModalVisible}
+        onClose={() => setAddModalVisible(false)}
+      />
+      <EditCouponModal
+        visible={editModalVisible}
+        coupon={selectedCoupon}
+        onClose={() => setEditModalVisible(false)}
+      />
+      <ViewCouponModal
+        visible={viewModalVisible}
+        coupon={selectedCoupon}
+        onClose={() => setViewModalVisible(false)}
+      />
       <Modal
-        title={<Title level={4}>Create Coupons</Title>}
-        visible={modalVisible}
-        onCancel={() => setModalVisible(false)}
-        footer={null}
+        title="Confirm Deletion"
+        visible={deleteModalVisible}
+        onOk={handleDelete}
+        onCancel={() => setDeleteModalVisible(false)}
+        okText="Yes, Delete"
+        okType="danger"
+        cancelText="Cancel"
       >
-        <Form form={form} layout="vertical" onFinish={handleAddCoupon}>
-          <Row gutter={16}>
-            <Col xs={24} sm={12}>
-              <Form.Item
-                name="discountType"
-                label="Discount Type *"
-                rules={[{ required: true }]}
-              >
-                <Select>
-                  <Option value="percent">Percent</Option>
-                  <Option value="fixed">Fixed</Option>
-                </Select>
-              </Form.Item>
-              <Form.Item
-                name="expireDate"
-                label="Expire Date"
-                rules={[{ required: true }]}
-              >
-                <DatePicker style={{ width: "100%" }} />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12}>
-              <Form.Item
-                name="discount"
-                label="Discount Percentage *"
-                rules={[{ required: true }]}
-              >
-                <Input type="number" addonAfter="%" />
-              </Form.Item>
-              <Form.Item name="maxUsable" label="Max Usable Times">
-                <Input type="number" defaultValue={1} />
-              </Form.Item>
-              <Form.Item name="minOrder" label="Minimum Order">
-                <Input type="number" />
-              </Form.Item>
-            </Col>
-          </Row>
-          <Row justify="end">
-            <Space size="middle">
-              <Button key="cancel" onClick={() => setModalVisible(false)}>
-                Cancel
-              </Button>
-              <Button
-                type="primary"
-                htmlType="submit"
-                style={{ background: "#ff4d4f", borderColor: "#ff4d4f" }}
-              >
-                Submit
-              </Button>
-            </Space>
-          </Row>
-        </Form>
+        <p>Are you sure you want to delete this coupon?</p>
       </Modal>
     </div>
   );

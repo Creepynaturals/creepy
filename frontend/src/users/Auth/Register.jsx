@@ -1,6 +1,15 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Form, Input, Button, Typography, Modal, message } from "antd";
+import {
+  Form,
+  Input,
+  Button,
+  Typography,
+  Modal,
+  message,
+  Row,
+  Col,
+} from "antd";
 import {
   UserOutlined,
   MailOutlined,
@@ -51,7 +60,7 @@ const RegisterForm = () => {
       localStorage.setItem("userInfo", JSON.stringify(userData));
       message.success("OTP Verified Successfully!");
       setOtpModalVisible(false);
-      navigate("/");
+      navigate("/dashboard");
     } catch (error) {
       console.error("OTP Verification Failed:", error);
       message.error("Invalid OTP! Please try again.");
@@ -59,152 +68,161 @@ const RegisterForm = () => {
   };
 
   return (
-    <div>
+    <div
+      style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}
+    >
       <Header />
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          height: "calc(80vh - 64px)",
-          backgroundColor: "#f5f5f5",
-        }}
+      <Row
+        justify="center"
+        align="middle"
+        style={{ flex: 1, backgroundColor: "#f5f5f5", padding: "1rem" }}
       >
-        <div
-          style={{
-            background: "white",
-            padding: "2rem",
-            borderRadius: "8px",
-            boxShadow: "0px 4px 10px rgba(0, 0, 0, 0.1)",
-            maxWidth: "400px",
-            width: "100%",
-            textAlign: "center",
-          }}
-        >
-          <Title level={3} style={{ marginBottom: "1.5rem" }}>
-            Create an Account
-          </Title>
-          <Form name="register" onFinish={onFinish} layout="vertical">
-            <Form.Item
-              name="username"
-              rules={[
-                { required: true, message: "Please enter your username!" },
-                { min: 3, message: "Username must be at least 3 characters!" },
-              ]}
-            >
-              <Input
-                prefix={<UserOutlined />}
-                placeholder="Username"
-                style={{ height: "40px" }}
-              />
-            </Form.Item>
-
-            <Form.Item
-              name="email"
-              rules={[
-                { required: true, message: "Please enter your email!" },
-                { type: "email", message: "Enter a valid email!" },
-              ]}
-            >
-              <Input
-                prefix={<MailOutlined />}
-                placeholder="Email Address"
-                style={{ height: "40px" }}
-              />
-            </Form.Item>
-
-            <Form.Item
-              name="mobile"
-              rules={[
-                { required: true, message: "Please enter your mobile number!" },
-                {
-                  pattern: /^[0-9]{10}$/,
-                  message: "Enter a valid 10-digit mobile number!",
-                },
-              ]}
-            >
-              <Input
-                prefix={<PhoneOutlined />}
-                placeholder="Mobile Number"
-                style={{ height: "40px" }}
-              />
-            </Form.Item>
-
-            <Form.Item
-              name="password"
-              rules={[
-                { required: true, message: "Please enter your password!" },
-                { min: 6, message: "Password must be at least 6 characters!" },
-              ]}
-            >
-              <Input.Password
-                prefix={<LockOutlined />}
-                placeholder="Password"
-                style={{ height: "40px" }}
-              />
-            </Form.Item>
-
-            <Form.Item
-              name="confirmPassword"
-              dependencies={["password"]}
-              rules={[
-                { required: true, message: "Please confirm your password!" },
-                ({ getFieldValue }) => ({
-                  validator(_, value) {
-                    if (!value || getFieldValue("password") === value)
-                      return Promise.resolve();
-                    return Promise.reject("Passwords do not match!");
+        <Col xs={24} sm={20} md={12} lg={8} xl={8}>
+          <div
+            style={{
+              background: "white",
+              padding: "2rem",
+              borderRadius: "8px",
+              boxShadow: "0px 4px 10px rgba(0, 0, 0, 0.1)",
+              textAlign: "center",
+              width: "100%",
+            }}
+          >
+            <Title level={3} style={{ marginBottom: "1.5rem" }}>
+              Create an Account
+            </Title>
+            <Form name="register" onFinish={onFinish} layout="vertical">
+              <Form.Item
+                name="username"
+                rules={[
+                  { required: true, message: "Please enter your username!" },
+                  {
+                    min: 3,
+                    message: "Username must be at least 3 characters!",
                   },
-                }),
-              ]}
-            >
-              <Input.Password
-                prefix={<LockOutlined />}
-                placeholder="Confirm Password"
-                style={{ height: "40px" }}
-              />
-            </Form.Item>
-
-            <Form.Item>
-              <Button
-                type="primary"
-                htmlType="submit"
-                block
-                disabled={isLoading}
-                style={{
-                  backgroundColor: "#0a0a44",
-                  color: "white",
-                  fontWeight: "bold",
-                  height: "40px",
-                  borderRadius: "6px",
-                }}
+                ]}
               >
-                {isLoading ? "Registering..." : "Register"}
-              </Button>
-            </Form.Item>
+                <Input
+                  prefix={<UserOutlined />}
+                  placeholder="Username"
+                  style={{ height: "40px" }}
+                />
+              </Form.Item>
 
-            <Text type="secondary">
-              Already have an account?{" "}
-              <span
-                onClick={() => navigate("/login")}
-                style={{
-                  color: "#0a0a44",
-                  fontWeight: "bold",
-                  cursor: "pointer",
-                }}
+              <Form.Item
+                name="email"
+                rules={[
+                  { required: true, message: "Please enter your email!" },
+                  { type: "email", message: "Enter a valid email!" },
+                ]}
               >
-                Sign In
-              </span>
-            </Text>
-          </Form>
-        </div>
-      </div>
+                <Input
+                  prefix={<MailOutlined />}
+                  placeholder="Email Address"
+                  style={{ height: "40px" }}
+                />
+              </Form.Item>
+
+              <Form.Item
+                name="mobile"
+                rules={[
+                  {
+                    required: true,
+                    message: "Please enter your mobile number!",
+                  },
+                  {
+                    pattern: /^[0-9]{10}$/,
+                    message: "Enter a valid 10-digit mobile number!",
+                  },
+                ]}
+              >
+                <Input
+                  prefix={<PhoneOutlined />}
+                  placeholder="Mobile Number"
+                  style={{ height: "40px" }}
+                />
+              </Form.Item>
+
+              <Form.Item
+                name="password"
+                rules={[
+                  { required: true, message: "Please enter your password!" },
+                  {
+                    min: 6,
+                    message: "Password must be at least 6 characters!",
+                  },
+                ]}
+              >
+                <Input.Password
+                  prefix={<LockOutlined />}
+                  placeholder="Password"
+                  style={{ height: "40px" }}
+                />
+              </Form.Item>
+
+              <Form.Item
+                name="confirmPassword"
+                dependencies={["password"]}
+                rules={[
+                  { required: true, message: "Please confirm your password!" },
+                  ({ getFieldValue }) => ({
+                    validator(_, value) {
+                      if (!value || getFieldValue("password") === value)
+                        return Promise.resolve();
+                      return Promise.reject("Passwords do not match!");
+                    },
+                  }),
+                ]}
+              >
+                <Input.Password
+                  prefix={<LockOutlined />}
+                  placeholder="Confirm Password"
+                  style={{ height: "40px" }}
+                />
+              </Form.Item>
+
+              <Form.Item>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  block
+                  disabled={isLoading}
+                  style={{
+                    backgroundColor: "#0a0a44",
+                    color: "white",
+                    fontWeight: "bold",
+                    height: "40px",
+                    borderRadius: "6px",
+                  }}
+                >
+                  {isLoading ? "Registering..." : "Register"}
+                </Button>
+              </Form.Item>
+
+              <Text type="secondary">
+                Already have an account?
+                <span
+                  onClick={() => navigate("/login")}
+                  style={{
+                    color: "#0a0a44",
+                    fontWeight: "bold",
+                    cursor: "pointer",
+                  }}
+                >
+                  {" "}
+                  Sign In{" "}
+                </span>
+              </Text>
+            </Form>
+          </div>
+        </Col>
+      </Row>
       <CustomFooter />
 
       {/* OTP Modal */}
       <Modal
         title="Verify OTP"
-        visible={isOtpModalVisible}
+        open={isOtpModalVisible}
         onCancel={() => setOtpModalVisible(false)}
         footer={[
           <Button key="cancel" onClick={() => setOtpModalVisible(false)}>

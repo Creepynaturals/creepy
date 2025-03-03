@@ -7,6 +7,7 @@ import {
   BookOutlined,
   LogoutOutlined,
   GiftOutlined,
+  SettingOutlined,
   CreditCardOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -71,6 +72,11 @@ const Sidebar = ({
       key: "/admin/payments",
       icon: <CreditCardOutlined />,
       label: "Payment",
+    },
+    {
+      key: "/admin/settings", // Add the new Settings tab
+      icon: <SettingOutlined />,
+      label: "Settings",
     },
   ];
 

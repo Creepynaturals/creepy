@@ -1,5 +1,5 @@
 import { Routes, Route } from "react-router-dom";
-
+import ProtectedAdmin from "./admin/Global/ProtectedAdmin";
 import LoginPage from "./admin/Auth/Adminlogin";
 import AdminHome from "./admin/pages/home";
 import MainLayout from "./admin/Global/Layout";
@@ -9,6 +9,7 @@ import AdminCourse from "./admin/Pages/Course";
 import CourseDetails from "./admin/Components/CourseDetails";
 import Coupons from "./admin/Pages/Coupons";
 import Payments from "./admin/Pages/Payments";
+import SettingsPage from "./admin/Pages/Settings";
 
 import LoginForm from "./users/Auth/Login";
 import RegisterForm from "./users/Auth/Register";
@@ -18,6 +19,10 @@ import Gallery from "./users/Pages/Gallery";
 import Course from "./users/Pages/Courses";
 import Contact from "./users/Pages/Contact";
 import ForgotPassword from "./users/Auth/ForgotPassword";
+import Dashboard from "./users/Pages/Dashboard";
+import UserSettings from "./users/Pages/Settings";
+import Cart from "./users/Pages/Cart";
+import MainLayoutUser from "./users/Global/Layout";
 
 const AppRoutes = () => {
   return (
@@ -32,17 +37,48 @@ const AppRoutes = () => {
       <Route path="/register" element={<RegisterForm />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
 
+      <Route element={<MainLayoutUser />}>
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/settings" element={<UserSettings />} />
+        <Route path="/cart" element={<Cart />} />
+      </Route>
+
       {/* Admin routes */}
 
       <Route path="/admin/login" element={<LoginPage />} />
       <Route element={<MainLayout />}>
-        <Route path="/admin" element={<AdminHome />} />
-        <Route path="/admin/user" element={<User />} />
-        <Route path="/admin/category" element={<Category />} />
-        <Route path="/admin/course" element={<AdminCourse />} />
-        <Route path="/admin/coupon" element={<Coupons />} />
-        <Route path="/admin/payments" element={<Payments />} />
-        <Route path="/admin/course/:id" element={<CourseDetails />} />
+        <Route
+          path="/admin"
+          element={<ProtectedAdmin element={<AdminHome />} />}
+        />
+        <Route
+          path="/admin/user"
+          element={<ProtectedAdmin element={<User />} />}
+        />
+        <Route
+          path="/admin/category"
+          element={<ProtectedAdmin element={<Category />} />}
+        />
+        <Route
+          path="/admin/course"
+          element={<ProtectedAdmin element={<AdminCourse />} />}
+        />
+        <Route
+          path="/admin/coupon"
+          element={<ProtectedAdmin element={<Coupons />} />}
+        />
+        <Route
+          path="/admin/payments"
+          element={<ProtectedAdmin element={<Payments />} />}
+        />
+        <Route
+          path="/admin/course/:id"
+          element={<ProtectedAdmin element={<CourseDetails />} />}
+        />
+        <Route
+          path="/admin/settings"
+          element={<ProtectedAdmin element={<SettingsPage />} />}
+        />
       </Route>
     </Routes>
   );
