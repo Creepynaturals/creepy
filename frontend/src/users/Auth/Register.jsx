@@ -77,7 +77,7 @@ const RegisterForm = () => {
         align="middle"
         style={{ flex: 1, backgroundColor: "#f5f5f5", padding: "1rem" }}
       >
-        <Col xs={24} sm={20} md={12} lg={8} xl={8}>
+        <Col xs={24} sm={20} md={12} lg={6} xl={6}>
           <div
             style={{
               background: "white",

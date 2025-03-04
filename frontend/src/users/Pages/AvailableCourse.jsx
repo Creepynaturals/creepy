@@ -1,0 +1,75 @@
+import React from "react";
+import { Card, Button, Row, Col, message } from "antd";
+import { ShoppingCartOutlined } from "@ant-design/icons";
+import { useAddToCartMutation } from "../../Slices/UserApi";
+import { useGetAllCoursesQuery } from "../../Slices/AdminApi";
+
+const AvailableCourses = () => {
+  const { data, isLoading } = useGetAllCoursesQuery();
+  const [addToCart, { isLoading: isAdding }] = useAddToCartMutation();
+  const courses = data?.courses;
+  const userId = localStorage.getItem("userId"); // Assuming userId is stored in localStorage
+
+  const handleAddToCart = async (courseId) => {
+    if (!userId) {
+      message.error("User not logged in.");
+      return;
+    }
+
+    try {
+      await addToCart({ userId, courseId }).unwrap();
+      message.success("Course added to cart successfully!");
+    } catch (error) {
+      message.error(error.data?.message || "Failed to add course to cart.");
+    }
+  };
+
+  if (isLoading) return <h2>Loading courses...</h2>;
+
+  return (
+    <div style={{ padding: "20px" }}>
+      <h1>Available Courses</h1>
+      <Row gutter={[24, 24]}>
+        {courses?.map((course) => (
+          <Col key={course.id} xs={24} sm={12} md={8} lg={6}>
+            <Card
+              title={course.course_title || "Unnamed Course"}
+              cover={
+                <img
+                  alt={course.course_title}
+                  src={course.course_image}
+                  style={{
+                    height: "180px",
+                    objectFit: "cover",
+                    borderRadius: "8px",
+                  }}
+                />
+              }
+              actions={[
+                <Button
+                  type="primary"
+                  icon={<ShoppingCartOutlined />}
+                  loading={isAdding}
+                  onClick={() => handleAddToCart(course.id)}
+                >
+                  Add to Cart
+                </Button>,
+              ]}
+              style={{
+                borderRadius: "10px",
+                boxShadow: "0px 4px 8px rgba(0,0,0,0.1)",
+              }}
+            >
+              <p>{course.description}</p>
+              <p>
+                <strong>Price:</strong> ${course.price}
+              </p>
+            </Card>
+          </Col>
+        ))}
+      </Row>
+    </div>
+  );
+};
+
+export default AvailableCourses;

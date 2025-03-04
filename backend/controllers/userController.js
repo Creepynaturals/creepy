@@ -4,9 +4,8 @@ const Otp = require("../models/otpModel");
 const generateUserToken = require("../authentication/generateUserToken");
 const sendOTP = require("../helper/otpHelper");
 const { mongoose } = require("mongoose");
-const { generateDeviceInfo } = require('../helper/deviceinfoHelper')
-const Review = require('../models/reviewModel')
-
+const { generateDeviceInfo } = require("../helper/deviceinfoHelper");
+const Review = require("../models/reviewModel");
 
 const userRegister = async (req, res) => {
   try {
@@ -101,7 +100,8 @@ const userLogin = async (req, res) => {
 
     if (userExist.activeDevice && !forceLogin) {
       if (
-        userExist.activeDevice.browserFingerprint !== deviceInfo.browserFingerprint ||
+        userExist.activeDevice.browserFingerprint !==
+          deviceInfo.browserFingerprint ||
         userExist.activeDevice.ipAddress !== deviceInfo.ipAddress
       ) {
         return res.status(403).json({
@@ -135,14 +135,11 @@ const userLogin = async (req, res) => {
       message: "User logged in successfully",
       token,
     });
-
   } catch (error) {
     console.log(error.message);
     return res.status(500).json({ message: error.message });
   }
 };
-
-
 
 const sendOTPVerificationEmail = async ({ id, email }, res) => {
   try {
@@ -232,7 +229,8 @@ const verifyOtp = async (req, res) => {
 
 const userLogout = async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = req.user._id;
+    console.log(req.user._id);
 
     if (!userId) {
       return res.status(401).json({ message: "User not authenticated" });
@@ -259,65 +257,65 @@ const userLogout = async (req, res) => {
   }
 };
 
-
 const getProfile = async (req, res) => {
   try {
     const { userId } = req.params;
 
-    const user = await User.findById(userId)
+    const user = await User.findById(userId);
 
     if (!user) {
-      return res.status(404).json({ message: "user not found!" })
+      return res.status(404).json({ message: "user not found!" });
     }
 
-    return res.status(200).json({ user })
+    return res.status(200).json({ user });
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({ message: error.message });
   }
-  catch (error) {
-    console.log(error.message)
-    return res.status(500).json({ message: error.message })
-  }
-}
+};
 
 const updateProfile = async (req, res) => {
   try {
-
     upload(req, res, async (err) => {
       if (err) {
         console.error(err);
-        return res.status(500).json({ message: "Error uploading files: " + err.message });
+        return res
+          .status(500)
+          .json({ message: "Error uploading files: " + err.message });
       }
 
       const { userId } = req.params;
 
-      const user = await User.findById({ _id: userId })
+      const user = await User.findById({ _id: userId });
 
       if (!user) {
-        return res.status(404).json({ message: "user not found!" })
+        return res.status(404).json({ message: "user not found!" });
       }
 
-      user.name = req.body.name || user.name
-      user.phoneno = req.body.mobile || user.mobile
-      user.city = req.body.city || user.city
-      user.address = req.body.address || user.address
-      user.state = req.body.state || user.state
-      user.profileImage = req.file.location || user.profileImage
-      user.coverImage = req.file.location || user.coverImage
-      user.Institution = req.body.Institution || user.Institution
-      user.company = req.body.company || user.company
-      user.startDate = req.body.date || user.date
-      user.endDate = req.body.endDate || user.endDate
-      user.designation = req.body.designation || user.designation
+      user.name = req.body.name || user.name;
+      user.phoneno = req.body.mobile || user.mobile;
+      user.city = req.body.city || user.city;
+      user.address = req.body.address || user.address;
+      user.state = req.body.state || user.state;
+      user.profileImage = req.file.location || user.profileImage;
+      user.coverImage = req.file.location || user.coverImage;
+      user.Institution = req.body.Institution || user.Institution;
+      user.company = req.body.company || user.company;
+      user.startDate = req.body.date || user.date;
+      user.endDate = req.body.endDate || user.endDate;
+      user.designation = req.body.designation || user.designation;
 
       await user.save();
 
-      return res.status(200).json({ message: "profile updated successfully!", user })
-    })
+      return res
+        .status(200)
+        .json({ message: "profile updated successfully!", user });
+    });
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({ message: error.message });
   }
-  catch (error) {
-    console.log(error.message)
-    return res.status(500).json({ message: error.message })
-  }
-}
+};
 
 const postReview = async (req, res) => {
   try {
@@ -326,54 +324,57 @@ const postReview = async (req, res) => {
     const { rating, review } = req.body;
 
     if (!rating || !review) {
-      return res.status(400).json({ message: "missing required fields!" })
+      return res.status(400).json({ message: "missing required fields!" });
     }
 
-    const user = await User.findById({ _id: userId })
+    const user = await User.findById({ _id: userId });
 
     if (!user) {
-      return res.status(404).json({ message: "unauthorized user!" })
+      return res.status(404).json({ message: "unauthorized user!" });
     }
 
-    const existingReview = await Review.findOne({ user: userId })
+    const existingReview = await Review.findOne({ user: userId });
 
     if (existingReview) {
-      return res.status(400).json({ message: "you have already submitted your review!" })
+      return res
+        .status(400)
+        .json({ message: "you have already submitted your review!" });
     }
 
     const reviewDoc = new Review({
       user: userId,
       rating: rating,
-      review: review
-    })
+      review: review,
+    });
 
     await reviewDoc.save();
 
-    return res.status(200).json({ reviewDoc })
-
+    return res.status(200).json({ reviewDoc });
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({ message: error.message });
   }
-  catch (error) {
-    console.log(error.message)
-    return res.status(500).json({ message: error.message })
-  }
-}
+};
 
 const getReview = async (req, res) => {
   try {
     const userId = req.user._id;
-    const review = await Review.findOne({ user: userId })
+    const review = await Review.findOne({ user: userId });
 
-    return res.status(200).json({ review })
+    return res.status(200).json({ review });
+  } catch (error) {
+    console.log(error.message);
+    return res.status(200).json({ message: error.message });
   }
-  catch (error) {
-    console.log(error.message)
-    return res.status(200).json({ message: error.message })
-
-  }
-
-}
+};
 
 module.exports = {
-  userRegister, userLogin, verifyOtp, userLogout, getProfile,
-  updateProfile, postReview, getReview
+  userRegister,
+  userLogin,
+  verifyOtp,
+  userLogout,
+  getProfile,
+  updateProfile,
+  postReview,
+  getReview,
 };

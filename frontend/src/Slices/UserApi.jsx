@@ -39,6 +39,12 @@ export const userApi = createApi({
         credentials: "include", // If using cookies for authentication
       }),
     }),
+    addToCart: builder.mutation({
+      query: () => ({
+        url: `/cart`,
+        method: "POST",
+      }),
+    }),
   }),
 });
 
@@ -47,4 +53,5 @@ export const {
   useLoginUserMutation,
   useVerifyOtpMutation,
   useLogoutUserMutation,
+  useAddToCartMutation,
 } = userApi;
