@@ -18,6 +18,7 @@ import {
   UserOutlined,
 } from "@ant-design/icons";
 import { useGetAllUsersQuery } from "../../Slices/AdminApi"; // Adjust import as needed
+import UserModal from "../Components/userModal";
 
 const User = () => {
   const { data, isLoading, isError } = useGetAllUsersQuery();
@@ -25,14 +26,23 @@ const User = () => {
 
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+  
 
-  // Functions to handle actions
   const handleView = (id) => {
     console.log("Viewing user:", id);
   };
 
   const handleEdit = (id) => {
     console.log("Editing user:", id);
+  };
+
+  const handleAdd = () =>{
+    setIsModalOpen(true)
+  }
+
+  const handleCancel = () => {
+    setIsModalOpen(false);
   };
 
   const handleBlock = () => {
@@ -121,7 +131,7 @@ const User = () => {
               width: "100%",
             }}
           >
-            <Button type="primary" icon={<PlusOutlined />}>
+            <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
               Add User
             </Button>
           </div>
@@ -160,6 +170,7 @@ const User = () => {
           <strong>{selectedUser?.username}</strong>?
         </p>
       </Modal>
+      {isModalOpen && <UserModal isModalOpen={isModalOpen} handleCancel={handleCancel} />}
     </div>
   );
 };

@@ -5,6 +5,8 @@ const User = require('../models/userModal')
 const CourseProgress = require('../models/progressModel')
 const bcrypt = require('bcryptjs')
 const { upload } = require('../helper/s3Helper')
+const Otp = require('../models/otpModel')
+const sendOTP  = require('../helper/otpHelper')
 
 const adminLogin = async (req, res) => {
     try {
@@ -334,6 +336,7 @@ const getCompletedUsers = async (req, res) => {
 
 const addOfflineUser = async (req, res) => {
     try {
+        const adminId = req.admin._id;
         const { username, email, mobile, password, confirmPassword } = req.body;
 
         if (!username || !email || !mobile || !password || !confirmPassword) {
@@ -368,33 +371,120 @@ const addOfflineUser = async (req, res) => {
         }
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        const newUser = new User({
-            username,
-            email,
-            mobile,
-            password: hashedPassword,
-        });
+        if (adminId) {
 
-        await newUser.save();
+            const newUser = new User({
+                username,
+                email,
+                mobile,
+                password: hashedPassword,
+                user_type: "offline"
+            });
 
-        await sendOTPVerificationEmail({ id: newUser._id, email: newUser.email }, res);
+            await newUser.save();
 
-        const token = generateUserToken(res, newUser._id);
-        console.log(token, 'token')
+            await sendOTPVerificationEmail({ id: newUser._id, email: newUser.email }, res);
 
-        const userData = await User.findById(newUser._id)
-            .select("-password")
-            .lean();
+            const userData = await User.findById(newUser._id)
+                .select("-password")
+                .lean();
 
-        return res.status(201).json({
-            message: "User registered successfully!",
-            user: userData,
-            token,
-        });
+            return res.status(201).json({
+                message: "User registered successfully!",
+                user: userData,
+            });
+        }
+
     } catch (error) {
         res.status(500).json({ message: "Server Error", error: error.message });
     }
 };
+
+const sendOTPVerificationEmail = async ({ id, email }, res) => {
+    try {
+      const otp = `${Math.floor(1000 + Math.random() * 9000)}`;
+      const userId = id;
+  
+      const saltRounds = 10;
+      const hashedOtp = await bcrypt.hash(otp, saltRounds);
+  
+      const newOtpModel = new Otp({
+        _id: userId,
+        otp: hashedOtp,
+        createdAt: Date.now(),
+        expiresAt: Date.now() + 3600000,
+      });
+  
+      await newOtpModel.save();
+  
+      await sendOTP(email, otp);
+    } catch (error) {
+      if (error) {
+        res.status(500).json({ message: error.message });
+        return;
+      } else {
+        res.status(500).json({ message: "An unknown error occurred" });
+        return;
+      }
+    }
+  };
+
+  const verifyOtp = async (req, res) => {
+    try {
+      const { email, otp } = req.body;
+      console.log(req.body);
+  
+      if (!email || !otp) {
+        res.status(400).json({ message: "Email and OTP are required" });
+        return;
+      }
+  
+      const user = await User.findOne({ email });
+      if (!user) {
+        res.status(404).json({ message: "User record not found" });
+        return;
+      }
+  
+      const userId = new mongoose.Types.ObjectId(user._id); // Get the user's ObjectId
+      console.log(userId);
+      const OtpVerifyRecord = await Otp.findOne({ _id: userId });
+  
+      if (!OtpVerifyRecord) {
+        res.status(404).json({
+          message: "OTP record doesn't exist or has already been verified",
+        });
+        return;
+      }
+  
+      const { expiresAt, otp: hashedOtp } = OtpVerifyRecord;
+  
+      if (expiresAt.getTime() < Date.now()) {
+        await Otp.deleteMany({ userId });
+        res
+          .status(400)
+          .json({ message: "Code has expired, please request again" });
+        return;
+      }
+  
+      const validOtp = await bcrypt.compare(otp, hashedOtp);
+  
+      if (!validOtp) {
+        res.status(400).json({
+          message: "The provided code is invalid. Please check your inbox",
+        });
+        return;
+      }
+      await User.updateOne({ _id: userId }, { $set: { is_verified: true } });
+      await Otp.deleteMany({ userId });
+  
+      res.status(200).json({ user, status: "verified" });
+    } catch (error) {
+      res.status(500).json({
+        status: "Failed",
+        message: error ? error.message : "An unknown error occurred",
+      });
+    }
+  };
 
 const manageUsers = async (req, res) => {
     try {
@@ -440,5 +530,6 @@ module.exports = {
     switchToOnline,
     getCompletedUsers,
     addOfflineUser,
-    manageUsers
+    manageUsers,
+    verifyOtp
 }

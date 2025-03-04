@@ -175,35 +175,22 @@ const markLessonAsCompleted = async (req, res) => {
             });
         }
 
-        const lessonIndex = progress.completedLessons.findIndex(
-            (lesson) => lesson.lessonId.toString() === lessonId
+        const alreadyCompleted = progress.completedLessons.some(
+            (lesson) => lesson.lessonId.toString() === lessonId && lesson.watched
         );
 
-        if (lessonIndex !== -1 && progress.completedLessons[lessonIndex].watched) {
+        if (alreadyCompleted) {
             return res.status(400).json({ message: "Lesson already completed!" });
         }
 
-        if (lessonIndex === -1) {
-            progress.completedLessons.push({
-                lessonId,
-                watched: true,
-                watchedAt: new Date(),
-            });
-        } else {
-            progress.completedLessons[lessonIndex].watched = true;
-            progress.completedLessons[lessonIndex].watchedAt = new Date();
-        }
+        progress.completedLessons.push({
+            lessonId,
+            watched: true,
+            watchedAt: new Date(),
+        });
 
         const course = await Course.findById(courseId);
-
-        const completedLessonsCount = progress.completedLessons.length;
-        if (completedLessonsCount === 0) {
-            progress.status = "Not Started";
-        } else if (completedLessonsCount < course.lessons.length) {
-            progress.status = "Ongoing";
-        } else if (completedLessonsCount === course.lessons.length) {
-            progress.status = "Completed";
-        }
+        progress.status = progress.completedLessons.length === course.lessons.length ? "Completed" : "Ongoing";
 
         await progress.save();
 
@@ -213,6 +200,7 @@ const markLessonAsCompleted = async (req, res) => {
         return res.status(500).json({ message: "Internal server error", error: error.message });
     }
 };
+
 
 const checkCourseStatus = async (req, res) => {
     try {
