@@ -19,28 +19,16 @@ const {
   checkCourseStatus,
 } = require("../controllers/courseController");
 
-<<<<<<< HEAD
 const { addToCart,removeFromCart,getCart } = require('../controllers/cartController')
-=======
-const { addToCart, removeFromCart } = require("../controllers/cartController");
->>>>>>> fe61873a304c6f74f7ab7e01c51e47397eff678e
 
 const authenticateUser = require("../middlewares/userMiddleware");
 
-<<<<<<< HEAD
 userroute.get('/courses',listCourses)
 userroute.get('/profile/:userId',authenticateUser,getProfile)
 userroute.get('/payment/:userId',authenticateUser,getPaymentHistory)
 userroute.get('/review',authenticateUser,getReview)
 userroute.get('/status',authenticateUser,checkCourseStatus)
 userroute.get('/cart',authenticateUser,getCart)
-=======
-userroute.get("/courses", listCourses);
-userroute.get("/profile/:userId", authenticateUser, getProfile);
-userroute.get("/payment/:userId", authenticateUser, getPaymentHistory);
-userroute.get("/review", authenticateUser, getReview);
-userroute.get("/status", authenticateUser, checkCourseStatus);
->>>>>>> fe61873a304c6f74f7ab7e01c51e47397eff678e
 
 // POST Routes
 userroute.post("/register", userRegister);
