@@ -4,7 +4,9 @@ const Course = require('../models/courseModel')
 
 const addToCart = async (req, res) => {
     try {
-        const { userId, courseId } = req.params;
+        const { courseId } = req.params; 
+
+        const userId = req.user._id;
 
         if (!userId || !courseId) {
             return res.status(400).json({ message: "userId and courseId are required!!" });
@@ -47,7 +49,9 @@ const addToCart = async (req, res) => {
 
 const removeFromCart = async (req, res) => {
     try {
-        const { userId, courseId } = req.params;
+        const { courseId } = req.params;
+
+        const userId = req.user._id;
 
         const cart = await Cart.findOne({ user: userId, "courses.course": courseId });
 

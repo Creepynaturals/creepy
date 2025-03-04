@@ -11,7 +11,7 @@ const {
   getReview,
 } = require("../controllers/userController");
 
-const { getPaymentHistory } = require("../controllers/paymentController");
+const { getPaymentHistory,createPayment,verifyPayment } = require('../controllers/paymentController')
 
 const {
   listCourses,
@@ -33,10 +33,13 @@ userroute.get("/status", authenticateUser, checkCourseStatus);
 userroute.post("/register", userRegister);
 userroute.post("/login", userLogin);
 userroute.post("/verify-otp", verifyOtp);
-userroute.post("/logout", authenticateUser, userLogout);
-userroute.post("/cart", authenticateUser, addToCart);
-userroute.post("/review", authenticateUser, postReview);
-userroute.post("/progress", authenticateUser, markLessonAsCompleted);
+userroute.post("/logout",authenticateUser, userLogout);
+userroute.post('/cart',authenticateUser,addToCart)
+userroute.post('/review',authenticateUser,postReview)
+userroute.post('/progress',authenticateUser,markLessonAsCompleted)
+userroute.post('/confirm-payment',authenticateUser,createPayment)
+userroute.post('/verify',authenticateUser,verifyPayment)
+
 
 //PUT Routes
 userroute.put("/profle", authenticateUser, updateProfile);
