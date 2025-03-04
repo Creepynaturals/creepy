@@ -10,7 +10,7 @@ const { upload } = require('../helper/s3Helper')
 
 const getAllcourses = async (req, res) => {
     try {
-        const courses = await Course.find({})
+        const courses = await Course.find({}).populate('category')
         if (!courses) {
             return res.status(404).json({ message: "courses not found" })
         }

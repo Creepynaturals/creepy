@@ -100,18 +100,21 @@ const userLogin = async (req, res) => {
 
     const deviceInfo = generateDeviceInfo(req);
     console.log(deviceInfo, 'info');
+    console.log(userExist.activeDevice.browserFingerprint, 'device')
 
-    const hasActiveDevice = userExist.activeDevice &&
-      userExist.activeDevice.browserFingerprint &&
-      userExist.activeDevice.ipAddress;
+    const hasActiveDevice = userExist.activeDevice && userExist.activeDevice.browserFingerprint && userExist.activeDevice.ipAddress;
+
+    console.log(hasActiveDevice, 'dev')
 
     if (hasActiveDevice && !forceLogin) {
       if (
+        userExist.activeDevice.deviceId !== deviceInfo.deviceId ||
         userExist.activeDevice.browserFingerprint !== deviceInfo.browserFingerprint ||
         userExist.activeDevice.ipAddress !== deviceInfo.ipAddress
       ) {
+        console.log('hello');
         return res.status(403).json({
-          message: "You are already logged in on another device",
+          message: "You are already logged in on another device,Please logout from that device!!",
           requiresForceLogin: true,
           activeDevice: {
             ipAddress: userExist.activeDevice.ipAddress,
@@ -121,7 +124,6 @@ const userLogin = async (req, res) => {
       }
     }
 
-    // Always update the active device info for a successful login
     userExist.activeDevice = {
       deviceId: deviceInfo.deviceId,
       ipAddress: deviceInfo.ipAddress,

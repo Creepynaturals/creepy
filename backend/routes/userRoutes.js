@@ -15,7 +15,7 @@ const { getPaymentHistory,createPayment,verifyPayment } = require('../controller
 
 const { listCourses,markLessonAsCompleted,checkCourseStatus } = require('../controllers/courseController')
 
-const { addToCart,removeFromCart } = require('../controllers/cartController')
+const { addToCart,removeFromCart,getCart } = require('../controllers/cartController')
 
 const authenticateUser = require('../middlewares/userMiddleware')
 
@@ -24,6 +24,7 @@ userroute.get('/profile/:userId',authenticateUser,getProfile)
 userroute.get('/payment/:userId',authenticateUser,getPaymentHistory)
 userroute.get('/review',authenticateUser,getReview)
 userroute.get('/status',authenticateUser,checkCourseStatus)
+userroute.get('/cart',authenticateUser,getCart)
 
 // POST Routes
 userroute.post("/register", userRegister);

@@ -13,7 +13,8 @@ const razorpay = new Razorpay({
 
 const createPayment = async (req, res) => {
     try {
-        const { userId, courseId, amount } = req.body;
+        const { courseId, amount } = req.body;
+        const userId = req.user._id;
 
         if (!userId || !courseId || !amount) {
             return res.status(400).json({ error: "Missing required fields" });

@@ -4,7 +4,7 @@ const Course = require('../models/courseModel')
 
 const addToCart = async (req, res) => {
     try {
-        const { courseId } = req.params; 
+        const { courseId } = req.params;
 
         const userId = req.user._id;
 
@@ -72,8 +72,26 @@ const removeFromCart = async (req, res) => {
     }
 };
 
+const getCart = async (req, res) => {
+    try {
+        const userId = req.user._id;
+
+        const cart = await Cart.findOne({ user: userId }).populate('courses.course')
+
+        if (cart) {
+            return res.status(200).json({ cart })
+        }
+
+    }
+    catch (error) {
+        console.log(error.message)
+        return res.status(500).json({ message: error.message })
+    }
+}
+
 
 module.exports = {
     addToCart,
-    removeFromCart
+    removeFromCart,
+    getCart
 }
