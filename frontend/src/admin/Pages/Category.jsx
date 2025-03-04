@@ -29,11 +29,14 @@ const { Title } = Typography;
 
 const Category = () => {
   const {
-    data: categories,
+    data: category,
     isLoading,
     error,
     refetch,
   } = useGetAllCategoriesQuery();
+
+  const categories = category?.categories;
+
   const [addCategory] = useAddCategoryMutation();
   const [deleteCategory] = useDeleteCategoryMutation();
   const [editCategory] = useEditCategoryMutation();
@@ -189,7 +192,7 @@ const Category = () => {
       ) : (
         <Table
           columns={columns}
-          dataSource={categories?.category || []}
+          dataSource={categories || []}
           rowKey="_id"
           style={{ marginTop: "20px" }}
           scroll={{ x: "max-content" }}

@@ -13,6 +13,7 @@ import {
 import styled from "styled-components";
 import { useLogoutadminMutation } from "../../Slices/AdminApi";
 import { adminlogout } from "../../Slices/AdminSlice";
+import socket from "../../utils/socket";
 
 const { Header } = Layout;
 
@@ -63,11 +64,17 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
     }
   };
 
-  const [notifications] = useState([
-    { id: 1, message: "New order received" },
-    { id: 2, message: "Payment successfully processed" },
-    { id: 3, message: "System update available" },
-  ]);
+  const [notifications, setNotifications] = useState([]);
+
+  useEffect(() => {
+    socket.emit("admin_connected");
+    socket.on("new_course_purchase", (notification) => {
+      setNotifications((prev) => [notification, ...prev]);
+    });
+    return () => {
+      socket.off("new_course_purchase");
+    };
+  }, []);
 
   const navigate = useNavigate();
   const dispatch = useDispatch();

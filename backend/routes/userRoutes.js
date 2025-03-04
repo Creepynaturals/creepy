@@ -44,6 +44,6 @@ userroute.post('/verify',authenticateUser,verifyPayment)
 
 //PUT Routes
 userroute.put("/profle", authenticateUser, updateProfile);
-userroute.put("/remove", authenticateUser, removeFromCart);
+userroute.put("/remove/:courseId", authenticateUser, removeFromCart);
 
 module.exports = userroute;

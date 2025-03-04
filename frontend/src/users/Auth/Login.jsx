@@ -1,6 +1,15 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { Form, Input, Button, Typography, Checkbox, Row, Col } from "antd";
+import {
+  Form,
+  Input,
+  Button,
+  Typography,
+  Checkbox,
+  Row,
+  Col,
+  message,
+} from "antd";
 import { LockOutlined, MailOutlined, GoogleOutlined } from "@ant-design/icons";
 import { useLoginUserMutation } from "../../Slices/UserApi";
 import Header from "../Global/Header";
@@ -27,6 +36,12 @@ const LoginForm = () => {
       navigate("/dashboard");
     } catch (error) {
       console.error("Login Failed:", error);
+      const errorMessage =
+        error?.data?.message ||
+        error?.error ||
+        "Login failed. Please try again.";
+
+      message.error(errorMessage);
     }
   };
 

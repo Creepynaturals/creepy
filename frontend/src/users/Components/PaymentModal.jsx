@@ -1,37 +1,66 @@
 import React from "react";
 import { Modal, Button, Typography, Row, Col, Image, message } from "antd";
-import { useCreatePaymentMutation } from "../../Slices/UserApi";
+import {
+  useCreatePaymentMutation,
+  useVerifyPaymentMutation,
+} from "../../Slices/UserApi";
 
-const PaymentModal = ({ isModalOpen, closeModal, course }) => {
-  if (!course) return null;
+const PaymentModal = ({ isModalOpen, closeModal, cart, grandTotal }) => {
+  if (!cart || !cart.courses || cart.courses.length === 0) return null;
 
   const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
   const [createPayment] = useCreatePaymentMutation();
+  const [verifyPayment] = useVerifyPaymentMutation();
+
+  const totalAmount = cart.courses.reduce(
+    (sum, item) => sum + Number(item.price),
+    0
+  );
+  const courseIds = cart.courses
+    .map((item) => item.course?._id)
+    .filter(Boolean);
+
   const handlePayment = async () => {
     try {
-      const { data } = await createPayment({
-        amount: course.price * 100,
+      const response = await createPayment({
+        amount: totalAmount,
         currency: "INR",
-        courseId: course._id,
+        courseId: courseIds,
       }).unwrap();
 
-      if (!data || !data.orderId) {
+      const razorpayOrderId = response.purchase?.payment?.razorpayOrderId;
+      const purchaseId = response.purchase?._id;
+
+      if (!razorpayOrderId || !purchaseId) {
         message.error("Failed to initiate payment.");
         return;
       }
 
       const options = {
         key: razorpayKey,
-        amount: course.price * 100,
+        amount: grandTotal * 100,
         currency: "INR",
         name: "Your Company Name",
-        description: `Payment for ${course.course_description}`,
-        order_id: data.orderId,
-        handler: function (response) {
-          message.success(
-            `Payment successful! Payment ID: ${response.razorpay_payment_id}`
-          );
-          closeModal();
+        description: `Payment for ${cart.courses.length} courses`,
+        order_id: razorpayOrderId,
+        handler: async function (paymentResponse) {
+          try {
+            const verificationResponse = await verifyPayment({
+              razorpay_order_id: razorpayOrderId,
+              razorpay_payment_id: paymentResponse.razorpay_payment_id,
+              razorpay_signature: paymentResponse.razorpay_signature,
+            }).unwrap();
+
+            if (verificationResponse.success) {
+              message.success("Payment successful!");
+              closeModal();
+            } else {
+              message.error("Payment verification failed.");
+            }
+          } catch (error) {
+            console.error("Payment verification failed:", error);
+            message.error("Payment verification failed. Please try again.");
+          }
         },
         prefill: {
           name: "User Name",
@@ -61,35 +90,37 @@ const PaymentModal = ({ isModalOpen, closeModal, course }) => {
           Cancel
         </Button>,
         <Button key="pay" type="primary" onClick={handlePayment}>
-          Confirm to Pay
+          Confirm to Pay ₹{totalAmount}
         </Button>,
       ]}
     >
-      <Row gutter={[16, 16]}>
-        <Col span={8}>
-          <Image
-            src={course.course_image}
-            alt="Course Image"
-            width={120}
-            height={120}
-            style={{ borderRadius: "8px", objectFit: "cover" }}
-          />
-        </Col>
-        <Col span={16}>
-          <Typography.Title level={4}>
-            {course.course_description || "No Title Available"}
-          </Typography.Title>
-          <Typography.Paragraph>
-            <strong>Price:</strong> ₹{course.price}
-          </Typography.Paragraph>
-          <Typography.Paragraph>
-            <strong>Lessons:</strong> {course.lessons?.length || 0}
-          </Typography.Paragraph>
-          <Typography.Paragraph>
-            <strong>Duration:</strong> {course.course_duration} hours
-          </Typography.Paragraph>
-        </Col>
-      </Row>
+      {cart.courses.map(
+        (item) =>
+          item.course && (
+            <Row key={item._id} gutter={[16, 16]} style={{ marginBottom: 10 }}>
+              <Col span={6}>
+                <Image
+                  src={item.course.course_image}
+                  alt={item.course.course_title}
+                  width={80}
+                  height={80}
+                  style={{ borderRadius: "8px", objectFit: "cover" }}
+                />
+              </Col>
+              <Col span={18}>
+                <Typography.Title level={5}>
+                  {item.course.course_title}
+                </Typography.Title>
+                <Typography.Paragraph>
+                  <strong>Price:</strong> ₹{item.price}
+                </Typography.Paragraph>
+                <Typography.Paragraph>
+                  <strong>Duration:</strong> {item.course.course_duration} hours
+                </Typography.Paragraph>
+              </Col>
+            </Row>
+          )
+      )}
     </Modal>
   );
 };

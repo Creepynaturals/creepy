@@ -9,6 +9,7 @@ const purchaseSchema = new mongoose.Schema(
     },
     courses: [
       {
+        _id: false,
         course:
         {
           type: mongoose.Schema.Types.ObjectId,

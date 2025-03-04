@@ -12,7 +12,8 @@ import {
   MenuOutlined, // Changed from DoubleLeftOutlined for mobile menu
 } from "@ant-design/icons";
 import styled from "styled-components";
-import { useLogoutUserMutation } from "../../Slices/UserApi";
+import NotificationBox from "../Components/NotificationBox";
+import { useLogoutUserMutation, useGetCartQuery } from "../../Slices/UserApi";
 import { Userlogout } from "../../Slices/UserSlice";
 
 const { Header } = Layout;
@@ -64,13 +65,20 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
     }
   };
 
-  const [notifications] = useState([
-
-  ]);
+  const [notifications] = useState([]);
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [logoutUser] = useLogoutUserMutation();
+  const {
+    data: cartData,
+
+    refetch,
+  } = useGetCartQuery();
+
+  useEffect(() => {
+    refetch();
+  }, []);
 
   // Get user from Redux store
   const user = useSelector((state) => state.userAuth?.userInfo);
@@ -96,15 +104,15 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
         />
 
         <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-          {/* Cart Icon (Only visible if user is logged in) */}
           {user && (
             <Button
               type="text"
               shape="circle"
               icon={
-                <Badge count={3} offset={[5, 0]}>
-                  {" "}
-                  {/* Example cart count */}
+                <Badge
+                  count={cartData?.cart?.courses?.length || 0}
+                  offset={[5, 0]}
+                >
                   <ShoppingCartOutlined
                     style={{ fontSize: "18px", color: "#555" }}
                   />
@@ -114,29 +122,8 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
             />
           )}
 
-          {/* Notifications Dropdown */}
-          <Dropdown
-            overlay={
-              <Menu>
-                {notifications.map((n) => (
-                  <Menu.Item key={n.id}>{n.message}</Menu.Item>
-                ))}
-              </Menu>
-            }
-            placement="bottomRight"
-          >
-            <Badge count={notifications.length} offset={[5, 0]}>
-              <Button
-                type="text"
-                shape="circle"
-                icon={
-                  <BellOutlined style={{ fontSize: "18px", color: "#555" }} />
-                }
-              />
-            </Badge>
-          </Dropdown>
+          <NotificationBox notifications={notifications} />
 
-          {/* User Profile Dropdown */}
           <Dropdown
             overlay={
               <Menu>
@@ -161,7 +148,6 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
             }
             placement="bottomRight"
           >
-            {/* Display User Avatar or First Letter of Name */}
             <Avatar
               style={{
                 backgroundColor: "#87d068",

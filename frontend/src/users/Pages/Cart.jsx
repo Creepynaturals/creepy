@@ -3,151 +3,161 @@ import {
   Card,
   Button,
   List,
-  InputNumber,
   Row,
   Col,
   Divider,
   Typography,
+  Spin,
+  Image,
+  message,
 } from "antd";
-import { ShoppingCartOutlined, DeleteOutlined } from "@ant-design/icons";
+import {
+  useGetCartQuery,
+  useAddToCartMutation,
+  useRemoveFromCartMutation,
+} from "../../Slices/UserApi";
+import { DeleteOutlined } from "@ant-design/icons";
+import { useGetAllCoursesQuery } from "../../Slices/AdminApi";
+import PaymentModal from "../Components/PaymentModal";
 
 const { Title, Text } = Typography;
 
 const Cart = () => {
-  // Mock data for cart items
-  const [cartItems, setCartItems] = useState([
-    {
-      id: 1,
-      name: "Product A",
-      price: 100,
-      quantity: 1,
-      image: "https://via.placeholder.com/100",
-    },
-    {
-      id: 2,
-      name: "Product B",
-      price: 150,
-      quantity: 2,
-      image: "https://via.placeholder.com/100",
-    },
-  ]);
+  const {
+    data: cartData,
 
-  // Mock data for available products
-  const availableItems = [
-    {
-      id: 3,
-      name: "Product C",
-      price: 200,
-      image: "https://via.placeholder.com/100",
-    },
-    {
-      id: 4,
-      name: "Product D",
-      price: 250,
-      image: "https://via.placeholder.com/100",
-    },
-  ];
+    refetch,
+  } = useGetCartQuery();
+  const { data: coursesData, isLoading: coursesLoading } =
+    useGetAllCoursesQuery();
+  const [updateCart] = useAddToCartMutation();
+  const [removeFromCart] = useRemoveFromCartMutation();
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Function to update quantity
-  const updateQuantity = (id, quantity) => {
-    setCartItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, quantity } : item))
-    );
-  };
-
-  // Function to remove item
-  const removeItem = (id) => {
-    setCartItems((prev) => prev.filter((item) => item.id !== id));
-  };
-
-  // Function to add item to cart
-  const addToCart = (item) => {
-    setCartItems((prev) => [...prev, { ...item, quantity: 1 }]);
-  };
-
-  // Calculate total price
+  const cartItems =
+    cartData?.cart?.courses?.filter((item) => item.course !== null) || [];
   const totalPrice = cartItems.reduce(
-    (total, item) => total + item.price * item.quantity,
+    (total, item) => total + parseFloat(item.price),
     0
   );
-  const tax = totalPrice * 0.1;
-  const grandTotal = totalPrice + tax;
+
+  const grandTotal = totalPrice;
+
+  const cartCourseIds = new Set(cartItems.map((item) => item.course._id));
+  const suggestedCourses =
+    coursesData?.courses?.filter((course) => !cartCourseIds.has(course._id)) ||
+    [];
+
+  const handleCheckout = () => {
+    if (cartItems.length === 0) return;
+    setIsModalOpen(true);
+  };
+
+  const handleAddToCart = async (course) => {
+    try {
+      await updateCart({ courseId: course._id }).unwrap();
+      message.success(`${course.course_title} added to cart!`);
+      refetch();
+    } catch (error) {
+      message.error("Failed to add course to cart.");
+    }
+  };
+
+  const handleRemoveFromCart = async (courseId) => {
+    try {
+      await removeFromCart({ courseId }).unwrap();
+      message.success("Course removed from cart!");
+      refetch();
+    } catch (error) {
+      message.error("Failed to remove course from cart.");
+    }
+  };
 
   return (
     <Row gutter={[16, 16]} style={{ padding: "20px" }}>
-      {/* Cart Items Section */}
+      {/* Cart Section */}
       <Col xs={24} md={16}>
         <Card title="Your Cart" bordered>
           {cartItems.length > 0 ? (
             <List
-              itemLayout="horizontal"
+              itemLayout="vertical"
               dataSource={cartItems}
               renderItem={(item) => (
                 <List.Item
                   actions={[
-                    <InputNumber
-                      min={1}
-                      max={10}
-                      value={item.quantity}
-                      onChange={(value) => updateQuantity(item.id, value)}
-                    />,
                     <Button
-                      type="text"
-                      danger
                       icon={<DeleteOutlined />}
-                      onClick={() => removeItem(item.id)}
-                    />,
+                      type="link"
+                      danger
+                      onClick={() => handleRemoveFromCart(item.course._id)}
+                    >
+                      Remove
+                    </Button>,
                   ]}
                 >
                   <List.Item.Meta
-                    avatar={
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        style={{ width: 50, borderRadius: 8 }}
-                      />
+                    avatar={<Image width={80} src={item.course.course_image} />}
+                    title={item.course.course_title}
+                    description={
+                      <>
+                        <Text>{item.course.course_description}</Text>
+                        <br />
+                        <Text type="secondary">
+                          Lessons: {item.course.lessons.length} | Duration:{" "}
+                          {item.course.course_duration} min
+                        </Text>
+                      </>
                     }
-                    title={item.name}
-                    description={`$${item.price} x ${item.quantity}`}
                   />
-                  <Text strong>${item.price * item.quantity}</Text>
+                  <Text strong>₹{item.price}</Text>
                 </List.Item>
               )}
             />
           ) : (
-            <Text>No items in your cart</Text>
+            <Text>Your cart is empty</Text>
           )}
         </Card>
 
-        {/* Available Items Section */}
-        <Divider />
-        <Card title="Available Items">
-          <Row gutter={[16, 16]}>
-            {availableItems.map((item) => (
-              <Col xs={24} sm={12} md={8} key={item.id}>
-                <Card
-                  cover={
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      style={{ padding: "10px", borderRadius: "8px" }}
-                    />
-                  }
-                  actions={[
-                    <Button
-                      type="primary"
-                      icon={<ShoppingCartOutlined />}
-                      onClick={() => addToCart(item)}
-                    >
-                      Add to Cart
-                    </Button>
-                  ]}
-                >
-                  <Card.Meta title={item.name} description={`$${item.price}`} />
-                </Card>
-              </Col>
-            ))}
-          </Row>
+        {/* Suggested Courses Section */}
+        <Card
+          title="You Might Also Like"
+          bordered
+          style={{ marginTop: "20px" }}
+        >
+          {coursesLoading ? (
+            <Spin />
+          ) : suggestedCourses.length > 0 ? (
+            <List
+              itemLayout="vertical"
+              dataSource={suggestedCourses}
+              renderItem={(course) => (
+                <List.Item>
+                  <List.Item.Meta
+                    avatar={<Image width={80} src={course.course_image} />}
+                    title={course.course_title}
+                    description={
+                      <>
+                        <Text>{course.course_description}</Text>
+                        <br />
+                        <Text type="secondary">
+                          Lessons: {course.lessons.length} | Duration:{" "}
+                          {course.course_duration} min
+                        </Text>
+                      </>
+                    }
+                  />
+                  <Button
+                    type="primary"
+                    onClick={() => handleAddToCart(course)}
+                  >
+                    Add to Cart
+                  </Button>
+                </List.Item>
+              )}
+            />
+          ) : (
+            <Text>No suggestions available</Text>
+          )}
         </Card>
       </Col>
 
@@ -156,22 +166,31 @@ const Cart = () => {
         <Card title="Cart Summary" bordered>
           <Row justify="space-between">
             <Text>Subtotal:</Text>
-            <Text strong>${totalPrice.toFixed(2)}</Text>
-          </Row>
-          <Row justify="space-between">
-            <Text>Tax (10%):</Text>
-            <Text strong>${tax.toFixed(2)}</Text>
+            <Text strong>₹{totalPrice.toFixed(2)}</Text>
           </Row>
           <Divider />
           <Row justify="space-between">
             <Title level={4}>Total:</Title>
-            <Title level={4}>${grandTotal.toFixed(2)}</Title>
+            <Title level={4}>₹{grandTotal.toFixed(2)}</Title>
           </Row>
-          <Button type="primary" block style={{ marginTop: "10px" }}>
+          <Button
+            type="primary"
+            block
+            style={{ marginTop: "10px" }}
+            onClick={handleCheckout}
+            disabled={cartItems.length === 0}
+          >
             Checkout
           </Button>
         </Card>
       </Col>
+
+      {/* Payment Modal */}
+      <PaymentModal
+        isModalOpen={isModalOpen}
+        closeModal={() => setIsModalOpen(false)}
+        cart={{ courses: cartItems }}
+      />
     </Row>
   );
 };

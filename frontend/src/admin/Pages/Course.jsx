@@ -40,8 +40,9 @@ const AdminCourse = () => {
   const [deleteCourse, { isLoading: isDeleting }] = useDeleteCourseMutation();
 
   const { data: category } = useGetAllCategoriesQuery();
-  const categories = category?.category;
-
+  console.log(category);
+  const categories = category?.categories;
+  console.log(categories);
   const handleNext = () => {
     setIsCourseModalOpen(false);
     setIsLessonsModalOpen(true);

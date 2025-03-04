@@ -30,6 +30,8 @@ const CourseModal = ({
   const [lessons, setLessons] = useState([]);
   const [addCourse, { isLoading }] = useAddCourseMutation();
 
+  console.log(categories, "category");
+
   // Initialize at least one lesson when the lessons modal opens
   useEffect(() => {
     if (isLessonsModalOpen && lessons.length === 0) {

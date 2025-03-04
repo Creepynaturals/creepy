@@ -3,14 +3,13 @@ import { Card, Button, Row, Col, message } from "antd";
 import { ShoppingCartOutlined } from "@ant-design/icons";
 import { useAddToCartMutation } from "../../Slices/UserApi";
 import { useGetAllCoursesQuery } from "../../Slices/AdminApi";
-import PaymentModal from "../Components/PaymentModal";
+
 
 const AvailableCourses = () => {
   const { data, isLoading } = useGetAllCoursesQuery();
   const [addToCart, { isLoading: isAdding }] = useAddToCartMutation();
   const courses = data?.courses;
   const [loadingStates, setLoadingStates] = useState({});
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState(null);
 
   const handleAddToCart = async (courseId) => {
@@ -23,16 +22,6 @@ const AvailableCourses = () => {
     } finally {
       setLoadingStates((prev) => ({ ...prev, [courseId]: false }));
     }
-  };
-
-  const openPaymentModal = (course) => {
-    setSelectedCourse(course);
-    setIsModalOpen(true);
-  };
-
-  const closePaymentModal = () => {
-    setIsModalOpen(false);
-    setSelectedCourse(null);
   };
 
   if (isLoading) return <h2>Loading courses...</h2>;
@@ -65,14 +54,6 @@ const AvailableCourses = () => {
                 >
                   Add to Cart
                 </Button>,
-
-                <Button
-                  type="primary"
-                  icon={<ShoppingCartOutlined />}
-                  onClick={() => openPaymentModal(course)}
-                >
-                  Buy now
-                </Button>,
               ]}
               style={{
                 borderRadius: "10px",
@@ -88,12 +69,6 @@ const AvailableCourses = () => {
         ))}
       </Row>
 
-      {/* Payment Modal Component */}
-      <PaymentModal
-        isModalOpen={isModalOpen}
-        closeModal={closePaymentModal}
-        course={selectedCourse}
-      />
     </div>
   );
 };
