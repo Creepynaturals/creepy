@@ -50,14 +50,13 @@ const userRegister = async (req, res) => {
       mobile,
       password: hashedPassword,
     });
+
     await newUser.save();
 
-    await sendOTPVerificationEmail(
-      { id: newUser._id, email: newUser.email },
-      res
-    );
+    await sendOTPVerificationEmail({ id: newUser._id, email: newUser.email }, res);
 
     const token = generateUserToken(res, newUser._id);
+    console.log(token, 'token')
 
     const userData = await User.findById(newUser._id)
       .select("-password")
@@ -91,6 +90,8 @@ const userLogin = async (req, res) => {
       return res.status(403).json({ message: "Your account is blocked" });
     }
 
+    console.log(userExist, 'exist')
+
     const passwordMatch = await bcrypt.compare(password, userExist.password);
 
     if (!passwordMatch) {
@@ -98,8 +99,13 @@ const userLogin = async (req, res) => {
     }
 
     const deviceInfo = generateDeviceInfo(req);
+    console.log(deviceInfo, 'info');
 
-    if (userExist.activeDevice && !forceLogin) {
+    const hasActiveDevice = userExist.activeDevice &&
+      userExist.activeDevice.browserFingerprint &&
+      userExist.activeDevice.ipAddress;
+
+    if (hasActiveDevice && !forceLogin) {
       if (
         userExist.activeDevice.browserFingerprint !== deviceInfo.browserFingerprint ||
         userExist.activeDevice.ipAddress !== deviceInfo.ipAddress
@@ -115,10 +121,7 @@ const userLogin = async (req, res) => {
       }
     }
 
-    if (forceLogin) {
-      userExist.activeDevice = {};
-    }
-
+    // Always update the active device info for a successful login
     userExist.activeDevice = {
       deviceId: deviceInfo.deviceId,
       ipAddress: deviceInfo.ipAddress,
@@ -232,7 +235,9 @@ const verifyOtp = async (req, res) => {
 
 const userLogout = async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = req?.user?._id;
+    console.log(userId, 'id')
+
 
     if (!userId) {
       return res.status(401).json({ message: "User not authenticated" });
