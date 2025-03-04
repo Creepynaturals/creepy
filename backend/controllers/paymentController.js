@@ -2,7 +2,10 @@ const Purchase = require('../models/purchaseModel')
 const Razorpay = require("razorpay");
 const crypto = require("crypto");
 const User = require('../models/userModal')
-const { fetchPaymentDetails } = require('../')
+const { sendNotificationToAdmins } = require('../connections/socketConnection')
+const Notification = require('../models/notificationModel')
+const { fetchPaymentDetails } = require('../');
+const Cart = require('../models/cartModel');
 
 
 
@@ -45,6 +48,13 @@ const createPayment = async (req, res) => {
         });
 
         await purchase.save();
+
+        sendNotificationToAdmins({
+            message: "New course purchased!",
+            user: purchase.userId,
+            amount: purchase.payment.amount,
+            time: new Date(),
+        });
 
         res.status(200).json({ message: "Payment verified successfully!", purchase });
     } catch (error) {
@@ -97,6 +107,31 @@ const verifyPayment = async (req, res) => {
         purchase.isPaid = true;
 
         await purchase.save();
+
+        await Cart.updateOne(
+            { user: purchase.user },
+            {
+                $pull: {
+                    courses: { course: { $in: purchase.courses.map(c => c.course) } }
+                }
+            }
+        );
+
+
+        const userExist = await User.findById(purchase.user);
+
+        const adminNotification = new Notification({
+            recipientType: "Admin",
+            message: `New course purchased by ${userExist.name} (${userExist.email})`,
+            type: "Course Purchase",
+        });
+
+        await adminNotification.save();
+
+        sendNotificationToAdmins({
+            message: `New course purchased by ${userExist.name}`,
+            type: "Course Purchase",
+        });
 
         res.status(200).json({ success: true, message: "Payment verified successfully", purchase });
     } catch (error) {

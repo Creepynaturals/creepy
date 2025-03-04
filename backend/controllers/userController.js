@@ -6,6 +6,7 @@ const sendOTP = require("../helper/otpHelper");
 const { mongoose } = require("mongoose");
 const { generateDeviceInfo } = require("../helper/deviceinfoHelper");
 const Review = require("../models/reviewModel");
+const Purchase = require('../models/purchaseModel')
 
 const userRegister = async (req, res) => {
   try {
@@ -332,10 +333,10 @@ const postReview = async (req, res) => {
       return res.status(400).json({ message: "missing required fields!" });
     }
 
-    const user = await User.findById({ _id: userId });
+   const purchase = await Purchase.findById({ user:userId })
 
-    if (!user) {
-      return res.status(404).json({ message: "unauthorized user!" });
+    if (!purchase) {
+      return res.status(404).json({ message: "You havent purchased our course,Please purchase any course!" });
     }
 
     const existingReview = await Review.findOne({ user: userId });

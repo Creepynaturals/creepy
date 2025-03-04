@@ -332,6 +332,97 @@ const getCompletedUsers = async (req, res) => {
     }
 };
 
+const addOfflineUser = async (req, res) => {
+    try {
+        const { username, email, mobile, password, confirmPassword } = req.body;
+
+        if (!username || !email || !mobile || !password || !confirmPassword) {
+            return res.status(400).json({ message: "All fields are required!" });
+        }
+
+        if (username.length < 3) {
+            return res
+                .status(400)
+                .json({ message: "Username must be at least 3 characters long!" });
+        }
+
+        if (!/^[0-9]{10}$/.test(mobile)) {
+            return res
+                .status(400)
+                .json({ message: "Enter a valid 10-digit mobile number!" });
+        }
+
+        if (password.length < 6) {
+            return res
+                .status(400)
+                .json({ message: "Password must be at least 6 characters long!" });
+        }
+
+        if (password !== confirmPassword) {
+            return res.status(400).json({ message: "Passwords do not match!" });
+        }
+
+        const existingUser = await User.findOne({ email });
+        if (existingUser) {
+            return res.status(400).json({ message: "Email already in use!" });
+        }
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        const newUser = new User({
+            username,
+            email,
+            mobile,
+            password: hashedPassword,
+        });
+
+        await newUser.save();
+
+        await sendOTPVerificationEmail({ id: newUser._id, email: newUser.email }, res);
+
+        const token = generateUserToken(res, newUser._id);
+        console.log(token, 'token')
+
+        const userData = await User.findById(newUser._id)
+            .select("-password")
+            .lean();
+
+        return res.status(201).json({
+            message: "User registered successfully!",
+            user: userData,
+            token,
+        });
+    } catch (error) {
+        res.status(500).json({ message: "Server Error", error: error.message });
+    }
+};
+
+const manageUsers = async (req, res) => {
+    try {
+        const { userId } = req.params;
+        const id = new mongoose.Types.ObjectId(userId);
+        const user = await User.findById({ _id: id });
+
+        if (!user) {
+            return res.status(400).json({ message: "user not found" });
+        }
+
+        const updatedUser = await User.findByIdAndUpdate(
+            id,
+            { is_blocked: !user.is_blocked },
+            { new: true }
+        );
+
+        return res.status(200).json({
+            message: `User ${updatedUser.is_blocked ? "blocked" : "unblocked"
+                } successfully`,
+            user: updatedUser,
+        });
+    } catch (error) {
+        console.error(error.message);
+        return res.status(500).json({ message: error.message });
+    }
+};
+
 
 
 
@@ -347,5 +438,7 @@ module.exports = {
     grantAccess,
     canAccessLesson,
     switchToOnline,
-    getCompletedUsers
+    getCompletedUsers,
+    addOfflineUser,
+    manageUsers
 }
