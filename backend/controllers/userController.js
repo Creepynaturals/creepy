@@ -107,13 +107,8 @@ const userLogin = async (req, res) => {
 
     if (hasActiveDevice && !forceLogin) {
       if (
-<<<<<<< HEAD
         userExist.activeDevice.deviceId !== deviceInfo.deviceId ||
         userExist.activeDevice.browserFingerprint !== deviceInfo.browserFingerprint ||
-=======
-        userExist.activeDevice.browserFingerprint !==
-          deviceInfo.browserFingerprint ||
->>>>>>> fe61873a304c6f74f7ab7e01c51e47397eff678e
         userExist.activeDevice.ipAddress !== deviceInfo.ipAddress
       ) {
         console.log('hello');
