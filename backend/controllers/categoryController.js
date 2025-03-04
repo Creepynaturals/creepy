@@ -3,50 +3,75 @@ const Category = require('../models/categoryModel')
 
 const addCategory = async (req, res) => {
   try {
-    const { name, description } = req.body;
+    const { name, description, parentCategory } = req.body;
 
-    const categoryExist = await Category.findOne({ name: name })
+    const categoryExist = await Category.findOne({ name: name });
 
     if (categoryExist) {
-      return res.status(400).json({ message: "category already exists!" })
+      return res.status(400).json({ message: "Category already exists!" });
     }
 
     const newCategory = new Category({
       name: name,
-      description: description
-    })
+      description: description,
+      parentCategory: parentCategory || null,
+    });
 
     await newCategory.save();
 
-    return res.status(200).json({ message: "category added successfully!" })
+    return res.status(201).json({ message: "Category added successfully!", category: newCategory });
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({ message: error.message });
   }
-  catch (error) {
-    console.log(error.message)
-    res.status(500).json({ message: error.message })
-  }
-}
+};
+
 
 const editCategory = async (req, res) => {
   try {
-    const { categoryId } = req.params; // Validate ObjectId format
+    const { categoryId } = req.params;
+    const { name, description, parentCategory } = req.body;
+
     if (!mongoose.Types.ObjectId.isValid(categoryId)) {
       return res.status(400).json({ message: "Invalid category ID" });
     }
+
     const category = await Category.findById(categoryId);
     if (!category) {
       return res.status(404).json({ message: "Category not found!" });
-    } // Update category fields
-    category.name = req.body.name || category.name;
-    category.description = req.body.description || category.description;
+    }
+
+    if (parentCategory) {
+      if (!mongoose.Types.ObjectId.isValid(parentCategory)) {
+        return res.status(400).json({ message: "Invalid parent category ID" });
+      }
+
+      if (parentCategory === categoryId) {
+        return res.status(400).json({ message: "A category cannot be its own parent" });
+      }
+
+      const parentExists = await Category.findById(parentCategory);
+      if (!parentExists) {
+        return res.status(404).json({ message: "Parent category not found" });
+      }
+    }
+
+    category.name = name || category.name;
+    category.description = description || category.description;
+    category.parentCategory = parentCategory || category.parentCategory;
+
     await category.save();
-    return res
-      .status(200)
-      .json({ message: "Category updated successfully!", category });
+
+    return res.status(200).json({
+      message: "Category updated successfully!",
+      category,
+    });
   } catch (error) {
     console.error(error.message);
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
+
 
 const deleteCategory = async (req, res) => {
   try {
@@ -68,38 +93,39 @@ const deleteCategory = async (req, res) => {
 
 const getAllCategory = async (req, res) => {
   try {
-    const category = await Category.find({})
+    const categories = await Category.find({}).populate("parentCategory", "name");
 
-    if (!category) {
-      return res.status(404).json({ message: "category not found!" })
+    if (categories.length === 0) {
+      return res.status(404).json({ message: "No categories found!" });
     }
 
-    return res.status(200).json({ category })
+    return res.status(200).json({ categories });
+  } catch (error) {
+    console.error(error.message);
+    return res.status(500).json({ message: "Internal Server Error" });
   }
-  catch (error) {
-    console.log(error.message)
-    return res.status(500).json({ message: error.message })
-  }
-}
+};
 
 const viewCategory = async (req, res) => {
   try {
     const { categoryId } = req.params;
 
-    const id = new mongoose.Types.ObjectId(categoryId)
-
-    const category = await Category.findById({ _id: id })
-
-    if (!category) {
-      return res.status(404).json({ message: "category not found!" })
+    if (!mongoose.Types.ObjectId.isValid(categoryId)) {
+      return res.status(400).json({ message: "Invalid category ID" });
     }
 
-    return res.status(200).json({ category })
+    const category = await Category.findById(categoryId).populate("parentCategory", "name");
+
+    if (!category) {
+      return res.status(404).json({ message: "Category not found!" });
+    }
+
+    return res.status(200).json({ category });
+  } catch (error) {
+    console.error(error.message);
+    return res.status(500).json({ message: "Internal Server Error" });
   }
-  catch (error) {
-    console.log(error.message)
-    return res.status(500).json({ message: error.message })
-  }
-}
+};
+
 
 module.exports = { addCategory, editCategory, deleteCategory, getAllCategory, viewCategory }

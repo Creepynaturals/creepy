@@ -18,33 +18,45 @@ const courseModel = mongoose.Schema({
         type: String
     },
     course_duration: {
-        type: Number 
+        type: Number
     },
-    course_image:{
-        type:String
+    course_image: {
+        type: String
     },
     lessons: [
         {
-            title: 
-            { 
-                type: String, 
+            _id: {
+                type: mongoose.Schema.Types.ObjectId,
+                auto: true
             },
-            video_url: 
-            { 
-                type: String, 
+            title:
+            {
+                type: String,
             },
-            duration: 
-            { 
-                type: Number, 
+            video_url:
+            {
+                type: String,
             },
-            description: 
-            { 
-                type: String 
-            }
+            duration:
+            {
+                type: Number,
+            },
+            description:
+            {
+                type: String
+            },
+            attachments: [
+                {
+                    pdf_url:
+                    {
+                        type: String
+                    }
+                }
+            ]
         }
     ],
     course_link: {
-        type: String 
+        type: String
     }
 }, { timestamps: true });
 

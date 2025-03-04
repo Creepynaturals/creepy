@@ -37,6 +37,24 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    activeDevice: {
+      deviceId:
+      {
+        type: String
+      },
+      ipAddress:
+      {
+        type: String
+      },
+      browserFingerprint:
+      {
+        type: String
+      },
+      lastLogin:
+      {
+        type: Date
+      },
+    },
     created_at: {
       type: Date,
       default: Date.now,

@@ -6,24 +6,39 @@ const {
   verifyOtp,
   userLogout,
   getProfile,
-  updateProfile
+  updateProfile,
+  postReview,
+  getReview
 } = require("../controllers/userController");
 
 const { getPaymentHistory } = require('../controllers/paymentController')
 
+const { listCourses,markLessonAsCompleted,checkCourseStatus } = require('../controllers/courseController')
+
+const { addToCart,removeFromCart } = require('../controllers/cartController')
+
 const authenticateUser = require('../middlewares/userMiddleware')
 
-
+userroute.get('/courses',listCourses)
 userroute.get('/profile/:userId',authenticateUser,getProfile)
 userroute.get('/payment/:userId',authenticateUser,getPaymentHistory)
+userroute.get('/review',authenticateUser,getReview)
+userroute.get('/status',authenticateUser,checkCourseStatus)
 
 // POST Routes
 userroute.post("/register", userRegister);
 userroute.post("/login", userLogin);
 userroute.post("/verify-otp", verifyOtp);
 userroute.post("/logout", userLogout);
+userroute.post('/cart',authenticateUser,addToCart)
+userroute.post('/review',authenticateUser,postReview)
+userroute.post('/progress',authenticateUser,markLessonAsCompleted)
 
+
+//PUT Routes
 userroute.put('/profle',authenticateUser,updateProfile)
+userroute.put('/remove',authenticateUser,removeFromCart)
+
 
 
 

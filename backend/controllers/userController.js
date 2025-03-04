@@ -4,6 +4,8 @@ const Otp = require("../models/otpModel");
 const generateUserToken = require("../authentication/generateUserToken");
 const sendOTP = require("../helper/otpHelper");
 const { mongoose } = require("mongoose");
+const { generateDeviceInfo } = require('../helper/deviceinfoHelper')
+const Review = require('../models/reviewModel')
 
 
 const userRegister = async (req, res) => {
@@ -73,41 +75,74 @@ const userRegister = async (req, res) => {
 
 const userLogin = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, forceLogin } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({ message: "missing required fields" });
+      return res.status(400).json({ message: "Missing required fields" });
     }
 
     const userExist = await User.findOne({ email });
 
     if (!userExist) {
-      return res.status(402).json({ message: "User dont exists" });
+      return res.status(402).json({ message: "User doesn't exist" });
     }
 
     if (userExist.is_blocked) {
-      res.status(403).json({ message: "Your account is blocked" });
-      return;
+      return res.status(403).json({ message: "Your account is blocked" });
     }
 
     const passwordMatch = await bcrypt.compare(password, userExist.password);
 
     if (!passwordMatch) {
-      res.status(400).json({ message: "Incorrect password" });
-      return;
+      return res.status(400).json({ message: "Incorrect password" });
     }
 
+    const deviceInfo = generateDeviceInfo(req);
+
+    if (userExist.activeDevice && !forceLogin) {
+      if (
+        userExist.activeDevice.browserFingerprint !== deviceInfo.browserFingerprint ||
+        userExist.activeDevice.ipAddress !== deviceInfo.ipAddress
+      ) {
+        return res.status(403).json({
+          message: "You are already logged in on another device",
+          requiresForceLogin: true,
+          activeDevice: {
+            ipAddress: userExist.activeDevice.ipAddress,
+            lastLogin: userExist.activeDevice.lastLogin,
+          },
+        });
+      }
+    }
+
+    if (forceLogin) {
+      userExist.activeDevice = {};
+    }
+
+    userExist.activeDevice = {
+      deviceId: deviceInfo.deviceId,
+      ipAddress: deviceInfo.ipAddress,
+      browserFingerprint: deviceInfo.browserFingerprint,
+      lastLogin: new Date(),
+    };
+
+    await userExist.save();
+
     const token = generateUserToken(res, userExist._id);
+
     return res.status(200).json({
       user: userExist,
       message: "User logged in successfully",
-      token: token,
+      token,
     });
+
   } catch (error) {
     console.log(error.message);
     return res.status(500).json({ message: error.message });
   }
 };
+
+
 
 const sendOTPVerificationEmail = async ({ id, email }, res) => {
   try {
@@ -197,16 +232,33 @@ const verifyOtp = async (req, res) => {
 
 const userLogout = async (req, res) => {
   try {
-    res.cookie("adminjwt", "", {
+    const userId = req.user.id;
+
+    if (!userId) {
+      return res.status(401).json({ message: "User not authenticated" });
+    }
+
+    const user = await User.findById(userId);
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    user.activeDevice = {};
+    await user.save();
+
+    res.cookie("jwt", "", {
       httpOnly: true,
       expires: new Date(0),
     });
-    res.status(200).json({ message: "logout user" });
+
+    return res.status(200).json({ message: "User logged out successfully" });
   } catch (error) {
     console.error(error.message);
     return res.status(500).json({ message: error.message });
   }
 };
+
 
 const getProfile = async (req, res) => {
   try {
@@ -258,7 +310,7 @@ const updateProfile = async (req, res) => {
 
       await user.save();
 
-      return res.status(200).json({message:"profile updated successfully!",user})
+      return res.status(200).json({ message: "profile updated successfully!", user })
     })
   }
   catch (error) {
@@ -267,7 +319,61 @@ const updateProfile = async (req, res) => {
   }
 }
 
+const postReview = async (req, res) => {
+  try {
+    const userId = req.user._id;
+
+    const { rating, review } = req.body;
+
+    if (!rating || !review) {
+      return res.status(400).json({ message: "missing required fields!" })
+    }
+
+    const user = await User.findById({ _id: userId })
+
+    if (!user) {
+      return res.status(404).json({ message: "unauthorized user!" })
+    }
+
+    const existingReview = await Review.findOne({ user: userId })
+
+    if (existingReview) {
+      return res.status(400).json({ message: "you have already submitted your review!" })
+    }
+
+    const reviewDoc = new Review({
+      user: userId,
+      rating: rating,
+      review: review
+    })
+
+    await reviewDoc.save();
+
+    return res.status(200).json({ reviewDoc })
+
+  }
+  catch (error) {
+    console.log(error.message)
+    return res.status(500).json({ message: error.message })
+  }
+}
+
+const getReview = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const review = await Review.findOne({ user: userId })
+
+    return res.status(200).json({ review })
+  }
+  catch (error) {
+    console.log(error.message)
+    return res.status(200).json({ message: error.message })
+
+  }
+
+}
+
 module.exports = {
   userRegister, userLogin, verifyOtp, userLogout, getProfile,
-  updateProfile
+  updateProfile, postReview, getReview
 };

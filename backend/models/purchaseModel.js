@@ -7,11 +7,20 @@ const purchaseSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
-    course: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Course",
-      required: true,
-    },
+    courses: [
+      {
+        course:
+        {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Course",
+          required: true
+        },
+        validUntil:
+        {
+          type: Date
+        },
+      }
+    ],
     bookingType: {
       type: String,
       enum: ["Online", "Offline"],
@@ -25,14 +34,24 @@ const purchaseSchema = new mongoose.Schema(
       type: String,
       default: "INR",
     },
-    paymentMethod: {
-      type: String,
-    },
     payment: {
       razorpayOrderId: { type: String },
       razorpayPaymentId: { type: String },
       razorpaySignature: { type: String },
-      method:{ type:String },
+      method: { type: String },
+      status: {
+        type: String,
+        enum: ["Pending", "Completed", "Failed", "Unpaid"],
+        default: "Pending",
+      },
+    },
+    offline_payment: {
+      transactionId: {
+        type: String
+      },
+      method: {
+        type: String
+      },
       status: {
         type: String,
         enum: ["Pending", "Completed", "Failed", "Unpaid"],
@@ -41,6 +60,11 @@ const purchaseSchema = new mongoose.Schema(
     },
     paymentDate: {
       type: Date,
+      default: Date.now,
+    },
+    isPaid: {
+      type: Boolean,
+      default: false,
     },
   },
   { timestamps: true }

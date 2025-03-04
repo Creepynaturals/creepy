@@ -19,6 +19,10 @@ const createPayment = async (req, res) => {
             return res.status(400).json({ error: "Missing required fields" });
         }
 
+        if (!Array.isArray(courseId)) {
+            return res.status(400).json({ message: "courseId must be an array" });
+        }
+
         const options = {
             amount: amount * 100,
             currency: "INR",
@@ -76,11 +80,20 @@ const verifyPayment = async (req, res) => {
 
         const paymentDetails = await fetchPaymentDetails(razorpay_payment_id);
 
+        const validUntil = new Date();
+        validUntil.setDate(validUntil.getDate() + 30);
+
+        purchase.courses = purchase.courses.map(course => ({
+            ...course,
+            validUntil,
+        }));
+
 
         purchase.payment.razorpayPaymentId = razorpay_payment_id;
         purchase.payment.razorpaySignature = razorpay_signature;
         purchase.payment.status = "Completed";
         purchase.payment.method = paymentDetails.method;
+        purchase.isPaid = true;
 
         await purchase.save();
 
@@ -90,6 +103,8 @@ const verifyPayment = async (req, res) => {
         res.status(500).json({ error: "Internal Server Error" });
     }
 };
+
+
 
 const getAllpayments = async (req, res) => {
     try {
@@ -110,23 +125,79 @@ const getPaymentHistory = async (req, res) => {
     try {
         const { userId } = req.params;
 
-        const payments = await Purchase.findById({user:userId})
+        const payments = await Purchase.findById({ user: userId })
 
-        if(!payments){
-            return res.status(404).json({payments})
+        if (!payments) {
+            return res.status(404).json({ payments })
         }
 
-        return res.status(200).json({payments})
+        return res.status(200).json({ payments })
     }
     catch (error) {
         console.log(error.message)
     }
 }
 
+const offlineBookings = async (req, res) => {
+    try {
+        const { email, paymentDate, amount, courseId, paymentMethod, transactionId } = req.body;
+
+        if (!email || !courseId || !amount || !paymentDate || !paymentMethod || !transactionId) {
+            return res.status(400).json({ error: "Missing required fields" });
+        }
+
+        if (!Array.isArray(courseId)) {
+            return res.status(400).json({ message: "courseId must be an array" });
+        }
+
+        const user = await User.findOne({ email: email });
+
+        if (!user) {
+            return res.status(404).json({ message: "User not found!" });
+        }
+
+        const validUntil = new Date(paymentDate);
+        validUntil.setDate(validUntil.getDate() + 30);
+
+        const courses = courseId.map(course => ({
+            course,
+            validUntil
+        }));
+
+        const purchase = new Purchase({
+            user: user._id,
+            courses,
+            bookingType: "Offline",
+            amount,
+            currency: "INR",
+            offline_payment: {
+                method: paymentMethod,
+                transactionId,
+                status: "Completed",
+            },
+            isPaid: true,
+            paymentDate: paymentDate,
+        });
+
+        await purchase.save();
+
+        return res.status(201).json({
+            message: "Offline booking recorded successfully!",
+            purchase,
+        });
+
+    } catch (error) {
+        console.error(error.message);
+        return res.status(500).json({ message: "Server Error", error: error.message });
+    }
+};
+
+
 module.exports = {
     createPayment,
     verifyPayment,
     getAllpayments,
-    getPaymentHistory
+    getPaymentHistory,
+    offlineBookings
 }
 

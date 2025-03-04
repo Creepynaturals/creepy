@@ -19,6 +19,7 @@ const couponSchema = mongoose.Schema({
         type:Number
     },
     status:{
+        type:String,
         enum: ["active", "expired","not-active"],
         default: "not-active",
     },

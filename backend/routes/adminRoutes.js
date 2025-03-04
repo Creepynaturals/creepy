@@ -1,9 +1,9 @@
 const express = require('express')
-const { adminLogin,adminLogout,getAllusers,getProfile,updateProfile } = require('../controllers/adminController')
+const { adminLogin,adminLogout,getAllusers,getProfile,updateProfile,getAllReviews,replyReview,grantAccess,switchToOnline,getCompletedUsers } = require('../controllers/adminController')
 const { addCategory,editCategory,deleteCategory,viewCategory,getAllCategory } = require('../controllers/categoryController')
 const { addCourse,deleteCourse,viewCourses,getAllcourses } = require('../controllers/courseController')
 const { addCoupon,editCoupon,deleteCoupon,getCoupon,viewCoupon } = require('../controllers/couponController')
-const { getAllpayments } = require('../controllers/paymentController')
+const { getAllpayments,offlineBookings } = require('../controllers/paymentController')
 
 const authenticateAdmin = require('../middlewares/adminMiddleware')
 
@@ -18,6 +18,8 @@ adminroute.get('/payments',authenticateAdmin,getAllpayments)
 adminroute.get("/profile",authenticateAdmin,getProfile)
 adminroute.get('/coupon',authenticateAdmin,getCoupon)
 adminroute.get('/coupon/:couponId',authenticateAdmin,viewCoupon)
+adminroute.get('/reviews',authenticateAdmin,getAllReviews)
+adminroute.get('/completed-users',authenticateAdmin,getCompletedUsers)
 
 
 adminroute.post('/login',adminLogin)
@@ -26,6 +28,11 @@ adminroute.post('/add-category',authenticateAdmin,addCategory)
 adminroute.put('/edit-category/:categoryId',authenticateAdmin,editCategory)
 adminroute.post('/course',authenticateAdmin,addCourse)
 adminroute.post('/coupon',authenticateAdmin,addCoupon)
+adminroute.post('/offline',authenticateAdmin,offlineBookings)
+adminroute.post('/reply-review',authenticateAdmin,replyReview)
+adminroute.post('/access',authenticateAdmin,grantAccess)
+adminroute.post('/switch-online',authenticateAdmin,switchToOnline)
+
 
 adminroute.put('/edit-category',authenticateAdmin,editCategory)
 adminroute.put('/edit-coupon',authenticateAdmin,editCoupon)

@@ -1,20 +1,12 @@
-const { S3Client, PutObjectCommand, GetObjectCommand } = require("@aws-sdk/client-s3");
 
 const Course = require('../models/courseModel')
-const multer = require("multer");
-const multerS3 = require("multer-s3");
+const Purchase = require('../models/purchaseModel')
+const CourseProgress = require('../models/progressModel')
 require("dotenv").config();
 
 const { upload } = require('../helper/s3Helper')
 
-const s3Client = new S3Client({
-    region: process.env.DIGITAL_OCEAN_REGION,
-    endpoint: process.env.DIGITAL_OCEAN_SPACE_URL,
-    credentials: {
-        accessKeyId: process.env.DIGITAL_OCEAN_ACCESS_KEY,
-        secretAccessKey: process.env.DIGITAL_OCEAN_S3_SECRET,
-    }
-});
+
 
 const getAllcourses = async (req, res) => {
     try {
@@ -68,10 +60,9 @@ const deleteCourse = async (req, res) => {
     }
 }
 
-
 const addCourse = async (req, res) => {
     try {
-        
+
         upload(req, res, async (err) => {
             if (err) {
                 console.error(err);
@@ -93,12 +84,27 @@ const addCourse = async (req, res) => {
                 return res.status(400).json({ message: "Course title already exists" });
             }
 
-            const lessons = req.files.lesson_videos.map((file, index) => ({
-                title: req.body[`lessons[${index}][title]`],
-                video_url: file.location,
-                duration: req.body[`lessons[${index}][duration]`],
-                description: req.body[`lessons[${index}][description]`] || ""
-            }));
+            const lessons = req.files.lesson_videos.map((file, index) => {
+                const lessonAttachments = req.files[`lesson_pdfs_${index}`] || [];
+
+                const pdfs = lessonAttachments.map(pdfFile => {
+                    if (pdfFile.mimetype !== "application/pdf") {
+                        throw new Error("Only PDF files are allowed");
+                    }
+                    if (pdfFile.size > 5 * 1024 * 1024) {
+                        throw new Error("PDF file size exceeds 5MB");
+                    }
+                    return { pdf_url: pdfFile.location };
+                });
+
+                return {
+                    title: req.body[`lessons[${index}][title]`],
+                    video_url: file.location,
+                    duration: req.body[`lessons[${index}][duration]`],
+                    description: req.body[`lessons[${index}][description]`] || "",
+                    attachments: pdfs
+                };
+            });
 
             const newCourse = new Course({
                 course_title,
@@ -119,11 +125,122 @@ const addCourse = async (req, res) => {
     }
 };
 
+const listCourses = async (req, res) => {
+    try {
+
+        const courses = await Course.find({})
+
+        if (!courses) {
+            return res.status(404).json({ message: "courses not found!" })
+        }
+
+        return res.status(200).json({ courses })
+    }
+    catch (error) {
+        console.log(error.message)
+        return res.status(500).josn({ message: error.message })
+    }
+}
+
+const getPurchasedCourses = async (req, res) => {
+    try {
+        const { userId } = req.params;
+
+        const purchases = await Purchase.find({ user: userId, isPaid: true })
+            .populate("course");
+
+        if (!purchases || purchases.length === 0) {
+            return res.status(200).json({ message: "No purchased courses found!", purchases: [] });
+        }
+
+        return res.status(200).json({ purchases });
+    } catch (error) {
+        console.error(error.message);
+        return res.status(500).json({ message: "Internal Server Error", error: error.message });
+    }
+};
+
+const markLessonAsCompleted = async (req, res) => {
+    try {
+        const { userId, courseId, lessonId } = req.body;
+
+        let progress = await CourseProgress.findOne({ user: userId, course: courseId });
+
+        if (!progress) {
+            progress = new CourseProgress({
+                user: userId,
+                course: courseId,
+                completedLessons: [],
+                status: "Not Started",
+            });
+        }
+
+        const lessonIndex = progress.completedLessons.findIndex(
+            (lesson) => lesson.lessonId.toString() === lessonId
+        );
+
+        if (lessonIndex !== -1 && progress.completedLessons[lessonIndex].watched) {
+            return res.status(400).json({ message: "Lesson already completed!" });
+        }
+
+        if (lessonIndex === -1) {
+            progress.completedLessons.push({
+                lessonId,
+                watched: true,
+                watchedAt: new Date(),
+            });
+        } else {
+            progress.completedLessons[lessonIndex].watched = true;
+            progress.completedLessons[lessonIndex].watchedAt = new Date();
+        }
+
+        const course = await Course.findById(courseId);
+
+        const completedLessonsCount = progress.completedLessons.length;
+        if (completedLessonsCount === 0) {
+            progress.status = "Not Started";
+        } else if (completedLessonsCount < course.lessons.length) {
+            progress.status = "Ongoing";
+        } else if (completedLessonsCount === course.lessons.length) {
+            progress.status = "Completed";
+        }
+
+        await progress.save();
+
+        return res.status(200).json({ message: "Lesson marked as completed!", progress });
+    } catch (error) {
+        console.error("Error marking lesson as completed:", error);
+        return res.status(500).json({ message: "Internal server error", error: error.message });
+    }
+};
+
+const checkCourseStatus = async (req, res) => {
+    try {
+        const { userId, courseId } = req.params;
+
+        const progress = await CourseProgress.findOne({ user: userId, course: courseId });
+
+        if (!progress) {
+            return res.status(200).json({ status: "Not Started" });
+        }
+
+        return res.status(200).json({ status: progress.status });
+    } catch (error) {
+        console.error("Error checking course status:", error);
+        return res.status(500).json({ message: "Internal server error", error: error.message });
+    }
+};
+
+
 
 
 module.exports = {
     getAllcourses,
     viewCourses,
     deleteCourse,
-    addCourse
+    addCourse,
+    listCourses,
+    getPurchasedCourses,
+    markLessonAsCompleted,
+    checkCourseStatus
 }
