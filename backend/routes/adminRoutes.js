@@ -5,7 +5,7 @@ const { addCourse,deleteCourse,viewCourses,getAllcourses } = require('../control
 const { addCoupon,editCoupon,deleteCoupon,getCoupon,viewCoupon } = require('../controllers/couponController')
 const { getAllpayments,offlineBookings } = require('../controllers/paymentController')
 
-const authenticateAdmin = require('../middlewares/adminMiddleware')
+const authenticateAdmin = require("../middlewares/adminMiddleware");
 
 const adminroute = express.Router();
 
@@ -21,11 +21,16 @@ adminroute.get('/coupon/:couponId',authenticateAdmin,viewCoupon)
 adminroute.get('/reviews',authenticateAdmin,getAllReviews)
 adminroute.get('/completed-users',authenticateAdmin,getCompletedUsers)
 
+adminroute.post("/login", adminLogin);
+adminroute.post("/logout", adminLogout);
+adminroute.post("/add-category", authenticateAdmin, addCategory);
+adminroute.put("/edit-category/:categoryId", authenticateAdmin, editCategory);
+adminroute.post("/course", authenticateAdmin, addCourse);
+adminroute.post("/coupon", authenticateAdmin, addCoupon);
 
 adminroute.post('/login',adminLogin)
 adminroute.post('/logout',adminLogout)
 adminroute.post('/add-category',authenticateAdmin,addCategory)
-adminroute.put('/edit-category/:categoryId',authenticateAdmin,editCategory)
 adminroute.post('/course',authenticateAdmin,addCourse)
 adminroute.post('/coupon',authenticateAdmin,addCoupon)
 adminroute.post('/offline',authenticateAdmin,offlineBookings)
@@ -33,15 +38,13 @@ adminroute.post('/reply-review',authenticateAdmin,replyReview)
 adminroute.post('/access',authenticateAdmin,grantAccess)
 adminroute.post('/switch-online',authenticateAdmin,switchToOnline)
 
+adminroute.put("/edit-coupon/:id", authenticateAdmin, editCoupon);
+adminroute.put("/edit-profile", authenticateAdmin, updateProfile);
+adminroute.put('/edit-category/:categoryId',authenticateAdmin,editCategory)
 
-adminroute.put('/edit-category',authenticateAdmin,editCategory)
-adminroute.put('/edit-coupon',authenticateAdmin,editCoupon)
-adminroute.put('/edit-profile',authenticateAdmin,updateProfile)
 
-
-adminroute.delete('/delete/:categoryId',authenticateAdmin,deleteCategory)
-adminroute.delete('/course/:courseId',authenticateAdmin,deleteCourse)
-adminroute.delete('/course/:courseId',authenticateAdmin,deleteCoupon)
-
+adminroute.delete("/delete/:categoryId", authenticateAdmin, deleteCategory);
+adminroute.delete("/course/:courseId", authenticateAdmin, deleteCourse);
+adminroute.delete("/coupon/:couponId", authenticateAdmin, deleteCoupon);
 
 module.exports = adminroute;

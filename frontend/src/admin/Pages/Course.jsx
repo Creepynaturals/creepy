@@ -8,6 +8,7 @@ import {
   Tag,
   message,
   Modal,
+  Space,
 } from "antd";
 import {
   PlusOutlined,
@@ -134,17 +135,23 @@ const AdminCourse = () => {
       title: "Actions",
       key: "actions",
       render: (_, record) => (
-        <>
-          <EyeOutlined
+        <Space>
+          <Button
+            icon={<EyeOutlined />}
             style={{ marginRight: 10, cursor: "pointer" }}
             onClick={() => navigate(`/admin/course/${record._id}`)}
           />
-          <EditOutlined style={{ marginRight: 10, cursor: "pointer" }} />
-          <DeleteOutlined
+
+          <Button
+            icon={<EditOutlined />}
+            style={{ marginRight: 10, cursor: "pointer" }}
+          />
+          <Button
+            icon={<DeleteOutlined />}
             style={{ color: "red", cursor: "pointer" }}
             onClick={() => handleDeleteCourse(record._id)}
           />
-        </>
+        </Space>
       ),
     },
   ];

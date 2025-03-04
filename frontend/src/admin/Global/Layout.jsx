@@ -11,7 +11,12 @@ const MainLayout = () => {
   const [drawerVisible, setDrawerVisible] = useState(false);
   return (
     <Layout style={{ minHeight: "100vh" }}>
-      <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
+      <Sidebar
+        collapsed={collapsed}
+        setCollapsed={setCollapsed}
+        drawerVisible={drawerVisible}
+        setDrawerVisible={setDrawerVisible}
+      />
       <Layout>
         <Navbar
           collapsed={collapsed}

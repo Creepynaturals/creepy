@@ -1,0 +1,104 @@
+import {
+  Modal,
+  Form,
+  Input,
+  Select,
+  DatePicker,
+  message,
+  Row,
+  Col,
+} from "antd";
+import { useAddCouponMutation } from "../../Slices/AdminApi";
+
+const { Option } = Select;
+
+const AddCouponModal = ({ visible, onClose }) => {
+  const [form] = Form.useForm();
+  const [addCoupon, { isLoading }] = useAddCouponMutation();
+
+  const handleSaveCoupon = async (values) => {
+    try {
+      const couponData = {
+        coupon_code: values.couponCode,
+        coupon_type: values.discountType,
+        percentage: values.discount,
+        expiry: values.expireDate.format("YYYY-MM-DD"),
+        max_times: values.maxUsable,
+        min_order: values.minOrder,
+      };
+
+      await addCoupon(couponData).unwrap();
+      message.success("Coupon added successfully");
+      onClose();
+    } catch (error) {
+      message.error(error?.data?.message || "Failed to add coupon");
+    }
+  };
+
+  return (
+    <Modal
+      title="Create Coupon"
+      open={visible}
+      onCancel={onClose}
+      onOk={form.submit}
+      confirmLoading={isLoading}
+    >
+      <Form form={form} layout="vertical" onFinish={handleSaveCoupon}>
+        <Row gutter={16}>
+          {/* Left Column */}
+          <Col span={12}>
+            <Form.Item
+              name="couponCode"
+              label="Coupon Code *"
+              rules={[{ required: true, message: "Coupon Code is required" }]}
+            >
+              <Input />
+            </Form.Item>
+
+            <Form.Item
+              name="discountType"
+              label="Discount Type *"
+              rules={[{ required: true, message: "Select a discount type" }]}
+            >
+              <Select>
+                <Option value="percent">Percent</Option>
+                <Option value="fixed">Fixed</Option>
+              </Select>
+            </Form.Item>
+
+            <Form.Item
+              name="expireDate"
+              label="Expire Date *"
+              rules={[{ required: true, message: "Select an expiry date" }]}
+            >
+              <DatePicker style={{ width: "100%" }} />
+            </Form.Item>
+          </Col>
+
+          {/* Right Column */}
+          <Col span={12}>
+            <Form.Item
+              name="discount"
+              label="Discount Percentage *"
+              rules={[
+                { required: true, message: "Enter a discount percentage" },
+              ]}
+            >
+              <Input type="number" addonAfter="%" />
+            </Form.Item>
+
+            <Form.Item name="maxUsable" label="Max Usable Times">
+              <Input type="number" />
+            </Form.Item>
+
+            <Form.Item name="minOrder" label="Minimum Order">
+              <Input type="number" />
+            </Form.Item>
+          </Col>
+        </Row>
+      </Form>
+    </Modal>
+  );
+};
+
+export default AddCouponModal;
