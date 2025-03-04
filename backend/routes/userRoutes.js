@@ -34,7 +34,7 @@ userroute.post("/register", userRegister);
 userroute.post("/login", userLogin);
 userroute.post("/verify-otp", verifyOtp);
 userroute.post("/logout",authenticateUser, userLogout);
-userroute.post('/cart',authenticateUser,addToCart)
+userroute.post('/cart/:courseId',authenticateUser,addToCart)
 userroute.post('/review',authenticateUser,postReview)
 userroute.post('/progress',authenticateUser,markLessonAsCompleted)
 userroute.post('/confirm-payment',authenticateUser,createPayment)

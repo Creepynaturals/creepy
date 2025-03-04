@@ -40,9 +40,19 @@ export const userApi = createApi({
       }),
     }),
     addToCart: builder.mutation({
-      query: () => ({
-        url: `/cart`,
+      query: ({ courseId }) => ({
+        url: `/cart/${courseId}`, // Append courseId to the URL
         method: "POST",
+      }),
+    }),
+    createPayment: builder.mutation({
+      query: (paymentData) => ({
+        url: "/confirm-payment",
+        method: "POST",
+        body: paymentData,
+        headers: {
+          "Content-Type": "application/json",
+        },
       }),
     }),
   }),
@@ -54,4 +64,5 @@ export const {
   useVerifyOtpMutation,
   useLogoutUserMutation,
   useAddToCartMutation,
+  useCreatePaymentMutation
 } = userApi;

@@ -1,27 +1,38 @@
-import React from "react";
+import React, { useState } from "react";
 import { Card, Button, Row, Col, message } from "antd";
 import { ShoppingCartOutlined } from "@ant-design/icons";
 import { useAddToCartMutation } from "../../Slices/UserApi";
 import { useGetAllCoursesQuery } from "../../Slices/AdminApi";
+import PaymentModal from "../Components/PaymentModal";
 
 const AvailableCourses = () => {
   const { data, isLoading } = useGetAllCoursesQuery();
   const [addToCart, { isLoading: isAdding }] = useAddToCartMutation();
   const courses = data?.courses;
-  const userId = localStorage.getItem("userId"); // Assuming userId is stored in localStorage
+  const [loadingStates, setLoadingStates] = useState({});
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedCourse, setSelectedCourse] = useState(null);
 
   const handleAddToCart = async (courseId) => {
-    if (!userId) {
-      message.error("User not logged in.");
-      return;
-    }
-
+    setLoadingStates((prev) => ({ ...prev, [courseId]: true }));
     try {
-      await addToCart({ userId, courseId }).unwrap();
+      await addToCart({ courseId }).unwrap();
       message.success("Course added to cart successfully!");
     } catch (error) {
       message.error(error.data?.message || "Failed to add course to cart.");
+    } finally {
+      setLoadingStates((prev) => ({ ...prev, [courseId]: false }));
     }
+  };
+
+  const openPaymentModal = (course) => {
+    setSelectedCourse(course);
+    setIsModalOpen(true);
+  };
+
+  const closePaymentModal = () => {
+    setIsModalOpen(false);
+    setSelectedCourse(null);
   };
 
   if (isLoading) return <h2>Loading courses...</h2>;
@@ -31,7 +42,7 @@ const AvailableCourses = () => {
       <h1>Available Courses</h1>
       <Row gutter={[24, 24]}>
         {courses?.map((course) => (
-          <Col key={course.id} xs={24} sm={12} md={8} lg={6}>
+          <Col key={course._id} xs={24} sm={12} md={8} lg={6}>
             <Card
               title={course.course_title || "Unnamed Course"}
               cover={
@@ -49,10 +60,18 @@ const AvailableCourses = () => {
                 <Button
                   type="primary"
                   icon={<ShoppingCartOutlined />}
-                  loading={isAdding}
-                  onClick={() => handleAddToCart(course.id)}
+                  loading={loadingStates[course._id] || false}
+                  onClick={() => handleAddToCart(course._id)}
                 >
                   Add to Cart
+                </Button>,
+
+                <Button
+                  type="primary"
+                  icon={<ShoppingCartOutlined />}
+                  onClick={() => openPaymentModal(course)}
+                >
+                  Buy now
                 </Button>,
               ]}
               style={{
@@ -62,12 +81,19 @@ const AvailableCourses = () => {
             >
               <p>{course.description}</p>
               <p>
-                <strong>Price:</strong> ${course.price}
+                <strong>Price:</strong> ₹{course.price}
               </p>
             </Card>
           </Col>
         ))}
       </Row>
+
+      {/* Payment Modal Component */}
+      <PaymentModal
+        isModalOpen={isModalOpen}
+        closeModal={closePaymentModal}
+        course={selectedCourse}
+      />
     </div>
   );
 };
