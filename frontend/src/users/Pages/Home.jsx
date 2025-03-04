@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useState, useEffect } from "react";
 import {
   Row,
   Col,
@@ -48,6 +48,32 @@ const courses = [
 ];
 const HomePage = () => {
   const navigate = useNavigate();
+
+  const [buttonStyle, setButtonStyle] = useState({
+    padding: "30px 24px",
+    fontSize: "18px",
+    gap: "12px",
+  });
+
+  useEffect(() => {
+    const updateButtonStyle = () => {
+      if (window.innerWidth < 576) {
+        // Mobile screens
+        setButtonStyle({ padding: "20px 16px", fontSize: "14px", gap: "6px" });
+      } else if (window.innerWidth < 768) {
+        // Small tablets
+        setButtonStyle({ padding: "24px 18px", fontSize: "16px", gap: "8px" });
+      } else {
+        // Default (larger screens)
+        setButtonStyle({ padding: "30px 24px", fontSize: "18px", gap: "12px" });
+      }
+    };
+
+    updateButtonStyle();
+    window.addEventListener("resize", updateButtonStyle);
+    return () => window.removeEventListener("resize", updateButtonStyle);
+  }, []);
+
   return (
     <>
       <Header />
@@ -176,23 +202,24 @@ const HomePage = () => {
             <Button
               type="default"
               style={{
-                padding: "40px 30px", // Bigger size
-                fontSize: "20px", // Larger text
+                ...buttonStyle,
                 fontWeight: "bold",
-                border: "2px solid #03071E", // Dark border
-                borderRadius: "6px", // Slightly curved edges
+                border: "2px solid #03071E",
+                borderRadius: "6px",
                 background: "transparent",
                 color: "#03071E",
                 display: "flex",
                 alignItems: "center",
-                gap: "12px",
+                justifyContent: "center",
                 transition: "all 0.3s ease-in-out",
-                textTransform: "uppercase", // Bold look
+                textTransform: "uppercase",
+                width: "100%",
+                maxWidth: "300px",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = "#0C0847"; // Your requested hover color
-                e.currentTarget.style.color = "#FFF"; // White text
-                e.currentTarget.style.border = "2px solid #0C0847"; // Border matches background
+                e.currentTarget.style.background = "#0C0847";
+                e.currentTarget.style.color = "#FFF";
+                e.currentTarget.style.border = "2px solid #0C0847";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.background = "transparent";

@@ -39,6 +39,22 @@ export const userApi = createApi({
         credentials: "include", // If using cookies for authentication
       }),
     }),
+    addToCart: builder.mutation({
+      query: ({ courseId }) => ({
+        url: `/cart/${courseId}`, // Append courseId to the URL
+        method: "POST",
+      }),
+    }),
+    createPayment: builder.mutation({
+      query: (paymentData) => ({
+        url: "/confirm-payment",
+        method: "POST",
+        body: paymentData,
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }),
+    }),
   }),
 });
 
@@ -47,4 +63,6 @@ export const {
   useLoginUserMutation,
   useVerifyOtpMutation,
   useLogoutUserMutation,
+  useAddToCartMutation,
+  useCreatePaymentMutation
 } = userApi;

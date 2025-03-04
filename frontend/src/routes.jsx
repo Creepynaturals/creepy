@@ -21,6 +21,7 @@ import Contact from "./users/Pages/Contact";
 import ForgotPassword from "./users/Auth/ForgotPassword";
 import Dashboard from "./users/Pages/Dashboard";
 import UserSettings from "./users/Pages/Settings";
+import AvailableCourses from "./users/Pages/AvailableCourse";
 import Cart from "./users/Pages/Cart";
 import MainLayoutUser from "./users/Global/Layout";
 
@@ -39,6 +40,7 @@ const AppRoutes = () => {
 
       <Route element={<MainLayoutUser />}>
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/course" element={<AvailableCourses />} />
         <Route path="/settings" element={<UserSettings />} />
         <Route path="/cart" element={<Cart />} />
       </Route>

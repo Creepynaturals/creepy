@@ -65,9 +65,7 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
   };
 
   const [notifications] = useState([
-    { id: 1, message: "New order received" },
-    { id: 2, message: "Payment successfully processed" },
-    { id: 3, message: "System update available" },
+
   ]);
 
   const navigate = useNavigate();

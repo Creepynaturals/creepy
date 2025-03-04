@@ -1,6 +1,10 @@
 import React, { useState } from "react";
-import { Tabs, Input, Button, Upload, Row, Col, Card } from "antd";
-import { UploadOutlined, EyeOutlined } from "@ant-design/icons";
+import { Tabs, Input, Button, Upload, Row, Col, Card, Avatar } from "antd";
+import {
+  UploadOutlined,
+  DeleteOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
 import { useSelector, useDispatch } from "react-redux";
 import { setCredentials } from "../../Slices/AdminSlice"; // Import your action
 
@@ -12,106 +16,65 @@ const ProfileSettings = () => {
 
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
-    fullName: adminInfo?.name,
-    email: adminInfo?.email,
-    website: adminInfo?.website,
-    phone: adminInfo?.phone,
-    // password: "",
-    // confirmPassword: "",
+    name: adminInfo?.name,
+    profileImage: adminInfo?.profileImage || "", // Assuming profile image URL
   });
 
   const handleEdit = () => setIsEditing(true);
 
   const handleCancel = () => {
     setIsEditing(false);
-    // Reset form data to original
-    setFormData({
-      fullName: adminInfo?.name,
-      email: adminInfo?.email,
-      website: adminInfo?.website,
-      phone: adminInfo?.phone,
-      //   password: "",
-      //   confirmPassword: "",
-    });
   };
 
   const handleSave = () => {
-    // Dispatch the updated profile data
     dispatch(setCredentials(formData));
     setIsEditing(false);
   };
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+  const handleUpload = (info) => {
+    // Handle image upload logic here
+    console.log("Uploading: ", info);
+  };
+
+  const handleRemove = () => {
+    setFormData({ ...formData, profileImage: "" });
   };
 
   return (
     <Card>
       <Tabs defaultActiveKey="1">
         <TabPane tab="Basic Information" key="1">
-          <Row gutter={[16, 16]}>
-            <Col span={24}>
-              <h3>Profile Image (200 X 200)</h3>
-              <Upload>
-                <Button icon={<UploadOutlined />}>Choose file</Button>
-              </Upload>
+          <Row gutter={[16, 16]} align="middle" justify="center">
+            <Col span={24} style={{ textAlign: "center" }}>
+              <Avatar
+                size={100}
+                src={formData.profileImage}
+                icon={!formData.profileImage && <UserOutlined />}
+              />
+              {isEditing && (
+                <div style={{ marginTop: "10px" }}>
+                  <Upload
+                    showUploadList={false}
+                    beforeUpload={() => false}
+                    onChange={handleUpload}
+                  >
+                    <Button icon={<UploadOutlined />}>Upload</Button>
+                  </Upload>
+                  <Button
+                    icon={<DeleteOutlined />}
+                    onClick={handleRemove}
+                    style={{ marginLeft: "10px" }}
+                    danger
+                  >
+                    Remove
+                  </Button>
+                </div>
+              )}
             </Col>
 
             <Col span={12}>
               <h4>Full Name *</h4>
-              <Input
-                name="fullName"
-                value={formData.fullName}
-                onChange={handleChange}
-                disabled={!isEditing}
-              />
-            </Col>
-            <Col span={12}>
-              <h4>Website Name *</h4>
-              <Input
-                name="website"
-                value={formData.website}
-                onChange={handleChange}
-                disabled={!isEditing}
-              />
-            </Col>
-
-            <Col span={12}>
-              <h4>Email *</h4>
-              <Input
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                disabled={!isEditing}
-              />
-            </Col>
-            <Col span={12}>
-              <h4>Phone *</h4>
-              <Input
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                disabled={!isEditing}
-              />
-            </Col>
-
-            <Col span={12}>
-              <h4>Password</h4>
-              <Input.Password
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                disabled={!isEditing}
-              />
-            </Col>
-            <Col span={12}>
-              <h4>Confirm Password</h4>
-              <Input.Password
-                name="confirmPassword"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                disabled={!isEditing}
-              />
+              <Input name="fullName" value={formData.name} disabled />
             </Col>
 
             <Col span={24} style={{ textAlign: "right", marginTop: "10px" }}>

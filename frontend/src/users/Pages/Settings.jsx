@@ -12,12 +12,11 @@ const UserSettings = () => {
 
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
-    fullName: userInfo?.username,
+    username: userInfo?.username,
     email: userInfo?.email,
     website: userInfo?.website,
     phone: userInfo?.mobile,
-    // password: "",
-    // confirmPassword: "",
+
   });
 
   const handleEdit = () => setIsEditing(true);
@@ -26,12 +25,11 @@ const UserSettings = () => {
     setIsEditing(false);
     // Reset form data to original
     setFormData({
-      fullName: userInfo?.username,
+      username: userInfo?.username,
       email: userInfo?.email,
       website: userInfo?.website,
       phone: userInfo?.mobile,
-      //   password: "",
-      //   confirmPassword: "",
+
     });
   };
 
@@ -60,17 +58,8 @@ const UserSettings = () => {
             <Col span={12}>
               <h4>Full Name *</h4>
               <Input
-                name="fullName"
-                value={formData.fullName}
-                onChange={handleChange}
-                disabled={!isEditing}
-              />
-            </Col>
-            <Col span={12}>
-              <h4>Website Name *</h4>
-              <Input
-                name="website"
-                value={formData.website}
+                name="username"
+                value={formData.username}
                 onChange={handleChange}
                 disabled={!isEditing}
               />
@@ -90,25 +79,6 @@ const UserSettings = () => {
               <Input
                 name="phone"
                 value={formData.phone}
-                onChange={handleChange}
-                disabled={!isEditing}
-              />
-            </Col>
-
-            <Col span={12}>
-              <h4>Password</h4>
-              <Input.Password
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                disabled={!isEditing}
-              />
-            </Col>
-            <Col span={12}>
-              <h4>Confirm Password</h4>
-              <Input.Password
-                name="confirmPassword"
-                value={formData.confirmPassword}
                 onChange={handleChange}
                 disabled={!isEditing}
               />

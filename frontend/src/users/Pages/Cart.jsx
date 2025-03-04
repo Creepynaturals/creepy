@@ -140,7 +140,7 @@ const Cart = () => {
                       onClick={() => addToCart(item)}
                     >
                       Add to Cart
-                    </Button>,
+                    </Button>
                   ]}
                 >
                   <Card.Meta title={item.name} description={`$${item.price}`} />
