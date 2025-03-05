@@ -6,7 +6,7 @@ const sendOTP = require("../helper/otpHelper");
 const { mongoose } = require("mongoose");
 const { generateDeviceInfo } = require("../helper/deviceinfoHelper");
 const Review = require("../models/reviewModel");
-const Purchase = require('../models/purchaseModel')
+const Purchase = require("../models/purchaseModel");
 
 const userRegister = async (req, res) => {
   try {
@@ -53,10 +53,13 @@ const userRegister = async (req, res) => {
 
     await newUser.save();
 
-    await sendOTPVerificationEmail({ id: newUser._id, email: newUser.email }, res);
+    await sendOTPVerificationEmail(
+      { id: newUser._id, email: newUser.email },
+      res
+    );
 
     const token = generateUserToken(res, newUser._id);
-    console.log(token, 'token')
+    console.log(token, "token");
 
     const userData = await User.findById(newUser._id)
       .select("-password")
@@ -90,7 +93,7 @@ const userLogin = async (req, res) => {
       return res.status(403).json({ message: "Your account is blocked" });
     }
 
-    console.log(userExist, 'exist')
+    console.log(userExist, "exist");
 
     const passwordMatch = await bcrypt.compare(password, userExist.password);
 
@@ -99,22 +102,27 @@ const userLogin = async (req, res) => {
     }
 
     const deviceInfo = generateDeviceInfo(req);
-    console.log(deviceInfo, 'info');
-    console.log(userExist.activeDevice.browserFingerprint, 'device')
+    console.log(deviceInfo, "info");
+    console.log(userExist.activeDevice.browserFingerprint, "device");
 
-    const hasActiveDevice = userExist.activeDevice && userExist.activeDevice.browserFingerprint && userExist.activeDevice.ipAddress;
+    const hasActiveDevice =
+      userExist.activeDevice &&
+      userExist.activeDevice.browserFingerprint &&
+      userExist.activeDevice.ipAddress;
 
-    console.log(hasActiveDevice, 'dev')
+    console.log(hasActiveDevice, "dev");
 
     if (hasActiveDevice && !forceLogin) {
       if (
         userExist.activeDevice.deviceId !== deviceInfo.deviceId ||
-        userExist.activeDevice.browserFingerprint !== deviceInfo.browserFingerprint ||
+        userExist.activeDevice.browserFingerprint !==
+          deviceInfo.browserFingerprint ||
         userExist.activeDevice.ipAddress !== deviceInfo.ipAddress
       ) {
-        console.log('hello');
+        console.log("hello");
         return res.status(403).json({
-          message: "You are already logged in on another device,Please logout from that device!!",
+          message:
+            "You are already logged in on another device,Please logout from that device!!",
           requiresForceLogin: true,
           activeDevice: {
             ipAddress: userExist.activeDevice.ipAddress,
@@ -235,8 +243,7 @@ const verifyOtp = async (req, res) => {
 const userLogout = async (req, res) => {
   try {
     const userId = req?.user?._id;
-    console.log(userId, 'id')
-
+    console.log(userId, "id");
 
     if (!userId) {
       return res.status(401).json({ message: "User not authenticated" });
@@ -326,6 +333,9 @@ const updateProfile = async (req, res) => {
 const postReview = async (req, res) => {
   try {
     const userId = req.user._id;
+    console.log(userId);
+
+    const { courseId } = req.params;
 
     const { rating, review } = req.body;
 
@@ -333,13 +343,21 @@ const postReview = async (req, res) => {
       return res.status(400).json({ message: "missing required fields!" });
     }
 
-   const purchase = await Purchase.findById({ user:userId })
-
+    const purchase = await Purchase.findOne({
+      user: userId,
+      "courses.course": courseId,
+    });
+    console.log(purchase, "purchase");
     if (!purchase) {
-      return res.status(404).json({ message: "You havent purchased our course,Please purchase any course!" });
+      return res.status(404).json({
+        message: "You havent purchased our course,Please purchase any course!",
+      });
     }
 
-    const existingReview = await Review.findOne({ user: userId });
+    const existingReview = await Review.findOne({
+      user: userId,
+      "courses.course": courseId,
+    });
 
     if (existingReview) {
       return res
@@ -349,6 +367,7 @@ const postReview = async (req, res) => {
 
     const reviewDoc = new Review({
       user: userId,
+      course: courseId,
       rating: rating,
       review: review,
     });
@@ -365,7 +384,21 @@ const postReview = async (req, res) => {
 const getReview = async (req, res) => {
   try {
     const userId = req.user._id;
-    const review = await Review.findOne({ user: userId });
+    const { courseId } = req.params;
+    const review = await Review.findOne({ user: userId, course: courseId })
+      .populate("user")
+      .populate("course");
+
+    return res.status(200).json({ review });
+  } catch (error) {
+    console.log(error.message);
+    return res.status(200).json({ message: error.message });
+  }
+};
+
+const getAllReviews = async (req, res) => {
+  try {
+    const review = await Review.find({}).populate("user").populate("course");
 
     return res.status(200).json({ review });
   } catch (error) {
@@ -383,4 +416,5 @@ module.exports = {
   updateProfile,
   postReview,
   getReview,
+  getAllReviews,
 };

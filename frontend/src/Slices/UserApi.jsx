@@ -74,6 +74,38 @@ export const userApi = createApi({
         body: { courseId },
       }),
     }),
+    getUserCourses: builder.query({
+      query: () => ({
+        url: "/courses",
+        method: "GET",
+      }),
+    }),
+    getAllUserCourses: builder.query({
+      query: () => ({
+        url: `/user-courses`,
+        method: "GET",
+      }),
+    }),
+    getCourseById: builder.query({
+      query: (courseId) => ({
+        url: `/course/${courseId}`,
+        method: "GET",
+      }),
+    }),
+    postReview: builder.mutation({
+      query: ({ reviewData, courseId }) => ({
+        url: `/review/${courseId}`,
+        method: "POST",
+        body: reviewData,
+      }),
+    }),
+
+    getReview: builder.query({
+      query: (courseId) => `/review/${courseId}`,
+    }),
+    getAllReviews: builder.query({
+      query: () => `/reviews`,
+    }),
   }),
 });
 
@@ -87,4 +119,10 @@ export const {
   useVerifyPaymentMutation,
   useGetCartQuery,
   useRemoveFromCartMutation,
+  useGetUserCoursesQuery,
+  useGetCourseByIdQuery,
+  useGetReviewQuery,
+  usePostReviewMutation,
+  useGetAllReviewsQuery,
+  useGetAllUserCoursesQuery,
 } = userApi;

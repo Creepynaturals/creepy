@@ -23,7 +23,9 @@ import Dashboard from "./users/Pages/Dashboard";
 import UserSettings from "./users/Pages/Settings";
 import AvailableCourses from "./users/Pages/AvailableCourse";
 import Cart from "./users/Pages/Cart";
+import UserPayments from "./users/Pages/UserPayments";
 import MainLayoutUser from "./users/Global/Layout";
+import UserCourseDetails from "./users/Components/UserCourseDetails";
 
 const AppRoutes = () => {
   return (
@@ -42,7 +44,9 @@ const AppRoutes = () => {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/course" element={<AvailableCourses />} />
         <Route path="/settings" element={<UserSettings />} />
+        <Route path="/payments" element={<UserPayments />} />
         <Route path="/cart" element={<Cart />} />
+        <Route path="/course/:id" element={<UserCourseDetails />} />
       </Route>
 
       {/* Admin routes */}

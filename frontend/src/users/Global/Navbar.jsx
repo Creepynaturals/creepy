@@ -128,13 +128,13 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
             overlay={
               <Menu>
                 <Menu.Item key="profile" icon={<UserOutlined />}>
-                  My Profile
-                </Menu.Item>
-                <Menu.Item key="settings" icon={<SettingOutlined />}>
                   Settings
                 </Menu.Item>
+                <Menu.Item key="settings" icon={<SettingOutlined />}>
+                  Notifications
+                </Menu.Item>
                 <Menu.Item key="billing" icon={<CreditCardOutlined />}>
-                  Billing
+                  Payment History
                 </Menu.Item>
                 <Menu.Divider />
                 <Menu.Item

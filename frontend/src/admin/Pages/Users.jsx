@@ -16,17 +16,21 @@ import {
   StopOutlined,
   PlusOutlined,
   UserOutlined,
+  CheckCircleOutlined,
 } from "@ant-design/icons";
-import { useGetAllUsersQuery } from "../../Slices/AdminApi"; // Adjust import as needed
+import {
+  useGetAllUsersQuery,
+  useManageUserMutation,
+} from "../../Slices/AdminApi"; // Adjust import as needed
 
 const User = () => {
-  const { data, isLoading, isError } = useGetAllUsersQuery();
+  const { data, isLoading, isError, refetch } = useGetAllUsersQuery();
   const users = data?.users || [];
+  const [manageUser] = useManageUserMutation();
 
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
 
-  // Functions to handle actions
   const handleView = (id) => {
     console.log("Viewing user:", id);
   };
@@ -35,13 +39,27 @@ const User = () => {
     console.log("Editing user:", id);
   };
 
-  const handleBlock = () => {
+  const handleBlock = async () => {
     if (selectedUser) {
-      console.log("Blocking user:", selectedUser._id);
-      setIsModalVisible(false);
+      try {
+        console.log(
+          `${selectedUser.is_blocked ? "Unblocking" : "Blocking"} user:`,
+          selectedUser._id
+        );
+        await manageUser(selectedUser._id).unwrap();
+        refetch();
+        message.success(
+          `User ${
+            selectedUser.is_blocked ? "unblocked" : "blocked"
+          } successfully!`
+        );
+      } catch (error) {
+        message.error(error?.data?.message || "Failed to update user status");
+      } finally {
+        setIsModalVisible(false);
+      }
     }
   };
-
   const showBlockModal = (user) => {
     setSelectedUser(user);
     setIsModalVisible(true);
@@ -74,11 +92,6 @@ const User = () => {
       key: "mobile",
     },
     {
-      title: "Role",
-      dataIndex: "role",
-      key: "role",
-    },
-    {
       title: "User Type",
       dataIndex: "user_type",
       key: "user_type",
@@ -97,10 +110,14 @@ const User = () => {
             onClick={() => handleEdit(record._id)}
           />
           <Button
-            icon={<StopOutlined />}
-            danger
+            icon={
+              record.is_blocked ? <CheckCircleOutlined /> : <StopOutlined />
+            }
+            // type={record.is_blocked ? "default" : "danger"}
             onClick={() => showBlockModal(record)}
-          />
+          >
+            {record.is_blocked ? "Unblock" : "Block"}
+          </Button>
         </Space>
       ),
     },
@@ -146,17 +163,22 @@ const User = () => {
 
       {/* Confirmation Modal */}
       <Modal
-        title="Confirm Block User"
+        title={
+          selectedUser?.is_blocked
+            ? "Confirm Unblock User"
+            : "Confirm Block User"
+        }
         open={isModalVisible}
         onOk={handleBlock}
         onCancel={() => setIsModalVisible(false)}
-        okText="Yes, Block"
+        okText={selectedUser?.is_blocked ? "Yes, Unblock" : "Yes, Block"}
         cancelText="Cancel"
-        okType="danger"
-        width={400} // Adjust modal width for mobile
+        okType={selectedUser?.is_blocked ? "danger" : "danger"}
+        width={400}
       >
         <p>
-          Are you sure you want to block{" "}
+          Are you sure you want to{" "}
+          {selectedUser?.is_blocked ? "unblock" : "block"}{" "}
           <strong>{selectedUser?.username}</strong>?
         </p>
       </Modal>

@@ -7,6 +7,12 @@ const reviewSchema = new mongoose.Schema({
         required: true,
         index: true,
     },
+    course: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Course",
+        required: true,
+        index: true,
+    },
     rating: {
         type: Number,
         required: true,

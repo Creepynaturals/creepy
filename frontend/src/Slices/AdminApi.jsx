@@ -120,6 +120,12 @@ export const adminApi = createApi({
       }),
       invalidatesTags: ["Coupon"],
     }),
+    manageUser: builder.mutation({
+      query: (userId) => ({
+        url: `/users/${userId}`,
+        method: "PUT",
+      }),
+    }),
   }),
 });
 
@@ -141,4 +147,5 @@ export const {
   useAddCouponMutation,
   useEditCouponMutation,
   useDeleteCouponMutation,
+  useManageUserMutation,
 } = adminApi;

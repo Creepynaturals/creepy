@@ -1,444 +1,471 @@
-const Admin = require('../models/adminModel')
-const Review = require('../models/reviewModel')
-const generateAdminToken = require('../authentication/generateAdminToken')
-const User = require('../models/userModal')
-const CourseProgress = require('../models/progressModel')
-const bcrypt = require('bcryptjs')
-const { upload } = require('../helper/s3Helper')
+const Admin = require("../models/adminModel");
+const Review = require("../models/reviewModel");
+const generateAdminToken = require("../authentication/generateAdminToken");
+const User = require("../models/userModal");
+const CourseProgress = require("../models/progressModel");
+const bcrypt = require("bcryptjs");
+const { upload } = require("../helper/s3Helper");
+const mongoose = require("mongoose");
 
 const adminLogin = async (req, res) => {
-    try {
-        const { name, passkey } = req.body;
+  try {
+    const { name, passkey } = req.body;
 
-        if (!name || !passkey) {
-            return res.status(400).json({ message: "Missing required fields!" });
-        }
-
-        const admin = await Admin.findOne({ name });
-        console.log(admin, "admin");
-
-        if (admin) {
-            const validPasskey = await bcrypt.compare(passkey, admin.passkey);
-
-            if (!validPasskey) {
-                return res.status(400).json({ message: "Invalid passkey" });
-            }
-
-            admin.lastLogin = new Date();
-            await admin.save();
-
-            console.log(admin._id, "id");
-
-            const token = generateAdminToken(res, admin._id);
-            console.log(token, 'tok')
-
-            return res.status(200).json({
-                admin,
-                message: "Admin logged in successfully",
-                token,
-            });
-        } else {
-            if (
-                name !== process.env.ADMIN_NAME ||
-                passkey !== process.env.ADMIN_PASSKEY
-            ) {
-                return res
-                    .status(401)
-                    .json({ message: "Unauthorized, Invalid credentials" });
-            }
-
-            console.log('hey')
-
-            const hashedPasskey = await bcrypt.hash(passkey, 10);
-
-            const newAdmin = new Admin({
-                name: name,
-                passkey: hashedPasskey,
-                lastLogin: new Date(),
-            });
-
-            await newAdmin.save();
-
-            const token = generateAdminToken(res, newAdmin._id);
-            console.log(token, "token");
-
-            return res.status(200).json({
-                admin: newAdmin,
-                message: "New admin created and logged in successfully",
-                token,
-            });
-        }
-    } catch (error) {
-        console.error(error.message);
-        return res.status(500).json({ message: error.message });
+    if (!name || !passkey) {
+      return res.status(400).json({ message: "Missing required fields!" });
     }
+
+    const admin = await Admin.findOne({ name });
+    console.log(admin, "admin");
+
+    if (admin) {
+      const validPasskey = await bcrypt.compare(passkey, admin.passkey);
+
+      if (!validPasskey) {
+        return res.status(400).json({ message: "Invalid passkey" });
+      }
+
+      admin.lastLogin = new Date();
+      await admin.save();
+
+      console.log(admin._id, "id");
+
+      const token = generateAdminToken(res, admin._id);
+      console.log(token, "tok");
+
+      return res.status(200).json({
+        admin,
+        message: "Admin logged in successfully",
+        token,
+      });
+    } else {
+      if (
+        name !== process.env.ADMIN_NAME ||
+        passkey !== process.env.ADMIN_PASSKEY
+      ) {
+        return res
+          .status(401)
+          .json({ message: "Unauthorized, Invalid credentials" });
+      }
+
+      console.log("hey");
+
+      const hashedPasskey = await bcrypt.hash(passkey, 10);
+
+      const newAdmin = new Admin({
+        name: name,
+        passkey: hashedPasskey,
+        lastLogin: new Date(),
+      });
+
+      await newAdmin.save();
+
+      const token = generateAdminToken(res, newAdmin._id);
+      console.log(token, "token");
+
+      return res.status(200).json({
+        admin: newAdmin,
+        message: "New admin created and logged in successfully",
+        token,
+      });
+    }
+  } catch (error) {
+    console.error(error.message);
+    return res.status(500).json({ message: error.message });
+  }
 };
 
 const adminLogout = async (req, res) => {
-    try {
-        res.cookie("adminjwt", "", {
-            httpOnly: true,
-            expires: new Date(0),
-        });
-        return res.status(200).json({ message: "logout user" });
-    } catch (error) {
-        console.error(error.message);
-        return res.status(500).json({ message: error.message });
-    }
+  try {
+    res.cookie("adminjwt", "", {
+      httpOnly: true,
+      expires: new Date(0),
+    });
+    return res.status(200).json({ message: "logout user" });
+  } catch (error) {
+    console.error(error.message);
+    return res.status(500).json({ message: error.message });
+  }
 };
 
 const getAllusers = async (req, res) => {
-    try {
-        const users = await User.find({});
-        if (!users) {
-            return res.status(400).json({ message: "users not found" });
-        }
-        return res.status(200).json({ users });
-    } catch (error) {
-        console.error(error.message);
-        return res.status(500).json({ message: error.message });
+  try {
+    const users = await User.find({});
+    if (!users) {
+      return res.status(400).json({ message: "users not found" });
     }
+    return res.status(200).json({ users });
+  } catch (error) {
+    console.error(error.message);
+    return res.status(500).json({ message: error.message });
+  }
 };
 
 const getProfile = async (req, res) => {
-    try {
-        const { name } = req.query;
-        const admin = await Admin.findOne({ name: name })
+  try {
+    const { name } = req.query;
+    const admin = await Admin.findOne({ name: name });
 
-        if (!admin) {
-            return res.status(404).json({ message: "Admin not found!" })
-        }
-
-        return res.status(200).json({ message: "profile updated!", admin })
-
+    if (!admin) {
+      return res.status(404).json({ message: "Admin not found!" });
     }
-    catch (error) {
-        console.log(error.message)
-        return res.status(500).json({ message: error.message })
-    }
-}
+
+    return res.status(200).json({ message: "profile updated!", admin });
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({ message: error.message });
+  }
+};
 
 const updateProfile = async (req, res) => {
-    try {
-        upload(req, res, async (err) => {
-            if (err) {
-                console.error(err);
-                return res.status(500).json({ message: "Error uploading files: " + err.message });
-            }
+  try {
+    upload(req, res, async (err) => {
+      if (err) {
+        console.error(err);
+        return res
+          .status(500)
+          .json({ message: "Error uploading files: " + err.message });
+      }
 
-            const { name } = req.query;
-            const admin = await Admin.findOne({ name: name })
+      const { name } = req.query;
+      const admin = await Admin.findOne({ name: name });
 
-            if (!admin) {
-                return res.status(404).json({ message: "Admin not found!" })
-            }
+      if (!admin) {
+        return res.status(404).json({ message: "Admin not found!" });
+      }
 
-            admin.profileImage = req.file.location || admin.profileImage
+      admin.profileImage = req.file.location || admin.profileImage;
 
-            await admin.save();
+      await admin.save();
 
-            return res.status(200).json({ message: "profile updated!", admin })
-        });
-    }
-    catch (error) {
-        console.log(error.message)
-        return res.status(500).json({ message: error.message })
-    }
-}
+      return res.status(200).json({ message: "profile updated!", admin });
+    });
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({ message: error.message });
+  }
+};
 
 const getAllReviews = async (req, res) => {
-    try {
-        const review = await Review.find({}).populate('user')
-        return res.status(200).json({ review })
-    }
-    catch (error) {
-        console.log(error.message)
-        return res.status(500).json({ message: error.message })
-    }
-}
+  try {
+    const review = await Review.find({}).populate("user");
+    return res.status(200).json({ review });
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({ message: error.message });
+  }
+};
 
 const replyReview = async (req, res) => {
-    try {
-        const { reviewId } = req.params;
-        const { adminReply } = req.body;
+  try {
+    const { reviewId } = req.params;
+    const { adminReply } = req.body;
 
-        if (!reviewId) {
-            return res.status(400).json({ message: "missing required fields!" })
-        }
-
-        const review = await Review.findById({ _id: reviewId })
-
-        if (!review) {
-            return res.status(404).json({ message: "review not found!" })
-        }
-
-        review.adminReply = adminReply;
-        await review.save();
-
-        return res.status(200).json({
-            message: "Reply added successfully!",
-            review
-        });
+    if (!reviewId) {
+      return res.status(400).json({ message: "missing required fields!" });
     }
-    catch (error) {
-        console.log(error.message)
-        return res.status(500).json({ message: error.message })
+
+    const review = await Review.findById({ _id: reviewId });
+
+    if (!review) {
+      return res.status(404).json({ message: "review not found!" });
     }
-}
+
+    review.adminReply = adminReply;
+    await review.save();
+
+    return res.status(200).json({
+      message: "Reply added successfully!",
+      review,
+    });
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({ message: error.message });
+  }
+};
 
 const grantAccess = async (req, res) => {
-    try {
-        const { userId, courseId, lessonIds, accessType, duration } = req.body; // duration in days for temporary access
+  try {
+    const { userId, courseId, lessonIds, accessType, duration } = req.body; // duration in days for temporary access
 
-        const user = await User.findById(userId);
-        if (!user) {
-            return res.status(404).json({ message: "User not found" });
-        }
-
-        if (user.user_type !== "offline") {
-            return res.status(400).json({ message: "User is already online" });
-        }
-
-        let grantedLessons = lessonIds.map((lessonId) => ({
-            lessonId,
-            accessExpiresAt: accessType === "Temporary" ? new Date(Date.now() + duration * 24 * 60 * 60 * 1000) : null
-        }));
-
-        let accessRecord = await CourseAccess.findOne({ user: userId, course: courseId });
-
-        if (accessRecord) {
-            accessRecord.accessType = accessType;
-            accessRecord.grantedLessons = grantedLessons;
-        } else {
-            accessRecord = new CourseAccess({
-                user: userId,
-                course: courseId,
-                accessType,
-                grantedLessons
-            });
-        }
-
-        await accessRecord.save();
-
-        return res.status(200).json({ message: "Access granted successfully", accessRecord });
-    } catch (error) {
-        console.error(error);
-        return res.status(500).json({ message: "Server error", error: error.message });
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
     }
+
+    if (user.user_type !== "offline") {
+      return res.status(400).json({ message: "User is already online" });
+    }
+
+    let grantedLessons = lessonIds.map((lessonId) => ({
+      lessonId,
+      accessExpiresAt:
+        accessType === "Temporary"
+          ? new Date(Date.now() + duration * 24 * 60 * 60 * 1000)
+          : null,
+    }));
+
+    let accessRecord = await CourseAccess.findOne({
+      user: userId,
+      course: courseId,
+    });
+
+    if (accessRecord) {
+      accessRecord.accessType = accessType;
+      accessRecord.grantedLessons = grantedLessons;
+    } else {
+      accessRecord = new CourseAccess({
+        user: userId,
+        course: courseId,
+        accessType,
+        grantedLessons,
+      });
+    }
+
+    await accessRecord.save();
+
+    return res
+      .status(200)
+      .json({ message: "Access granted successfully", accessRecord });
+  } catch (error) {
+    console.error(error);
+    return res
+      .status(500)
+      .json({ message: "Server error", error: error.message });
+  }
 };
 
 const canAccessLesson = async (req, res) => {
-    try {
-        const { userId, courseId, lessonId } = req.body;
+  try {
+    const { userId, courseId, lessonId } = req.body;
 
-        const user = await User.findById(userId);
-        if (!user) {
-            return res.status(404).json({ message: "User not found" });
-        }
-
-        if (user.user_type === "online") {
-            return res.status(200).json({ access: true, message: "User has full access" });
-        }
-
-        const accessRecord = await CourseAccess.findOne({ user: userId, course: courseId });
-
-        if (!accessRecord) {
-            return res.status(403).json({ access: false, message: "Access denied" });
-        }
-
-        const lessonAccess = accessRecord.grantedLessons.find(
-            (lesson) => lesson.lessonId.toString() === lessonId
-        );
-
-        if (!lessonAccess) {
-            return res.status(403).json({ access: false, message: "Access denied for this lesson" });
-        }
-
-        if (lessonAccess.accessExpiresAt && new Date() > new Date(lessonAccess.accessExpiresAt)) {
-            return res.status(403).json({ access: false, message: "Temporary access expired" });
-        }
-
-        return res.status(200).json({ access: true, message: "Access granted" });
-
-    } catch (error) {
-        console.error(error);
-        return res.status(500).json({ message: "Server error", error: error.message });
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
     }
+
+    if (user.user_type === "online") {
+      return res
+        .status(200)
+        .json({ access: true, message: "User has full access" });
+    }
+
+    const accessRecord = await CourseAccess.findOne({
+      user: userId,
+      course: courseId,
+    });
+
+    if (!accessRecord) {
+      return res.status(403).json({ access: false, message: "Access denied" });
+    }
+
+    const lessonAccess = accessRecord.grantedLessons.find(
+      (lesson) => lesson.lessonId.toString() === lessonId
+    );
+
+    if (!lessonAccess) {
+      return res
+        .status(403)
+        .json({ access: false, message: "Access denied for this lesson" });
+    }
+
+    if (
+      lessonAccess.accessExpiresAt &&
+      new Date() > new Date(lessonAccess.accessExpiresAt)
+    ) {
+      return res
+        .status(403)
+        .json({ access: false, message: "Temporary access expired" });
+    }
+
+    return res.status(200).json({ access: true, message: "Access granted" });
+  } catch (error) {
+    console.error(error);
+    return res
+      .status(500)
+      .json({ message: "Server error", error: error.message });
+  }
 };
 
 const switchToOnline = async (req, res) => {
-    try {
-        const { userId } = req.body;
+  try {
+    const { userId } = req.body;
 
-        const user = await User.findById(userId);
-        if (!user) {
-            return res.status(404).json({ message: "User not found" });
-        }
-
-        if (user.user_type === "online") {
-            return res.status(400).json({ message: "User is already online" });
-        }
-
-        user.user_type = "online";
-        await user.save();
-
-        await CourseAccess.deleteMany({ user: userId });
-
-        return res.status(200).json({ message: "User successfully switched to online mode" });
-    } catch (error) {
-        console.error(error);
-        return res.status(500).json({ message: "Server error", error: error.message });
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
     }
+
+    if (user.user_type === "online") {
+      return res.status(400).json({ message: "User is already online" });
+    }
+
+    user.user_type = "online";
+    await user.save();
+
+    await CourseAccess.deleteMany({ user: userId });
+
+    return res
+      .status(200)
+      .json({ message: "User successfully switched to online mode" });
+  } catch (error) {
+    console.error(error);
+    return res
+      .status(500)
+      .json({ message: "Server error", error: error.message });
+  }
 };
 
 const getCompletedUsers = async (req, res) => {
-    try {
-        const users = await CourseProgress.aggregate([
-            {
-                $match: { status: "Completed" }
-            },
-            {
-                $lookup: {
-                    from: "users",
-                    localField: "user",
-                    foreignField: "_id",
-                    as: "userDetails"
-                }
-            },
-            {
-                $unwind: "$userDetails"
-            },
-            {
-                $project: {
-                    _id: 0,
-                    userId: "$userDetails._id",
-                    username: "$userDetails.username",
-                    email: "$userDetails.email",
-                    course: 1,
-                    completedLessons: 1,
-                    status: 1,
-                }
-            }
-        ]);
+  try {
+    const users = await CourseProgress.aggregate([
+      {
+        $match: { status: "Completed" },
+      },
+      {
+        $lookup: {
+          from: "users",
+          localField: "user",
+          foreignField: "_id",
+          as: "userDetails",
+        },
+      },
+      {
+        $unwind: "$userDetails",
+      },
+      {
+        $project: {
+          _id: 0,
+          userId: "$userDetails._id",
+          username: "$userDetails.username",
+          email: "$userDetails.email",
+          course: 1,
+          completedLessons: 1,
+          status: 1,
+        },
+      },
+    ]);
 
-        if (!users.length) {
-            return res.status(404).json({ message: "No users found with completed courses." });
-        }
-
-        return res.status(200).json({ users });
-    } catch (error) {
-        console.error(error.message);
-        return res.status(500).json({ message: "Internal Server Error" });
+    if (!users.length) {
+      return res
+        .status(404)
+        .json({ message: "No users found with completed courses." });
     }
+
+    return res.status(200).json({ users });
+  } catch (error) {
+    console.error(error.message);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
 };
 
 const addOfflineUser = async (req, res) => {
-    try {
-        const { username, email, mobile, password, confirmPassword } = req.body;
+  try {
+    const { username, email, mobile, password, confirmPassword } = req.body;
 
-        if (!username || !email || !mobile || !password || !confirmPassword) {
-            return res.status(400).json({ message: "All fields are required!" });
-        }
-
-        if (username.length < 3) {
-            return res
-                .status(400)
-                .json({ message: "Username must be at least 3 characters long!" });
-        }
-
-        if (!/^[0-9]{10}$/.test(mobile)) {
-            return res
-                .status(400)
-                .json({ message: "Enter a valid 10-digit mobile number!" });
-        }
-
-        if (password.length < 6) {
-            return res
-                .status(400)
-                .json({ message: "Password must be at least 6 characters long!" });
-        }
-
-        if (password !== confirmPassword) {
-            return res.status(400).json({ message: "Passwords do not match!" });
-        }
-
-        const existingUser = await User.findOne({ email });
-        if (existingUser) {
-            return res.status(400).json({ message: "Email already in use!" });
-        }
-        const hashedPassword = await bcrypt.hash(password, 10);
-
-        const newUser = new User({
-            username,
-            email,
-            mobile,
-            password: hashedPassword,
-        });
-
-        await newUser.save();
-
-        await sendOTPVerificationEmail({ id: newUser._id, email: newUser.email }, res);
-
-        const token = generateUserToken(res, newUser._id);
-        console.log(token, 'token')
-
-        const userData = await User.findById(newUser._id)
-            .select("-password")
-            .lean();
-
-        return res.status(201).json({
-            message: "User registered successfully!",
-            user: userData,
-            token,
-        });
-    } catch (error) {
-        res.status(500).json({ message: "Server Error", error: error.message });
+    if (!username || !email || !mobile || !password || !confirmPassword) {
+      return res.status(400).json({ message: "All fields are required!" });
     }
+
+    if (username.length < 3) {
+      return res
+        .status(400)
+        .json({ message: "Username must be at least 3 characters long!" });
+    }
+
+    if (!/^[0-9]{10}$/.test(mobile)) {
+      return res
+        .status(400)
+        .json({ message: "Enter a valid 10-digit mobile number!" });
+    }
+
+    if (password.length < 6) {
+      return res
+        .status(400)
+        .json({ message: "Password must be at least 6 characters long!" });
+    }
+
+    if (password !== confirmPassword) {
+      return res.status(400).json({ message: "Passwords do not match!" });
+    }
+
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({ message: "Email already in use!" });
+    }
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const newUser = new User({
+      username,
+      email,
+      mobile,
+      password: hashedPassword,
+    });
+
+    await newUser.save();
+
+    await sendOTPVerificationEmail(
+      { id: newUser._id, email: newUser.email },
+      res
+    );
+
+    const token = generateUserToken(res, newUser._id);
+    console.log(token, "token");
+
+    const userData = await User.findById(newUser._id)
+      .select("-password")
+      .lean();
+
+    return res.status(201).json({
+      message: "User registered successfully!",
+      user: userData,
+      token,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Server Error", error: error.message });
+  }
 };
 
 const manageUsers = async (req, res) => {
-    try {
-        const { userId } = req.params;
-        const id = new mongoose.Types.ObjectId(userId);
-        const user = await User.findById({ _id: id });
+  try {
+    const { userId } = req.params;
+    const id = new mongoose.Types.ObjectId(userId);
+    const user = await User.findById({ _id: id });
 
-        if (!user) {
-            return res.status(400).json({ message: "user not found" });
-        }
-
-        const updatedUser = await User.findByIdAndUpdate(
-            id,
-            { is_blocked: !user.is_blocked },
-            { new: true }
-        );
-
-        return res.status(200).json({
-            message: `User ${updatedUser.is_blocked ? "blocked" : "unblocked"
-                } successfully`,
-            user: updatedUser,
-        });
-    } catch (error) {
-        console.error(error.message);
-        return res.status(500).json({ message: error.message });
+    if (!user) {
+      return res.status(400).json({ message: "user not found" });
     }
+
+    const updatedUser = await User.findByIdAndUpdate(
+      id,
+      { is_blocked: !user.is_blocked },
+      { new: true }
+    );
+
+    return res.status(200).json({
+      message: `User ${
+        updatedUser.is_blocked ? "blocked" : "unblocked"
+      } successfully`,
+      user: updatedUser,
+    });
+  } catch (error) {
+    console.error(error.message);
+    return res.status(500).json({ message: error.message });
+  }
 };
 
-
-
-
-
 module.exports = {
-    adminLogin,
-    adminLogout,
-    getAllusers,
-    updateProfile,
-    getProfile,
-    getAllReviews,
-    replyReview,
-    grantAccess,
-    canAccessLesson,
-    switchToOnline,
-    getCompletedUsers,
-    addOfflineUser,
-    manageUsers
-}
+  adminLogin,
+  adminLogout,
+  getAllusers,
+  updateProfile,
+  getProfile,
+  getAllReviews,
+  replyReview,
+  grantAccess,
+  canAccessLesson,
+  switchToOnline,
+  getCompletedUsers,
+  addOfflineUser,
+  manageUsers,
+};
