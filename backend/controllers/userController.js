@@ -7,6 +7,8 @@ const { mongoose } = require("mongoose");
 const { generateDeviceInfo } = require("../helper/deviceinfoHelper");
 const Review = require("../models/reviewModel");
 const Purchase = require('../models/purchaseModel')
+const { sendNotificationToAdmins } = require('../connections/socketConnection')
+const Notification = require('../models/notificationModel')
 
 const userRegister = async (req, res) => {
   try {
@@ -61,6 +63,19 @@ const userRegister = async (req, res) => {
     const userData = await User.findById(newUser._id)
       .select("-password")
       .lean();
+
+    const adminNotification = new Notification({
+      recipientType: "Admin",
+      message: `New user registered, ${userData.username} (${userExist.email})`,
+      type: "new_user",
+    });
+
+    await adminNotification.save();
+
+    sendNotificationToAdmins({
+      message: `New course purchased by ${userExist.name}`,
+      type: "new_user",
+    });
 
     return res.status(201).json({
       message: "User registered successfully!",
@@ -333,7 +348,7 @@ const postReview = async (req, res) => {
       return res.status(400).json({ message: "missing required fields!" });
     }
 
-   const purchase = await Purchase.findById({ user:userId })
+    const purchase = await Purchase.findById({ user: userId })
 
     if (!purchase) {
       return res.status(404).json({ message: "You havent purchased our course,Please purchase any course!" });
@@ -354,6 +369,22 @@ const postReview = async (req, res) => {
     });
 
     await reviewDoc.save();
+
+    const user = await User.findById({ _id:userId })
+
+    const adminNotification = new Notification({
+      recipientType: "Admin",
+      message: `Review added by, ${user.username}`,
+      type: "new_user",
+    });
+
+    await adminNotification.save();
+
+    sendNotificationToAdmins({
+      message: `Review added by ${user.name}`,
+      type: "new_review",
+    });
+
 
     return res.status(200).json({ reviewDoc });
   } catch (error) {

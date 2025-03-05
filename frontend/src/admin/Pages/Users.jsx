@@ -17,7 +17,7 @@ import {
   PlusOutlined,
   UserOutlined,
 } from "@ant-design/icons";
-import { useGetAllUsersQuery } from "../../Slices/AdminApi"; // Adjust import as needed
+import { useGetAllUsersQuery,useVerifyOtpMutation } from "../../Slices/AdminApi"; // Adjust import as needed
 import UserModal from "../Components/userModal";
 
 const User = () => {
@@ -170,7 +170,7 @@ const User = () => {
           <strong>{selectedUser?.username}</strong>?
         </p>
       </Modal>
-      {isModalOpen && <UserModal isModalOpen={isModalOpen} handleCancel={handleCancel} />}
+      {isModalOpen && <UserModal isModalOpen={isModalOpen} handleCancel={handleCancel} setIsModalOpen={setIsModalOpen} />}
     </div>
   );
 };

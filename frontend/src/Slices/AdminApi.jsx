@@ -88,6 +88,13 @@ export const adminApi = createApi({
         formData: true,
       }),
     }),
+    verifyOtp: builder.mutation({
+      query: (otpData) => ({
+        url: "/verify-otp",
+        method: "POST",
+        body: otpData,
+      }),
+    }),
     deleteCourse: builder.mutation({
       query: (courseId) => ({
         url: `/course/${courseId}`,
@@ -144,6 +151,7 @@ export const {
   useGetCourseByIdQuery,
   useAddUserMutation,
   useAddCourseMutation,
+  useVerifyOtpMutation,
   useDeleteCourseMutation,
   useGetCouponsQuery,
   useViewCouponQuery,

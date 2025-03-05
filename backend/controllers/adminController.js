@@ -383,7 +383,7 @@ const addOfflineUser = async (req, res) => {
 
             await newUser.save();
 
-            await sendOTPVerificationEmail({ id: newUser._id, email: newUser.email }, res);
+            // await sendOTPVerificationEmail({ id: newUser._id, email: newUser.email }, res);
 
             const userData = await User.findById(newUser._id)
                 .select("-password")

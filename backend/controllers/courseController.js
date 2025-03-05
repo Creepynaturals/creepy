@@ -2,6 +2,8 @@
 const Course = require('../models/courseModel')
 const Purchase = require('../models/purchaseModel')
 const CourseProgress = require('../models/progressModel')
+const Notification = require('../models/notificationModel')
+const { sendNotificationToClients } = require('../connections/socketConnection')
 require("dotenv").config();
 
 const { upload } = require('../helper/s3Helper')
@@ -117,6 +119,20 @@ const addCourse = async (req, res) => {
             });
 
             await newCourse.save();
+
+            const userNotification = new Notification({
+                recipientType: "User",
+                message: `New course Added by Creepy`,
+                type: "Course Purchase",
+            });
+
+            await userNotification.save();
+
+            sendNotificationToClients({
+                message: `New course Added by Creepy!!`,
+                type: "new_course",
+            });
+
             return res.status(200).json({ message: "Course created successfully", course: newCourse });
         });
     } catch (error) {
