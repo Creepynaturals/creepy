@@ -106,6 +106,32 @@ export const userApi = createApi({
     getAllReviews: builder.query({
       query: () => `/reviews`,
     }),
+    markLessonAsCompleted: builder.mutation({
+      query: ({ userId, courseId, lessonId,action }) => ({
+        url: "/progress",
+        method: "POST",
+        body: { userId, courseId, lessonId,action },
+      }),
+    }),
+    getCourseStatus: builder.query({
+      query: (courseId) => ({
+        url: `/status/${courseId}`,
+        method: "GET",
+      }), // Route from your backend
+    }),
+    updateInitialStatus: builder.mutation({
+      query: (body) => ({
+        url: `/initial-status`,
+        method: "POST",
+        body
+      }),
+    }),
+    getAllCourseStatus:builder.query({
+      query: () => ({
+        url: `/status`,
+        method: "GET",
+      }),
+    })
   }),
 });
 
@@ -125,4 +151,8 @@ export const {
   usePostReviewMutation,
   useGetAllReviewsQuery,
   useGetAllUserCoursesQuery,
+  useMarkLessonAsCompletedMutation,
+  useGetCourseStatusQuery,
+  useUpdateInitialStatusMutation,
+  useGetAllCourseStatusQuery,
 } = userApi;

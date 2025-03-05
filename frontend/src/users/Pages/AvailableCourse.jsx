@@ -1,23 +1,60 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Typography } from "antd";
-import { useGetAllUserCoursesQuery } from "../../Slices/UserApi";
+import {
+  useGetAllUserCoursesQuery,
+  useUpdateInitialStatusMutation,
+  useGetAllCourseStatusQuery,
+} from "../../Slices/UserApi";
 import PurchasedCoursesTable from "../Components/PurchasedCourseTable";
+import { UserRoundIcon } from "lucide-react";
 
 const { Title } = Typography;
 
 const AvailableCourses = () => {
+  const [status, setStatus] = useState("");
   const { data: purchasedData, isLoading: isPurchasedLoading } =
     useGetAllUserCoursesQuery();
 
-  console.log("Purchased Data:", purchasedData);
+  const courseIds =
+    purchasedData?.purchases?.flatMap((purchase) =>
+      purchase.courses.map((course) => course.course._id)
+    ) || [];
 
+    console.log(courseIds,'ids')
+
+  const [updateStatus] = useUpdateInitialStatusMutation();
+  const { data: courseStatus } =
+    useGetAllCourseStatusQuery();
+  console.log(courseStatus, "status");
+
+  console.log("Purchased Data:", purchasedData);
+  console.log(courseIds.length,'ln')
+
+  useEffect(() => {
+    if (courseIds.length > 0 && (!courseStatus || Object.keys(courseStatus).length === 0)) {
+      const updateStatusToNotStarted = async () => {
+        try {
+          console.log("Sending course IDs:", courseIds);
+          const response = await updateStatus({ courseIds });
+          console.log("Mutation response:", response);
+        } catch (error) {
+          console.error("Error updating course status:", error.message);
+        }
+      };
+  
+      updateStatusToNotStarted();
+    }
+  }, [courseStatus]);
+  
   const purchasedCourses =
     purchasedData?.purchases?.flatMap((purchase) =>
       purchase.courses.map((course) => ({
         ...course,
-        createdAt: purchase.createdAt, // Attach the purchase date to each course
+        createdAt: purchase.createdAt,
       }))
     ) || [];
+
+    console.log(purchasedCourses,'courses')
 
   console.log("Extracted Purchased Courses:", purchasedCourses);
 

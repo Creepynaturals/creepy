@@ -112,7 +112,7 @@ const LoginForm = () => {
             <Form.Item>
               <Row justify="space-between" align="middle" gutter={[8, 8]}>
                 <Col xs={24} sm={12}>
-                  <Checkbox>Keep me signed in</Checkbox>
+                  
                 </Col>
                 <Col xs={24} sm={12} style={{ textAlign: "right" }}>
                   <Text
