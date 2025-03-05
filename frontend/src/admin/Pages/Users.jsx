@@ -19,7 +19,8 @@ import {
   CheckCircleOutlined,
 } from "@ant-design/icons";
 import {
-  useGetAllUsersQuery,useVerifyOtpMutation,
+  useGetAllUsersQuery,
+  useVerifyOtpMutation,
   useManageUserMutation,
 } from "../../Slices/AdminApi"; // Adjust import as needed
 import UserModal from "../Components/userModal";
@@ -28,7 +29,7 @@ const User = () => {
   const { data, isLoading, isError, refetch } = useGetAllUsersQuery();
   const users = data?.users || [];
   const [manageUser] = useManageUserMutation();
-
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
 
@@ -40,9 +41,9 @@ const User = () => {
     console.log("Editing user:", id);
   };
 
-  const handleAdd = () =>{
-    setIsModalOpen(true)
-  }
+  const handleAdd = () => {
+    setIsModalOpen(true);
+  };
 
   const handleCancel = () => {
     setIsModalOpen(false);
@@ -191,7 +192,13 @@ const User = () => {
           <strong>{selectedUser?.username}</strong>?
         </p>
       </Modal>
-      {isModalOpen && <UserModal isModalOpen={isModalOpen} handleCancel={handleCancel} setIsModalOpen={setIsModalOpen} />}
+      {isModalOpen && (
+        <UserModal
+          isModalOpen={isModalOpen}
+          handleCancel={handleCancel}
+          setIsModalOpen={setIsModalOpen}
+        />
+      )}
     </div>
   );
 };

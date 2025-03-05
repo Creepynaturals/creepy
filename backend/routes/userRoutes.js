@@ -20,11 +20,13 @@ const {
 const {
   viewCourses,
   getPurchasedCourses,
+  getAllUserCoursesStatus
 } = require("../controllers/courseController");
 const {
   listCourses,
   markLessonAsCompleted,
   checkCourseStatus,
+  updateCoursesToNotStarted,
 } = require("../controllers/courseController");
 
 const {
@@ -43,6 +45,7 @@ userroute.get("/review/:courseId", authenticateUser, getReview);
 userroute.get("/status/:courseId", authenticateUser, checkCourseStatus);
 userroute.get("/cart", authenticateUser, getCart);
 userroute.get("/course/:courseId", authenticateUser, viewCourses);
+userroute.get('/status',authenticateUser,getAllUserCoursesStatus)
 userroute.get("/reviews", getAllReviews);
 
 // POST Routes
@@ -55,6 +58,7 @@ userroute.post("/review/:courseId", authenticateUser, postReview);
 userroute.post("/progress", authenticateUser, markLessonAsCompleted);
 userroute.post("/confirm-payment", authenticateUser, createPayment);
 userroute.post("/verify", authenticateUser, verifyPayment);
+userroute.post("/initial-status", authenticateUser, updateCoursesToNotStarted);
 
 //PUT Routes
 userroute.put("/profle", authenticateUser, updateProfile);

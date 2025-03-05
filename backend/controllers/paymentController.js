@@ -32,10 +32,11 @@ const createPayment = async (req, res) => {
         };
 
         const order = await razorpay.orders.create(options);
+        const coursesArray = courseId.map(id => ({ course: id }));
 
         const purchase = new Purchase({
             user: userId,
-            courses: { course: courseId },
+            courses: coursesArray,
             bookingType: "Online",
             amount,
             currency,
