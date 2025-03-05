@@ -1,6 +1,9 @@
-const Course = require("../models/courseModel");
-const Purchase = require("../models/purchaseModel");
-const CourseProgress = require("../models/progressModel");
+
+const Course = require('../models/courseModel')
+const Purchase = require('../models/purchaseModel')
+const CourseProgress = require('../models/progressModel')
+const Notification = require('../models/notificationModel')
+const { sendNotificationToClients } = require('../connections/socketConnection')
 require("dotenv").config();
 
 const { upload } = require("../helper/s3Helper");
@@ -86,43 +89,57 @@ const addCourse = async (req, res) => {
         return res.status(400).json({ message: "Course title already exists" });
       }
 
-      const lessons = req.files.lesson_videos.map((file, index) => {
-        const lessonAttachments = req.files[`lesson_pdfs_${index}`] || [];
 
-        const pdfs = lessonAttachments.map((pdfFile) => {
-          if (pdfFile.mimetype !== "application/pdf") {
-            throw new Error("Only PDF files are allowed");
-          }
-          if (pdfFile.size > 5 * 1024 * 1024) {
-            throw new Error("PDF file size exceeds 5MB");
-          }
-          return { pdf_url: pdfFile.location };
+            const lessons = req.files.lesson_videos.map((file, index) => {
+                const lessonAttachments = req.files[`lesson_pdfs_${index}`] || [];
+
+                const pdfs = lessonAttachments.map(pdfFile => {
+                    if (pdfFile.mimetype !== "application/pdf") {
+                        throw new Error("Only PDF files are allowed");
+                    }
+                    if (pdfFile.size > 5 * 1024 * 1024) {
+                        throw new Error("PDF file size exceeds 5MB");
+                    }
+                    return { pdf_url: pdfFile.location };
+                });
+
+                return {
+                    title: req.body[`lessons[${index}][title]`],
+                    video_url: file.location,
+                    duration: req.body[`lessons[${index}][duration]`],
+                    description: req.body[`lessons[${index}][description]`] || "",
+                    attachments: pdfs
+                };
+            });
+          
+
+            const newCourse = new Course({
+                course_title,
+                category,
+                price,
+                course_description,
+                course_duration,
+                lessons,
+                course_image: req.files.course_image[0].location
+            });
+
+            await newCourse.save();
+
+            const userNotification = new Notification({
+                recipientType: "User",
+                message: `New course Added by Creepy`,
+                type: "Course Purchase",
+            });
+
+            await userNotification.save();
+
+            sendNotificationToClients({
+                message: `New course Added by Creepy!!`,
+                type: "new_course",
+            });
+
+            return res.status(200).json({ message: "Course created successfully", course: newCourse });
         });
-
-        return {
-          title: req.body[`lessons[${index}][title]`],
-          video_url: file.location,
-          duration: req.body[`lessons[${index}][duration]`],
-          description: req.body[`lessons[${index}][description]`] || "",
-          attachments: pdfs,
-        };
-      });
-
-      const newCourse = new Course({
-        course_title,
-        category,
-        price,
-        course_description,
-        course_duration,
-        lessons,
-        course_image: req.files.course_image[0].location,
-      });
-
-      await newCourse.save();
-      return res
-        .status(200)
-        .json({ message: "Course created successfully", course: newCourse });
-    });
   } catch (error) {
     console.error(error.message);
     return res.status(500).json({ message: "Internal Server Error" });
@@ -177,57 +194,41 @@ const markLessonAsCompleted = async (req, res) => {
       course: courseId,
     });
 
-    if (!progress) {
-      progress = new CourseProgress({
-        user: userId,
-        course: courseId,
-        completedLessons: [],
-        status: "Not Started",
-      });
+        if (!progress) {
+            progress = new CourseProgress({
+                user: userId,
+                course: courseId,
+                completedLessons: [],
+                status: "Not Started",
+            });
+        }
+
+        const alreadyCompleted = progress.completedLessons.some(
+            (lesson) => lesson.lessonId.toString() === lessonId && lesson.watched
+        );
+
+        if (alreadyCompleted) {
+            return res.status(400).json({ message: "Lesson already completed!" });
+        }
+
+        progress.completedLessons.push({
+            lessonId,
+            watched: true,
+            watchedAt: new Date(),
+        });
+
+        const course = await Course.findById(courseId);
+        progress.status = progress.completedLessons.length === course.lessons.length ? "Completed" : "Ongoing";
+
+        await progress.save();
+
+        return res.status(200).json({ message: "Lesson marked as completed!", progress });
+    } catch (error) {
+        console.error("Error marking lesson as completed:", error);
+        return res.status(500).json({ message: "Internal server error", error: error.message });
     }
-
-    const lessonIndex = progress.completedLessons.findIndex(
-      (lesson) => lesson.lessonId.toString() === lessonId
-    );
-
-    if (lessonIndex !== -1 && progress.completedLessons[lessonIndex].watched) {
-      return res.status(400).json({ message: "Lesson already completed!" });
-    }
-
-    if (lessonIndex === -1) {
-      progress.completedLessons.push({
-        lessonId,
-        watched: true,
-        watchedAt: new Date(),
-      });
-    } else {
-      progress.completedLessons[lessonIndex].watched = true;
-      progress.completedLessons[lessonIndex].watchedAt = new Date();
-    }
-
-    const course = await Course.findById(courseId);
-
-    const completedLessonsCount = progress.completedLessons.length;
-    if (completedLessonsCount === 0) {
-      progress.status = "Not Started";
-    } else if (completedLessonsCount < course.lessons.length) {
-      progress.status = "Ongoing";
-    } else if (completedLessonsCount === course.lessons.length) {
-      progress.status = "Completed";
-    }
-
-    await progress.save();
-
-    return res
-      .status(200)
-      .json({ message: "Lesson marked as completed!", progress });
-  } catch (error) {
-    console.error("Error marking lesson as completed:", error);
-    return res
-      .status(500)
-      .json({ message: "Internal server error", error: error.message });
-  }
 };
+
 
 const checkCourseStatus = async (req, res) => {
   try {

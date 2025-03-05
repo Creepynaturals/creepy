@@ -1,7 +1,8 @@
 const socketIo = require("socket.io");
 
 let io;
-const adminSockets = new Set(); 
+const adminSockets = new Set();
+const userSockets = new Set()
 
 const initializeSocket = (server, corsOptions) => {
     io = socketIo(server, {
@@ -16,6 +17,11 @@ const initializeSocket = (server, corsOptions) => {
             console.log(`Admin connected: ${socket.id}`);
         });
 
+        socket.on("user_connected", () => {
+            userSockets.add(socket);
+            console.log(`user connected: ${socket.id}`);
+        });
+
         socket.on("disconnect", () => {
             adminSockets.delete(socket);
             console.log(`Client disconnected: ${socket.id}`);
@@ -25,8 +31,28 @@ const initializeSocket = (server, corsOptions) => {
     return io;
 };
 
-const sendNotificationToAdmins = (notification) => {
-    io.emit("new_course_purchase", notification);
+const sendNotificationToAdmins = (eventType, notification) => {
+    if (eventType === "Course Purchase") {
+        io.emit("new_course_purchase", notification);
+    } else if (eventType === "new_user") {
+        io.emit("new_user_registered", notification);
+    }
+    else if (eventType === "new_review") {
+        io.emit("new_review", notification);
+    }
+    else {
+        console.warn("Unknown event type:", eventType);
+    }
 };
 
-module.exports = { initializeSocket, sendNotificationToAdmins };
+const sendNotificationToClients = (eventType, notification) => {
+    if (eventType === "new_course") {
+        io.emit("new_course_added", notification);
+    }
+    else {
+        console.warn("Unknown event type:", eventType);
+    }
+};
+
+
+module.exports = { initializeSocket, sendNotificationToAdmins, sendNotificationToClients };

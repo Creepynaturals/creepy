@@ -19,9 +19,10 @@ import {
   CheckCircleOutlined,
 } from "@ant-design/icons";
 import {
-  useGetAllUsersQuery,
+  useGetAllUsersQuery,useVerifyOtpMutation,
   useManageUserMutation,
 } from "../../Slices/AdminApi"; // Adjust import as needed
+import UserModal from "../Components/userModal";
 
 const User = () => {
   const { data, isLoading, isError, refetch } = useGetAllUsersQuery();
@@ -37,6 +38,14 @@ const User = () => {
 
   const handleEdit = (id) => {
     console.log("Editing user:", id);
+  };
+
+  const handleAdd = () =>{
+    setIsModalOpen(true)
+  }
+
+  const handleCancel = () => {
+    setIsModalOpen(false);
   };
 
   const handleBlock = async () => {
@@ -138,7 +147,7 @@ const User = () => {
               width: "100%",
             }}
           >
-            <Button type="primary" icon={<PlusOutlined />}>
+            <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
               Add User
             </Button>
           </div>
@@ -182,6 +191,7 @@ const User = () => {
           <strong>{selectedUser?.username}</strong>?
         </p>
       </Modal>
+      {isModalOpen && <UserModal isModalOpen={isModalOpen} handleCancel={handleCancel} setIsModalOpen={setIsModalOpen} />}
     </div>
   );
 };

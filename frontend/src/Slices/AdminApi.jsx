@@ -72,12 +72,27 @@ export const adminApi = createApi({
         method: "GET",
       }),
     }),
+    addUser: builder.mutation({
+      query: (userData) => ({
+        url: "/offline-users",
+        method: "POST",
+        body: userData,
+        formData: true,
+      }),
+    }),
     addCourse: builder.mutation({
       query: (newCourse) => ({
         url: "/course",
         method: "POST",
         body: newCourse,
         formData: true,
+      }),
+    }),
+    verifyOtp: builder.mutation({
+      query: (otpData) => ({
+        url: "/verify-otp",
+        method: "POST",
+        body: otpData,
       }),
     }),
     deleteCourse: builder.mutation({
@@ -140,7 +155,9 @@ export const {
   useGetAllUsersQuery,
   useGetAllCoursesQuery,
   useGetCourseByIdQuery,
+  useAddUserMutation,
   useAddCourseMutation,
+  useVerifyOtpMutation,
   useDeleteCourseMutation,
   useGetCouponsQuery,
   useViewCouponQuery,

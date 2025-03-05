@@ -52,6 +52,8 @@ adminroute.post('/switch-online',authenticateAdmin,switchToOnline)
 adminroute.post('/offline-users',authenticateAdmin,addOfflineUser)
 
 adminroute.put("/edit-coupon/:id", authenticateAdmin, editCoupon);
+
+
 adminroute.put("/edit-profile", authenticateAdmin, updateProfile);
 adminroute.put('/edit-category/:categoryId',authenticateAdmin,editCategory)
 adminroute.put("/users/:userId", authenticateAdmin, manageUsers);
