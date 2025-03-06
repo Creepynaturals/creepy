@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Card, Button, Row, Col, message, Typography } from "antd";
-import { useAddToCartMutation } from "../../Slices/UserApi";
+import { useAddToCartMutation, useGetAllUserCoursesQuery } from "../../Slices/UserApi";
 import { useGetAllCoursesQuery } from "../../Slices/AdminApi";
 import {
   ShoppingCartOutlined,
@@ -24,9 +24,19 @@ const { Title, Text } = Typography;
 
 const Dashboard = () => {
   const { data, isLoading } = useGetAllCoursesQuery();
-  const [addToCart, { isLoading: isAdding }] = useAddToCartMutation();
   const courses = data?.courses;
+  const [addToCart, { isLoading: isAdding }] = useAddToCartMutation();
   const [loadingStates, setLoadingStates] = useState({});
+
+  const { data: user } = useGetAllUserCoursesQuery();
+
+  const userCourses = user?.purchases?.flatMap((purchase) =>
+    purchase.courses.map(course => ({
+      ...course.course,  // Spread course details
+      validUntil: course.validUntil  // Include the validity period
+    }))
+  ) || [];
+
 
   const handleAddToCart = async (courseId) => {
     setLoadingStates((prev) => ({ ...prev, [courseId]: true }));
@@ -44,7 +54,7 @@ const Dashboard = () => {
   const summaryData = [
     {
       title: "My Course List",
-      value: courses?.length || 0,
+      value: userCourses?.length || 0,
       icon: <BookOutlined />,
       color: "#1890ff",
     },

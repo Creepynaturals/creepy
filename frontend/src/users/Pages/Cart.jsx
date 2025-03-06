@@ -25,7 +25,6 @@ const { Title, Text } = Typography;
 const Cart = () => {
   const {
     data: cartData,
-
     refetch,
   } = useGetCartQuery();
   const { data: coursesData, isLoading: coursesLoading } =
@@ -118,7 +117,6 @@ const Cart = () => {
           )}
         </Card>
 
-        {/* Suggested Courses Section */}
         <Card
           title="You Might Also Like"
           bordered

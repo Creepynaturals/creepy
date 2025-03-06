@@ -9,6 +9,8 @@ import {
   LogoutOutlined,
   BellOutlined,
   ShoppingCartOutlined,
+  BookOutlined,
+  HomeOutlined,
   MenuOutlined, // Changed from DoubleLeftOutlined for mobile menu
 } from "@ant-design/icons";
 import styled from "styled-components";
@@ -80,7 +82,6 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
     refetch();
   }, []);
 
-  // Get user from Redux store
   const user = useSelector((state) => state.userAuth?.userInfo);
 
   const handleLogout = async () => {
@@ -96,7 +97,6 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
   return (
     <AppBar blur>
       <Toolbar>
-        {/* Sidebar Toggle Button */}
         <Button
           type="text"
           icon={<MenuOutlined style={{ fontSize: "18px" }} />}
@@ -127,13 +127,32 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
           <Dropdown
             overlay={
               <Menu>
-                <Menu.Item key="profile" icon={<UserOutlined />}>
-                  Settings
+                <Menu.Item
+                  key="home"
+                  icon={<HomeOutlined />}
+                  onClick={() => navigate("/dashboard")}
+                >
+                  Home
                 </Menu.Item>
-                <Menu.Item key="settings" icon={<SettingOutlined />}>
-                  Notifications
+                <Menu.Item
+                  key="profile"
+                  icon={<UserOutlined />}
+                  onClick={() => navigate("/settings")}
+                >
+                  Profile
                 </Menu.Item>
-                <Menu.Item key="billing" icon={<CreditCardOutlined />}>
+                <Menu.Item
+                  key="course"
+                  icon={<BookOutlined />}
+                  onClick={() => navigate("/course")}
+                >
+                  My Learning
+                </Menu.Item>
+                <Menu.Item
+                  key="payments"
+                  icon={<CreditCardOutlined />}
+                  onClick={() => navigate("/payments")}
+                >
                   Payment History
                 </Menu.Item>
                 <Menu.Divider />
@@ -148,6 +167,7 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
             }
             placement="bottomRight"
           >
+
             <Avatar
               style={{
                 backgroundColor: "#87d068",

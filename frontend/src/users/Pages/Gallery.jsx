@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Typography, Card, Row, Col, Button } from "antd";
-import { PlusOutlined } from "@ant-design/icons";
 import Header from "../Global/Header";
 import CustomFooter from "../Global/Footer";
 
@@ -10,17 +9,13 @@ const images = [
   "https://creepysnaturalcare.com/wp-content/uploads/2020/01/e8f65664-e76f-4dfd-ba68-268300385d4a.jpg",
   "https://creepysnaturalcare.com/wp-content/uploads/2020/01/62ab6312-f3cf-4f8b-b4ed-a27a540b1317.jpg",
   "https://creepysnaturalcare.com/wp-content/uploads/2020/01/6c11cf1a-4b66-47b9-9b3a-dc167d8ab3b7-e1706487835504.jpg",
-  "https://creepysnaturalcare.com/wp-content/uploads/2020/01/aa9df38f-2731-4a67-bb01-28011afdf342.jpg",
-  "https://creepysnaturalcare.com/wp-content/uploads/2020/01/3afc6af6-d62f-4c65-b317-46827d964284.jpg",
+  "https://tunepath.com/creepy-website-demo/my/gallery-2.jpg",
+  "https://tunepath.com/creepy-website-demo/my/gallery-1.jpg",
+  "https://tunepath.com/creepy-website-demo/my/gallery-6.jpg"
 ];
 
 const Gallery = () => {
   const [displayedImages, setDisplayedImages] = useState(images);
-
-  const loadMoreImages = () => {
-    const newImages = [...displayedImages, ...images];
-    setDisplayedImages(newImages);
-  };
 
   return (
     <>
@@ -81,6 +76,7 @@ const Gallery = () => {
                     alt="Gallery"
                     src={img}
                     style={{
+                      width: "100%",
                       height: "250px",
                       objectFit: "cover",
                       transition: "transform 0.3s ease-in-out",
@@ -94,29 +90,39 @@ const Gallery = () => {
                   />
                 }
                 bordered={false}
+                bodyStyle={{ padding: 0 }}
                 style={{
                   boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
                   borderRadius: "10px",
+                  overflow: "hidden",
                 }}
               />
             </Col>
           ))}
         </Row>
 
-        {/* Load More Button */}
         <Button
           type="primary"
-          icon={<PlusOutlined />}
-          onClick={loadMoreImages}
+          icon={
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png"
+              alt="Instagram"
+              style={{ width: 20, height: 20, marginRight: 8 }}
+            />
+          }
+          href="https://www.instagram.com/creepysnaturalcare"
+          target="_blank"
           style={{
-            marginTop: "30px",
-            backgroundColor: "#FFC107",
+            marginTop: "15px",
+            backgroundColor: "#E4405F",
             border: "none",
-            color: "#000",
+            color: "#fff",
             fontWeight: "bold",
+            display: "flex",
+            alignItems: "center"
           }}
         >
-          Load More
+          Follow Us on Instagram
         </Button>
       </div>
 

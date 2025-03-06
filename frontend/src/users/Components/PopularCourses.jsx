@@ -2,22 +2,31 @@ import { useState, useEffect } from "react";
 import { Typography, Row, Col, Card, Button, Spin, message } from "antd";
 import { ShoppingCartOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
-import { useGetAllCoursesQuery } from "../../Slices/AdminApi"; 
+import { useGetAllCoursesQuery } from "../../Slices/AdminApi";
+import { useAddToCartMutation } from "../../Slices/UserApi"; 
+import Cart from "../Pages/Cart";
 
 const { Title, Text } = Typography;
 
-const PopularCourses = () => {
+const PopularCourses = (courseId) => {
   const navigate = useNavigate();
   const { data, isLoading, isError } = useGetAllCoursesQuery();
+  const [addToCart] = useAddToCartMutation();
 
-  const handleAddToCart = () => {
-    const isLoggedIn = localStorage.getItem("userToken"); 
-    if (!isLoggedIn) {
-      message.warning("Login to view your cart.");
+  const handleAddToCart = async (course) => {
+    const storedUser = localStorage.getItem("userInfo");
+    if (!storedUser) {
+      message.warning("Login to view your cart");
       navigate("/login");
-    } else {
-      // Add to cart logic (to be implemented)
-      console.log("Course added to cart!");
+      return;
+    }
+
+    try {
+      await addToCart({ courseId: course._id }).unwrap();
+      message.success(`${course.course_title} added to cart!`);
+      navigate("/cart");
+    } catch (error) {
+      message.error("Failed to add to cart");
     }
   };
 
@@ -89,7 +98,7 @@ const PopularCourses = () => {
                     shape="circle"
                     icon={<ShoppingCartOutlined />}
                     size="large"
-                    onClick={handleAddToCart} // Redirects if not logged in
+                    onClick={() => handleAddToCart(course)} // Redirects if not logged in
                   />
                 </div>
               </Card>

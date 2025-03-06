@@ -1,5 +1,5 @@
 import React from "react";
-import { Table, Progress, Button, Avatar, Typography } from "antd";
+import { Table, Progress, Button, Image, Typography } from "antd";
 import moment from "moment";
 import { useNavigate } from "react-router-dom";
 
@@ -23,7 +23,7 @@ const PurchasedCoursesTable = ({ purchasedCourses }) => {
             flexWrap: "wrap",
           }}
         >
-          <Avatar src={record.course?.course_image} size={64} shape="square" />
+          <Image src={record.course?.course_image}  width={50} height={50}  shape="square" />
           <div>
             <Text strong>{record.course?.course_title || "N/A"}</Text>
           </div>

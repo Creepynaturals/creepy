@@ -10,6 +10,7 @@ import {
   Typography,
   Row,
   Col,
+  Select
 } from "antd";
 import {
   EyeOutlined,
@@ -210,26 +211,32 @@ const Category = () => {
           <Form.Item
             label="Category Name"
             name="name"
-            rules={[
-              { required: true, message: "Please enter the category name" },
-            ]}
+            rules={[{ required: true, message: "Please enter the category name" }]}
           >
             <Input />
           </Form.Item>
           <Form.Item
             label="Description"
             name="description"
-            rules={[
-              { required: true, message: "Please enter the description" },
-            ]}
+            rules={[{ required: true, message: "Please enter the description" }]}
           >
             <Input.TextArea rows={3} />
+          </Form.Item>
+          <Form.Item label="Parent Category" name="parentCategory">
+            <Select allowClear placeholder="Select parent category">
+              {categories?.map((cat) => (
+                <Select.Option key={cat._id} value={cat._id}>
+                  {cat.name}
+                </Select.Option>
+              ))}
+            </Select>
           </Form.Item>
           <Button type="primary" htmlType="submit" block>
             Add Category
           </Button>
         </Form>
       </Modal>
+
 
       {/* View Category Modal */}
       <Modal

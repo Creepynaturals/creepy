@@ -107,10 +107,10 @@ export const userApi = createApi({
       query: () => `/reviews`,
     }),
     markLessonAsCompleted: builder.mutation({
-      query: ({ userId, courseId, lessonId,action }) => ({
+      query: ({ userId, courseId, lessonId, action }) => ({
         url: "/progress",
         method: "POST",
-        body: { userId, courseId, lessonId,action },
+        body: { userId, courseId, lessonId, action },
       }),
     }),
     getCourseStatus: builder.query({
@@ -126,12 +126,25 @@ export const userApi = createApi({
         body
       }),
     }),
-    getAllCourseStatus:builder.query({
+    getAllCourseStatus: builder.query({
       query: () => ({
         url: `/status`,
         method: "GET",
       }),
-    })
+    }),
+    getPaymentHistory: builder.query({
+      query: () => `/payment`,
+    }),
+    updateProfile: builder.mutation({
+      query: (data) => ({
+        url: `/profile`,
+        method: 'PUT',
+        body: data, 
+      }),
+    }),
+    getUserProfile: builder.query({
+      query: () => `/profile`,
+    }),
   }),
 });
 
@@ -155,4 +168,7 @@ export const {
   useGetCourseStatusQuery,
   useUpdateInitialStatusMutation,
   useGetAllCourseStatusQuery,
+  useGetPaymentHistoryQuery,
+  useUpdateProfileMutation,
+  useGetUserProfileQuery
 } = userApi;

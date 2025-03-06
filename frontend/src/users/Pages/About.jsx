@@ -87,6 +87,7 @@ const About = () => {
               and gratification to our treasured customers.
             </Typography.Paragraph>
 
+
             {/* Bullet Points */}
             <Typography.Paragraph
               style={{
@@ -112,6 +113,45 @@ const About = () => {
             >
               <CheckOutlined style={{ color: "#FFC107", marginRight: "8px" }} />
               Life is full of beauty, one just has to notice it.
+            </Typography.Paragraph>
+            <Typography.Paragraph
+              style={{
+                fontSize: "16px",
+                color: "#333",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <CheckOutlined style={{ color: "#FFC107", marginRight: "8px" }} />
+              Creepys Natural Care Academy
+              (A Central Government of Vocational Service)
+            </Typography.Paragraph>
+            <Typography.Paragraph
+              style={{
+                fontSize: "16px",
+                color: "#333",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <CheckOutlined style={{ color: "#FFC107", marginRight: "8px" }} />
+              International Accreditation Global Partners
+              LAPT - London Academy of professional Training
+            </Typography.Paragraph>
+
+            <Typography.Paragraph
+              style={{
+                fontSize: "16px",
+                color: "#333",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <CheckOutlined style={{ color: "#FFC107", marginRight: "8px" }} />
+              GSAAA - Global Standarization and Accreditation Agency
             </Typography.Paragraph>
           </div>
 

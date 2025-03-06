@@ -30,8 +30,8 @@ const authenticateUser = require("../middlewares/userMiddleware");
 
 userroute.get("/courses", listCourses);
 userroute.get("/user-courses", authenticateUser, getPurchasedCourses);
-userroute.get("/profile/:userId", authenticateUser, getProfile);
-userroute.get("/payment/:userId", authenticateUser, getPaymentHistory);
+userroute.get("/profile", authenticateUser, getProfile);
+userroute.get("/payment", authenticateUser, getPaymentHistory);
 userroute.get("/review/:courseId", authenticateUser, getReview);
 userroute.get("/status/:courseId", authenticateUser, checkCourseStatus);
 userroute.get("/cart", authenticateUser, getCart);
@@ -52,7 +52,7 @@ userroute.post("/verify", authenticateUser, verifyPayment);
 userroute.post("/initial-status", authenticateUser, updateCoursesToNotStarted);
 
 //PUT Routes
-userroute.put("/profle", authenticateUser, updateProfile);
+userroute.put("/profile", authenticateUser, updateProfile);
 userroute.put("/remove/:courseId", authenticateUser, removeFromCart);
 
 module.exports = userroute;

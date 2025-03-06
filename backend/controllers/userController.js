@@ -3,6 +3,7 @@ const User = require("../models/userModal");
 const Otp = require("../models/otpModel");
 const generateUserToken = require("../authentication/generateUserToken");
 const sendOTP = require("../helper/otpHelper");
+const { upload } = require("../helper/s3Helper")
 const { mongoose } = require("mongoose");
 const { generateDeviceInfo } = require("../helper/deviceinfoHelper");
 const Review = require("../models/reviewModel");
@@ -131,7 +132,7 @@ const userLogin = async (req, res) => {
       if (
         userExist.activeDevice.deviceId !== deviceInfo.deviceId ||
         userExist.activeDevice.browserFingerprint !==
-          deviceInfo.browserFingerprint ||
+        deviceInfo.browserFingerprint ||
         userExist.activeDevice.ipAddress !== deviceInfo.ipAddress
       ) {
         console.log("hello");
@@ -287,7 +288,8 @@ const userLogout = async (req, res) => {
 
 const getProfile = async (req, res) => {
   try {
-    const { userId } = req.params;
+    const userId = req.user._id;
+    console.log("Reeived userId:", userId);
 
     const user = await User.findById(userId);
 
@@ -312,7 +314,7 @@ const updateProfile = async (req, res) => {
           .json({ message: "Error uploading files: " + err.message });
       }
 
-      const { userId } = req.params;
+      const userId = req.user._id;
 
       const user = await User.findById({ _id: userId });
 
@@ -320,17 +322,20 @@ const updateProfile = async (req, res) => {
         return res.status(404).json({ message: "user not found!" });
       }
 
-      user.name = req.body.name || user.name;
-      user.phoneno = req.body.mobile || user.mobile;
+      if (req.file) {
+        user.profileImage = req.file.location || user.profileImage;
+      }
+      console.log(req.body)
+      user.username = req.body.username || user.username;
+      user.mobile = req.body.phoneno || user.mobile;
       user.city = req.body.city || user.city;
       user.address = req.body.address || user.address;
       user.state = req.body.state || user.state;
-      user.profileImage = req.file.location || user.profileImage;
-      user.coverImage = req.file.location || user.coverImage;
       user.Institution = req.body.Institution || user.Institution;
       user.company = req.body.company || user.company;
       user.startDate = req.body.date || user.date;
       user.endDate = req.body.endDate || user.endDate;
+      user.startDate = req.body.startDate || user.startDate;
       user.designation = req.body.designation || user.designation;
 
       await user.save();
@@ -389,7 +394,7 @@ const postReview = async (req, res) => {
 
     await reviewDoc.save();
 
-    const user = await User.findById({ _id:userId })
+    const user = await User.findById({ _id: userId })
 
     const adminNotification = new Notification({
       recipientType: "Admin",

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Form,
@@ -23,6 +23,13 @@ const LoginForm = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [login, { isLoading }] = useLoginUserMutation();
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem("userInfo");
+    if (storedUser) {
+      navigate("/dashboard");
+    }
+  }, [navigate, dispatch]);
 
   const onFinish = async (values) => {
     try {
@@ -112,7 +119,7 @@ const LoginForm = () => {
             <Form.Item>
               <Row justify="space-between" align="middle" gutter={[8, 8]}>
                 <Col xs={24} sm={12}>
-                  
+
                 </Col>
                 <Col xs={24} sm={12} style={{ textAlign: "right" }}>
                   <Text

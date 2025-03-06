@@ -83,7 +83,7 @@ const Sidebar = ({
   const SidebarContent = (
     <div
       style={{
-        height: "100vh",
+        height: "100%",
         background: "#ffffff",
         display: "flex",
         flexDirection: "column",

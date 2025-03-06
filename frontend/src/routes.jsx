@@ -11,6 +11,7 @@ import Coupons from "./admin/Pages/Coupons";
 import Payments from "./admin/Pages/Payments";
 import SettingsPage from "./admin/Pages/Settings";
 
+import ProtectedRoute from "./users/Auth/ProtectedRoutes";
 import LoginForm from "./users/Auth/Login";
 import RegisterForm from "./users/Auth/Register";
 import Home from "./users/Pages/Home";
@@ -41,12 +42,12 @@ const AppRoutes = () => {
       <Route path="/forgot-password" element={<ForgotPassword />} />
 
       <Route element={<MainLayoutUser />}>
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/course" element={<AvailableCourses />} />
-        <Route path="/settings" element={<UserSettings />} />
-        <Route path="/payments" element={<UserPayments />} />
-        <Route path="/cart" element={<Cart />} />
-        <Route path="/course/:id" element={<UserCourseDetails />} />
+        <Route path="/dashboard" element={<ProtectedRoute element={<Dashboard />} />} />
+        <Route path="/course" element={<ProtectedRoute element={<AvailableCourses />} />} />
+        <Route path="/settings" element={<ProtectedRoute element={<UserSettings />} />} />
+        <Route path="/payments" element={<ProtectedRoute element={<UserPayments />} />} />
+        <Route path="/cart" element={<ProtectedRoute element={<Cart />} />} />
+        <Route path="/course/:id" element={<ProtectedRoute element={<UserCourseDetails />} />} />
       </Route>
 
       {/* Admin routes */}

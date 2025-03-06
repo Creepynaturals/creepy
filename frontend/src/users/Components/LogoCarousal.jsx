@@ -1,32 +1,35 @@
 import React from "react";
-import { Carousel } from "antd";
+import { Carousel, Image } from "antd";
 
 const logos = [
-  "/brand-01.png",
-  "/brand-02.png",
-  "/brand-03.png",
-  "/brand-04.png",
-  "/brand-05.png",
-  "/brand-06.png",
+  "/image-1.jpeg",
+  "/image-2.jpeg",
+  "/image-3.jpeg",
+  "/image-4.jpeg",
+  "/image-5.png",
+  "/image-6.png",
+  "/image-7.png",
+  "/image-8.png",
 ];
 
 const LogoCarousel = () => {
   return (
-    <div style={{background: "#F9F8FF", padding: "50px 0" }}>
-      {" "}
-      {/* Increased height */}
-      <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 40px" }}>
-        {" "}
-        {/* Added left & right spacing */}
+    <div style={{ background: "#F9F8FF", padding: "50px 0" }}>
+      <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 20px" }}>
         <Carousel
           autoplay
           autoplaySpeed={2000}
           infinite
           dots={false}
-          slidesToShow={5}
+          arrows
+      
+          slidesToShow={5} // Ensure 5 slides are shown on XL screens
           slidesToScroll={1}
-          centerMode={true} // Centers the active slide
           responsive={[
+            {
+              breakpoint: 1200,
+              settings: { slidesToShow: 5, slidesToScroll: 1 },
+            },
             {
               breakpoint: 1024,
               settings: { slidesToShow: 4, slidesToScroll: 1 },
@@ -39,21 +42,23 @@ const LogoCarousel = () => {
               breakpoint: 480,
               settings: { slidesToShow: 2, slidesToScroll: 1 },
             },
+            {
+              breakpoint: 320,
+              settings: { slidesToShow: 1, slidesToScroll: 1 },
+            },
           ]}
         >
           {logos.map((logo, index) => (
-            <div
-              key={index}
-              style={{ display: "flex", justifyContent: "center" }}
-            >
-              <img
+            <div key={index} style={{ display: "flex", justifyContent: "center", padding: "10px" }}>
+              <Image
                 src={logo}
                 alt={`Logo ${index + 1}`}
                 style={{
-                  width: "120px", // Increased logo size
+                  width: "100px",
+                  maxWidth: "100%",
                   height: "auto",
                   objectFit: "contain",
-                  margin: "0 auto", // Centering the image
+                  margin: "0 auto",
                 }}
               />
             </div>

@@ -9,6 +9,7 @@ import {
   message,
   Modal,
   Space,
+  Empty
 } from "antd";
 import {
   PlusOutlined,
@@ -179,7 +180,7 @@ const AdminCourse = () => {
       {isLoading ? (
         <Spin size="large" />
       ) : isError ? (
-        <Typography.Text type="danger">Failed to load courses</Typography.Text>
+        <Empty description="Failed to load Courses" />
       ) : (
         <Table
           columns={columns}

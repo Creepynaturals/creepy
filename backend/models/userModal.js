@@ -59,9 +59,18 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
+    city: { type: String },
+    address: { type: String },
+    state: { type: String },
+    Institution: { type: String },
+    company: { type: String },
+    startDate: { type: Date },
+    endDate: { type: Date },
+    designation: { type: String },
   },
-  { timestamps: true }
-);
+
+  { timestamps: true },
+)
 
 const User = mongoose.model("User", userSchema);
 

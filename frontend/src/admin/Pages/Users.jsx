@@ -166,7 +166,7 @@ const User = () => {
             columns={columns}
             rowKey="_id"
             pagination={{ pageSize: 10 }}
-            scroll={{ x: true }} // Enables horizontal scrolling on small screens
+            scroll={{ x: true }}
           />
         )}
       </div>

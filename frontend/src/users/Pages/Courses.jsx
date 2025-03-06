@@ -1,12 +1,37 @@
 import React from "react";
-import { Typography, Card, Row, Col, Button, Spin } from "antd";
+import { Typography, Card, Row, Col, Button, Spin, message } from "antd";
+import { useNavigate } from "react-router-dom";
 import Header from "../Global/Header";
 import CustomFooter from "../Global/Footer";
 import { useGetAllCoursesQuery } from "../../Slices/AdminApi"; // Import API hook
+import { useAddToCartMutation } from "../../Slices/UserApi";
+import Cart from "./Cart";
 
-const Course = () => {
+const Course = (courseId) => {
   const { data, isLoading, error } = useGetAllCoursesQuery();
-  const courses = data?.courses || []; // Handle undefined data
+  const courses = data?.courses || [];
+
+  const navigate = useNavigate();
+  const [addToCart] = useAddToCartMutation();
+
+  const handleAddToCart = async (course) => {
+    const storedUser = localStorage.getItem("userInfo");
+    if (!storedUser) {
+      message.warning("Login to view your cart");
+      navigate("/login");
+      return;
+    }
+
+    try {
+      await addToCart({ courseId: course._id }).unwrap();
+      message.success(`${course.course_title} added to cart!`);
+      navigate("/cart");
+    } catch (error) {
+      message.error("Failed to add to cart");
+    }
+  };
+
+
 
   return (
     <>
@@ -88,38 +113,48 @@ const Course = () => {
                     }}
                   >
                     <div style={{ flexGrow: 1 }}>
-                      <Typography.Title
-                        level={5}
-                        style={{ marginBottom: "10px" }}
-                      >
+                      <Typography.Title level={5} style={{ marginBottom: "5px" }}>
                         {course.course_title}
                       </Typography.Title>
-                      <Typography.Text style={{ color: "#666" }}>
-                        {course.course_description}
+
+                      <Typography.Text style={{ fontSize: "14px", color: "#888" }}>
+                        <strong>Category:</strong> {course.category?.name}
                       </Typography.Text>
-                      <Typography.Text
-                        style={{ display: "block", marginTop: "10px" }}
-                      >
+
+                      <Typography.Text style={{ display: "block", color: "#666", marginTop: "5px" }}>
+                        <strong>Description:</strong> {course.course_description}
+                      </Typography.Text>
+
+                      <Typography.Text style={{ display: "block", marginTop: "10px" }}>
                         <strong>Price:</strong> ₹{course.price}
                       </Typography.Text>
-                      <Typography.Text>
+
+                      <Typography.Text style={{ display: "block", marginTop: "10px" }}>
                         <strong>Duration:</strong> {course.course_duration} hrs
                       </Typography.Text>
+
+                      <Typography.Text>
+                        <strong>Lessons:</strong> {course.lessons?.length}
+                      </Typography.Text>
                     </div>
+
                     <Button
                       type="primary"
                       style={{
                         marginTop: "15px",
-                        backgroundColor: "transparent",
-                        color: "#0B0B5C",
-                        border: "1px solid #0B0B5C",
+                        backgroundColor: "#0B0B5C",
+                        color: "white",
+                        border: "none",
                         fontWeight: "bold",
                       }}
                       block
+                      onClick={() => handleAddToCart(course)} // Pass the full course object
                     >
-                      Learn More
+                      Add to Cart
                     </Button>
+
                   </Card>
+
                 </Col>
               ))}
             </Row>
