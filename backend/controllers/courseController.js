@@ -233,9 +233,9 @@ const markLessonAsCompleted = async (req, res) => {
         return res.status(404).json({ message: "Course not found" });
       }
 
-      const allLessonsCompleted = course.lessons.every(lesson => 
+      const allLessonsCompleted = course.lessons.every((lesson) =>
         progress.completedLessons.some(
-          completed => completed.lessonId.toString() === lesson._id.toString()
+          (completed) => completed.lessonId.toString() === lesson._id.toString()
         )
       );
 
@@ -254,7 +254,6 @@ const markLessonAsCompleted = async (req, res) => {
     }
 
     return res.status(400).json({ message: "Invalid action type" });
-
   } catch (error) {
     console.error("Error marking lesson as completed:", error);
     return res.status(500).json({
@@ -263,7 +262,6 @@ const markLessonAsCompleted = async (req, res) => {
     });
   }
 };
-
 
 const checkCourseStatus = async (req, res) => {
   try {
@@ -304,28 +302,6 @@ const updateCoursesToNotStarted = async (req, res) => {
           course: courseId,
         });
 
-        if (courseProgress && 
-            (courseProgress.status === "Completed" || 
-             courseProgress.status === "Ongoing")) {
-          return await CourseProgress.findOneAndUpdate(
-            { user: userId, course: courseId },
-            {
-              $set: {
-                completedLessons: [],
-                status: "Not Started",
-              },
-            },
-            {
-              upsert: true,
-              new: true,
-            }
-          );
-        }
-
-        if(courseProgress && (courseProgress.status === 'Not Started')){
-          return;
-        }
-
         if (!courseProgress) {
           return await CourseProgress.create({
             user: userId,
@@ -334,10 +310,16 @@ const updateCoursesToNotStarted = async (req, res) => {
             status: "Not Started",
           });
         }
+
+        if (courseProgress && courseProgress.status === "Not Started") {
+          return;
+        }
       })
     );
 
-    return res.status(200).json({ message: "Courses updated to Not Started where applicable" });
+    return res
+      .status(200)
+      .json({ message: "Courses updated to Not Started where applicable" });
   } catch (error) {
     console.error("Error updating courses to Not Started:", error);
     return res.status(500).json({
@@ -368,6 +350,19 @@ const getAllUserCoursesStatus = async (req, res) => {
   }
 };
 
+const getAllCompletedUsers = async (req, res) => {
+  try {
+    const Allusers = await CourseProgress.find({ status: "Completed" }).populate('user').populate('course')
+    if(!Allusers){
+      return res.status(404).json({message:'no completed users found!'})
+    }
+    return res.status(200).json(Allusers);
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({ message: error.message });
+  }
+};
+
 module.exports = {
   getAllcourses,
   viewCourses,
@@ -379,4 +374,5 @@ module.exports = {
   checkCourseStatus,
   updateCoursesToNotStarted,
   getAllUserCoursesStatus,
+  getAllCompletedUsers,
 };

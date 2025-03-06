@@ -11,12 +11,13 @@ const {
   switchToOnline,
   getCompletedUsers,
   addOfflineUser,
-  manageUsers
+  manageUsers,
+  uploadCertificate
 } = require('../controllers/adminController')
 const { addCategory,editCategory,deleteCategory,viewCategory,getAllCategory } = require('../controllers/categoryController')
-const { addCourse,deleteCourse,viewCourses,getAllcourses } = require('../controllers/courseController')
+const { addCourse,deleteCourse,viewCourses,getAllcourses, getAllCompletedUsers } = require('../controllers/courseController')
 const { addCoupon,editCoupon,deleteCoupon,getCoupon,viewCoupon } = require('../controllers/couponController')
-const { getAllpayments,offlineBookings } = require('../controllers/paymentController')
+const { getAllpayments,offlineBookings,downloadPayments } = require('../controllers/paymentController')
 
 const authenticateAdmin = require("../middlewares/adminMiddleware");
 
@@ -32,7 +33,8 @@ adminroute.get("/profile",authenticateAdmin,getProfile)
 adminroute.get('/coupon',authenticateAdmin,getCoupon)
 adminroute.get('/coupon/:couponId',authenticateAdmin,viewCoupon)
 adminroute.get('/reviews',authenticateAdmin,getAllReviews)
-adminroute.get('/completed-users',authenticateAdmin,getCompletedUsers)
+adminroute.get('/download',authenticateAdmin,downloadPayments)
+adminroute.get('/completed-users',authenticateAdmin,getAllCompletedUsers)
 
 adminroute.post("/login", adminLogin);
 adminroute.post("/logout", adminLogout);
@@ -46,7 +48,6 @@ adminroute.post('/add-category',authenticateAdmin,addCategory)
 adminroute.post('/course',authenticateAdmin,addCourse)
 adminroute.post('/coupon',authenticateAdmin,addCoupon)
 adminroute.post('/offline',authenticateAdmin,offlineBookings)
-adminroute.post('/reply-review',authenticateAdmin,replyReview)
 adminroute.post('/access',authenticateAdmin,grantAccess)
 adminroute.post('/switch-online',authenticateAdmin,switchToOnline)
 adminroute.post('/offline-users',authenticateAdmin,addOfflineUser)
@@ -57,6 +58,9 @@ adminroute.put("/edit-coupon/:id", authenticateAdmin, editCoupon);
 adminroute.put("/edit-profile", authenticateAdmin, updateProfile);
 adminroute.put('/edit-category/:categoryId',authenticateAdmin,editCategory)
 adminroute.put("/users/:userId", authenticateAdmin, manageUsers);
+adminroute.put('/reply-review/:reviewId',authenticateAdmin,replyReview)
+adminroute.post('/certificate',authenticateAdmin,uploadCertificate)
+
 
 adminroute.delete("/delete/:categoryId", authenticateAdmin, deleteCategory);
 adminroute.delete("/course/:courseId", authenticateAdmin, deleteCourse);

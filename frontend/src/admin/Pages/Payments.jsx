@@ -13,50 +13,139 @@ import {
   Space,
   Typography,
   Empty,
+  Tabs,
 } from "antd";
 import { DownloadOutlined, PlusOutlined } from "@ant-design/icons";
+import {
+  useGetAllCoursesQuery,
+  useOfflineBookingsMutation,
+  useGetAllPaymentsQuery,
+  useManagedownloadCsvMutation
+} from "../../Slices/AdminApi";
+import moment from "moment";
 import * as XLSX from "xlsx";
 
 const { Title } = Typography;
 const { Option } = Select;
+const { TabPane } = Tabs;
 
 const Payments = () => {
-  const [payments, setPayments] = useState([]);
   const [modalVisible, setModalVisible] = useState(false);
   const [form] = Form.useForm();
-  const [filterStatus, setFilterStatus] = useState("all");
+  const { data: courses } = useGetAllCoursesQuery();
+  const [offlineBookings] = useOfflineBookingsMutation();
+  const { data: paymentData } = useGetAllPaymentsQuery();
+  console.log(paymentData, "data");
+  const [activeTab, setActiveTab] = useState("all");
+  const [downloadCsv, { isLoading }] = useManagedownloadCsvMutation();
 
-  const handleAddPayment = (values) => {
-    const newPayment = {
-      id: payments.length + 1,
-      ...values,
-      date: values.date.format("YYYY-MM-DD"),
-    };
-    setPayments([...payments, newPayment]);
-    message.success("Payment added successfully");
-    setModalVisible(false);
-    form.resetFields();
+  const handleAddPayment = async (values) => {
+    try {
+      const payload = {
+        email: values.email,
+        paymentDate: values.date.format("YYYY-MM-DD"),
+        amount: values.price,
+        courseId: Array.isArray(values.course)
+          ? values.course
+          : [values.course],
+        paymentMethod: values.paymentType,
+        transactionId: values.transactionId,
+      };
+
+      await offlineBookings(payload).unwrap();
+      message.success("Offline payment added successfully!");
+      setModalVisible(false);
+      form.resetFields();
+    } catch (error) {
+      message.error(error?.data?.message || "Failed to add offline payment.");
+    }
   };
 
-  const handleDownload = () => {
-    const filteredData =
-      filterStatus === "all"
-        ? payments
-        : payments.filter((p) => p.status === filterStatus);
-    const worksheet = XLSX.utils.json_to_sheet(filteredData);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Payments");
-    XLSX.writeFile(workbook, "payments.xlsx");
+  const handleDownload = async () => {
+    try {
+      const fileBlob = await downloadCsv().unwrap(); // Trigger API call and get blob
+
+      // Check if response is valid
+      if (!(fileBlob instanceof Blob)) {
+        throw new Error("Invalid file format");
+      }
+
+      const url = window.URL.createObjectURL(fileBlob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "payments.csv"; // Set filename
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      message.error(error.message || "Download failed. Please try again.");
+    }
   };
 
+  const filteredPayments = paymentData?.payments?.filter((p) => {
+    const paymentStatus = p?.payment?.status || p?.offline_payment?.status; // Get the correct status
+
+    console.log("Payment Record:", p);
+    console.log("Extracted Status:", paymentStatus);
+
+    return activeTab === "all" || paymentStatus?.toLowerCase() === activeTab;
+  });
+
+  console.log(filteredPayments, "pay");
   const columns = [
-    { title: "Course", dataIndex: "course", key: "course" },
-    { title: "Date", dataIndex: "date", key: "date" },
-    { title: "Payment Type", dataIndex: "paymentType", key: "paymentType" },
-    { title: "Phone Number", dataIndex: "phoneNumber", key: "phoneNumber" },
-    { title: "Price", dataIndex: "price", key: "price" },
-    { title: "Status", dataIndex: "status", key: "status" },
+    {
+      title: "Amount",
+      dataIndex: "amount",
+      key: "amount",
+      render: (amount, record) => `${record.currency} ${amount}`,
+    },
+    {
+      title: "Booking Type",
+      dataIndex: "bookingType",
+      key: "bookingType",
+    },
+    {
+      title: "Payment Method",
+      key: "paymentMethod",
+      render: (_, record) => {
+        if (record.bookingType === "Online") {
+          return record.payment?.method || "N/A";
+        } else if (record.bookingType === "Offline") {
+          return record.offline_payment?.method || "N/A";
+        }
+        return "N/A";
+      },
+    },
+    {
+      title: "Payment Status",
+      key: "paymentStatus",
+      render: (_, record) => {
+        if (record.bookingType === "Online") {
+          return record.payment?.status || "Pending";
+        } else if (record.bookingType === "Offline") {
+          return record.offline_payment?.status || "Pending";
+        }
+        return "Pending";
+      },
+    },
+    {
+      title: "Transaction ID",
+      key: "transactionId",
+      render: (_, record) =>
+        record.bookingType === "Offline"
+          ? record.offline_payment?.transactionId || "N/A"
+          : record.payment?.razorpayPaymentId || "N/A",
+    },
+    {
+      title: "Payment Date",
+      dataIndex: "paymentDate",
+      key: "paymentDate",
+      render: (date) => moment(date).format("YYYY-MM-DD HH:mm"),
+    },
   ];
+
+ 
 
   return (
     <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "20px" }}>
@@ -65,16 +154,6 @@ const Payments = () => {
           <Title level={3}>Payments</Title>
         </Col>
         <Col>
-          <Select
-            value={filterStatus}
-            onChange={setFilterStatus}
-            style={{ width: 150, marginRight: 10 }}
-          >
-            <Option value="all">All</Option>
-            <Option value="failed">Failed</Option>
-            <Option value="pending">Pending</Option>
-            <Option value="completed">Completed</Option>
-          </Select>
           <Button
             icon={<DownloadOutlined />}
             onClick={handleDownload}
@@ -91,18 +170,23 @@ const Payments = () => {
           </Button>
         </Col>
       </Row>
-      {payments.length > 0 ? (
+      <Tabs activeKey={activeTab} onChange={setActiveTab}>
+        <TabPane tab="All Payments" key="all" />
+        <TabPane tab="Completed" key="completed" />
+        <TabPane tab="Failed" key="failed" />
+      </Tabs>
+      {filteredPayments?.length > 0 ? (
         <Table
           columns={columns}
-          dataSource={payments}
-          rowKey="id"
+          dataSource={filteredPayments}
+          rowKey="_id"
           scroll={{ x: "max-content" }}
         />
       ) : (
         <Empty description="No payments available" />
       )}
       <Modal
-        title={<Title level={4}>Add Payment</Title>}
+        title="Add Offline Payment"
         visible={modalVisible}
         onCancel={() => setModalVisible(false)}
         footer={null}
@@ -111,69 +195,74 @@ const Payments = () => {
           <Row gutter={16}>
             <Col xs={24} sm={12}>
               <Form.Item
+                name="email"
+                label="User Email"
+                rules={[{ required: true }]}
+              >
+                {" "}
+                <Input placeholder="User Email" />{" "}
+              </Form.Item>
+              <Form.Item
                 name="course"
                 label="Course"
                 rules={[{ required: true }]}
               >
-                <Select>
-                  <Option value="Frontend Web Development">
-                    Frontend Web Development
-                  </Option>
-                  <Option value="Backend Development">
-                    Backend Development
-                  </Option>
-                </Select>
+                {" "}
+                <Select placeholder="Select Course">
+                  {" "}
+                  {courses?.courses?.map((item) => (
+                    <Option key={item._id} value={item._id}>
+                      {item.course_title}
+                    </Option>
+                  ))}{" "}
+                </Select>{" "}
               </Form.Item>
-              <Form.Item name="date" label="Date" rules={[{ required: true }]}>
-                <DatePicker style={{ width: "100%" }} />
+              <Form.Item
+                name="date"
+                label="Payment Date"
+                rules={[{ required: true }]}
+              >
+                {" "}
+                <DatePicker style={{ width: "100%" }} />{" "}
               </Form.Item>
             </Col>
             <Col xs={24} sm={12}>
               <Form.Item
                 name="paymentType"
-                label="Payment Type"
+                label="Payment Method"
                 rules={[{ required: true }]}
               >
-                <Input placeholder="Payment Type" />
+                {" "}
+                <Select>
+                  {" "}
+                  <Option value="Cash">Cash</Option>{" "}
+                  <Option value="Bank Transfer">Bank Transfer</Option>{" "}
+                  <Option value="Cheque">Cheque</Option>{" "}
+                </Select>{" "}
               </Form.Item>
               <Form.Item
-                name="phoneNumber"
-                label="Phone Number"
+                name="transactionId"
+                label="Transaction ID"
                 rules={[{ required: true }]}
               >
-                <Input placeholder="Phone Number" />
+                {" "}
+                <Input placeholder="Transaction ID" />{" "}
               </Form.Item>
               <Form.Item
                 name="price"
-                label="Price"
+                label="Amount (INR)"
                 rules={[{ required: true }]}
               >
-                <Input type="number" prefix="₹" placeholder="Price" />
+                {" "}
+                <Input type="number" prefix="₹" placeholder="Price" />{" "}
               </Form.Item>
-              {/* <Form.Item
-                name="status"
-                label="Status"
-                rules={[{ required: true }]}
-              >
-                <Select>
-                  <Option value="failed">Failed</Option>
-                  <Option value="pending">Pending</Option>
-                  <Option value="completed">Completed</Option>
-                </Select>
-              </Form.Item> */}
             </Col>
           </Row>
           <Row justify="end">
-            <Space size="middle">
-              <Button key="cancel" onClick={() => setModalVisible(false)}>
-                Cancel
-              </Button>
-              <Button
-                type="primary"
-                htmlType="submit"
-                style={{ background: "#ff4d4f", borderColor: "#ff4d4f" }}
-              >
-                Submit
+            <Space>
+              <Button onClick={() => setModalVisible(false)}>Cancel</Button>
+              <Button type="primary" htmlType="submit">
+                Submit Payment
               </Button>
             </Space>
           </Row>

@@ -30,13 +30,15 @@ app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use(cookieParser());
 
-app.use('/api/users', userroute);
-app.use('/api/admin', adminroute)
-
 app.use((req, res, next) => {
     console.log(req.method, req.path, req.body);
     next();
 });
+
+
+app.use('/api/users', userroute);
+app.use('/api/admin', adminroute)
+
 
 const server = http.createServer(app);
 const io = initializeSocket(server, corsOptions);

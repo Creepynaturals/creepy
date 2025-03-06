@@ -6,6 +6,8 @@ const { fetchPaymentDetails } = require("../helper/paymentHelper");
 const { sendNotificationToAdmins } = require("../connections/socketConnection");
 const Notification = require("../models/notificationModel");
 const Cart = require("../models/cartModel");
+const fastCsv = require("fast-csv");
+const { Readable } = require("stream");
 
 const razorpay = new Razorpay({
     key_id: process.env.RAZORPAY_KEY_ID,
@@ -200,10 +202,10 @@ const offlineBookings = async (req, res) => {
             return res.status(400).json({ message: "courseId must be an array" });
         }
 
-        const user = await User.findOne({ email: email });
+        const user = await User.findOne({ email: email,user_type: "offline" });
 
         if (!user) {
-            return res.status(404).json({ message: "User not found!" });
+            return res.status(404).json({ message: "User not found in the offline mode!" });
         }
 
         const validUntil = new Date(paymentDate);
@@ -225,6 +227,7 @@ const offlineBookings = async (req, res) => {
                 transactionId,
                 status: "Completed",
             },
+            status:"Completed",
             isPaid: true,
             paymentDate: paymentDate,
         });
@@ -243,10 +246,65 @@ const offlineBookings = async (req, res) => {
     }
 };
 
+const downloadPayments = async (req, res) => {
+    try {
+        const payments = await Purchase.find({})
+            .populate("user", "username email")
+            .populate("courses.course", "course_title");
+
+        console.log(payments, 'payyy');
+
+        if (!payments.length) {
+            return res.status(404).json({ message: "No payments found" });
+        }
+
+        const csvStream = fastCsv.format({ headers: true });
+
+        const readableStream = new Readable({
+            read() {},
+        });
+
+        res.setHeader("Content-Disposition", "attachment; filename=bookings.csv");
+        res.setHeader("Content-Type", "text/csv");
+
+        csvStream.pipe(res);
+
+        payments.forEach((payment) => {
+            payment.courses.forEach((courseItem) => {
+                const paymentId = payment.bookingType === 'Offline' 
+                    ? payment.offline_payment?.transactionId || 'N/A'
+                    : payment.payment?.razorpayOrderId || 'N/A'; 
+
+                const paymentStatus = payment.payment?.status || 'N/A';
+
+                csvStream.write({
+                    "Payment ID": paymentId,
+                    "User Name": payment.user?.username || "N/A",
+                    "User Email": payment.user?.email || "N/A",
+                    "Course Name": courseItem.course?.course_title || "N/A",
+                    "Payment Date": payment.paymentDate,
+                    "Payment Status": paymentStatus,
+                    "Payment Amount": payment.amount,
+                });
+            });
+        });
+
+        csvStream.end();
+    } catch (error) {
+        console.error("Error generating CSV:", error);
+        res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+
+
+
+
 module.exports = {
     createPayment,
     verifyPayment,
     getAllpayments,
     getPaymentHistory,
     offlineBookings,
+    downloadPayments
 };
