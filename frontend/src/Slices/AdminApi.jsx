@@ -54,6 +54,13 @@ export const adminApi = createApi({
         body: data,
       }),
     }),
+    downloadCertificate: builder.mutation({
+      query: (body) => ({
+        url: '/certificate',
+        method: "POST",
+        body
+      }),
+    }),
     deleteCategory: builder.mutation({
       query: (categoryId) => ({
         url: `/delete/${categoryId}`,
@@ -64,6 +71,34 @@ export const adminApi = createApi({
       query: () => ({
         url: "/all-course",
         method: "GET",
+      }),
+    }),
+    getAllPayments: builder.query({
+      query: () => ({
+        url: "/payments",
+        method: "GET",
+      }),
+    }),
+    getReviews: builder.query({
+      query: () => ({
+        url: "/reviews",
+        method: "GET",
+      }),
+    }),
+    managedownloadCsv: builder.mutation({
+      query: () => ({
+        url: "/download",
+        method: "GET",
+        responseHandler: async (response) => {
+          const contentType = response.headers.get("content-type");
+
+          if (contentType && contentType.includes("application/json")) {
+            const errorJson = await response.json(); // Handle JSON error response
+            throw new Error(errorJson?.message || "Failed to download file");
+          }
+
+          return response.blob(); // Return blob for successful file downloads
+        },
       }),
     }),
     getCourseById: builder.query({
@@ -95,6 +130,21 @@ export const adminApi = createApi({
         body: otpData,
       }),
     }),
+    offlineBookings: builder.mutation({
+      query: (body) => ({
+        url: "/offline",
+        method: "POST",
+        body,
+      }),
+    }),
+    
+    replyreview: builder.mutation({
+      query: ({ reviewId, body }) => ({
+        url: `/reply-review/${reviewId}`,
+        method: "PUT",
+        body,
+      }),
+    }),
     deleteCourse: builder.mutation({
       query: (courseId) => ({
         url: `/course/${courseId}`,
@@ -121,9 +171,9 @@ export const adminApi = createApi({
     }),
     editCoupon: builder.mutation({
       query: ({ id, ...updatedCoupon }) => ({
-        url: `/edit-coupon/${id}`, // Send ID in the URL
+        url: `/edit-coupon/${id}`, 
         method: "PUT",
-        body: updatedCoupon, // Send remaining data in the body
+        body: updatedCoupon,
       }),
       invalidatesTags: ["Coupon"],
     }),
@@ -141,6 +191,12 @@ export const adminApi = createApi({
         method: "PUT",
       }),
     }),
+    getCompleteUsers: builder.query({
+      query: () => ({
+        url: "/completed-users",
+        method: "GET",
+      }),
+    }),
   }),
 });
 
@@ -149,15 +205,20 @@ export const {
   useGetCategoryByIdQuery,
   useAddCategoryMutation,
   useEditCategoryMutation,
+  useReplyreviewMutation,
   useDeleteCategoryMutation,
   useLoginadminMutation,
   useLogoutadminMutation,
   useGetAllUsersQuery,
   useGetAllCoursesQuery,
+  useGetCompleteUsersQuery,
+  useManagedownloadCsvMutation,
+  useGetAllPaymentsQuery,
   useGetCourseByIdQuery,
   useAddUserMutation,
   useAddCourseMutation,
   useVerifyOtpMutation,
+  useOfflineBookingsMutation,
   useDeleteCourseMutation,
   useGetCouponsQuery,
   useViewCouponQuery,
@@ -165,4 +226,6 @@ export const {
   useEditCouponMutation,
   useDeleteCouponMutation,
   useManageUserMutation,
+  useGetReviewsQuery,
+  useDownloadCertificateMutation
 } = adminApi;

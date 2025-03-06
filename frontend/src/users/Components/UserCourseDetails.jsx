@@ -257,7 +257,7 @@
 
 // export default UserCourseDetails;
 
-import { useState, useRef, useEffect, use } from "react";
+import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   Card,
@@ -305,6 +305,8 @@ const UserCourseDetails = () => {
   const [courseStatus, setCourseStatus] = useState("");
   const { data: status } = useGetCourseStatusQuery(courseId);
   console.log(status);
+  const currentLesson = course.lessons[currentLessonIndex];
+
 
   useEffect(() => {
     if (status?.status) {
@@ -314,22 +316,65 @@ const UserCourseDetails = () => {
 
   useEffect(() => {
     const video = videoRef.current;
-    if (video) {
-      video.addEventListener("ended", handleVideoEnd);
-    }
-    return () => {
-      if (video) {
-        video.removeEventListener("ended", handleVideoEnd);
+    if (!video) return;
+    
+    // Define the function inside the effect to ensure it has access to the current state
+    const handleVideoEnded = async () => {
+      console.log("Video ended event triggered");
+      if (completedLessons[currentLesson._id]) return;
+  
+      try {
+        const response = await markLessonCompleted({
+          userId: user_id,
+          courseId,
+          lessonId: currentLesson._id,
+          action: "complete",
+        }).unwrap();
+  
+        message.success("Lesson marked as completed!");
+        setCompletedLessons((prev) => ({
+          ...prev,
+          [currentLesson._id]: true,
+        }));
+  
+        setCourseStatus(response.progress.status);
+      } catch (error) {
+        console.error("Error marking lesson as completed:", error);
+        message.error(
+          error.data?.message || "Failed to mark lesson as completed!"
+        );
       }
     };
+    
+    video.addEventListener("ended", handleVideoEnded);
+    
+    return () => {
+      video.removeEventListener("ended", handleVideoEnded);
+    };
+  }, [currentLessonIndex, currentLesson?._id, completedLessons, markLessonCompleted, courseId, user_id]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    
+    const handleTimeUpdate = () => {
+      if (video.duration - video.currentTime < 0.5 && video.duration > 0) {
+        console.log("Video almost ended, current time:", video.currentTime, "duration:", video.duration);
+      }
+    };
+    
+    video.addEventListener("timeupdate", handleTimeUpdate);
+    
+    return () => {
+      video.removeEventListener("timeupdate", handleTimeUpdate);
+    };
   }, [currentLessonIndex]);
+  
 
   if (isLoading) return <Spin size="large" />;
   if (isError || !course || course.lessons.length === 0)
     return <Text type="danger">Failed to load course details</Text>;
 
-  const currentLesson = course.lessons[currentLessonIndex];
-  console.log(currentLesson);
 
   const handlePrevious = () => {
     if (currentLessonIndex > 0) {

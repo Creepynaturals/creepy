@@ -20,18 +20,21 @@ const AvailableCourses = () => {
       purchase.courses.map((course) => course.course._id)
     ) || [];
 
-    console.log(courseIds,'ids')
+  console.log(courseIds, "ids");
 
-  const [updateStatus] = useUpdateInitialStatusMutation();
-  const { data: courseStatus } =
-    useGetAllCourseStatusQuery();
+  const { data: courseStatus } = useGetAllCourseStatusQuery();
   console.log(courseStatus, "status");
 
+  const [updateStatus] = useUpdateInitialStatusMutation();
+
   console.log("Purchased Data:", purchasedData);
-  console.log(courseIds.length,'ln')
+  console.log(courseIds.length, "ln");
 
   useEffect(() => {
-    if (courseIds.length > 0 && (!courseStatus || Object.keys(courseStatus).length === 0)) {
+    if (
+      courseIds.length > 0 &&
+      (!courseStatus || Object.keys(courseStatus).length === 0)
+    ) {
       const updateStatusToNotStarted = async () => {
         try {
           console.log("Sending course IDs:", courseIds);
@@ -41,11 +44,11 @@ const AvailableCourses = () => {
           console.error("Error updating course status:", error.message);
         }
       };
-  
+
       updateStatusToNotStarted();
     }
   }, [courseStatus]);
-  
+
   const purchasedCourses =
     purchasedData?.purchases?.flatMap((purchase) =>
       purchase.courses.map((course) => ({
@@ -54,7 +57,7 @@ const AvailableCourses = () => {
       }))
     ) || [];
 
-    console.log(purchasedCourses,'courses')
+  console.log(purchasedCourses, "courses");
 
   console.log("Extracted Purchased Courses:", purchasedCourses);
 

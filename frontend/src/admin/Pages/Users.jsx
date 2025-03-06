@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Table,
   Spin,
@@ -9,6 +9,10 @@ import {
   Avatar,
   Row,
   Col,
+  Tabs,
+  Rate,
+  Input,
+  message,
 } from "antd";
 import {
   EyeOutlined,
@@ -17,21 +21,71 @@ import {
   PlusOutlined,
   UserOutlined,
   CheckCircleOutlined,
+  MessageOutlined,
 } from "@ant-design/icons";
 import {
   useGetAllUsersQuery,
-  useVerifyOtpMutation,
   useManageUserMutation,
-} from "../../Slices/AdminApi"; // Adjust import as needed
+  useGetReviewsQuery,
+  useReplyreviewMutation,
+  useGetCompleteUsersQuery,
+  useDownloadCertificateMutation,
+} from "../../Slices/AdminApi";
 import UserModal from "../Components/userModal";
+import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
+import * as pdfjsLib from "pdfjs-dist";
+
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.js";
+
+const { TabPane } = Tabs;
 
 const User = () => {
   const { data, isLoading, isError, refetch } = useGetAllUsersQuery();
+  const { data: review } = useGetReviewsQuery();
+  console.log(review, "review");
   const users = data?.users || [];
   const [manageUser] = useManageUserMutation();
+  const [selectedReview, setSelectedReview] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
+  const [activeTab, setActiveTab] = useState("all");
+  const [modalReview, setModalReview] = useState(false);
+  const [replyText, setReplyText] = useState("");
+  const [replyReview] = useReplyreviewMutation();
+  const [downloadCertificate] = useDownloadCertificateMutation();
+  const { data: completedUsers } = useGetCompleteUsersQuery();
+  console.log(completedUsers, "users-completed");
+
+  const handleReviewModal = (record) => {
+    setSelectedReview(record);
+    setModalReview(true);
+  };
+
+  const handleReplySubmit = async () => {
+    if (!replyText.trim()) {
+      message.error("Reply cannot be empty!");
+      return;
+    }
+
+    try {
+      const response = await replyReview({
+        reviewId: selectedReview._id,
+        body: { adminReply: replyText },
+      }).unwrap();
+
+      console.log(response, "resp");
+
+      message.success("Reply sent successfully!");
+      setModalReview(false);
+      setReplyText("");
+    } catch (error) {
+      message.error(error?.data?.message || "Failed to update user status");
+    } finally {
+      setModalReview(false);
+    }
+  };
 
   const handleView = (id) => {
     console.log("Viewing user:", id);
@@ -70,12 +124,123 @@ const User = () => {
       }
     }
   };
+
   const showBlockModal = (user) => {
     setSelectedUser(user);
     setIsModalVisible(true);
   };
 
-  // Define table columns
+  console.log(users, "user");
+
+  const filteredUsers = () => {
+    switch (activeTab) {
+      case "online":
+        return users.filter((user) => user.user_type === "online");
+
+      case "offline":
+        return users.filter((user) => user.user_type === "offline");
+
+      case "reviews":
+        return (review?.review || []).map((review) => ({
+          _id: review._id,
+          username: review.user?.username || "Anonymous",
+          email: review.user?.email || "N/A",
+          mobile: review.user?.mobile || "N/A",
+          user_type: "Reviewer",
+          profileImage: review.user?.profileImage || null,
+          rating: review.rating || "No Rating",
+          reviewText: review.review || "No Review",
+        }));
+
+      case "completed":
+        return (
+          completedUsers?.map((user) => ({
+            _id: user.user._id,
+            status: user.status,
+            username: user.user?.username || "Unknown",
+            email: user.user?.email || "N/A",
+            mobile: user.user?.mobile || "N/A",
+            profileImage: user.user?.profileImage || null,
+            courseTitle: user.course?.course_title || "No Course",
+            completionDate: user.createdAt,
+          })) || []
+        );
+
+      default:
+        return users;
+    }
+  };
+
+  const [loading, setLoading] = useState(false);
+
+  const generateCertificate = async (record) => {
+    console.log(record, "record");
+    setLoading(true);
+    try {
+      const templateUrl = "/Creepys certificate.pdf.pdf";
+      const existingPdfBytes = await fetch(templateUrl).then((res) =>
+        res.arrayBuffer()
+      );
+      const pdfDoc = await PDFDocument.load(existingPdfBytes);
+      const pages = pdfDoc.getPages();
+      const firstPage = pages[0];
+
+      const font = await pdfDoc.embedFont(StandardFonts.TimesRomanItalic);
+
+      firstPage.drawText(record.username, { x: 300, y: 307, size: 24, font, color: rgb(0, 0, 0) });
+      firstPage.drawText(record.courseTitle, { x: 530, y: 268, size: 18, font, color: rgb(0, 0, 0) });
+      firstPage.drawText(`${new Date(record.completionDate).toLocaleDateString()}`, { x: 100, y: 144, size: 14, font, color: rgb(0, 0, 0) });
+
+      const pdfBytes = await pdfDoc.save();
+      const pdfBlob = new Blob([pdfBytes], { type: "application/pdf" });   
+
+      const reader = new FileReader();
+      reader.readAsDataURL(pdfBlob);
+      reader.onloadend = async () => {
+        const base64Data = reader.result;
+
+        try {
+          if (!downloadCertificate) {
+            console.error("Mutation function is undefined!");
+            message.error("Failed to save certificate.");
+            return;
+          }
+
+          const response = await downloadCertificate({
+            userId: record._id,
+            certificate: base64Data,
+          }).unwrap();
+
+          console.log(response, "Response from server");
+
+          if (response) {
+            message.success("Certificate saved successfully!");
+          } else {
+            message.error("Failed to save certificate");
+          }
+        } catch (error) {
+          console.error("Upload error:", error);
+          message.error("Error uploading certificate.");
+        }
+      };
+
+      // Trigger download for user
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(pdfBlob);
+      link.download = `${record.username}_Certificate.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+    } catch (error) {
+      console.error("Error generating certificate:", error);
+      message.error("Failed to generate certificate");
+    } finally {
+      setLoading(false);
+    }
+};
+
+
   const columns = [
     {
       title: "User",
@@ -101,41 +266,104 @@ const User = () => {
       dataIndex: "mobile",
       key: "mobile",
     },
-    {
-      title: "User Type",
-      dataIndex: "user_type",
-      key: "user_type",
-    },
-    {
-      title: "Actions",
-      key: "actions",
-      render: (_, record) => (
-        <Space>
-          <Button
-            icon={<EyeOutlined />}
-            onClick={() => handleView(record._id)}
-          />
-          <Button
-            icon={<EditOutlined />}
-            onClick={() => handleEdit(record._id)}
-          />
-          <Button
-            icon={
-              record.is_blocked ? <CheckCircleOutlined /> : <StopOutlined />
-            }
-            // type={record.is_blocked ? "default" : "danger"}
-            onClick={() => showBlockModal(record)}
-          >
-            {record.is_blocked ? "Unblock" : "Block"}
-          </Button>
-        </Space>
-      ),
-    },
+    ...(activeTab === "reviews"
+      ? [
+          {
+            title: "Rating",
+            dataIndex: "rating",
+            key: "rating",
+            render: (rating) => <Rate disabled value={rating} />,
+          },
+          {
+            title: "Review",
+            dataIndex: "reviewText",
+            key: "reviewText",
+          },
+          {
+            title: "Actions",
+            key: "actions",
+            render: (_, record) => (
+              <Button
+                icon={<MessageOutlined />}
+                onClick={() => handleReviewModal(record)}
+              >
+                Reply
+              </Button>
+            ),
+          },
+        ]
+      : activeTab === "completed"
+      ? [
+          {
+            title: "Status",
+            dataIndex: "status",
+            key: "status",
+            render: (status) => (
+              <span style={{ color: status === "Completed" ? "green" : "red" }}>
+                {status}
+              </span>
+            ),
+          },
+          {
+            title: "Course Title",
+            dataIndex: "courseTitle",
+            key: "courseTitle",
+          },
+          {
+            title: "Completion Date",
+            dataIndex: "completionDate",
+            key: "completionDate",
+            render: (date) => new Date(date).toLocaleDateString(),
+          },
+          {
+            title: "Actions",
+            key: "actions",
+            render: (_, record) => (
+              <Button onClick={() => generateCertificate(record)}>
+                Generate & Save Certificate
+              </Button>
+            ),
+          },
+        ]
+      : [
+          {
+            title: "User Type",
+            dataIndex: "user_type",
+            key: "user_type",
+          },
+          {
+            title: "Actions",
+            key: "actions",
+            render: (_, record) => (
+              <Space>
+                <Button
+                  icon={<EyeOutlined />}
+                  onClick={() => handleView(record._id)}
+                />
+                <Button
+                  icon={<EditOutlined />}
+                  onClick={() => handleEdit(record._id)}
+                />
+                <Button
+                  icon={
+                    record.is_blocked ? (
+                      <CheckCircleOutlined />
+                    ) : (
+                      <StopOutlined />
+                    )
+                  }
+                  onClick={() => showBlockModal(record)}
+                >
+                  {record.is_blocked ? "Unblock" : "Block"}
+                </Button>
+              </Space>
+            ),
+          },
+        ]),
   ];
 
   return (
     <div style={{ padding: "16px" }}>
-      {/* Responsive Header */}
       <Row justify="space-between" align="middle" gutter={[16, 16]}>
         <Col xs={24} sm="auto">
           <h1 style={{ margin: 0 }}>Users</h1>
@@ -155,6 +383,20 @@ const User = () => {
         </Col>
       </Row>
 
+      {/* Tabs for User Categories */}
+      <Tabs
+        activeKey={activeTab}
+        onChange={setActiveTab}
+        style={{ marginTop: 16 }}
+      >
+        <TabPane tab="Users" key="all" />
+        <TabPane tab="Online" key="online" />
+        <TabPane tab="Offline" key="offline" />
+        <TabPane tab="Course Completed" key="completed" />
+        <TabPane tab="Reviews" key="reviews" />
+      </Tabs>
+
+      {/* User Table */}
       <div style={{ marginTop: 16 }}>
         {isLoading ? (
           <Spin tip="Loading users..." />
@@ -162,7 +404,7 @@ const User = () => {
           <Alert message="Error loading users" type="error" />
         ) : (
           <Table
-            dataSource={users}
+            dataSource={filteredUsers()}
             columns={columns}
             rowKey="_id"
             pagination={{ pageSize: 10 }}
@@ -192,12 +434,34 @@ const User = () => {
           <strong>{selectedUser?.username}</strong>?
         </p>
       </Modal>
+
       {isModalOpen && (
         <UserModal
           isModalOpen={isModalOpen}
           handleCancel={handleCancel}
           setIsModalOpen={setIsModalOpen}
         />
+      )}
+      {modalReview && (
+        <Modal
+          title="Reply to Review"
+          visible={modalReview}
+          onOk={handleReplySubmit}
+          onCancel={() => setModalReview(false)}
+          okText="Send Reply"
+        >
+          <p>
+            <strong>User:</strong> {selectedReview?.username}
+          </p>
+          <p>
+            <strong>Review:</strong> {selectedReview?.reviewText}
+          </p>
+          <Input.TextArea
+            rows={4}
+            placeholder="Type your reply here..."
+            onChange={(e) => setReplyText(e.target.value)}
+          />
+        </Modal>
       )}
     </div>
   );
