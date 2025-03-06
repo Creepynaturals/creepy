@@ -9,31 +9,22 @@ const {
   updateProfile,
   postReview,
   getReview,
-  getAllReviews,
+  getAllReviews
 } = require("../controllers/userController");
 
-const {
-  getPaymentHistory,
-  createPayment,
-  verifyPayment,
-} = require("../controllers/paymentController");
-const {
-  viewCourses,
-  getPurchasedCourses,
-  getAllUserCoursesStatus
-} = require("../controllers/courseController");
+const { getPaymentHistory, createPayment, verifyPayment } = require('../controllers/paymentController')
+
 const {
   listCourses,
   markLessonAsCompleted,
   checkCourseStatus,
   updateCoursesToNotStarted,
+  getPurchasedCourses,
+  viewCourses,
+  getAllUserCoursesStatus
 } = require("../controllers/courseController");
 
-const {
-  addToCart,
-  removeFromCart,
-  getCart,
-} = require("../controllers/cartController");
+const { addToCart, removeFromCart, getCart } = require('../controllers/cartController')
 
 const authenticateUser = require("../middlewares/userMiddleware");
 
@@ -45,7 +36,7 @@ userroute.get("/review/:courseId", authenticateUser, getReview);
 userroute.get("/status/:courseId", authenticateUser, checkCourseStatus);
 userroute.get("/cart", authenticateUser, getCart);
 userroute.get("/course/:courseId", authenticateUser, viewCourses);
-userroute.get('/status',authenticateUser,getAllUserCoursesStatus)
+userroute.get('/status', authenticateUser, getAllUserCoursesStatus)
 userroute.get("/reviews", getAllReviews);
 
 // POST Routes
