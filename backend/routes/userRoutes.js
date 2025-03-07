@@ -9,7 +9,8 @@ const {
   updateProfile,
   postReview,
   getReview,
-  getAllReviews
+  getAllReviews,
+  getUsers
 } = require("../controllers/userController");
 
 const { getPaymentHistory, createPayment, verifyPayment } = require('../controllers/paymentController')
@@ -29,6 +30,7 @@ const { addToCart, removeFromCart, getCart } = require('../controllers/cartContr
 const authenticateUser = require("../middlewares/userMiddleware");
 
 userroute.get("/courses", listCourses);
+userroute.get("/all-users", getUsers);
 userroute.get("/user-courses", authenticateUser, getPurchasedCourses);
 userroute.get("/profile", authenticateUser, getProfile);
 userroute.get("/payment", authenticateUser, getPaymentHistory);

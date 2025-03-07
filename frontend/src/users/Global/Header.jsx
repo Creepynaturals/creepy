@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Menu, Button, Drawer } from "antd";
+import { Menu, Button, Drawer, Dropdown, Avatar, Divider } from "antd";
 import {
   ShoppingCartOutlined,
   UserOutlined,
   MenuOutlined,
+  DashboardOutlined,
+  LogoutOutlined,
 } from "@ant-design/icons";
 import { useMediaQuery } from "react-responsive";
 
@@ -13,6 +15,30 @@ const Header = () => {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const isMobile = useMediaQuery({ maxWidth: 992 });
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem("userInfo");
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    }
+  }, []);
+
+  const profileMenu = (
+    <Menu>
+      <Menu.Item key="user"  style={{ fontWeight: "bold" }}>
+        Hi, {user?.username}
+      </Menu.Item>
+      <Divider style={{ margin: "5px 0" }} />
+      <Menu.Item
+        key="dashboard"
+        icon={<DashboardOutlined />}
+        onClick={() => navigate("/dashboard")}
+      >
+        Dashboard
+      </Menu.Item>
+    </Menu>
+  );
 
   const menuItems = [
     { key: "/", label: "Home" },
@@ -22,7 +48,6 @@ const Header = () => {
     { key: "/contact", label: "Contact Us" },
   ];
 
-  // Ensure scrolling to top on route change
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname]);
@@ -41,7 +66,6 @@ const Header = () => {
         zIndex: 1000,
       }}
     >
-      {/* Left: Brand Logo */}
       <div
         onClick={() => navigate("/")}
         style={{ cursor: "pointer", display: "flex", alignItems: "center" }}
@@ -56,11 +80,10 @@ const Header = () => {
         />
       </div>
 
-      {/* Center: Navigation Menu for Large Screens */}
       {!isMobile && (
         <Menu
           mode="horizontal"
-          selectedKeys={[location.pathname]} // Dynamically set active tab
+          selectedKeys={[location.pathname]}
           onClick={({ key }) => navigate(key)}
           style={{
             flexGrow: 1,
@@ -83,7 +106,6 @@ const Header = () => {
         </Menu>
       )}
 
-      {/* Right: Icons and Buttons */}
       {isMobile ? (
         <Button
           type="text"
@@ -92,22 +114,30 @@ const Header = () => {
         />
       ) : (
         <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-          <Button
-            type="primary"
-            onClick={() => navigate("/login")}
-            icon={<UserOutlined />}
-            style={{
-              background: "#ffcc00",
-              borderColor: "#ffcc00",
-              color: "#0c0847",
-            }}
-          >
-            Sign In
-          </Button>
+          {user ? (
+            <Dropdown overlay={profileMenu} trigger={["click"]}>
+              <Avatar
+                style={{ cursor: "pointer", backgroundColor: "#ffcc00" }}
+                icon={<UserOutlined />}
+              />
+            </Dropdown>
+          ) : (
+            <Button
+              type="primary"
+              onClick={() => navigate("/login")}
+              icon={<UserOutlined />}
+              style={{
+                background: "#ffcc00",
+                borderColor: "#ffcc00",
+                color: "#0c0847",
+              }}
+            >
+              Sign In
+            </Button>
+          )}
         </div>
       )}
 
-      {/* Mobile Menu Drawer */}
       <Drawer
         title="Menu"
         placement="right"
@@ -127,7 +157,6 @@ const Header = () => {
           ))}
         </Menu>
 
-        {/* Cart & Sign Up Inside Drawer */}
         <div
           style={{
             marginTop: "1rem",
@@ -136,22 +165,47 @@ const Header = () => {
             gap: "1rem",
           }}
         >
-          <Button
-            type="primary"
-            block
-            icon={<UserOutlined />}
-            onClick={() => {
-              navigate("/login");
-              setMenuOpen(false);
-            }}
-            style={{
-              background: "#ffcc00",
-              borderColor: "#ffcc00",
-              color: "#0c0847",
-            }}
-          >
-            Sign In
-          </Button>
+          {user ? (
+            <>
+              <div
+                style={{
+                  textAlign: "center",
+                  fontWeight: "bold",
+                  marginBottom: "10px",
+                }}
+              >
+                Hi, {user.username}
+              </div>
+              <Button
+                type="primary"
+                block
+                icon={<DashboardOutlined />}
+                onClick={() => {
+                  navigate("/dashboard");
+                  setMenuOpen(false);
+                }}
+              >
+                Dashboard
+              </Button>
+            </>
+          ) : (
+            <Button
+              type="primary"
+              block
+              icon={<UserOutlined />}
+              onClick={() => {
+                navigate("/login");
+                setMenuOpen(false);
+              }}
+              style={{
+                background: "#ffcc00",
+                borderColor: "#ffcc00",
+                color: "#0c0847",
+              }}
+            >
+              Sign In
+            </Button>
+          )}
         </div>
       </Drawer>
     </div>

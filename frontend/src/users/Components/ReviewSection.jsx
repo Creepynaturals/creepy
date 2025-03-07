@@ -36,7 +36,7 @@ const ReviewsSection = () => {
       autoplay
       dots
       slidesToShow={slidesToShow} // Dynamically change slides count
-      style={{ width: "90%", margin: "auto", textAlign: "center" }}
+      style={{ width: "100%", margin: "auto", textAlign: "center",  background: "#F9F8FF", }}
     >
       {reviews.map((review) => (
         <div

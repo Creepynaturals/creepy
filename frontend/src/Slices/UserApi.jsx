@@ -145,6 +145,9 @@ export const userApi = createApi({
     getUserProfile: builder.query({
       query: () => `/profile`,
     }),
+    getAllUsers: builder.query({
+      query: () => `/all-users`,
+    }),
   }),
 });
 
@@ -170,5 +173,6 @@ export const {
   useGetAllCourseStatusQuery,
   useGetPaymentHistoryQuery,
   useUpdateProfileMutation,
-  useGetUserProfileQuery
+  useGetUserProfileQuery,
+  useGetAllUsersQuery
 } = userApi;

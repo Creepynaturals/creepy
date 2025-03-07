@@ -2,6 +2,7 @@ const Course = require("../models/courseModel");
 const Purchase = require("../models/purchaseModel");
 const CourseProgress = require("../models/progressModel");
 const Notification = require("../models/notificationModel");
+const mongoose = require("mongoose");
 const {
   sendNotificationToClients,
 } = require("../connections/socketConnection");
@@ -266,8 +267,15 @@ const markLessonAsCompleted = async (req, res) => {
 const checkCourseStatus = async (req, res) => {
   try {
     const { courseId } = req.params;
-    const userId = req.user._id;
+    const userId = req.user?._id; // Ensure userId exists
+    console.log(courseId, userId, "asdasd");
+    if (!courseId || !mongoose.Types.ObjectId.isValid(courseId)) {
+      return res.status(400).json({ message: "Invalid course ID" });
+    }
 
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized: User ID missing" });
+    }
     const progress = await CourseProgress.findOne({
       user: userId,
       course: courseId,
@@ -352,9 +360,11 @@ const getAllUserCoursesStatus = async (req, res) => {
 
 const getAllCompletedUsers = async (req, res) => {
   try {
-    const Allusers = await CourseProgress.find({ status: "Completed" }).populate('user').populate('course')
-    if(!Allusers){
-      return res.status(404).json({message:'no completed users found!'})
+    const Allusers = await CourseProgress.find({ status: "Completed" })
+      .populate("user")
+      .populate("course");
+    if (!Allusers) {
+      return res.status(404).json({ message: "no completed users found!" });
     }
     return res.status(200).json(Allusers);
   } catch (error) {

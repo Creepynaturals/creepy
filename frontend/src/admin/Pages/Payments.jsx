@@ -84,7 +84,7 @@ const Payments = () => {
   };
 
   const filteredPayments = paymentData?.payments?.filter((p) => {
-    const paymentStatus = p?.payment?.status || p?.offline_payment?.status; // Get the correct status
+    const paymentStatus = p?.payment?.status || p?.offline_payment?.status; 
 
     console.log("Payment Record:", p);
     console.log("Extracted Status:", paymentStatus);
@@ -94,6 +94,18 @@ const Payments = () => {
 
   console.log(filteredPayments, "pay");
   const columns = [
+    {
+      title: "User Name",
+      dataIndex: ["user", "username"],
+      key: "username",
+      render: (username) => username || "N/A",
+    },
+    {
+      title: "Email",
+      dataIndex: ["user", "email"],
+      key: "email",
+      render: (email) => email || "N/A",
+    },
     {
       title: "Amount",
       dataIndex: "amount",
@@ -141,9 +153,11 @@ const Payments = () => {
       title: "Payment Date",
       dataIndex: "paymentDate",
       key: "paymentDate",
-      render: (date) => moment(date).format("YYYY-MM-DD HH:mm"),
+      render: (date) => (date ? moment(date).format("YYYY-MM-DD HH:mm") : "N/A"),
     },
   ];
+
+  
 
  
 
