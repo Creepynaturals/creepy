@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Typography, Row, Col, Card, Button, Spin, message } from "antd";
 import { ShoppingCartOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
-import { useGetAllCoursesQuery } from "../../Slices/AdminApi";
+// import { useGetAllCoursesQuery } from "../../Slices/AdminApi";
 import { useAddToCartMutation, useGetUserCoursesQuery } from "../../Slices/UserApi"; 
 import Cart from "../Pages/Cart";
 

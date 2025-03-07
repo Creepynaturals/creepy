@@ -133,7 +133,7 @@ const CourseDetails = () => {
             <Collapse accordion>
               {course.lessons.map((lesson, index) => (
                 <Panel
-                  key={lesson.id || index}
+                  key={lesson._id || index}
                   header={
                     <div
                       style={{
@@ -171,6 +171,27 @@ const CourseDetails = () => {
                   )}
                   <Text strong>Description:</Text>
                   <p>{lesson.description || "No description available"}</p>
+
+                  {/* Render PDF Attachments */}
+                  {lesson.attachments && lesson.attachments.length > 0 && (
+                    <div style={{ marginTop: 10 }}>
+                      <Text strong>Attachments:</Text>
+                      <ul>
+                        {lesson.attachments.map((attachment) => (
+                         
+                            <a
+                              href={attachment.pdf_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ color: "#1890ff" }}
+                            >
+                              Download PDF
+                            </a>
+                          
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </Panel>
               ))}
             </Collapse>

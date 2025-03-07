@@ -10,7 +10,9 @@ import {
   Typography,
   Row,
   Col,
-  Select
+  Select,
+  Empty,
+  Descriptions,
 } from "antd";
 import {
   EyeOutlined,
@@ -180,16 +182,13 @@ const Category = () => {
           </Button>
         </Col>
       </Row>
-
       {isLoading ? (
         <Spin
           size="large"
           style={{ display: "block", textAlign: "center", marginTop: "20px" }}
         />
       ) : error ? (
-        <p style={{ color: "red", textAlign: "center" }}>
-          Error fetching categories!
-        </p>
+        <Empty description="Failed to load Categories" />
       ) : (
         <Table
           columns={columns}
@@ -199,7 +198,6 @@ const Category = () => {
           scroll={{ x: "max-content" }}
         />
       )}
-
       {/* Add Category Modal */}
       <Modal
         title="Add Category"
@@ -211,14 +209,18 @@ const Category = () => {
           <Form.Item
             label="Category Name"
             name="name"
-            rules={[{ required: true, message: "Please enter the category name" }]}
+            rules={[
+              { required: true, message: "Please enter the category name" },
+            ]}
           >
             <Input />
           </Form.Item>
           <Form.Item
             label="Description"
             name="description"
-            rules={[{ required: true, message: "Please enter the description" }]}
+            rules={[
+              { required: true, message: "Please enter the description" },
+            ]}
           >
             <Input.TextArea rows={3} />
           </Form.Item>
@@ -236,32 +238,33 @@ const Category = () => {
           </Button>
         </Form>
       </Modal>
-
-
       {/* View Category Modal */}
       <Modal
         title="Category Details"
         open={isViewModalVisible}
         onCancel={() => setIsViewModalVisible(false)}
         footer={null}
+        centered
       >
         {isLoadingDetails ? (
-          <Spin size="large" />
+          <div style={{ textAlign: "center", padding: "20px" }}>
+            <Spin size="large" />
+          </div>
         ) : categoryDetails?.category ? (
-          <>
-            <p>
-              <strong>Name:</strong> {categoryDetails.category.name}
-            </p>
-            <p>
-              <strong>Description:</strong>{" "}
+          <Descriptions bordered column={1}>
+            <Descriptions.Item label="Name">
+              {categoryDetails.category.name}
+            </Descriptions.Item>
+            <Descriptions.Item label="Description">
               {categoryDetails.category.description}
-            </p>
-          </>
+            </Descriptions.Item>
+          </Descriptions>
         ) : (
-          <p>No category details found.</p>
+          <p style={{ textAlign: "center", color: "#888", fontSize: "14px" }}>
+            No category details found.
+          </p>
         )}
       </Modal>
-
       {/* Edit Category Modal */}
       <Modal
         title="Edit Category"
@@ -289,7 +292,6 @@ const Category = () => {
           </Button>
         </Form>
       </Modal>
-
       {/* Delete Confirmation Modal */}
       <Modal
         title="Confirm Deletion"

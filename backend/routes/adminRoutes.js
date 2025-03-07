@@ -13,6 +13,7 @@ const {
   manageUsers,
   uploadCertificate,
   liveUpload,
+  getLiveSession,
 } = require('../controllers/adminController')
 const { addCategory,editCategory,deleteCategory,viewCategory,getAllCategory } = require('../controllers/categoryController')
 const { addCourse,deleteCourse,viewCourses,getAllcourses, getAllCompletedUsers } = require('../controllers/courseController')
@@ -35,6 +36,7 @@ adminroute.get('/coupon/:couponId',authenticateAdmin,viewCoupon)
 adminroute.get('/reviews',authenticateAdmin,getAllReviews)
 adminroute.get('/download',authenticateAdmin,downloadPayments)
 adminroute.get('/completed-users',authenticateAdmin,getAllCompletedUsers)
+adminroute.get('/get-live-video', authenticateAdmin, getLiveSession)
 
 adminroute.post("/login", adminLogin);
 adminroute.post("/logout", adminLogout);

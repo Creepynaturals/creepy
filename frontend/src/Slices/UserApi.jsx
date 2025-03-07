@@ -123,7 +123,7 @@ export const userApi = createApi({
       query: (body) => ({
         url: `/initial-status`,
         method: "POST",
-        body
+        body,
       }),
     }),
     getAllCourseStatus: builder.query({
@@ -138,8 +138,8 @@ export const userApi = createApi({
     updateProfile: builder.mutation({
       query: (data) => ({
         url: `/profile`,
-        method: 'PUT',
-        body: data, 
+        method: "PUT",
+        body: data,
       }),
     }),
     getUserProfile: builder.query({

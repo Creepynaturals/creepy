@@ -9,6 +9,7 @@ import {
   GiftOutlined,
   SettingOutlined,
   CreditCardOutlined,
+  YoutubeOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
@@ -61,8 +62,8 @@ const Sidebar = ({
   const menuItems = [
     { key: "/admin", icon: <DashboardOutlined />, label: "Dashboard" },
     { key: "/admin/user", icon: <UserOutlined />, label: "Users" },
-    { key: "/admin/category", icon: <AppstoreOutlined />, label: "Category" },
     { key: "/admin/course", icon: <BookOutlined />, label: "Course" },
+    { key: "/admin/category", icon: <AppstoreOutlined />, label: "Category" },
     {
       key: "/admin/coupon",
       icon: <GiftOutlined />,
@@ -72,6 +73,11 @@ const Sidebar = ({
       key: "/admin/payments",
       icon: <CreditCardOutlined />,
       label: "Payment",
+    },
+    {
+      key: "/admin/website",
+      icon: <YoutubeOutlined />,
+      label: "Website Content",
     },
     {
       key: "/admin/settings", // Add the new Settings tab
@@ -128,7 +134,6 @@ const Sidebar = ({
                   ? "lavender"
                   : "transparent",
               borderRadius: "8px",
-              fontWeight: 500,
               transition: "background-color 0.3s ease, color 0.3s ease",
             }}
             onMouseEnter={() => setHoveredKey(item.key)}

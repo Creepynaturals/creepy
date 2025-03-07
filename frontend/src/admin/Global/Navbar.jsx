@@ -4,11 +4,16 @@ import { useDispatch } from "react-redux";
 import { Layout, Avatar, Dropdown, Menu, Button, Badge } from "antd";
 import {
   UserOutlined,
-  SettingOutlined,
+  UsergroupAddOutlined,
   CreditCardOutlined,
   LogoutOutlined,
   BellOutlined,
-  DoubleLeftOutlined, // Changed from DoubleLeftOutlined to Menu icon for mobile
+  DoubleLeftOutlined,
+  HomeOutlined,
+  YoutubeOutlined,
+  BookOutlined,
+  GiftOutlined,
+  AppstoreOutlined,
 } from "@ant-design/icons";
 import styled from "styled-components";
 import { useLogoutadminMutation } from "../../Slices/AdminApi";
@@ -58,9 +63,9 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
 
   const toggleSidebar = () => {
     if (isMobile) {
-      setDrawerVisible(true); // Open drawer in mobile view
+      setDrawerVisible(true); 
     } else {
-      setCollapsed(!collapsed); // Toggle sidebar collapse in desktop view
+      setCollapsed(!collapsed); 
     }
   };
 
@@ -124,14 +129,68 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
           <Dropdown
             overlay={
               <Menu>
-                <Menu.Item key="profile" icon={<UserOutlined />}>
-                  My Profile
+                <Menu.Item
+                  key="home"
+                  icon={<HomeOutlined />}
+                  onClick={() => navigate("/admin")}
+                >
+                  Home
                 </Menu.Item>
-                <Menu.Item key="settings" icon={<SettingOutlined />}>
-                  Settings
+                <Menu.Item
+                  key="settings"
+                  icon={<UserOutlined />}
+                  onClick={() => navigate("/admin/settings")}
+                >
+                  Profile
                 </Menu.Item>
-                <Menu.Item key="billing" icon={<CreditCardOutlined />}>
-                  Billing
+                <Menu.Item
+                  key="users"
+                  icon={<UsergroupAddOutlined />}
+                  onClick={() => navigate("/admin/user")}
+                >
+                  User
+                </Menu.Item>
+                <Menu.Item
+                  key="courses"
+                  icon={<BookOutlined />}
+                  onClick={() => navigate("/admin/course")}
+                >
+                  Course
+                </Menu.Item>
+                <Menu.Item
+                  key="categories"
+                  icon={<AppstoreOutlined />}
+                  onClick={() => navigate("/admin/category")}
+                >
+                  Category
+                </Menu.Item>
+                <Menu.Item
+                  key="coupons"
+                  icon={<GiftOutlined />}
+                  onClick={() => navigate("/admin/coupon")}
+                >
+                  Coupon
+                </Menu.Item>
+                <Menu.Item
+                  key="payments"
+                  icon={<CreditCardOutlined />}
+                  onClick={() => navigate("/admin/payments")}
+                >
+                  Payment
+                </Menu.Item>
+                <Menu.Item
+                  key="website"
+                  icon={<YoutubeOutlined />}
+                  onClick={() => navigate("/admin/website")}
+                >
+                  Website Content
+                </Menu.Item>
+                <Menu.Item
+                  key="notifications"
+                  icon={<BellOutlined />}
+                  onClick={() => navigate("/admin/notifications")}
+                >
+                  Notifications
                 </Menu.Item>
                 <Menu.Divider />
                 <Menu.Item

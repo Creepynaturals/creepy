@@ -3,16 +3,18 @@ import {
   Table,
   Spin,
   Alert,
+  Avatar,
   Button,
   Space,
   Modal,
-  Avatar,
+  Image,
   Row,
   Col,
   Tabs,
   Rate,
   Input,
   message,
+  Empty,
 } from "antd";
 import {
   EyeOutlined,
@@ -89,10 +91,6 @@ const User = () => {
 
   const handleView = (id) => {
     console.log("Viewing user:", id);
-  };
-
-  const handleEdit = (id) => {
-    console.log("Editing user:", id);
   };
 
   const handleAdd = () => {
@@ -187,12 +185,27 @@ const User = () => {
 
       const font = await pdfDoc.embedFont(StandardFonts.TimesRomanItalic);
 
-      firstPage.drawText(record.username, { x: 300, y: 307, size: 24, font, color: rgb(0, 0, 0) });
-      firstPage.drawText(record.courseTitle, { x: 530, y: 268, size: 18, font, color: rgb(0, 0, 0) });
-      firstPage.drawText(`${new Date(record.completionDate).toLocaleDateString()}`, { x: 100, y: 144, size: 14, font, color: rgb(0, 0, 0) });
+      firstPage.drawText(record.username, {
+        x: 300,
+        y: 307,
+        size: 24,
+        font,
+        color: rgb(0, 0, 0),
+      });
+      firstPage.drawText(record.courseTitle, {
+        x: 530,
+        y: 268,
+        size: 18,
+        font,
+        color: rgb(0, 0, 0),
+      });
+      firstPage.drawText(
+        `${new Date(record.completionDate).toLocaleDateString()}`,
+        { x: 100, y: 144, size: 14, font, color: rgb(0, 0, 0) }
+      );
 
       const pdfBytes = await pdfDoc.save();
-      const pdfBlob = new Blob([pdfBytes], { type: "application/pdf" });   
+      const pdfBlob = new Blob([pdfBytes], { type: "application/pdf" });
 
       const reader = new FileReader();
       reader.readAsDataURL(pdfBlob);
@@ -231,15 +244,13 @@ const User = () => {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      
     } catch (error) {
       console.error("Error generating certificate:", error);
       message.error("Failed to generate certificate");
     } finally {
       setLoading(false);
     }
-};
-
+  };
 
   const columns = [
     {
@@ -247,15 +258,30 @@ const User = () => {
       key: "user",
       render: (_, record) => (
         <Space>
-          <Avatar
-            src={record.profileImage || null}
-            icon={!record.profileImage && <UserOutlined />}
-            size={40}
-          />
+          {record.profileImage ? (
+            <Image
+              src={record.profileImage}
+              style={{ width: 50, height: 50, borderRadius: "50%" }}
+            />
+          ) : (
+            <Avatar
+              icon={<UserOutlined />}
+              style={{
+                width: 50,
+                height: 50,
+                fontSize: 24,
+                backgroundColor: "#ccc",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            />
+          )}
           <span>{record.username}</span>
         </Space>
       ),
     },
+
     {
       title: "Email",
       dataIndex: "email",
@@ -336,14 +362,14 @@ const User = () => {
             key: "actions",
             render: (_, record) => (
               <Space>
-                <Button
+                {/* <Button
                   icon={<EyeOutlined />}
                   onClick={() => handleView(record._id)}
-                />
-                <Button
+                /> */}
+                {/* <Button
                   icon={<EditOutlined />}
                   onClick={() => handleEdit(record._id)}
-                />
+                /> */}
                 <Button
                   icon={
                     record.is_blocked ? (
@@ -401,7 +427,7 @@ const User = () => {
         {isLoading ? (
           <Spin tip="Loading users..." />
         ) : isError ? (
-          <Alert message="Error loading users" type="error" />
+          <Empty description="Failed to load Users" />
         ) : (
           <Table
             dataSource={filteredUsers()}

@@ -43,8 +43,8 @@ userroute.get("/cart", authenticateUser, getCart);
 userroute.get("/course/:courseId", authenticateUser, viewCourses);
 userroute.get('/status', authenticateUser, getAllUserCoursesStatus)
 userroute.get("/reviews", getAllReviews);
-userroute.get('/secure-stream/:token',authenticateUser,getLiveLink)
-userroute.get('/live',authenticateUser,liveSession)
+userroute.get('/secure-stream/:token',getLiveLink)
+userroute.get('/live-link',authenticateUser,liveSession)
 
 // POST Routes
 userroute.post("/register", userRegister);

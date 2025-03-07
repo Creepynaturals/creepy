@@ -47,7 +47,46 @@ const UserCourseDetails = () => {
   const { data: status } = useGetCourseStatusQuery(courseId);
   console.log(status);
   const currentLesson = course?.lessons[currentLessonIndex];
+  const [selectedPdf, setSelectedPdf] = useState(null);
 
+  const openPdfInNewWindow = (pdfUrl) => {
+    const newWindow = window.open("", "_blank", "width=800,height=600");
+    if (newWindow) {
+      newWindow.document.write(`
+        <html>
+          <head>
+            <title>View PDF</title>
+            <style>
+              body {
+                margin: 0;
+                background: #f4f4f4;
+                text-align: center;
+              }
+              iframe {
+                width: 100vw;
+                height: 100vh;
+                border: none;
+              }
+            </style>
+          </head>
+          <body>
+            <iframe 
+              src="https://docs.google.com/gview?url=${pdfUrl}&embedded=true" 
+              allow="fullscreen"
+            ></iframe>
+            <script>
+              document.addEventListener('contextmenu', event => event.preventDefault());
+              document.addEventListener('keydown', event => {
+                if (event.ctrlKey && (event.key === 's' || event.key === 'p')) {
+                  event.preventDefault();
+                }
+              });
+            </script>
+          </body>
+        </html>
+      `);
+    }
+  };
 
   useEffect(() => {
     if (status?.status) {
@@ -58,12 +97,12 @@ const UserCourseDetails = () => {
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    
+
     // Define the function inside the effect to ensure it has access to the current state
     const handleVideoEnded = async () => {
       console.log("Video ended event triggered");
       if (completedLessons[currentLesson._id]) return;
-  
+
       try {
         const response = await markLessonCompleted({
           userId: user_id,
@@ -71,13 +110,13 @@ const UserCourseDetails = () => {
           lessonId: currentLesson._id,
           action: "complete",
         }).unwrap();
-  
+
         message.success("Lesson marked as completed!");
         setCompletedLessons((prev) => ({
           ...prev,
           [currentLesson._id]: true,
         }));
-  
+
         setCourseStatus(response.progress.status);
       } catch (error) {
         console.error("Error marking lesson as completed:", error);
@@ -86,36 +125,46 @@ const UserCourseDetails = () => {
         );
       }
     };
-    
+
     video.addEventListener("ended", handleVideoEnded);
-    
+
     return () => {
       video.removeEventListener("ended", handleVideoEnded);
     };
-  }, [currentLessonIndex, currentLesson?._id, completedLessons, markLessonCompleted, courseId, user_id]);
+  }, [
+    currentLessonIndex,
+    currentLesson?._id,
+    completedLessons,
+    markLessonCompleted,
+    courseId,
+    user_id,
+  ]);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    
+
     const handleTimeUpdate = () => {
       if (video.duration - video.currentTime < 0.5 && video.duration > 0) {
-        console.log("Video almost ended, current time:", video.currentTime, "duration:", video.duration);
+        console.log(
+          "Video almost ended, current time:",
+          video.currentTime,
+          "duration:",
+          video.duration
+        );
       }
     };
-    
+
     video.addEventListener("timeupdate", handleTimeUpdate);
-    
+
     return () => {
       video.removeEventListener("timeupdate", handleTimeUpdate);
     };
   }, [currentLessonIndex]);
-  
 
   if (isLoading) return <Spin size="large" />;
   if (isError || !course || course.lessons.length === 0)
     return <Text type="danger">Failed to load course details</Text>;
-
 
   const handlePrevious = () => {
     if (currentLessonIndex > 0) {
@@ -173,7 +222,7 @@ const UserCourseDetails = () => {
           lessonId: currentLesson._id,
           action: "start",
         }).unwrap();
-  
+
         if (response.progress.status === "Ongoing") {
           setCourseStatus("Ongoing");
         }
@@ -182,8 +231,6 @@ const UserCourseDetails = () => {
       }
     }
   };
-  
-  
 
   return (
     <div className="course-details-container" style={{ padding: "20px" }}>
@@ -297,6 +344,28 @@ const UserCourseDetails = () => {
                   )}
                   <Text strong>Description:</Text>
                   <p>{lesson.description || "No description available"}</p>
+                  {lesson.attachments && lesson.attachments.length > 0 && (
+                    <div style={{ marginTop: 10 }}>
+                      <Text strong>Attachments:</Text>
+                      <ul>
+                        {lesson.attachments.map((attachment, idx) => (
+                          <button
+                            onClick={() =>
+                              openPdfInNewWindow(attachment.pdf_url)
+                            }
+                            style={{
+                              color: "#1890ff",
+                              background: "none",
+                              border: "none",
+                              cursor: "pointer",
+                            }}
+                          >
+                            View PDF
+                          </button>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </Panel>
               ))}
             </Collapse>

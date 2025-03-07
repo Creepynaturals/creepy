@@ -56,9 +56,9 @@ export const adminApi = createApi({
     }),
     downloadCertificate: builder.mutation({
       query: (body) => ({
-        url: '/certificate',
+        url: "/certificate",
         method: "POST",
-        body
+        body,
       }),
     }),
     deleteCategory: builder.mutation({
@@ -137,7 +137,7 @@ export const adminApi = createApi({
         body,
       }),
     }),
-    
+
     replyreview: builder.mutation({
       query: ({ reviewId, body }) => ({
         url: `/reply-review/${reviewId}`,
@@ -171,7 +171,7 @@ export const adminApi = createApi({
     }),
     editCoupon: builder.mutation({
       query: ({ id, ...updatedCoupon }) => ({
-        url: `/edit-coupon/${id}`, 
+        url: `/edit-coupon/${id}`,
         method: "PUT",
         body: updatedCoupon,
       }),
@@ -202,38 +202,53 @@ export const adminApi = createApi({
         url: `/edit-profile?name=${name}`,
         method: "PUT",
         body: formData,
-      }),
+      })
     }),
-  }),
-});
+        updateLiveSession: builder.mutation({
+          query: (data) => ({
+            url: "/upload-live",
+            method: "POST",
+            body: data,
+          }),
+        }),
+        getLiveVideo: builder.query({
+          query: () => ({
+            url: "/get-live-video",
+            method: "GET",
+          }),
+        }),
+      }),
+    });
 
-export const {
-  useGetAllCategoriesQuery,
-  useGetCategoryByIdQuery,
-  useAddCategoryMutation,
-  useEditCategoryMutation,
-  useReplyreviewMutation,
-  useDeleteCategoryMutation,
-  useLoginadminMutation,
-  useLogoutadminMutation,
-  useGetAllUsersQuery,
-  useGetAllCoursesQuery,
-  useGetCompleteUsersQuery,
-  useManagedownloadCsvMutation,
-  useGetAllPaymentsQuery,
-  useGetCourseByIdQuery,
-  useAddUserMutation,
-  useAddCourseMutation,
-  useVerifyOtpMutation,
-  useOfflineBookingsMutation,
-  useDeleteCourseMutation,
-  useGetCouponsQuery,
-  useViewCouponQuery,
-  useAddCouponMutation,
-  useEditCouponMutation,
-  useDeleteCouponMutation,
-  useManageUserMutation,
-  useGetReviewsQuery,
-  useDownloadCertificateMutation,
-  useEditProfileMutation
-} = adminApi;
+    export const {
+      useGetAllCategoriesQuery,
+      useGetCategoryByIdQuery,
+      useAddCategoryMutation,
+      useEditCategoryMutation,
+      useReplyreviewMutation,
+      useDeleteCategoryMutation,
+      useLoginadminMutation,
+      useLogoutadminMutation,
+      useGetAllUsersQuery,
+      useGetAllCoursesQuery,
+      useGetCompleteUsersQuery,
+      useManagedownloadCsvMutation,
+      useGetAllPaymentsQuery,
+      useGetCourseByIdQuery,
+      useAddUserMutation,
+      useAddCourseMutation,
+      useVerifyOtpMutation,
+      useOfflineBookingsMutation,
+      useDeleteCourseMutation,
+      useGetCouponsQuery,
+      useViewCouponQuery,
+      useAddCouponMutation,
+      useEditCouponMutation,
+      useDeleteCouponMutation,
+      useManageUserMutation,
+      useGetReviewsQuery,
+      useDownloadCertificateMutation,
+      useEditProfileMutation,
+      useGetLiveVideoQuery,
+      useUpdateLiveSessionMutation,
+    } = adminApi;
