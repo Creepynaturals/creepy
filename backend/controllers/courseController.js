@@ -92,9 +92,12 @@ const addCourse = async (req, res) => {
       }
 
       const lessons = req.files.lesson_videos.map((file, index) => {
-        const lessonAttachments = req.files[`lesson_pdfs_${index}`] || [];
+        const lessonPdfs =
+          req.files.lesson_pdfs?.filter((pdf) =>
+            pdf.originalname.startsWith(`lesson_${index}_`)
+          ) || [];
 
-        const pdfs = lessonAttachments.map((pdfFile) => {
+        const pdfs = lessonPdfs.map((pdfFile) => {
           if (pdfFile.mimetype !== "application/pdf") {
             throw new Error("Only PDF files are allowed");
           }
