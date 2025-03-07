@@ -9,10 +9,10 @@ const {
   replyReview,
   grantAccess,
   switchToOnline,
-  getCompletedUsers,
   addOfflineUser,
   manageUsers,
-  uploadCertificate
+  uploadCertificate,
+  liveUpload,
 } = require('../controllers/adminController')
 const { addCategory,editCategory,deleteCategory,viewCategory,getAllCategory } = require('../controllers/categoryController')
 const { addCourse,deleteCourse,viewCourses,getAllcourses, getAllCompletedUsers } = require('../controllers/courseController')
@@ -41,6 +41,7 @@ adminroute.post("/logout", adminLogout);
 adminroute.post("/add-category", authenticateAdmin, addCategory);
 adminroute.post("/course", authenticateAdmin, addCourse);
 adminroute.post("/coupon", authenticateAdmin, addCoupon);
+adminroute.post('/upload-live',authenticateAdmin,liveUpload)
 
 adminroute.post('/login',adminLogin)
 adminroute.post('/logout',adminLogout)
