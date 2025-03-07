@@ -68,7 +68,7 @@ const AvailableCourses = () => {
   return (
     <div style={{ padding: "20px" }}>
       <Title level={2}>My Courses</Title>
-      <PurchasedCoursesTable purchasedCourses={purchasedCourses} />
+      <PurchasedCoursesTable purchasedCourses={purchasedCourses} courseStatus={courseStatus} />
     </div>
   );
 };

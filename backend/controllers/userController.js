@@ -3,7 +3,7 @@ const User = require("../models/userModal");
 const Otp = require("../models/otpModel");
 const generateUserToken = require("../authentication/generateUserToken");
 const sendOTP = require("../helper/otpHelper");
-const { upload } = require("../helper/s3Helper")
+const { upload } = require("../helper/s3Helper");
 const { mongoose } = require("mongoose");
 const { generateDeviceInfo } = require("../helper/deviceinfoHelper");
 const Review = require("../models/reviewModel");
@@ -134,7 +134,7 @@ const userLogin = async (req, res) => {
       if (
         userExist.activeDevice.deviceId !== deviceInfo.deviceId ||
         userExist.activeDevice.browserFingerprint !==
-        deviceInfo.browserFingerprint ||
+          deviceInfo.browserFingerprint ||
         userExist.activeDevice.ipAddress !== deviceInfo.ipAddress
       ) {
         console.log("hello");
@@ -327,7 +327,7 @@ const updateProfile = async (req, res) => {
       if (req.file) {
         user.profileImage = req.file.location || user.profileImage;
       }
-      console.log(req.body)
+      console.log(req.body);
       user.username = req.body.username || user.username;
       user.mobile = req.body.phoneno || user.mobile;
       user.city = req.body.city || user.city;
@@ -396,7 +396,7 @@ const postReview = async (req, res) => {
 
     await reviewDoc.save();
 
-    const user = await User.findById({ _id: userId })
+    const user = await User.findById({ _id: userId });
 
     const adminNotification = new Notification({
       recipientType: "Admin",
@@ -410,7 +410,6 @@ const postReview = async (req, res) => {
       message: `Review added by ${user.name}`,
       type: "new_review",
     });
-
 
     return res.status(200).json({ reviewDoc });
   } catch (error) {
@@ -491,6 +490,16 @@ const getLiveLink = async(req,res) =>{
 }
 }
 
+const getUsers = async (req, res) => {
+  try {
+    const userCount = await User.countDocuments();
+    res.status(200).json({ count: userCount });
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching user count", error });
+  }
+};
+
+
 module.exports = {
   userRegister,
   userLogin,
@@ -502,5 +511,7 @@ module.exports = {
   getReview,
   getAllReviews,
   liveSession,
-  getLiveLink
+  getLiveLink,
+  getUsers
+  
 };

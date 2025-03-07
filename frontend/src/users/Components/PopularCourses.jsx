@@ -3,14 +3,14 @@ import { Typography, Row, Col, Card, Button, Spin, message } from "antd";
 import { ShoppingCartOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { useGetAllCoursesQuery } from "../../Slices/AdminApi";
-import { useAddToCartMutation } from "../../Slices/UserApi"; 
+import { useAddToCartMutation, useGetUserCoursesQuery } from "../../Slices/UserApi"; 
 import Cart from "../Pages/Cart";
 
 const { Title, Text } = Typography;
 
 const PopularCourses = (courseId) => {
   const navigate = useNavigate();
-  const { data, isLoading, isError } = useGetAllCoursesQuery();
+  const { data, isLoading, isError } = useGetUserCoursesQuery();
   const [addToCart] = useAddToCartMutation();
 
   const handleAddToCart = async (course) => {

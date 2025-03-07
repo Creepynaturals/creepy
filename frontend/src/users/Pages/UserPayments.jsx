@@ -5,10 +5,9 @@ import { Table, Tag, Spin, Alert, Image } from "antd";
 import { AlignCenter } from "lucide-react";
 
 const UserPayments = () => {
-  const { userId } = useParams();
-  const { data, error, isLoading } = useGetPaymentHistoryQuery(userId);
 
-  console.log("User ID:", userId);
+  const { data, error, isLoading } = useGetPaymentHistoryQuery();
+
   console.log("Payment Data:", data);
 
   const columns = [

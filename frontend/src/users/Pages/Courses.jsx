@@ -3,12 +3,11 @@ import { Typography, Card, Row, Col, Button, Spin, message } from "antd";
 import { useNavigate } from "react-router-dom";
 import Header from "../Global/Header";
 import CustomFooter from "../Global/Footer";
-import { useGetAllCoursesQuery } from "../../Slices/AdminApi"; // Import API hook
-import { useAddToCartMutation } from "../../Slices/UserApi";
+import { useAddToCartMutation, useGetUserCoursesQuery } from "../../Slices/UserApi";
 import Cart from "./Cart";
 
 const Course = (courseId) => {
-  const { data, isLoading, error } = useGetAllCoursesQuery();
+  const { data, isLoading, error } = useGetUserCoursesQuery();
   const courses = data?.courses || [];
 
   const navigate = useNavigate();

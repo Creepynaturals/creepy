@@ -1,12 +1,13 @@
 import React from "react";
 import { Table, Progress, Button, Image, Typography } from "antd";
 import moment from "moment";
-import { useNavigate } from "react-router-dom";
-
+import { useNavigate, useParams } from "react-router-dom";
+import { useGetCourseStatusQuery } from "../../Slices/UserApi";
 const { Text } = Typography;
 
-const PurchasedCoursesTable = ({ purchasedCourses }) => {
-  console.log(purchasedCourses);
+const PurchasedCoursesTable = ({ purchasedCourses, courseStatus }) => {
+  console.log(courseStatus, "status"); // Debugging
+
   const navigate = useNavigate();
 
   const columns = [
@@ -23,7 +24,12 @@ const PurchasedCoursesTable = ({ purchasedCourses }) => {
             flexWrap: "wrap",
           }}
         >
-          <Image src={record.course?.course_image}  width={50} height={50}  shape="square" />
+          <Image
+            src={record.course?.course_image}
+            width={50}
+            height={50}
+            shape="square"
+          />
           <div>
             <Text strong>{record.course?.course_title || "N/A"}</Text>
           </div>
@@ -50,9 +56,8 @@ const PurchasedCoursesTable = ({ purchasedCourses }) => {
       key: "lessons",
       render: (course) => {
         const lessons = course?.lessons || []; // Ensure lessons is an array
-        const completedLessons = lessons.filter(
-          (lesson) => lesson.completed
-        ).length;
+        const completedLessons = lessons.filter((lesson) => lesson.completed)
+          .length;
         return (
           <Text>
             {completedLessons}/{lessons.length} Completed
@@ -62,16 +67,18 @@ const PurchasedCoursesTable = ({ purchasedCourses }) => {
     },
     {
       title: "Progress",
-      dataIndex: "progress",
+      dataIndex: "course",
       key: "progress",
-      render: (progress) => (
-        <Progress
-          percent={progress || 0}
-          status="active"
-          strokeColor="#52c41a"
-          style={{ width: 100 }}
-        />
-      ),
+      render: (course) => {
+        const courseId = course?._id;
+        const courseProgress = courseStatus?.[courseId] || "Not Started"; // Default if no status found
+
+        return (
+          <Text strong style={{ color: courseProgress === "Completed" ? "green" : "gray" }}>
+            {courseProgress}
+          </Text>
+        );
+      },
     },
     {
       title: "Actions",

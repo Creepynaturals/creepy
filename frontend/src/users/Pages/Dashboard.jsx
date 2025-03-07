@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Card, Button, Row, Col, message, Typography } from "antd";
-import { useAddToCartMutation, useGetAllUserCoursesQuery } from "../../Slices/UserApi";
-import { useGetAllCoursesQuery } from "../../Slices/AdminApi";
+import { useAddToCartMutation, useGetAllUserCoursesQuery, useGetUserCoursesQuery } from "../../Slices/UserApi";
+
 import {
   ShoppingCartOutlined,
   FileTextOutlined,
@@ -23,7 +23,7 @@ import AvailableCourses from "./AvailableCourse";
 const { Title, Text } = Typography;
 
 const Dashboard = () => {
-  const { data, isLoading } = useGetAllCoursesQuery();
+  const { data, isLoading } = useGetUserCoursesQuery();
   const courses = data?.courses;
   const [addToCart, { isLoading: isAdding }] = useAddToCartMutation();
   const [loadingStates, setLoadingStates] = useState({});

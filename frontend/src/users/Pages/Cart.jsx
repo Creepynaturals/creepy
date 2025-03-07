@@ -17,7 +17,7 @@ import {
   useRemoveFromCartMutation,
 } from "../../Slices/UserApi";
 import { DeleteOutlined } from "@ant-design/icons";
-import { useGetAllCoursesQuery } from "../../Slices/AdminApi";
+import { useGetUserCoursesQuery } from "../../Slices/UserApi";
 import PaymentModal from "../Components/PaymentModal";
 
 const { Title, Text } = Typography;
@@ -28,7 +28,7 @@ const Cart = () => {
     refetch,
   } = useGetCartQuery();
   const { data: coursesData, isLoading: coursesLoading } =
-    useGetAllCoursesQuery();
+  useGetUserCoursesQuery();
   const [updateCart] = useAddToCartMutation();
   const [removeFromCart] = useRemoveFromCartMutation();
   const [isModalOpen, setIsModalOpen] = useState(false);
