@@ -91,10 +91,6 @@ const User = () => {
     console.log("Viewing user:", id);
   };
 
-  const handleEdit = (id) => {
-    console.log("Editing user:", id);
-  };
-
   const handleAdd = () => {
     setIsModalOpen(true);
   };
@@ -336,14 +332,14 @@ const User = () => {
             key: "actions",
             render: (_, record) => (
               <Space>
-                <Button
+                {/* <Button
                   icon={<EyeOutlined />}
                   onClick={() => handleView(record._id)}
-                />
-                <Button
+                /> */}
+                {/* <Button
                   icon={<EditOutlined />}
                   onClick={() => handleEdit(record._id)}
-                />
+                /> */}
                 <Button
                   icon={
                     record.is_blocked ? (
