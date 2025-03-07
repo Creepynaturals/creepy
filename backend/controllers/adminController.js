@@ -577,6 +577,30 @@ const uploadCertificate = async (req, res) => {
   }
 };
 
+const liveUpload = async(req,res) =>{
+  try {
+    const { live_video_url } = req.body;
+
+    if (!live_video_url) {
+        return res.status(400).json({ message: "Live video URL is required" });
+    }
+
+    let liveSession = await Live.findOne().sort({ createdAt: -1 });
+
+    if (liveSession) {
+        liveSession.live_video_url = live_video_url;
+        await liveSession.save();
+    } else {
+        liveSession = await Live.create({ live_video_url });
+    }
+
+    res.status(200).json({ message: "Live session updated successfully", liveSession });
+} catch (error) {
+    console.error("Error updating live video URL:", error);
+    res.status(500).json({ message: "Server error" });
+}
+}
+
 module.exports = {
   adminLogin,
   adminLogout,
@@ -593,4 +617,5 @@ module.exports = {
   manageUsers,
   verifyOtp,
   uploadCertificate,
+  liveUpload
 };

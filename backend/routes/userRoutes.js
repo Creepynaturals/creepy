@@ -10,6 +10,7 @@ const {
   postReview,
   getReview,
   getAllReviews,
+  getLiveLink,
   getUsers
 } = require("../controllers/userController");
 
@@ -22,7 +23,7 @@ const {
   updateCoursesToNotStarted,
   getPurchasedCourses,
   viewCourses,
-  getAllUserCoursesStatus
+  getAllUserCoursesStatus,
 } = require("../controllers/courseController");
 
 const { addToCart, removeFromCart, getCart } = require('../controllers/cartController')
@@ -40,6 +41,7 @@ userroute.get("/cart", authenticateUser, getCart);
 userroute.get("/course/:courseId", authenticateUser, viewCourses);
 userroute.get('/status', authenticateUser, getAllUserCoursesStatus)
 userroute.get("/reviews", getAllReviews);
+userroute.get('/secure-stream/:token',getLiveLink)
 
 // POST Routes
 userroute.post("/register", userRegister);

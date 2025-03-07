@@ -7,9 +7,11 @@ const { upload } = require("../helper/s3Helper");
 const { mongoose } = require("mongoose");
 const { generateDeviceInfo } = require("../helper/deviceinfoHelper");
 const Review = require("../models/reviewModel");
-const Purchase = require("../models/purchaseModel");
-const { sendNotificationToAdmins } = require("../connections/socketConnection");
-const Notification = require("../models/notificationModel");
+const Purchase = require('../models/purchaseModel')
+const { sendNotificationToAdmins } = require('../connections/socketConnection')
+const Notification = require('../models/notificationModel')
+const redis = require('../helper/redisClientHelper')
+const Live = require('../models/liveModel')
 
 const userRegister = async (req, res) => {
   try {
@@ -442,6 +444,52 @@ const getAllReviews = async (req, res) => {
   }
 };
 
+const liveSession = async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    if(!userId){
+      return res.status(401).json({message:"Unauthorized,Please login!!"})
+    }
+
+    const latestLive = await Live.findOne().sort({ createdAt: -1 });
+
+    if (!latestLive) {
+      return res.status(404).json({ message: "No live session available." });
+    }
+
+    const token = crypto.randomBytes(16).toString("hex");
+
+    await redis.setex(`live_token:${token}`, 300, latestLive.live_video_url);
+
+    res.json({ live_video_url: `/api/live/secure-stream/${token}` });
+  }
+
+  catch (error) {
+    console.error("Error generating live session token:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+}
+
+const getLiveLink = async(req,res) =>{
+  try {
+    const { token } = req.params;
+
+    const videoUrl = await redis.get(`live_token:${token}`);
+
+    if (!videoUrl) {
+        return res.status(403).json({ message: "Expired or invalid link." });
+    }
+
+    await redis.del(`live_token:${token}`);
+
+    res.redirect(videoUrl);
+} catch (error) {
+    console.error("Error validating live session token:", error);
+    res.status(500).json({ message: "Server error" });
+}
+}
+
 const getUsers = async (req, res) => {
   try {
     const userCount = await User.countDocuments();
@@ -450,6 +498,7 @@ const getUsers = async (req, res) => {
     res.status(500).json({ message: "Error fetching user count", error });
   }
 };
+
 
 module.exports = {
   userRegister,
@@ -461,5 +510,8 @@ module.exports = {
   postReview,
   getReview,
   getAllReviews,
-  getUsers,
+  liveSession,
+  getLiveLink,
+  getUsers
+  
 };
