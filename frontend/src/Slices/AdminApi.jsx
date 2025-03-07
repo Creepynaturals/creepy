@@ -197,6 +197,13 @@ export const adminApi = createApi({
         method: "GET",
       }),
     }),
+    editProfile: builder.mutation({
+      query: ({ name, formData }) => ({
+        url: `/edit-profile?name=${name}`,
+        method: "PUT",
+        body: formData,
+      }),
+    }),
   }),
 });
 
@@ -227,5 +234,6 @@ export const {
   useDeleteCouponMutation,
   useManageUserMutation,
   useGetReviewsQuery,
-  useDownloadCertificateMutation
+  useDownloadCertificateMutation,
+  useEditProfileMutation
 } = adminApi;

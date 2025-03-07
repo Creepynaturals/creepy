@@ -6,7 +6,8 @@ import {
   UserOutlined,
 } from "@ant-design/icons";
 import { useSelector, useDispatch } from "react-redux";
-import { setCredentials } from "../../Slices/AdminSlice"; // Import your action
+import { setCredentials } from "../../Slices/AdminSlice";
+import { useEditProfileMutation } from "../../Slices/AdminApi";
 
 const { TabPane } = Tabs;
 
@@ -20,7 +21,11 @@ const ProfileSettings = () => {
     profileImage: adminInfo?.profileImage || "", // Assuming profile image URL
   });
 
+  const [editProfile] = useEditProfileMutation();
+
   const handleEdit = () => setIsEditing(true);
+
+  
 
   const handleCancel = () => {
     setIsEditing(false);
@@ -31,9 +36,22 @@ const ProfileSettings = () => {
     setIsEditing(false);
   };
 
-  const handleUpload = (info) => {
-    // Handle image upload logic here
-    console.log("Uploading: ", info);
+  const handleUpload = async ({ file }) => {
+    const uploadFormData = new FormData();
+    uploadFormData.append("profileImage", file);
+
+    try {
+      const response = await editProfile({ name: adminInfo?.name, formData: uploadFormData }).unwrap();
+
+      if (response.admin) {
+        setFormData({ ...formData, profileImage: response.admin.profileImage });
+        dispatch(setCredentials({ ...adminInfo, profileImage: response.admin.profileImage }));
+        message.success("Profile image updated successfully!");
+      }
+    } catch (error) {
+      console.error("Upload failed:", error);
+      message.error("Failed to update profile image.");
+    }
   };
 
   const handleRemove = () => {

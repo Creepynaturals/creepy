@@ -87,9 +87,9 @@ const Category = () => {
       }).unwrap();
       message.success("Category updated successfully!");
       setIsEditModalVisible(false);
-      refetch();
+      refetch(); // Refresh category list
     } catch (error) {
-      message.error("Failed to update category!");
+      message.error(error?.data?.message || "Failed to update category!");
     }
   };
 
@@ -273,22 +273,18 @@ const Category = () => {
           <Form.Item
             label="Category Name"
             name="name"
-            rules={[
-              { required: true, message: "Please enter the category name" },
-            ]}
+            rules={[{ required: true, message: "Please enter the category name" }]}
           >
             <Input />
           </Form.Item>
           <Form.Item
             label="Description"
             name="description"
-            rules={[
-              { required: true, message: "Please enter the description" },
-            ]}
+            rules={[{ required: true, message: "Please enter the description" }]}
           >
             <Input.TextArea rows={3} />
           </Form.Item>
-          <Button type="primary" htmlType="submit" block>
+          <Button type="primary" htmlType="submit" block loading={isLoading}>
             Update Category
           </Button>
         </Form>

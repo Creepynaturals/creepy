@@ -61,11 +61,13 @@ const editCategory = async (req, res) => {
     category.parentCategory = parentCategory || category.parentCategory;
 
     await category.save();
+    const updatedCategory = await Category.findById(category._id).populate("parentCategory");
 
     return res.status(200).json({
       message: "Category updated successfully!",
-      category,
+      category: updatedCategory,
     });
+
   } catch (error) {
     console.error(error.message);
     return res.status(500).json({ message: "Internal Server Error" });

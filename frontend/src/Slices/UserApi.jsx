@@ -148,6 +148,25 @@ export const userApi = createApi({
     getAllUsers: builder.query({
       query: () => `/all-users`,
     }),
+    fetchLiveVideo: builder.mutation({
+      query: () => ({
+        url: "/live",
+        method: "GET",
+      }),
+    }),
+    fetchYoutubeUrl: builder.mutation({
+      query: (token) => ({
+        url: `/secure-stream/${token}`,
+        method: "GET",
+      }),
+    }),
+    sendEnquiry: builder.mutation({
+      query: (formData) => ({
+        url: `enquiry`,
+        method: "POST",
+        body:formData
+      }),
+    }),
   }),
 });
 
@@ -174,5 +193,8 @@ export const {
   useGetPaymentHistoryQuery,
   useUpdateProfileMutation,
   useGetUserProfileQuery,
-  useGetAllUsersQuery
+  useGetAllUsersQuery,
+  useFetchLiveVideoMutation,
+  useFetchYoutubeUrlMutation,
+  useSendEnquiryMutation
 } = userApi;

@@ -35,9 +35,14 @@ app.use((req, res, next) => {
     next();
 });
 
-
 app.use('/api/users', userroute);
-app.use('/api/admin', adminroute)
+app.use('/api/admin', adminroute);
+
+app._router.stack.forEach((r) => {
+    if (r.route && r.route.path) {
+        console.log(`Registered route: ${r.route.path}`);
+    }
+});
 
 
 const server = http.createServer(app);

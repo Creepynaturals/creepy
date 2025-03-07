@@ -246,6 +246,8 @@ const offlineBookings = async (req, res) => {
   }
 };
 
+
+
 const downloadPayments = async (req, res) => {
   try {
     const payments = await Purchase.find({})

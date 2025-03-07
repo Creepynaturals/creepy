@@ -11,7 +11,9 @@ const {
   getReview,
   getAllReviews,
   getLiveLink,
-  getUsers
+  getUsers,
+  liveSession,
+  sendMessage
 } = require("../controllers/userController");
 
 const { getPaymentHistory, createPayment, verifyPayment } = require('../controllers/paymentController')
@@ -41,7 +43,8 @@ userroute.get("/cart", authenticateUser, getCart);
 userroute.get("/course/:courseId", authenticateUser, viewCourses);
 userroute.get('/status', authenticateUser, getAllUserCoursesStatus)
 userroute.get("/reviews", getAllReviews);
-userroute.get('/secure-stream/:token',getLiveLink)
+userroute.get('/secure-stream/:token',authenticateUser,getLiveLink)
+userroute.get('/live',authenticateUser,liveSession)
 
 // POST Routes
 userroute.post("/register", userRegister);
@@ -54,6 +57,7 @@ userroute.post("/progress", authenticateUser, markLessonAsCompleted);
 userroute.post("/confirm-payment", authenticateUser, createPayment);
 userroute.post("/verify", authenticateUser, verifyPayment);
 userroute.post("/initial-status", authenticateUser, updateCoursesToNotStarted);
+userroute.post('/enquiry',sendMessage)
 
 //PUT Routes
 userroute.put("/profile", authenticateUser, updateProfile);

@@ -12,6 +12,16 @@ const { sendNotificationToAdmins } = require('../connections/socketConnection')
 const Notification = require('../models/notificationModel')
 const redis = require('../helper/redisClientHelper')
 const Live = require('../models/liveModel')
+const crypto = require('crypto')
+const util = require('util');
+const exec = util.promisify(require('child_process').exec);
+const fs = require('fs');
+const path = require('path');
+const { S3Client, PutObjectCommand } = require("@aws-sdk/client-s3");
+const os = require('os');
+const Enquiry = require('../models/enquireyModel')
+const nodemailer = require('nodemailer')
+
 
 const userRegister = async (req, res) => {
   try {
@@ -134,7 +144,7 @@ const userLogin = async (req, res) => {
       if (
         userExist.activeDevice.deviceId !== deviceInfo.deviceId ||
         userExist.activeDevice.browserFingerprint !==
-          deviceInfo.browserFingerprint ||
+        deviceInfo.browserFingerprint ||
         userExist.activeDevice.ipAddress !== deviceInfo.ipAddress
       ) {
         console.log("hello");
@@ -316,6 +326,8 @@ const updateProfile = async (req, res) => {
           .json({ message: "Error uploading files: " + err.message });
       }
 
+      console.log(req.files,'file')
+
       const userId = req.user._id;
 
       const user = await User.findById({ _id: userId });
@@ -324,8 +336,8 @@ const updateProfile = async (req, res) => {
         return res.status(404).json({ message: "user not found!" });
       }
 
-      if (req.file) {
-        user.profileImage = req.file.location || user.profileImage;
+      if (req.files) {
+        user.profileImage = req.files?.profileImage?.[0]?.location || user.profileImage;
       }
       console.log(req.body);
       user.username = req.body.username || user.username;
@@ -448,8 +460,8 @@ const liveSession = async (req, res) => {
   try {
     const userId = req.user.id;
 
-    if(!userId){
-      return res.status(401).json({message:"Unauthorized,Please login!!"})
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized,Please login!!" })
     }
 
     const latestLive = await Live.findOne().sort({ createdAt: -1 });
@@ -458,36 +470,62 @@ const liveSession = async (req, res) => {
       return res.status(404).json({ message: "No live session available." });
     }
 
+    let videoId = null;
+    const videoUrl = latestLive.live_video_url;
+
+    if (videoUrl.includes('youtu.be/')) {
+      videoId = videoUrl.split('youtu.be/')[1].split('?')[0];
+    } else if (videoUrl.includes('youtube.com/watch')) {
+      const urlParams = new URL(videoUrl);
+      videoId = urlParams.searchParams.get('v');
+    }
+
+    let thumbnailUrl = null;
+    if (videoId) {
+      thumbnailUrl = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+
+      if (!latestLive.thumbnail_url) {
+        latestLive.thumbnail_url = thumbnailUrl;
+        await latestLive.save();
+      }
+    }
+
     const token = crypto.randomBytes(16).toString("hex");
 
-    await redis.setex(`live_token:${token}`, 300, latestLive.live_video_url);
+    await redis.setex(`live_token:${token}`, 800, latestLive.live_video_url);
 
-    res.json({ live_video_url: `/api/live/secure-stream/${token}` });
+    res.json({
+      live_video_url: `/api/users/secure-stream/${token}`,
+
+      thumbnail_url: latestLive.thumbnail_url || thumbnailUrl || null,
+    });
   }
-
   catch (error) {
     console.error("Error generating live session token:", error);
     res.status(500).json({ message: "Server error" });
   }
 }
 
-const getLiveLink = async(req,res) =>{
+const getLiveLink = async (req, res) => {
   try {
+    console.log('token')
     const { token } = req.params;
+    console.log(token, 'token')
 
     const videoUrl = await redis.get(`live_token:${token}`);
+    console.log(videoUrl, 'url')
 
     if (!videoUrl) {
-        return res.status(403).json({ message: "Expired or invalid link." });
+      return res.status(403).json({ message: "Expired or invalid link." });
     }
 
     await redis.del(`live_token:${token}`);
 
-    res.redirect(videoUrl);
-} catch (error) {
+    return res.json({ videoUrl })
+  } catch (error) {
     console.error("Error validating live session token:", error);
     res.status(500).json({ message: "Server error" });
-}
+  }
 }
 
 const getUsers = async (req, res) => {
@@ -496,6 +534,48 @@ const getUsers = async (req, res) => {
     res.status(200).json({ count: userCount });
   } catch (error) {
     res.status(500).json({ message: "Error fetching user count", error });
+  }
+};
+
+const sendMessage = async (req, res) => {
+  const { name, email, message,subject,phoneno } = req.body;
+
+  if (!name || !email || !message || !subject || !phoneno) {
+    return res.status(400).json({ error: "All fields are required" });
+  }
+
+  try {
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: process.env.USER_EMAIL,
+        pass: process.env.USER_PASSWORD,
+      },
+    });
+
+    const mailOptions = {
+      from: email,
+      to: process.env.USER_EMAIL,
+      subject: `New Contact Form Submission from ${name}`,
+      text: `Name: ${name}\nEmail: ${email}\nMessage:\n${message}`,
+    };
+
+    await transporter.sendMail(mailOptions);
+
+    const newEnquiry = new Enquiry({
+      name,
+      email,
+      message,
+      subject,
+      phoneno
+    });
+
+    await newEnquiry.save();
+
+    res.status(200).json({ message: "Message sent successfully!" });
+  } catch (error) {
+    console.error("Error sending email:", error);
+    res.status(500).json({ error: "Failed to send message" });
   }
 };
 
@@ -512,6 +592,7 @@ module.exports = {
   getAllReviews,
   liveSession,
   getLiveLink,
-  getUsers
-  
+  getUsers,
+  sendMessage
+
 };

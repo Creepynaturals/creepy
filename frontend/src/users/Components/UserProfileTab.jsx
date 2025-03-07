@@ -8,251 +8,240 @@ import { setUserCredentials } from "../../Slices/UserSlice";
 import moment from "moment";
 
 const UserProfile = () => {
-    const dispatch = useDispatch();
-    const { userId } = useParams();
-    const userInfo = useSelector((state) => state.userAuth?.userInfo);
-    const { data, isLoading: isLoadingProfile, error, refetch } = useGetUserProfileQuery(userId);
+  const dispatch = useDispatch();
+  const { userId } = useParams();
+  const userInfo = useSelector((state) => state.userAuth?.userInfo);
+  const { data, isLoading: isLoadingProfile, error, refetch } = useGetUserProfileQuery(userId);
 
-    const [isEditing, setIsEditing] = useState(false);
-    const [profileImage, setProfileImage] = useState(null);
-    const [fileObject, setFileObject] = useState(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [profileImage, setProfileImage] = useState(null);
+  const [fileObject, setFileObject] = useState(null);
 
-    const [formData, setFormData] = useState({
-        name: "",
-        email: "",
-        mobile: "",
-        city: "",
-        address: "",
-        state: "",
-        Institution: "",
-        company: "",
-        startDate: null,
-        endDate: null,
-        designation: "",
-    });
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    mobile: "",
+    city: "",
+    address: "",
+    state: "",
+    Institution: "",
+    company: "",
+    startDate: null,
+    endDate: null,
+    designation: "",
+  });
 
-    useEffect(() => {
-        if (data?.user) {
-            const userData = data.user;
-            setFormData({
-                name: userData.username || "",
-                email: userData.email || "",
-                mobile: userData.mobile || "",
-                city: userData.city || "",
-                address: userData.address || "",
-                state: userData.state || "",
-                Institution: userData.Institution || "",
-                company: userData.company || "",
-                startDate: userData.startDate ? moment(userData.startDate) : null,
-                endDate: userData.endDate ? moment(userData.endDate) : null,
-                designation: userData.designation || "",
-            });
-            setProfileImage(userData.profileImage || null);
-        }
-        else if (userInfo) {
-            setFormData({
-                name: userInfo.username || "",
-                email: userInfo.email || "",
-                mobile: userInfo.mobile || "",
-            });
-            setProfileImage(userInfo.profileImage || null);
-        }
-    }, [userInfo, data]);
+  useEffect(() => {
+    if (data?.user) {
+      const userData = data.user;
+      setFormData({
+        name: userData.username || "",
+        email: userData.email || "",
+        mobile: userData.mobile || "",
+        city: userData.city || "",
+        address: userData.address || "",
+        state: userData.state || "",
+        Institution: userData.Institution || "",
+        company: userData.company || "",
+        startDate: userData.startDate ? moment(userData.startDate) : null,
+        endDate: userData.endDate ? moment(userData.endDate) : null,
+        designation: userData.designation || "",
+      });
+      setProfileImage(userData.profileImage || null);
+    }
+    else if (userInfo) {
+      setFormData({
+        name: userInfo.username || "",
+        email: userInfo.email || "",
+        mobile: userInfo.mobile || "",
+      });
+      setProfileImage(userInfo.profileImage || null);
+    }
+  }, [userInfo, data]);
 
-    const [updateProfile, { isLoading: isUpdating }] = useUpdateProfileMutation();
+  const [updateProfile, { isLoading: isUpdating }] = useUpdateProfileMutation();
 
-    const handleUpload = ({ file }) => {
-        console.log("File received:", file);
+  const handleUpload = ({ file }) => {
+    console.log(file, 'file')
+    console.log("File received:", file);
 
-        if (!file) {
-            console.error("No file received!");
-            return;
-        }
-
-        const imageUrl = URL.createObjectURL(file);
-        setProfileImage(imageUrl);
-        setFileObject(file);
-    };
-
-    const handleRemove = () => {
-        setProfileImage(null);
-        setFileObject(null);
-    };
-
-    const handleEdit = () => setIsEditing(true);
-
-    const handleCancel = () => {
-        setIsEditing(false);
-        if (data?.user) {
-            setProfileImage(data.user.profileImage || null);
-        } else if (userInfo) {
-            setProfileImage(userInfo.profileImage || null);
-        }
-        setFileObject(null);
-    };
-
-    const handleSave = async () => {
-        try {
-
-            const formDataToSend = new FormData();
-            formDataToSend.append('username', formData.name);
-            formDataToSend.append('email', formData.email);
-            formDataToSend.append('phoneno', formData.mobile);
-            formDataToSend.append('city', formData.city);
-            formDataToSend.append('address', formData.address);
-            formDataToSend.append('state', formData.state);
-            formDataToSend.append('Institution', formData.Institution);
-            formDataToSend.append('company', formData.company);
-
-            if (formData.startDate) {
-                formDataToSend.append('startDate', formData.startDate.format('YYYY-MM-DD'));
-            }
-
-            if (formData.endDate) {
-                formDataToSend.append('endDate', formData.endDate.format('YYYY-MM-DD'));
-            }
-
-            formDataToSend.append('designation', formData.designation);
-
-            // Add the file if it exists
-            if (fileObject) {
-                formDataToSend.append('profileImage', fileObject);
-            }
-
-            await handleProfileUpdate(formDataToSend);
-        } catch (err) {
-            message.error(err.data?.message || "Failed to update profile");
-            console.error("Update error:", err);
-        }
-    };
-
-    const handleProfileUpdate = async (profileData) => {
-        try {
-            // You'll need to ensure your RTK query mutation can handle FormData
-            const response = await updateProfile(profileData).unwrap();
-
-            message.success(response.message || "Profile updated successfully");
-
-            dispatch(setUserCredentials({
-                username: profileData.get('username'),
-                email: profileData.get('email'),
-                mobile: profileData.get('phoneno'),
-                profileImage: response.user?.profileImage,
-            }));
-            refetch()
-            setIsEditing(false);
-        } catch (error) {
-            throw error;
-        }
-    };
-
-    if (isLoadingProfile) {
-        return <Card loading style={{ maxWidth: 800, margin: "auto", padding: "20px" }} />;
+    if (!file) {
+      console.error("No file received!");
+      return;
     }
 
-    if (error) {
-        return (
-            <Card style={{ maxWidth: 800, margin: "auto", padding: "20px" }}>
-                <p>Error loading profile: {error.data?.message || "Failed to load user data"}</p>
-            </Card>
-        );
-    }
+    setFileObject(file);
+    const imageUrl = URL.createObjectURL(file);
+    setProfileImage(imageUrl);
+  };
 
+
+  const handleRemove = () => {
+    setProfileImage(null);
+    setFileObject(null);
+  };
+
+  const handleEdit = () => setIsEditing(true);
+
+  const handleCancel = () => {
+    setIsEditing(false);
+    if (data?.user) {
+      setProfileImage(data.user.profileImage || null);
+    } else if (userInfo) {
+      setProfileImage(userInfo.profileImage || null);
+    }
+    setFileObject(null);
+  };
+
+  const handleSave = async () => {
+    try {
+      const formDataToSend = new FormData();
+      formDataToSend.append("username", formData.name);
+      formDataToSend.append("email", formData.email);
+      formDataToSend.append("phoneno", formData.mobile);
+      formDataToSend.append("city", formData.city);
+      formDataToSend.append("address", formData.address);
+      formDataToSend.append("state", formData.state);
+      formDataToSend.append("Institution", formData.Institution);
+      formDataToSend.append("company", formData.company);
+      formDataToSend.append("designation", formData.designation);
+
+      if (formData.startDate) {
+        formDataToSend.append("startDate", formData.startDate.format("YYYY-MM-DD"));
+      }
+      if (formData.endDate) {
+        formDataToSend.append("endDate", formData.endDate.format("YYYY-MM-DD"));
+      }
+
+      if (fileObject) {
+        console.log("Appending file:", fileObject);
+        console.log("Profile Image File:", fileObject);
+        formDataToSend.append("profileImage", fileObject);
+        console.log("FormData:", formDataToSend.get("profileImage"));
+      }
+
+      await handleProfileUpdate(formDataToSend);
+    } catch (err) {
+      message.error(err.data?.message || "Failed to update profile");
+      console.error("Update error:", err);
+    }
+  };
+
+
+  const handleProfileUpdate = async (profileData) => {
+    try {
+      // You'll need to ensure your RTK query mutation can handle FormData
+      const response = await updateProfile(profileData).unwrap();
+
+      message.success(response.message || "Profile updated successfully");
+
+      dispatch(setUserCredentials({
+        username: profileData.get('username'),
+        email: profileData.get('email'),
+        mobile: profileData.get('phoneno'),
+        profileImage: response.user?.profileImage,
+      }));
+      refetch()
+      setIsEditing(false);
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  if (isLoadingProfile) {
+    return <Card loading style={{ maxWidth: 800, margin: "auto", padding: "20px" }} />;
+  }
+
+  if (error) {
     return (
-        <>
-  <Row gutter={[32, 32]} align="middle" justify="center">
-    {/* Left Side - Profile Image & Actions */}
-    <Col xs={24} sm={8} style={{ textAlign: "center" }}>
-      <Avatar size={120} src={profileImage} icon={!profileImage && <UserOutlined />} />
-
-      {isEditing && (
-        <div style={{ marginTop: "15px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
-          <Upload
-            name="profileImage"
-            showUploadList={false}
-            beforeUpload={() => false} // Prevent default upload behavior
-            customRequest={handleUpload} // Our manual file handler
-          >
-            <Button icon={<UploadOutlined />}>Upload</Button>
-          </Upload>
-
-          <Button
-            icon={<DeleteOutlined />}
-            onClick={handleRemove}
-            danger
-            disabled={!profileImage}
-          >
-            Remove
-          </Button>
-        </div>
-      )}
-
-      {/* Show Image Preview */}
-      {profileImage && (
-        <div style={{ marginTop: "10px" }}>
-          <img src={profileImage} alt="Preview" style={{ width: "100px", height: "100px", borderRadius: "8px" }} />
-        </div>
-      )}
-    </Col>
-
-    {/* Right Side - Form Fields */}
-    <Col xs={24} sm={16}>
-      <Row gutter={[16, 16]} justify="center">
-        {Object.entries(formData).map(([key, value]) => {
-          if (key === "profileImage") return null;
-
-          const fieldLabel = key.charAt(0).toUpperCase() + key.slice(1);
-
-          return (
-            <Col xs={24} sm={12} key={key} style={{ textAlign: "left" }}>
-              <h4 style={{ marginBottom: "5px" }}>{fieldLabel}</h4>
-              {isEditing ? (
-                key === "startDate" || key === "endDate" ? (
-                  <DatePicker
-                    value={value}
-                    onChange={(date) => setFormData((prev) => ({ ...prev, [key]: date }))}
-                    style={{ width: "100%", maxWidth: "250px" }}
-                  />
-                ) : key === "email" ? (
-                  <Input value={value} disabled style={{ width: "100%", maxWidth: "250px" }} />
-                ) : (
-                  <Input
-                    value={value}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, [key]: e.target.value }))}
-                    placeholder={`Enter your ${key}`}
-                    style={{ width: "100%", maxWidth: "250px" }}
-                  />
-                )
-              ) : (
-                <p style={{ margin: "5px 0", maxWidth: "250px" }}>
-                  {value?.format ? value.format("YYYY-MM-DD") : value || "Not specified"}
-                </p>
-              )}
-            </Col>
-          );
-        })}
-      </Row>
-    </Col>
-
-    {/* Action Buttons */}
-    <Col xs={24} style={{ textAlign: "center", marginTop: "20px" }}>
-      {isEditing ? (
-        <>
-          <Button onClick={handleCancel} style={{ marginRight: "10px" }}>Cancel</Button>
-          <Button type="primary" onClick={handleSave} icon={<SaveOutlined />} loading={isUpdating}>
-            Save
-          </Button>
-        </>
-      ) : (
-        <Button type="primary" onClick={handleEdit} icon={<EditOutlined />}>
-          Edit Profile
-        </Button>
-      )}
-    </Col>
-  </Row>
-</>
-
+      <Card style={{ maxWidth: 800, margin: "auto", padding: "20px" }}>
+        <p>Error loading profile: {error.data?.message || "Failed to load user data"}</p>
+      </Card>
     );
+  }
+
+  return (
+    <>
+      <Row gutter={[32, 32]} align="middle" justify="center">
+        {/* Left Side - Profile Image & Actions */}
+        <Col xs={24} sm={8} style={{ textAlign: "center" }}>
+          <Avatar size={120} src={profileImage} icon={!profileImage && <UserOutlined />} />
+
+          {isEditing && (
+            <div style={{ marginTop: "15px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
+              <Upload
+                name="profileImage"
+                showUploadList={false}
+                beforeUpload={(file) => {
+                  handleUpload({ file }); // Call our function when file is selected
+                  return false; // Prevent automatic upload
+                }}
+              >
+                <Button icon={<UploadOutlined />}>Upload</Button>
+              </Upload>
+
+            </div>
+          )}
+        </Col>
+
+        {/* Right Side - Form Fields */}
+        <Col xs={24} sm={16}>
+          <Row gutter={[16, 16]} justify="center">
+            {Object.entries(formData).map(([key, value]) => {
+              if (key === "profileImage") return null;
+
+              const fieldLabel = key.charAt(0).toUpperCase() + key.slice(1);
+
+              return (
+                <Col xs={24} sm={12} key={key} style={{ textAlign: "left" }}>
+                  <h4 style={{ marginBottom: "5px" }}>{fieldLabel}</h4>
+                  {isEditing ? (
+                    key === "startDate" || key === "endDate" ? (
+                      <DatePicker
+                        value={value}
+                        onChange={(date) => setFormData((prev) => ({ ...prev, [key]: date }))}
+                        style={{ width: "100%", maxWidth: "250px" }}
+                      />
+                    ) : key === "email" ? (
+                      <Input value={value} disabled style={{ width: "100%", maxWidth: "250px" }} />
+                    ) : (
+                      <Input
+                        value={value}
+                        onChange={(e) => setFormData((prev) => ({ ...prev, [key]: e.target.value }))}
+                        placeholder={`Enter your ${key}`}
+                        style={{ width: "100%", maxWidth: "250px" }}
+                      />
+                    )
+                  ) : (
+                    <p style={{ margin: "5px 0", maxWidth: "250px" }}>
+                      {value?.format ? value.format("YYYY-MM-DD") : value || "Not specified"}
+                    </p>
+                  )}
+                </Col>
+              );
+            })}
+          </Row>
+        </Col>
+
+        {/* Action Buttons */}
+        <Col xs={24} style={{ textAlign: "center", marginTop: "20px" }}>
+          {isEditing ? (
+            <>
+              <Button onClick={handleCancel} style={{ marginRight: "10px" }}>Cancel</Button>
+              <Button type="primary" onClick={handleSave} icon={<SaveOutlined />} loading={isUpdating}>
+                Save
+              </Button>
+            </>
+          ) : (
+            <Button type="primary" onClick={handleEdit} icon={<EditOutlined />}>
+              Edit Profile
+            </Button>
+          )}
+        </Col>
+      </Row>
+    </>
+
+  );
 };
 
 export default UserProfile;

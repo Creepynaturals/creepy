@@ -136,7 +136,9 @@ const updateProfile = async (req, res) => {
         return res.status(404).json({ message: "Admin not found!" });
       }
 
-      admin.profileImage = req.file.location || admin.profileImage;
+      if (req.files) {
+        admin.profileImage = req.files?.profileImage?.[0]?.location || admin.profileImage;
+      }
 
       await admin.save();
 
