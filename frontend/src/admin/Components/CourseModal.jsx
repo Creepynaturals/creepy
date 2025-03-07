@@ -68,6 +68,12 @@ const CourseModal = ({
     console.log(`Video uploaded for lesson ${index}:`, file);
   };
 
+  const handlePdfUpload = (index, fileList) => {
+    const files = fileList.fileList || fileList;
+    handleLessonChange(index, "attachments", files);
+    console.log(`PDFs uploaded for lesson ${index}:`, files);
+  };
+
   const resetForm = () => {
     form.resetFields();
     setLessons([]);
@@ -97,7 +103,6 @@ const CourseModal = ({
       console.log("Preparing form data for submission");
       const formData = new FormData();
 
-      // Append course details
       formData.append("course_title", values.name);
       formData.append("course_description", values.description);
       formData.append("category", values.category);
@@ -105,7 +110,6 @@ const CourseModal = ({
       formData.append("course_duration", values.duration);
       formData.append("course_image", courseImage);
 
-      // Append lessons
       lessons.forEach((lesson, index) => {
         formData.append(
           `lessons[${index}][title]`,
@@ -117,9 +121,22 @@ const CourseModal = ({
           lesson.description || ""
         );
         formData.append(`lesson_videos`, lesson.video);
+        // When appending PDFs to FormData
+        if (lesson.attachments && lesson.attachments.length > 0) {
+          lesson.attachments.forEach((attachment, attachmentIndex) => {
+            if (attachment.originFileObj) {
+              // Name the file with the lesson index included
+              const renamedFile = new File(
+                [attachment.originFileObj],
+                `lesson_${index}_pdf_${attachmentIndex}_${attachment.originFileObj.name}`,
+                { type: attachment.originFileObj.type }
+              );
+              formData.append("lesson_pdfs", renamedFile);
+            }
+          });
+        }
       });
 
-      // Log formData contents for debugging
       for (let [key, value] of formData.entries()) {
         console.log(`${key}: ${value instanceof File ? value.name : value}`);
       }
@@ -129,7 +146,6 @@ const CourseModal = ({
       console.log("API response:", response);
       resetForm();
 
-      // Call the parent component's callback
       if (onCourseCreated) {
         onCourseCreated();
       } else {
@@ -329,6 +345,34 @@ const CourseModal = ({
                           >
                             <Button icon={<UploadOutlined />}>
                               Upload Video
+                            </Button>
+                          </Upload>
+                        </Form.Item>
+
+                        <Form.Item
+                          label="Lesson Attachments (PDF)"
+                          tooltip="PDF files only, max 5MB each"
+                        >
+                          <Upload
+                            beforeUpload={(file) => {
+                              const isPDF = file.type === "application/pdf";
+                              const isLt5M = file.size / 1024 / 1024 < 5;
+
+                              if (!isPDF) {
+                                message.error("Only PDF files are allowed!");
+                              }
+                              if (!isLt5M) {
+                                message.error("PDF must be smaller than 5MB!");
+                              }
+
+                              return false;
+                            }}
+                            onChange={(info) => handlePdfUpload(index, info)}
+                            multiple={true}
+                            fileList={lesson.attachments || []}
+                          >
+                            <Button icon={<UploadOutlined />}>
+                              Upload PDF
                             </Button>
                           </Upload>
                         </Form.Item>

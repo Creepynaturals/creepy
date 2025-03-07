@@ -9,6 +9,7 @@ import AdminCourse from "./admin/Pages/Course";
 import CourseDetails from "./admin/Components/CourseDetails";
 import Coupons from "./admin/Pages/Coupons";
 import Payments from "./admin/Pages/Payments";
+import Live from "./admin/Pages/Live";
 import SettingsPage from "./admin/Pages/Settings";
 
 import ProtectedRoute from "./users/Auth/ProtectedRoutes";
@@ -27,7 +28,8 @@ import Cart from "./users/Pages/Cart";
 import UserPayments from "./users/Pages/UserPayments";
 import MainLayoutUser from "./users/Global/Layout";
 import UserCourseDetails from "./users/Components/UserCourseDetails";
-
+import Notifications from "./users/Pages/Notifications";
+import AdminNotifications from "./admin/Pages/Notifications";
 const AppRoutes = () => {
   return (
     <Routes>
@@ -42,12 +44,31 @@ const AppRoutes = () => {
       <Route path="/forgot-password" element={<ForgotPassword />} />
 
       <Route element={<MainLayoutUser />}>
-        <Route path="/dashboard" element={<ProtectedRoute element={<Dashboard />} />} />
-        <Route path="/course" element={<ProtectedRoute element={<AvailableCourses />} />} />
-        <Route path="/settings" element={<ProtectedRoute element={<UserSettings />} />} />
-        <Route path="/payments" element={<ProtectedRoute element={<UserPayments />} />} />
+        <Route
+          path="/dashboard"
+          element={<ProtectedRoute element={<Dashboard />} />}
+        />
+        <Route
+          path="/course"
+          element={<ProtectedRoute element={<AvailableCourses />} />}
+        />
+        <Route
+          path="/settings"
+          element={<ProtectedRoute element={<UserSettings />} />}
+        />
+        <Route
+          path="/payments"
+          element={<ProtectedRoute element={<UserPayments />} />}
+        />
         <Route path="/cart" element={<ProtectedRoute element={<Cart />} />} />
-        <Route path="/course/:id" element={<ProtectedRoute element={<UserCourseDetails />} />} />
+        <Route
+          path="/course/:id"
+          element={<ProtectedRoute element={<UserCourseDetails />} />}
+        />
+        <Route
+          path="/notifications"
+          element={<ProtectedRoute element={<Notifications />} />}
+        />
       </Route>
 
       {/* Admin routes */}
@@ -79,8 +100,16 @@ const AppRoutes = () => {
           element={<ProtectedAdmin element={<Payments />} />}
         />
         <Route
+          path="/admin/website"
+          element={<ProtectedAdmin element={<Live />} />}
+        />
+        <Route
           path="/admin/course/:id"
           element={<ProtectedAdmin element={<CourseDetails />} />}
+        />
+         <Route
+          path="/admin/notifications"
+          element={<ProtectedAdmin element={<AdminNotifications />} />}
         />
         <Route
           path="/admin/settings"

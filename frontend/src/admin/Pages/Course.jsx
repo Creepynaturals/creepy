@@ -9,7 +9,8 @@ import {
   message,
   Modal,
   Space,
-  Empty
+  Empty,
+  Image,
 } from "antd";
 import {
   PlusOutlined,
@@ -88,7 +89,7 @@ const AdminCourse = () => {
       dataIndex: "course_image",
       key: "course_image",
       render: (text) => (
-        <img
+        <Image
           src={text}
           alt="Course"
           style={{ width: "60px", height: "40px", objectFit: "cover" }}
@@ -118,11 +119,7 @@ const AdminCourse = () => {
       title: "Price",
       dataIndex: "price",
       key: "price",
-      render: (text) => (
-        <Tag color="green" icon={<DollarOutlined />}>
-          ${text}
-        </Tag>
-      ),
+      render: (text) => <Tag color="green">₹ {text}</Tag>,
     },
     {
       title: "Lessons",

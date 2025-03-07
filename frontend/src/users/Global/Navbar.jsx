@@ -155,6 +155,13 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
                 >
                   Payment History
                 </Menu.Item>
+                <Menu.Item
+                  key="notifications"
+                  icon={<BellOutlined />}
+                  onClick={() => navigate("/notifications")}
+                >
+                  Notifications
+                </Menu.Item>
                 <Menu.Divider />
                 <Menu.Item
                   key="logout"

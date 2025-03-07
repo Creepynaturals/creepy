@@ -11,7 +11,7 @@ const images = [
   "https://creepysnaturalcare.com/wp-content/uploads/2020/01/6c11cf1a-4b66-47b9-9b3a-dc167d8ab3b7-e1706487835504.jpg",
   "https://tunepath.com/creepy-website-demo/my/gallery-2.jpg",
   "https://tunepath.com/creepy-website-demo/my/gallery-1.jpg",
-  "https://tunepath.com/creepy-website-demo/my/gallery-6.jpg"
+  "https://tunepath.com/creepy-website-demo/my/gallery-6.jpg",
 ];
 
 const Gallery = () => {
@@ -101,29 +101,40 @@ const Gallery = () => {
           ))}
         </Row>
 
-        <Button
-          type="primary"
-          icon={
-            <img
-              src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png"
-              alt="Instagram"
-              style={{ width: 20, height: 20, marginRight: 8 }}
-            />
-          }
-          href="https://www.instagram.com/creepysnaturalcare"
-          target="_blank"
+        <div
           style={{
-            marginTop: "15px",
-            backgroundColor: "#E4405F",
-            border: "none",
-            color: "#fff",
-            fontWeight: "bold",
             display: "flex",
-            alignItems: "center"
+            justifyContent: "center",
+            marginTop: "20px",
           }}
         >
-          Follow Us on Instagram
-        </Button>
+          <Button
+            type="primary"
+            icon={
+              <img
+                src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png"
+                alt="Instagram"
+                style={{ width: 16, height: 16, marginRight: 6 }} // Smaller icon
+              />
+            }
+            href="https://www.instagram.com/creepysnaturalcare"
+            target="_blank"
+            style={{
+              backgroundColor: "#E4405F",
+              border: "none",
+              color: "#fff",
+              fontWeight: "bold",
+              display: "flex",
+              alignItems: "center",
+              width: "180px",
+              padding: "6px 12px",
+              fontSize: "14px",
+              justifyContent: "center",
+            }}
+          >
+            Follow Us
+          </Button>
+        </div>
       </div>
 
       <CustomFooter />

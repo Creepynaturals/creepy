@@ -118,7 +118,6 @@ const Sidebar = ({
                   ? "lavender"
                   : "transparent",
               borderRadius: "8px",
-              fontWeight: 500,
               transition: "background-color 0.3s ease, color 0.3s ease",
             }}
             onMouseEnter={() => setHoveredKey(item.key)}

@@ -13,6 +13,7 @@ import {
   Rate,
   Input,
   message,
+  Empty,
 } from "antd";
 import {
   EyeOutlined,
@@ -183,12 +184,27 @@ const User = () => {
 
       const font = await pdfDoc.embedFont(StandardFonts.TimesRomanItalic);
 
-      firstPage.drawText(record.username, { x: 300, y: 307, size: 24, font, color: rgb(0, 0, 0) });
-      firstPage.drawText(record.courseTitle, { x: 530, y: 268, size: 18, font, color: rgb(0, 0, 0) });
-      firstPage.drawText(`${new Date(record.completionDate).toLocaleDateString()}`, { x: 100, y: 144, size: 14, font, color: rgb(0, 0, 0) });
+      firstPage.drawText(record.username, {
+        x: 300,
+        y: 307,
+        size: 24,
+        font,
+        color: rgb(0, 0, 0),
+      });
+      firstPage.drawText(record.courseTitle, {
+        x: 530,
+        y: 268,
+        size: 18,
+        font,
+        color: rgb(0, 0, 0),
+      });
+      firstPage.drawText(
+        `${new Date(record.completionDate).toLocaleDateString()}`,
+        { x: 100, y: 144, size: 14, font, color: rgb(0, 0, 0) }
+      );
 
       const pdfBytes = await pdfDoc.save();
-      const pdfBlob = new Blob([pdfBytes], { type: "application/pdf" });   
+      const pdfBlob = new Blob([pdfBytes], { type: "application/pdf" });
 
       const reader = new FileReader();
       reader.readAsDataURL(pdfBlob);
@@ -227,15 +243,13 @@ const User = () => {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      
     } catch (error) {
       console.error("Error generating certificate:", error);
       message.error("Failed to generate certificate");
     } finally {
       setLoading(false);
     }
-};
-
+  };
 
   const columns = [
     {
@@ -397,7 +411,7 @@ const User = () => {
         {isLoading ? (
           <Spin tip="Loading users..." />
         ) : isError ? (
-          <Alert message="Error loading users" type="error" />
+          <Empty description="Failed to load Users" />
         ) : (
           <Table
             dataSource={filteredUsers()}

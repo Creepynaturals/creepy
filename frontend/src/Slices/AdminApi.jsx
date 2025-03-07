@@ -56,9 +56,9 @@ export const adminApi = createApi({
     }),
     downloadCertificate: builder.mutation({
       query: (body) => ({
-        url: '/certificate',
+        url: "/certificate",
         method: "POST",
-        body
+        body,
       }),
     }),
     deleteCategory: builder.mutation({
@@ -137,7 +137,7 @@ export const adminApi = createApi({
         body,
       }),
     }),
-    
+
     replyreview: builder.mutation({
       query: ({ reviewId, body }) => ({
         url: `/reply-review/${reviewId}`,
@@ -171,7 +171,7 @@ export const adminApi = createApi({
     }),
     editCoupon: builder.mutation({
       query: ({ id, ...updatedCoupon }) => ({
-        url: `/edit-coupon/${id}`, 
+        url: `/edit-coupon/${id}`,
         method: "PUT",
         body: updatedCoupon,
       }),
@@ -194,6 +194,19 @@ export const adminApi = createApi({
     getCompleteUsers: builder.query({
       query: () => ({
         url: "/completed-users",
+        method: "GET",
+      }),
+    }),
+    updateLiveSession: builder.mutation({
+      query: (data) => ({
+        url: "/upload-live",
+        method: "POST",
+        body: data,
+      }),
+    }),
+    getLiveVideo: builder.query({
+      query: () => ({
+        url: "/get-live-video",
         method: "GET",
       }),
     }),
@@ -227,5 +240,7 @@ export const {
   useDeleteCouponMutation,
   useManageUserMutation,
   useGetReviewsQuery,
-  useDownloadCertificateMutation
+  useDownloadCertificateMutation,
+  useUpdateLiveSessionMutation,
+  useGetLiveVideoQuery,
 } = adminApi;
