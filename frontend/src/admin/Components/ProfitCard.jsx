@@ -9,7 +9,7 @@ const { Option } = Select;
 
 const ProfitCard = () => {
   const { data: paymentsData } = useGetAllPaymentsQuery();
-  const [filter, setFilter] = useState("weekly");
+  const [filter, setFilter] = useState("monthly");
 
   // Get start date based on filter
   const getStartDate = () => {
@@ -94,7 +94,7 @@ const ProfitCard = () => {
 
           {/* Filter Dropdown */}
           <Select
-            defaultValue="weekly"
+            defaultValue="monthly"
             onChange={(value) => setFilter(value)}
             size="small"
             style={{ width: 100 }}
@@ -115,7 +115,7 @@ const ProfitCard = () => {
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData}>
               <XAxis dataKey="label" axisLine={false} tickLine={false} />
-              <Bar dataKey="value" fill="#52c41a" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="value" fill="#d3adf7" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

@@ -3,10 +3,11 @@ import {
   Table,
   Spin,
   Alert,
+  Avatar,
   Button,
   Space,
   Modal,
-  Avatar,
+  Image,
   Row,
   Col,
   Tabs,
@@ -257,15 +258,30 @@ const User = () => {
       key: "user",
       render: (_, record) => (
         <Space>
-          <Avatar
-            src={record.profileImage || null}
-            icon={!record.profileImage && <UserOutlined />}
-            size={40}
-          />
+          {record.profileImage ? (
+            <Image
+              src={record.profileImage}
+              style={{ width: 50, height: 50, borderRadius: "50%" }}
+            />
+          ) : (
+            <Avatar
+              icon={<UserOutlined />}
+              style={{
+                width: 50,
+                height: 50,
+                fontSize: 24,
+                backgroundColor: "#ccc",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            />
+          )}
           <span>{record.username}</span>
         </Space>
       ),
     },
+
     {
       title: "Email",
       dataIndex: "email",

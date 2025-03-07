@@ -10,7 +10,6 @@ const { useBreakpoint } = Grid;
 const AdminHome = () => {
   const screens = useBreakpoint();
 
-
   return (
     <div style={{ padding: "20px" }}>
       <StatCard />
@@ -20,7 +19,7 @@ const AdminHome = () => {
           <TotalUsersChart />
         </Col>
         <Col xs={24} sm={24} md={12} lg={12} xl={12}>
-        <TotalRevenueChart />
+          <TotalRevenueChart />
         </Col>
       </Row>
     </div>

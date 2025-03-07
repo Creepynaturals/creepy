@@ -9,7 +9,7 @@ const { Option } = Select;
 
 const UsersCard = () => {
   const { data: usersData } = useGetAllUsersQuery();
-  const [filter, setFilter] = useState("weekly");
+  const [filter, setFilter] = useState("monthly");
 
   // Get the start date based on the selected filter
   const getStartDate = () => {
@@ -103,7 +103,7 @@ const UsersCard = () => {
 
           {/* Filter Dropdown */}
           <Select
-            defaultValue="weekly"
+            defaultValue="monthly"
             onChange={(value) => setFilter(value)}
             size="small"
             style={{ width: 100 }}
@@ -129,8 +129,8 @@ const UsersCard = () => {
               <Area
                 type="monotone"
                 dataKey="value"
-                stroke="#52c41a"
-                fill="#b7eb8f"
+                stroke="#9254de"
+                fill="#d3adf7"
                 strokeWidth={2}
               />
             </AreaChart>

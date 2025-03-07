@@ -16,7 +16,7 @@ const { Option } = Select;
 
 const TotalRevenueChart = () => {
   const { data, isLoading } = useGetAllPaymentsQuery();
-  const [filter, setFilter] = useState("yearly");
+  const [filter, setFilter] = useState("monthly");
 
   const filteredData = useMemo(() => {
     if (!data?.payments) return [];
@@ -93,7 +93,7 @@ const TotalRevenueChart = () => {
           <Select
             value={filter}
             onChange={setFilter}
-            style={{ width: "100%", maxWidth: 200 }}
+            style={{ width: "100%", maxWidth: 100 }}
           >
             <Option value="yearly">Yearly</Option>
             <Option value="monthly">Monthly</Option>
@@ -113,7 +113,7 @@ const TotalRevenueChart = () => {
             <XAxis dataKey="month" />
             <YAxis />
             <Tooltip />
-            <Bar dataKey="value" fill="#b37feb" />
+            <Bar dataKey="value" fill="#d3adf7" />
           </BarChart>
         </ResponsiveContainer>
       )}

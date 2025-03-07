@@ -1,15 +1,9 @@
 import React from "react";
-import { Card, Col, Row, Badge, Typography, Statistic, Tag } from "antd";
+import { Card, Col, Row, Badge, Typography, Tag } from "antd";
 import { Pie } from "@ant-design/plots";
-import { BarChart, Bar, XAxis, ResponsiveContainer } from "recharts";
-import {
-  CreditCardOutlined,
-  ArrowUpOutlined,
-  ArrowDownOutlined,
-} from "@ant-design/icons";
+
 import {
   useGetAllUsersQuery,
-  useGetAllPaymentsQuery,
 } from "../../Slices/AdminApi";
 import ProfitCard from "./ProfitCard";
 import SalesCard from "./SalesCard";
@@ -19,50 +13,39 @@ const { Title, Text } = Typography;
 
 const StatCard = () => {
   const { data: usersData } = useGetAllUsersQuery();
-  const { data: paymentsData } = useGetAllPaymentsQuery();
-
-  const data = [
-    { day: "M", value: 20 },
-    { day: "T", value: 40 },
-    { day: "W", value: 60 },
-    { day: "T", value: 80 },
-    { day: "F", value: 100 }, // Highest bar
-    { day: "S", value: 70 },
-    { day: "S", value: 50 },
-  ];
 
   const totalUsers = usersData?.users?.length || 0;
   const onlineUsers =
     usersData?.users?.filter((user) => user.user_type === "online").length || 0;
   const offlineUsers = totalUsers - onlineUsers;
 
-  const totalProfit =
-    paymentsData?.payments?.reduce(
-      (acc, payment) => (payment.isPaid ? acc + payment.amount : acc),
-      0
-    ) || 0;
-  const totalSales =
-    paymentsData?.payments?.filter((payment) => payment.isPaid).length || 0;
+
 
   const pieData = [
     { type: "Online Users", value: onlineUsers },
     { type: "Offline Users", value: offlineUsers },
   ];
 
+  const colorMapping = {
+    "Online Users": "#d3adf7",
+    "Offline Users": "#595959",
+  };
+  
   const config = {
-    appendPadding: 10,
     data: pieData,
     angleField: "value",
     colorField: "type",
-    radius: 1,
+    color: ({ type }) => colorMapping[type], // Assign colors dynamically
     label: {
-      type: "spider",
-      labelHeight: 28,
-      content: "{name}: {percentage}",
+      type: "inner",
+      offset: "-30%",
+      content: ({ percent }) => `${(percent * 100).toFixed(0)}%`,
+      style: { fontSize: 14, fill: "#fff" },
     },
     interactions: [{ type: "element-active" }],
-    responsive: true,
   };
+  
+
 
   return (
     <Row gutter={[16, 16]} justify="center">

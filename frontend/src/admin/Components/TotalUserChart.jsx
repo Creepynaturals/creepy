@@ -100,7 +100,7 @@ const TotalUsersChart = () => {
           <Select
             value={timeRange}
             onChange={(value) => setTimeRange(value)}
-            style={{ width: 120 }}
+            style={{ width: 100 }}
           >
             <Option value="weekly">Weekly</Option>
             <Option value="monthly">Monthly</Option>
@@ -124,13 +124,13 @@ const TotalUsersChart = () => {
             <Line
               type="monotone"
               dataKey="online"
-              stroke="#2f54eb"
+              stroke="#d3adf7"
               strokeWidth={2}
             />
             <Line
               type="monotone"
               dataKey="offline"
-              stroke="#95de64"
+              stroke="#8c8c8c"
               strokeWidth={2}
             />
           </LineChart>
