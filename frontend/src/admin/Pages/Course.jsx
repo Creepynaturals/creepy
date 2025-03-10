@@ -98,8 +98,8 @@ const AdminCourse = () => {
     },
     {
       title: "Course Name",
-      dataIndex: "course_description",
-      key: "course_description",
+      dataIndex: "course_title",
+      key: "course_title",
       render: (text) =>
         text && text !== '"estytryt"'
           ? text.replace(/"/g, "")

@@ -12,6 +12,7 @@ const {
   addOfflineUser,
   manageUsers,
   uploadCertificate,
+  getAllEnquiries,
   liveUpload,
   getLiveSession,
 } = require('../controllers/adminController')
@@ -37,6 +38,7 @@ adminroute.get('/reviews',authenticateAdmin,getAllReviews)
 adminroute.get('/download',authenticateAdmin,downloadPayments)
 adminroute.get('/completed-users',authenticateAdmin,getAllCompletedUsers)
 adminroute.get('/get-live-video', authenticateAdmin, getLiveSession)
+adminroute.get('/get-enquiry', authenticateAdmin, getAllEnquiries )
 
 adminroute.post("/login", adminLogin);
 adminroute.post("/logout", adminLogout);

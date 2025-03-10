@@ -44,7 +44,7 @@ userroute.get("/course/:courseId", authenticateUser, viewCourses);
 userroute.get('/status', authenticateUser, getAllUserCoursesStatus)
 userroute.get("/reviews", getAllReviews);
 userroute.get('/secure-stream/:token',getLiveLink)
-userroute.get('/live-link',authenticateUser,liveSession)
+userroute.get('/live',authenticateUser,liveSession)
 
 // POST Routes
 userroute.post("/register", userRegister);

@@ -10,6 +10,7 @@ import {
   SettingOutlined,
   CreditCardOutlined,
   YoutubeOutlined,
+  QuestionOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
@@ -78,6 +79,11 @@ const Sidebar = ({
       key: "/admin/website",
       icon: <YoutubeOutlined />,
       label: "Website Content",
+    },
+    {
+      key: "/admin/enquiry", // Add the new Settings tab
+      icon: <QuestionOutlined />,
+      label: "Enquiries",
     },
     {
       key: "/admin/settings", // Add the new Settings tab

@@ -78,6 +78,7 @@ const addCourse = async (req, res) => {
           .json({ message: "At least one lesson video must be uploaded" });
       }
 
+      console.log(req.body, "body");
       const {
         course_title,
         course_description,
@@ -92,6 +93,18 @@ const addCourse = async (req, res) => {
       }
 
       const lessons = req.files.lesson_videos.map((file, index) => {
+        const lessonTitle =
+          req.body[`lessons[${index}][title]`] || `Lesson ${index + 1}`;
+        let lessonDuration = req.body[`lessons[${index}][duration]`] || "0";
+
+        if (lessonDuration.includes(":")) {
+          const [minutes, seconds] = lessonDuration.split(":").map(Number);
+          lessonDuration = minutes + seconds / 60;
+        } else {
+          lessonDuration = Number(lessonDuration);
+        }
+        const lessonDescription =
+          req.body[`lessons[${index}][description]`] || "";
         const lessonPdfs =
           req.files.lesson_pdfs?.filter((pdf) =>
             pdf.originalname.startsWith(`lesson_${index}_`)
@@ -108,13 +121,15 @@ const addCourse = async (req, res) => {
         });
 
         return {
-          title: req.body[`lessons[${index}][title]`],
+          title: lessonTitle,
           video_url: file.location,
-          duration: req.body[`lessons[${index}][duration]`],
-          description: req.body[`lessons[${index}][description]`] || "",
+          duration: lessonDuration,
+          description: lessonDescription,
           attachments: pdfs,
         };
       });
+
+      console.log(lessons, "lessons");
 
       const newCourse = new Course({
         course_title,

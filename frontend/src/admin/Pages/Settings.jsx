@@ -8,7 +8,7 @@ import {
 import { useSelector, useDispatch } from "react-redux";
 import { setCredentials } from "../../Slices/AdminSlice";
 import { useEditProfileMutation } from "../../Slices/AdminApi";
-import { Tabs, Card } from "antd";
+
 import ProfileInfo from "../Components/ProfileInfo";
 import ExtraInfo from "../Components/ExtraInfo";
 

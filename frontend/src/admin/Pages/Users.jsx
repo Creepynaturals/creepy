@@ -36,6 +36,8 @@ import {
 import UserModal from "../Components/userModal";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import * as pdfjsLib from "pdfjs-dist";
+import GrantAccessModal from "../Components/GrantAcessModal";
+import UserStatusCards from "../Components/UserStatsCard";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc =
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.js";
@@ -50,6 +52,7 @@ const User = () => {
   const [manageUser] = useManageUserMutation();
   const [selectedReview, setSelectedReview] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isModalOpenAccess, setIsModalOpenAccess] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const [activeTab, setActiveTab] = useState("all");
@@ -128,6 +131,15 @@ const User = () => {
     setIsModalVisible(true);
   };
 
+  const handleGrantAccess = (user) => {
+    setSelectedUser(user); // Store selected user
+    setIsModalOpenAccess(true); // Open modal
+  };
+
+  const handleCancelAcess = () => {
+    setIsModalOpenAccess(false); // Close modal
+    setSelectedUser(null); // Clear selected user
+  };
   console.log(users, "user");
 
   const filteredUsers = () => {
@@ -362,14 +374,6 @@ const User = () => {
             key: "actions",
             render: (_, record) => (
               <Space>
-                {/* <Button
-                  icon={<EyeOutlined />}
-                  onClick={() => handleView(record._id)}
-                /> */}
-                {/* <Button
-                  icon={<EditOutlined />}
-                  onClick={() => handleEdit(record._id)}
-                /> */}
                 <Button
                   icon={
                     record.is_blocked ? (
@@ -382,6 +386,16 @@ const User = () => {
                 >
                   {record.is_blocked ? "Unblock" : "Block"}
                 </Button>
+
+                {record.user_type === "offline" && (
+                  <Button
+                    // type="primary"
+                    onClick={() => handleGrantAccess(record)}
+                    icon={<CheckCircleOutlined />}
+                  >
+                    Grant Access
+                  </Button>
+                )}
               </Space>
             ),
           },
@@ -390,10 +404,10 @@ const User = () => {
 
   return (
     <div style={{ padding: "16px" }}>
+      <Row gutter={[16, 16]} justify="center">
+        <UserStatusCards />
+      </Row>
       <Row justify="space-between" align="middle" gutter={[16, 16]}>
-        <Col xs={24} sm="auto">
-          <h1 style={{ margin: 0 }}>Users</h1>
-        </Col>
         <Col xs={24} sm="auto">
           <div
             style={{
@@ -460,6 +474,12 @@ const User = () => {
           <strong>{selectedUser?.username}</strong>?
         </p>
       </Modal>
+
+      <GrantAccessModal
+        open={isModalOpenAccess}
+        onCancel={handleCancelAcess}
+        user={selectedUser}
+      />
 
       {isModalOpen && (
         <UserModal
