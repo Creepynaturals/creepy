@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Typography } from "antd";
+import { useSelector } from "react-redux";
 import {
   useGetAllUserCoursesQuery,
   useUpdateInitialStatusMutation,
@@ -14,6 +15,9 @@ const AvailableCourses = () => {
   const [status, setStatus] = useState("");
   const { data: purchasedData, isLoading: isPurchasedLoading } =
     useGetAllUserCoursesQuery();
+  console.log(purchasedData,'daa')
+
+
 
   const courseIds =
     purchasedData?.purchases?.flatMap((purchase) =>

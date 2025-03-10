@@ -18,9 +18,7 @@ const LiveTelecast = () => {
   const userInfo = JSON.parse(localStorage.getItem("userInfo"));
 
   useEffect(() => {
-    if (userInfo) {
-      getLiveSession();
-    }
+    getLiveSession();
   }, []);
 
   const getLiveSession = async () => {
@@ -41,26 +39,28 @@ const LiveTelecast = () => {
 
 
   const handleWatchVideo = async () => {
-    console.log('video');
-    
-    if (secureVideoUrl) {
-        try {
-            const token = secureVideoUrl.split("/").pop();
-            const response = await youtubeUrl(token);
-
-            console.log("Fetched response:", response);
-
-            if (response?.data.videoUrl) {
-              const newTab = window.open();
-              newTab.location.href = response.data.videoUrl;
-            } else {
-                console.error("No video URL found");
-            }
-        } catch (error) {
-            console.log("Error fetching video:", error.message);
-        }
+    if (!userInfo) {
+      navigate('/login')
     }
-};
+
+    if (secureVideoUrl) {
+      try {
+        const token = secureVideoUrl.split("/").pop();
+        const response = await youtubeUrl(token);
+
+        console.log("Fetched response:", response);
+
+        if (response?.data.videoUrl) {
+          const newTab = window.open();
+          newTab.location.href = response.data.videoUrl;
+        } else {
+          console.error("No video URL found");
+        }
+      } catch (error) {
+        console.log("Error fetching video:", error.message);
+      }
+    }
+  };
 
   return (
     <section style={{ padding: "50px 5%", textAlign: "center", background: "#F9F8FF" }}>
@@ -157,12 +157,6 @@ const LiveTelecast = () => {
                 Watch Now
               </Button>
             </Card>
-          )}
-
-          {!thumbnailUrl && !secureVideoUrl && (
-            <Button onClick={getLiveSession} type="primary" style={{ marginTop: "20px" }}>
-              Fetch Live Video
-            </Button>
           )}
         </>
       )}

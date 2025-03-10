@@ -508,12 +508,9 @@ const liveSession = async (req, res) => {
 
 const getLiveLink = async (req, res) => {
   try {
-    console.log('token')
     const { token } = req.params;
-    console.log(token, 'token')
 
     const videoUrl = await redis.get(`live_token:${token}`);
-    console.log(videoUrl, 'url')
 
     if (!videoUrl) {
       return res.status(403).json({ message: "Expired or invalid link." });

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Input, Button, Upload, Row, Col, Avatar } from "antd";
+import { Input, Button, Upload, Row, Col, Card,Avatar,Tabs } from "antd";
 import {
   UploadOutlined,
   DeleteOutlined,

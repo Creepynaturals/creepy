@@ -172,6 +172,7 @@ const User = () => {
             mobile: user.user?.mobile || "N/A",
             profileImage: user.user?.profileImage || null,
             courseTitle: user.course?.course_title || "No Course",
+            courseId:user.course._id,
             completionDate: user.createdAt,
           })) || []
         );
@@ -234,6 +235,8 @@ const User = () => {
           const response = await downloadCertificate({
             userId: record._id,
             certificate: base64Data,
+            courseId:courseId
+            
           }).unwrap();
 
           console.log(response, "Response from server");

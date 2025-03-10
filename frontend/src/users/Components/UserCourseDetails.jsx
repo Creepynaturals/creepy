@@ -24,6 +24,7 @@ import {
   useMarkLessonAsCompletedMutation,
   useGetCourseStatusQuery,
 } from "../../Slices/UserApi"; // Import mutation
+import { useSelector } from "react-redux";
 
 const { Title, Text } = Typography;
 const { Panel } = Collapse;
@@ -34,19 +35,36 @@ const UserCourseDetails = () => {
   const videoRef = useRef(null);
 
   const { data: userData } = useGetAllUserCoursesQuery();
-  const user_id = userData?.purchases?.[0]?.user;
+  const user_id = userData?.purchases?.length ? userData.purchases[0].user : null;
+  const { userInfo } = useSelector((state)=>state.userAuth)
+  const user_type = userInfo?.user_type || "online";
+
 
   console.log(user_id);
 
   const { data, isLoading, isError } = useGetCourseByIdQuery(courseId);
+
+
+  console.log(data, 'daaa')
   const [markLessonCompleted] = useMarkLessonAsCompletedMutation();
   const course = data?.course;
+
+  console.log(course,'courses')
+
+
+
   const [currentLessonIndex, setCurrentLessonIndex] = useState(0);
-  const [completedLessons, setCompletedLessons] = useState({}); // Track completed lessons
+  
+  const [completedLessons, setCompletedLessons] = useState({});
+
   const [courseStatus, setCourseStatus] = useState("");
+
   const { data: status } = useGetCourseStatusQuery(courseId);
-  console.log(status);
-  const currentLesson = course?.lessons[currentLessonIndex];
+
+  const lessons = course?.lessons || [];
+  const currentLesson = lessons[currentLessonIndex];
+
+
   const [selectedPdf, setSelectedPdf] = useState(null);
 
   const openPdfInNewWindow = (pdfUrl) => {
@@ -162,8 +180,10 @@ const UserCourseDetails = () => {
     };
   }, [currentLessonIndex]);
 
+  console.log(course,'course')
+
   if (isLoading) return <Spin size="large" />;
-  if (isError || !course || course.lessons.length === 0)
+  if (isError || !course || lessons.length === 0)
     return <Text type="danger">Failed to load course details</Text>;
 
   const handlePrevious = () => {
@@ -231,6 +251,33 @@ const UserCourseDetails = () => {
       }
     }
   };
+
+  const hasAccessInfo = !!course?.access;
+
+  console.log(hasAccessInfo,'info')
+  const accessInfo = course?.access;
+  console.log(accessInfo,'access')
+
+  const getLessonExpiryInfo = (lessonId) => {
+    if (!hasAccessInfo) return null;
+    
+    const lessonAccess = accessInfo.grantedLessons.find(
+      item => item.lessonId === lessonId
+    );
+    
+    if (!lessonAccess) return null;
+    
+    const expiryDate = new Date(lessonAccess.accessExpiresAt);
+    const now = new Date();
+    const daysLeft = Math.ceil((expiryDate - now) / (1000 * 60 * 60 * 24));
+    
+    return {
+      expiryDate,
+      daysLeft,
+      expired: now > expiryDate
+    };
+  };
+
 
   return (
     <div className="course-details-container" style={{ padding: "20px" }}>
@@ -304,70 +351,100 @@ const UserCourseDetails = () => {
 
         <Col xs={24} md={8}>
           <Card title="Course Lessons" className="course-content-card">
+            {hasAccessInfo && (
+              <Text type="warning" style={{ marginBottom: "10px", display: "block" }}>
+                Offline mode: Only showing granted lessons
+              </Text>
+            )}
             <Collapse accordion>
-              {course.lessons.map((lesson, index) => (
-                <Panel
-                  key={lesson.id || index}
-                  header={
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        cursor: "pointer",
-                      }}
-                      onClick={() => playSelectedLesson(index)}
-                    >
-                      <PlayCircleOutlined
+              {lessons.map((lesson, index) => {
+                const expiryInfo = getLessonExpiryInfo(lesson._id);
+                
+                return (
+                  <Panel
+                    key={lesson._id || index}
+                    header={
+                      <div
                         style={{
-                          marginRight: 8,
-                          color:
-                            currentLessonIndex === index ? "blue" : "black",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          cursor: "pointer",
+                          width: "100%"
                         }}
-                      />
-                      <span>{lesson.title || `Lesson ${index + 1}`}</span>
-                    </div>
-                  }
-                >
-                  {lesson.video_url && (
-                    <video
-                      width="100%"
-                      height="200px"
-                      poster={course.course_image}
-                      controls
-                    >
-                      <source
-                        src={`https://${lesson.video_url}`}
-                        type="video/mp4"
-                      />
-                      Your browser does not support the video tag.
-                    </video>
-                  )}
-                  <Text strong>Description:</Text>
-                  <p>{lesson.description || "No description available"}</p>
-                  {lesson.attachments && lesson.attachments.length > 0 && (
-                    <div style={{ marginTop: 10 }}>
-                      <Text strong>Attachments:</Text>
-                      <ul>
-                        {lesson.attachments.map((attachment, idx) => (
-                          <button
-                            onClick={() =>
-                              openPdfInNewWindow(attachment.pdf_url)
-                            }
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                          }}
+                          onClick={() => playSelectedLesson(index)}
+                        >
+                          <PlayCircleOutlined
                             style={{
-                              color: "#1890ff",
-                              background: "none",
-                              border: "none",
-                              cursor: "pointer",
+                              marginRight: 8,
+                              color:
+                                currentLessonIndex === index ? "blue" : "black",
                             }}
-                          >
-                            View PDF
-                          </button>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </Panel>
-              ))}
+                          />
+                          <span>{lesson.title || `Lesson ${index + 1}`}</span>
+                        </div>
+                        {expiryInfo && (
+                          <Tag color={expiryInfo.daysLeft < 3 ? "red" : "orange"}>
+                            {expiryInfo.expired ? "Expired" : `${expiryInfo.daysLeft} days left`}
+                          </Tag>
+                        )}
+                      </div>
+                    }
+                  >
+                    {lesson.video_url && (
+                      <video
+                        width="100%"
+                        height="200px"
+                        poster={course.course_image}
+                        controls
+                      >
+                        <source
+                          src={`https://${lesson.video_url}`}
+                          type="video/mp4"
+                        />
+                        Your browser does not support the video tag.
+                      </video>
+                    )}
+                    <Text strong>Description:</Text>
+                    <p>{lesson.description || "No description available"}</p>
+                    {lesson.attachments && lesson.attachments.length > 0 && (
+                      <div style={{ marginTop: 10 }}>
+                        <Text strong>Attachments:</Text>
+                        <ul>
+                          {lesson.attachments.map((attachment, idx) => (
+                            <button
+                              key={idx}
+                              onClick={() =>
+                                openPdfInNewWindow(attachment.pdf_url)
+                              }
+                              style={{
+                                color: "#1890ff",
+                                background: "none",
+                                border: "none",
+                                cursor: "pointer",
+                              }}
+                            >
+                              View PDF
+                            </button>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {expiryInfo && (
+                      <div style={{ marginTop: 10 }}>
+                        <Text strong>Access expires:</Text>
+                        <p>{expiryInfo.expiryDate.toLocaleString()}</p>
+                      </div>
+                    )}
+                  </Panel>
+                );
+              })}
             </Collapse>
           </Card>
         </Col>

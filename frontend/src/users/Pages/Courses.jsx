@@ -1,6 +1,7 @@
 import React from "react";
 import { Typography, Card, Row, Col, Button, Spin, message } from "antd";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import Header from "../Global/Header";
 import CustomFooter from "../Global/Footer";
 import { useAddToCartMutation, useGetUserCoursesQuery } from "../../Slices/UserApi";
@@ -9,6 +10,10 @@ import Cart from "./Cart";
 const Course = (courseId) => {
   const { data, isLoading, error } = useGetUserCoursesQuery();
   const courses = data?.courses || [];
+  const  userInfo  = useSelector((state)=>state.userAuth)
+  console.log(userInfo,'info')
+
+  
 
   const navigate = useNavigate();
   const [addToCart] = useAddToCartMutation();

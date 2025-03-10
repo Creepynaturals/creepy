@@ -30,16 +30,49 @@ const getAllcourses = async (req, res) => {
 const viewCourses = async (req, res) => {
   try {
     const { courseId } = req.params;
+    const userId = req.user._id;
 
-    const course = await Course.findById({ _id: courseId });
-
-    if (!course) {
-      return res.status(404).json({ message: "course not found!" });
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(400).json({ message: "User not found!" });
     }
 
-    return res.status(200).json({ course });
+    const course = await Course.findById(courseId);
+    if (!course) {
+      return res.status(404).json({ message: "Course not found!" });
+    }
+
+    if (user.user_type !== "offline") {
+      return res.status(200).json({ course });
+    }
+
+    const accessibleLessons = await getAccessibleLessons(userId, courseId);
+    
+    if (accessibleLessons.length === 0) {
+      return res.status(403).json({ message: "No accessible lessons found for this course" });
+    }
+
+    const filteredLessons = course.lessons.filter((lesson) =>
+      accessibleLessons.map(id => id.toString()).includes(lesson._id.toString())
+    );
+
+    const accessRecord = await CourseAccess.findOne({ user: userId, course: courseId });
+
+    const filteredCourse = {
+      _id: course._id,
+      course_title: course.course_title,
+      course_description: course.course_description,
+      course_image: course.course_image,
+      category: course.category,
+      course_duration: course.course_duration,
+      lessons: filteredLessons,
+      access: accessRecord || null
+    };
+
+    return res.status(200).json({ course: filteredCourse });
+
   } catch (error) {
-    console.log(error.message);
+    console.error(error.message);
     return res.status(500).json({ message: error.message });
   }
 };
@@ -293,72 +326,16 @@ const getPurchasedCourses = async (req, res) => {
     }).populate("courses.course");
 
     if (!purchases || purchases.length === 0) {
-      return res
-        .status(200)
-        .json({ message: "No purchased courses found!", purchases: [] });
+      return res.status(200).json({ message: "No purchased courses found!", purchases: [] });
     }
-
-    if (user.user_type === "offline") {
-      purchases = await Promise.all(
-        purchases.map(async (purchase) => {
-          const filteredCourses = await Promise.all(
-            purchase.courses.map(async (courseData) => {
-              const accessibleLessons = await getAccessibleLessons(userId, courseData.course._id);
-              console.log(accessibleLessons, "accessible lessons");
-
-              if (accessibleLessons.length === 0) {
-                return null;
-              }
-
-              const filteredLessons = courseData.course.lessons.filter((lesson) =>
-                accessibleLessons.map(id => id.toString()).includes(lesson._id.toString())
-              );
-
-              console.log(filteredLessons, "filtered lessons");
-
-              if (filteredLessons.length === 0) {
-                return null;
-              }
-
-              const accessRecord = await CourseAccess.findOne({ user: userId, course: courseData.course._id });
-
-
-              return {
-                ...courseData._doc,
-                course: {
-                  ...courseData.course._doc,
-                  lessons: filteredLessons,
-                  access: accessRecord
-                },
-              };
-            })
-          );
-
-          const validCourses = filteredCourses.filter(course => course !== null);
-
-          if (validCourses.length === 0) {
-            return null;
-          }
-
-          return {
-            ...purchase._doc,
-            courses: validCourses,
-          };
-        })
-      );
-
-      purchases = purchases.filter(purchase => purchase !== null);
-    }
-
 
     return res.status(200).json({ purchases });
   } catch (error) {
     console.error(error.message);
-    return res
-      .status(500)
-      .json({ message: "Internal Server Error", error: error.message });
+    return res.status(500).json({ message: "Internal Server Error", error: error.message });
   }
 };
+
 
 const markLessonAsCompleted = async (req, res) => {
   try {

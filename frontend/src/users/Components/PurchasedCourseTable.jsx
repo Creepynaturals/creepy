@@ -9,6 +9,7 @@ const PurchasedCoursesTable = ({ purchasedCourses, courseStatus }) => {
   console.log(courseStatus, "status"); // Debugging
 
   const navigate = useNavigate();
+  
 
   const columns = [
     {

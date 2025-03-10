@@ -501,37 +501,36 @@ const manageUsers = async (req, res) => {
 
 const uploadCertificate = async (req, res) => {
   try {
-    const { userId, certificate } = req.body;
+    const { userId, certificateUrl, courseId } = req.body;
 
-    if (!userId || !certificate) {
-      return res
-        .status(400)
-        .json({ message: "User ID and certificate are required." });
+    if (!userId || !certificateUrl || !courseId) {
+      return res.status(400).json({ message: "User ID, course ID, and certificate URL are required." });
     }
 
     const user = await User.findById(userId);
+
     if (!user) {
       return res.status(404).json({ message: "User not found." });
     }
 
-    if (user.certificate) {
-      return res.status(400).json({ message: "Certificate already uploaded!" });
+    const existingCertificate = user.certificates.find(cert => cert.courseId.toString() === courseId);
+
+    if (existingCertificate) {
+      return res.status(400).json({ message: "Certificate for this course already uploaded!" });
     }
 
-    const result = await User.findByIdAndUpdate(
-      userId,
-      { certificate },
-      { new: true }
-    );
+    user.certificates.push({ courseId, certificateUrl });
 
-    console.log(result, "result");
+    await user.save();
 
-    res.status(200).json({ message: "Certificate saved successfully!" });
+    res.status(200).json({ message: "Certificate saved successfully!", certificates: user.certificates });
+
   } catch (error) {
     console.error("Error saving certificate:", error);
     res.status(500).json({ message: "Failed to save certificate" });
   }
 };
+
 
 const liveUpload = async (req, res) => {
   try {

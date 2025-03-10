@@ -37,9 +37,13 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    certificate:{
-      type:String
-    },
+    certificates: [
+      {
+        courseId: { type: mongoose.Schema.Types.ObjectId, ref: "Course", required: true },
+        certificateUrl: { type: String, required: true },
+        issuedAt: { type: Date, default: Date.now }
+      }
+    ],
     activeDevice: {
       deviceId:
       {
