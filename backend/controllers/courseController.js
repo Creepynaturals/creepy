@@ -1,6 +1,7 @@
 const Course = require("../models/courseModel");
 const Purchase = require("../models/purchaseModel");
 const CourseProgress = require("../models/progressModel");
+const CourseAccess = require('../models/accessModel')
 const Notification = require("../models/notificationModel");
 const mongoose = require("mongoose");
 const User = require('../models/userModal')
@@ -168,6 +169,100 @@ const listCourses = async (req, res) => {
   }
 };
 
+const editCourse = async (req, res) => {
+  try {
+    upload(req, res, async (err) => {
+      if (err) {
+        console.error(err);
+        return res
+          .status(500)
+          .json({ message: "Error uploading files: " + err.message });
+      }
+
+      const { courseId } = req.params;
+      const { course_title, course_description, price, course_duration, category } = req.body;
+
+      const course = await Course.findById(courseId);
+      if (!course) {
+        return res.status(404).json({ message: "Course not found" });
+      }
+
+      const existingCourse = await Course.findOne({ course_title, _id: { $ne: courseId } });
+      if (existingCourse) {
+        return res.status(400).json({ message: "Course title already exists" });
+      }
+
+      course.course_title = course_title || course.course_title;
+      course.category = category || course.category;
+      course.price = price || course.price;
+      course.course_description = course_description || course.course_description;
+      course.course_duration = course_duration || course.course_duration;
+
+      if (req.files.course_image) {
+        course.course_image = req.files.course_image[0].location;
+      }
+
+      if (req.files.lesson_videos || req.body.lessons) {
+        let parsedLessons;
+        try {
+          parsedLessons = req.body.lessons ? JSON.parse(req.body.lessons) : [];
+        } catch (error) {
+          return res.status(400).json({ message: "Invalid lessons format" });
+        }
+
+        parsedLessons.forEach((lesson, index) => {
+          const existingLessonIndex = course.lessons.findIndex((l) => l._id.toString() === lesson._id);
+
+          const lessonPdfs =
+            req.files.lesson_pdfs?.filter((pdf) =>
+              pdf.originalname.startsWith(`lesson_${index}_`)
+            ) || [];
+
+          const pdfs = lessonPdfs.map((pdfFile) => ({
+            pdf_url: pdfFile.location,
+          }));
+
+          const updatedLesson = {
+            _id: lesson._id ? lesson._id : new mongoose.Types.ObjectId(),
+            title: lesson.title,
+            video_url: req.files.lesson_videos ? req.files.lesson_videos[index]?.location : lesson.video_url,
+            duration: lesson.duration || 0,
+            description: lesson.description || "",
+            attachments: pdfs.length > 0 ? pdfs : lesson.attachments || [],
+          };
+
+          if (existingLessonIndex !== -1) {
+            course.lessons[existingLessonIndex] = updatedLesson;
+          } else {
+            course.lessons.push(updatedLesson);
+          }
+        });
+      }
+
+      await course.save();
+
+      const userNotification = new Notification({
+        recipientType: "User",
+        message: `Course "${course_title}" has been updated!`,
+        type: "Course Update",
+      });
+
+      await userNotification.save();
+
+      sendNotificationToClients({
+        message: `Course "${course_title}" has been updated!`,
+        type: "course_update",
+      });
+
+      return res.status(200).json({ message: "Course updated successfully", course });
+    });
+  } catch (error) {
+    console.error(error.message);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+
 const getPurchasedCourses = async (req, res) => {
   try {
     const userId = req.user._id;
@@ -194,34 +289,52 @@ const getPurchasedCourses = async (req, res) => {
           const filteredCourses = await Promise.all(
             purchase.courses.map(async (courseData) => {
               const accessibleLessons = await getAccessibleLessons(userId, courseData.course._id);
+              console.log(accessibleLessons, "accessible lessons");
 
               if (accessibleLessons.length === 0) {
                 return null;
               }
 
               const filteredLessons = courseData.course.lessons.filter((lesson) =>
-                accessibleLessons.includes(lesson._id.toString())
+                accessibleLessons.map(id => id.toString()).includes(lesson._id.toString())
               );
+
+              console.log(filteredLessons, "filtered lessons");
+
+              if (filteredLessons.length === 0) {
+                return null;
+              }
+
+              const accessRecord = await CourseAccess.findOne({ user: userId, course: courseData.course._id });
+
 
               return {
                 ...courseData._doc,
                 course: {
                   ...courseData.course._doc,
                   lessons: filteredLessons,
+                  access: accessRecord
                 },
               };
             })
           );
 
+          const validCourses = filteredCourses.filter(course => course !== null);
+
+          if (validCourses.length === 0) {
+            return null;
+          }
+
           return {
             ...purchase._doc,
-            courses: filteredCourses.filter((course) => course !== null),
+            courses: validCourses,
           };
         })
       );
 
-      purchases = purchases.filter((purchase) => purchase.courses.length > 0);
+      purchases = purchases.filter(purchase => purchase !== null);
     }
+
 
     return res.status(200).json({ purchases });
   } catch (error) {
@@ -430,4 +543,5 @@ module.exports = {
   updateCoursesToNotStarted,
   getAllUserCoursesStatus,
   getAllCompletedUsers,
+  editCourse
 };
