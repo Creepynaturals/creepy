@@ -21,7 +21,7 @@ const ProfileInfo = () => {
 
   const [editProfile] = useEditProfileMutation();
 
-
+  const handleEdit = () => setIsEditing(true);
 
   const handleCancel = () => {
     setIsEditing(false);

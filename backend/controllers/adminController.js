@@ -9,6 +9,8 @@ const Otp = require("../models/otpModel");
 const sendOTP = require("../helper/otpHelper");
 const mongoose = require("mongoose");
 const Live = require("../models/liveModel");
+const CourseAccess = require("../models/accessModel");
+const Enquiry = require("../models/enquireyModel")
 
 const adminLogin = async (req, res) => {
   try {
@@ -138,7 +140,8 @@ const updateProfile = async (req, res) => {
       }
 
       if (req.files) {
-        admin.profileImage = req.files?.profileImage?.[0]?.location || admin.profileImage;
+        admin.profileImage =
+          req.files?.profileImage?.[0]?.location || admin.profileImage;
       }
 
       await admin.save();
@@ -571,6 +574,16 @@ const getLiveSession = async (req, res) => {
   }
 };
 
+const getAllEnquiries = async (req, res) => {
+  try {
+    const enquiries = await Enquiry.find().sort({ createdAt: -1 }); // Fetch all inquiries, sorted by latest
+    res.status(200).json(enquiries);
+  } catch (error) {
+    console.error("Error fetching enquiries:", error);
+    res.status(500).json({ error: "Failed to fetch enquiries" });
+  }
+};
+
 module.exports = {
   adminLogin,
   adminLogout,
@@ -588,4 +601,5 @@ module.exports = {
   uploadCertificate,
   liveUpload,
   getLiveSession,
+  getAllEnquiries
 };

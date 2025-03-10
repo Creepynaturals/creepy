@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { Layout, Avatar, Dropdown, Menu, Button, Badge } from "antd";
 import {
   UserOutlined,
@@ -13,6 +13,7 @@ import {
   YoutubeOutlined,
   BookOutlined,
   GiftOutlined,
+  QuestionOutlined,
   AppstoreOutlined,
 } from "@ant-design/icons";
 import styled from "styled-components";
@@ -70,6 +71,8 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
   };
 
   const [notifications, setNotifications] = useState([]);
+
+  const admin = useSelector((state) => state.adminAuth?.adminInfo);
 
   useEffect(() => {
     socket.emit("admin_connected");
@@ -192,6 +195,13 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
                 >
                   Notifications
                 </Menu.Item>
+                <Menu.Item
+                  key="enquries"
+                  icon={<QuestionOutlined />}
+                  onClick={() => navigate("/admin/enquiry")}
+                >
+                  Enquries
+                </Menu.Item>
                 <Menu.Divider />
                 <Menu.Item
                   key="logout"
@@ -211,6 +221,7 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
                 boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
               }}
               icon={<UserOutlined />}
+              src={admin?.profileImage || undefined}
             />
           </Dropdown>
         </div>

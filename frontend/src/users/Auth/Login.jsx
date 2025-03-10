@@ -34,9 +34,9 @@ const LoginForm = () => {
   const onFinish = async (values) => {
     try {
       const response = await login(values).unwrap();
-      const { username, email, mobile, profileImage } = response.user;
+      const { username, email, mobile, profileImage, user_type } = response.user;
 
-      const userData = { username, email, mobile, profileImage };
+      const userData = { username, email, mobile, profileImage, user_type };
 
       dispatch(setUserCredentials(userData));
       localStorage.setItem("userInfo", JSON.stringify(userData));

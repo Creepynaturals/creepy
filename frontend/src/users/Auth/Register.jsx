@@ -53,8 +53,8 @@ const RegisterForm = () => {
   const handleOtpVerification = async () => {
     try {
       const response = await verifyOtp({ email: userEmail, otp }).unwrap();
-      const { username, email, mobile, profileImage } = response.user;
-      const userData = { username, email, mobile, profileImage };
+      const { username, email, mobile, profileImage,  user_type  } = response.user;
+      const userData = { username, email, mobile, profileImage, user_type };
 
       dispatch(setUserCredentials(userData));
       localStorage.setItem("userInfo", JSON.stringify(userData));

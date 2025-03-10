@@ -29,7 +29,12 @@ const LoginPage = () => {
       }).unwrap();
 
       if (response.admin) {
-        dispatch(setCredentials({ name: response.admin.name }));
+        dispatch(
+          setCredentials({
+            name: response.admin.name,
+            profileImage: response.admin.profileImage,
+          })
+        );
 
         message.success("Login successful!"); // Show success message
 

@@ -1,0 +1,119 @@
+import { useState } from "react";
+import { Table, Modal, Button, Typography, Space } from "antd";
+import { EyeOutlined } from "@ant-design/icons";
+import { useGetEnquiriesQuery } from "../../Slices/AdminApi";
+
+const { Title, Text } = Typography;
+
+const Enquiry = () => {
+  const { data: enquiries, isLoading } = useGetEnquiriesQuery();
+  const [selectedEnquiry, setSelectedEnquiry] = useState(null);
+  const [isModalVisible, setIsModalVisible] = useState(false);
+
+  // Show modal with enquiry details
+  const showEnquiryDetails = (enquiry) => {
+    setSelectedEnquiry(enquiry);
+    setIsModalVisible(true);
+  };
+
+  // Close modal
+  const handleClose = () => {
+    setIsModalVisible(false);
+    setSelectedEnquiry(null);
+  };
+
+  // Table Columns
+  const columns = [
+    {
+      title: "Name",
+      dataIndex: "name",
+      key: "name",
+    },
+    {
+      title: "Email",
+      dataIndex: "email",
+      key: "email",
+      responsive: ["md"], // Hide on small screens
+    },
+    {
+      title: "Phone",
+      dataIndex: "phoneno",
+      key: "phoneno",
+    },
+    {
+      title: "Subject",
+      dataIndex: "subject",
+      key: "subject",
+    },
+    {
+      title: "Message",
+      dataIndex: "message",
+      key: "message",
+      ellipsis: true,
+      responsive: ["lg"], // Hide on small screens
+    },
+    {
+      title: "Action",
+      key: "action",
+      render: (_, record) => (
+        <Button type="link" onClick={() => showEnquiryDetails(record)}>
+          <EyeOutlined style={{ fontSize: "18px", color: "#1890ff" }} />
+        </Button>
+      ),
+    },
+  ];
+
+  return (
+    <div style={{ padding: 20 }}>
+      <Title level={3}>📩 Enquiries</Title>
+      <Table
+        columns={columns}
+        dataSource={enquiries}
+        loading={isLoading}
+        rowKey="_id"
+        pagination={{ pageSize: 5 }}
+        scroll={{ x: "max-content" }} // Make table responsive
+      />
+
+      {/* Styled Enquiry Details Modal */}
+      <Modal
+        title={
+          <Title level={4} style={{ marginBottom: 0 }}>
+            📜 Enquiry Details
+          </Title>
+        }
+        open={isModalVisible}
+        onCancel={handleClose}
+        footer={[
+          <Button key="close"  onClick={handleClose}>
+            Close
+          </Button>,
+        ]}
+        centered
+      >
+        {selectedEnquiry && (
+          <Space direction="vertical" size="middle" style={{ width: "100%" }}>
+            <Text strong>Name:</Text>
+            <Text>{selectedEnquiry.name}</Text>
+
+            <Text strong>Email:</Text>
+            <Text>{selectedEnquiry.email}</Text>
+
+            <Text strong>Phone:</Text>
+            <Text>{selectedEnquiry.phoneno}</Text>
+
+            <Text strong>Subject:</Text>
+            <Text>{selectedEnquiry.subject}</Text>
+
+            <Text strong>Message:</Text>
+            <Text style={{ whiteSpace: "pre-line" }}>
+              {selectedEnquiry.message}
+            </Text>
+          </Space>
+        )}
+      </Modal>
+    </div>
+  );
+};
+
+export default Enquiry;

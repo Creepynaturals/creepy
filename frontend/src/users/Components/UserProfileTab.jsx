@@ -1,7 +1,26 @@
 import React, { useState, useEffect } from "react";
-import { Input, Button, Upload, Row, Col, Card, Avatar, message, DatePicker } from "antd";
-import { UploadOutlined, DeleteOutlined, UserOutlined, EditOutlined, SaveOutlined } from "@ant-design/icons";
-import { useUpdateProfileMutation, useGetUserProfileQuery } from "../../Slices/UserApi";
+import {
+  Input,
+  Button,
+  Upload,
+  Row,
+  Col,
+  Card,
+  Avatar,
+  message,
+  DatePicker,
+} from "antd";
+import {
+  UploadOutlined,
+  DeleteOutlined,
+  UserOutlined,
+  EditOutlined,
+  SaveOutlined,
+} from "@ant-design/icons";
+import {
+  useUpdateProfileMutation,
+  useGetUserProfileQuery,
+} from "../../Slices/UserApi";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 import { setUserCredentials } from "../../Slices/UserSlice";
@@ -11,7 +30,12 @@ const UserProfile = () => {
   const dispatch = useDispatch();
   const { userId } = useParams();
   const userInfo = useSelector((state) => state.userAuth?.userInfo);
-  const { data, isLoading: isLoadingProfile, error, refetch } = useGetUserProfileQuery(userId);
+  const {
+    data,
+    isLoading: isLoadingProfile,
+    error,
+    refetch,
+  } = useGetUserProfileQuery(userId);
 
   const [isEditing, setIsEditing] = useState(false);
   const [profileImage, setProfileImage] = useState(null);
@@ -48,8 +72,7 @@ const UserProfile = () => {
         designation: userData.designation || "",
       });
       setProfileImage(userData.profileImage || null);
-    }
-    else if (userInfo) {
+    } else if (userInfo) {
       setFormData({
         name: userInfo.username || "",
         email: userInfo.email || "",
@@ -62,7 +85,7 @@ const UserProfile = () => {
   const [updateProfile, { isLoading: isUpdating }] = useUpdateProfileMutation();
 
   const handleUpload = ({ file }) => {
-    console.log(file, 'file')
+    console.log(file, "file");
     console.log("File received:", file);
 
     if (!file) {
@@ -74,7 +97,6 @@ const UserProfile = () => {
     const imageUrl = URL.createObjectURL(file);
     setProfileImage(imageUrl);
   };
-
 
   const handleRemove = () => {
     setProfileImage(null);
@@ -107,7 +129,10 @@ const UserProfile = () => {
       formDataToSend.append("designation", formData.designation);
 
       if (formData.startDate) {
-        formDataToSend.append("startDate", formData.startDate.format("YYYY-MM-DD"));
+        formDataToSend.append(
+          "startDate",
+          formData.startDate.format("YYYY-MM-DD")
+        );
       }
       if (formData.endDate) {
         formDataToSend.append("endDate", formData.endDate.format("YYYY-MM-DD"));
@@ -127,7 +152,6 @@ const UserProfile = () => {
     }
   };
 
-
   const handleProfileUpdate = async (profileData) => {
     try {
       // You'll need to ensure your RTK query mutation can handle FormData
@@ -135,13 +159,16 @@ const UserProfile = () => {
 
       message.success(response.message || "Profile updated successfully");
 
-      dispatch(setUserCredentials({
-        username: profileData.get('username'),
-        email: profileData.get('email'),
-        mobile: profileData.get('phoneno'),
-        profileImage: response.user?.profileImage,
-      }));
-      refetch()
+      dispatch(
+        setUserCredentials({
+          username: profileData.get("username"),
+          email: profileData.get("email"),
+          mobile: profileData.get("phoneno"),
+          profileImage: response.user?.profileImage,
+          user_type: response.user?.user_type,
+        })
+      );
+      refetch();
       setIsEditing(false);
     } catch (error) {
       throw error;
@@ -149,13 +176,21 @@ const UserProfile = () => {
   };
 
   if (isLoadingProfile) {
-    return <Card loading style={{ maxWidth: 800, margin: "auto", padding: "20px" }} />;
+    return (
+      <Card
+        loading
+        style={{ maxWidth: 800, margin: "auto", padding: "20px" }}
+      />
+    );
   }
 
   if (error) {
     return (
       <Card style={{ maxWidth: 800, margin: "auto", padding: "20px" }}>
-        <p>Error loading profile: {error.data?.message || "Failed to load user data"}</p>
+        <p>
+          Error loading profile:{" "}
+          {error.data?.message || "Failed to load user data"}
+        </p>
       </Card>
     );
   }
@@ -165,10 +200,22 @@ const UserProfile = () => {
       <Row gutter={[32, 32]} align="middle" justify="center">
         {/* Left Side - Profile Image & Actions */}
         <Col xs={24} sm={8} style={{ textAlign: "center" }}>
-          <Avatar size={120} src={profileImage} icon={!profileImage && <UserOutlined />} />
+          <Avatar
+            size={120}
+            src={profileImage}
+            icon={!profileImage && <UserOutlined />}
+          />
 
           {isEditing && (
-            <div style={{ marginTop: "15px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
+            <div
+              style={{
+                marginTop: "15px",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "10px",
+              }}
+            >
               <Upload
                 name="profileImage"
                 showUploadList={false}
@@ -179,7 +226,6 @@ const UserProfile = () => {
               >
                 <Button icon={<UploadOutlined />}>Upload</Button>
               </Upload>
-
             </div>
           )}
         </Col>
@@ -199,22 +245,35 @@ const UserProfile = () => {
                     key === "startDate" || key === "endDate" ? (
                       <DatePicker
                         value={value}
-                        onChange={(date) => setFormData((prev) => ({ ...prev, [key]: date }))}
+                        onChange={(date) =>
+                          setFormData((prev) => ({ ...prev, [key]: date }))
+                        }
                         style={{ width: "100%", maxWidth: "250px" }}
                       />
                     ) : key === "email" ? (
-                      <Input value={value} disabled style={{ width: "100%", maxWidth: "250px" }} />
+                      <Input
+                        value={value}
+                        disabled
+                        style={{ width: "100%", maxWidth: "250px" }}
+                      />
                     ) : (
                       <Input
                         value={value}
-                        onChange={(e) => setFormData((prev) => ({ ...prev, [key]: e.target.value }))}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            [key]: e.target.value,
+                          }))
+                        }
                         placeholder={`Enter your ${key}`}
                         style={{ width: "100%", maxWidth: "250px" }}
                       />
                     )
                   ) : (
                     <p style={{ margin: "5px 0", maxWidth: "250px" }}>
-                      {value?.format ? value.format("YYYY-MM-DD") : value || "Not specified"}
+                      {value?.format
+                        ? value.format("YYYY-MM-DD")
+                        : value || "Not specified"}
                     </p>
                   )}
                 </Col>
@@ -227,8 +286,15 @@ const UserProfile = () => {
         <Col xs={24} style={{ textAlign: "center", marginTop: "20px" }}>
           {isEditing ? (
             <>
-              <Button onClick={handleCancel} style={{ marginRight: "10px" }}>Cancel</Button>
-              <Button type="primary" onClick={handleSave} icon={<SaveOutlined />} loading={isUpdating}>
+              <Button onClick={handleCancel} style={{ marginRight: "10px" }}>
+                Cancel
+              </Button>
+              <Button
+                type="primary"
+                onClick={handleSave}
+                icon={<SaveOutlined />}
+                loading={isUpdating}
+              >
                 Save
               </Button>
             </>
@@ -240,7 +306,6 @@ const UserProfile = () => {
         </Col>
       </Row>
     </>
-
   );
 };
 

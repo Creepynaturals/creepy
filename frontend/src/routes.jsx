@@ -11,6 +11,7 @@ import Coupons from "./admin/Pages/Coupons";
 import Payments from "./admin/Pages/Payments";
 import Live from "./admin/Pages/Live";
 import SettingsPage from "./admin/Pages/Settings";
+import Enquiry from "./admin/Pages/Enquries";
 
 import ProtectedRoute from "./users/Auth/ProtectedRoutes";
 import LoginForm from "./users/Auth/Login";
@@ -110,6 +111,10 @@ const AppRoutes = () => {
          <Route
           path="/admin/notifications"
           element={<ProtectedAdmin element={<AdminNotifications />} />}
+        />
+        <Route
+          path="/admin/enquiry"
+          element={<ProtectedAdmin element={<Enquiry />} />}
         />
         <Route
           path="/admin/settings"
