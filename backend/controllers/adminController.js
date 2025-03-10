@@ -198,7 +198,7 @@ const replyReview = async (req, res) => {
 
 const grantAccess = async (req, res) => {
   try {
-    const { userId, courseId, lessonIds, accessType, duration } = req.body; // duration in days for temporary access
+    const { userId, courseId, lessonIds, accessType, duration } = req.body;
 
     const user = await User.findById(userId);
     if (!user) {
@@ -247,57 +247,7 @@ const grantAccess = async (req, res) => {
   }
 };
 
-const canAccessLesson = async (req, res) => {
-  try {
-    const { userId, courseId, lessonId } = req.body;
 
-    const user = await User.findById(userId);
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-
-    if (user.user_type === "online") {
-      return res
-        .status(200)
-        .json({ access: true, message: "User has full access" });
-    }
-
-    const accessRecord = await CourseAccess.findOne({
-      user: userId,
-      course: courseId,
-    });
-
-    if (!accessRecord) {
-      return res.status(403).json({ access: false, message: "Access denied" });
-    }
-
-    const lessonAccess = accessRecord.grantedLessons.find(
-      (lesson) => lesson.lessonId.toString() === lessonId
-    );
-
-    if (!lessonAccess) {
-      return res
-        .status(403)
-        .json({ access: false, message: "Access denied for this lesson" });
-    }
-
-    if (
-      lessonAccess.accessExpiresAt &&
-      new Date() > new Date(lessonAccess.accessExpiresAt)
-    ) {
-      return res
-        .status(403)
-        .json({ access: false, message: "Temporary access expired" });
-    }
-
-    return res.status(200).json({ access: true, message: "Access granted" });
-  } catch (error) {
-    console.error(error);
-    return res
-      .status(500)
-      .json({ message: "Server error", error: error.message });
-  }
-};
 
 const switchToOnline = async (req, res) => {
   try {
@@ -643,7 +593,6 @@ module.exports = {
   getAllReviews,
   replyReview,
   grantAccess,
-  canAccessLesson,
   switchToOnline,
   getCompletedUsers,
   addOfflineUser,

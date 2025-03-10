@@ -39,8 +39,12 @@ const Payments = () => {
   const [activeTab, setActiveTab] = useState("all");
   const [downloadCsv, { isLoading }] = useManagedownloadCsvMutation();
 
-  const handleAddPayment = async (values) => {
+  const handleAddPayment = async () => {
     try {
+      const values = await form.validateFields();
+      
+      console.log(values, 'values');
+      
       const payload = {
         email: values.email,
         paymentDate: values.date.format("YYYY-MM-DD"),
@@ -51,12 +55,13 @@ const Payments = () => {
         paymentMethod: values.paymentType,
         transactionId: values.transactionId,
       };
-
+  
       await offlineBookings(payload).unwrap();
       message.success("Offline payment added successfully!");
       setModalVisible(false);
       form.resetFields();
     } catch (error) {
+      console.error("Error adding payment:", error);
       message.error(error?.data?.message || "Failed to add offline payment.");
     }
   };
@@ -84,7 +89,7 @@ const Payments = () => {
   };
 
   const filteredPayments = paymentData?.payments?.filter((p) => {
-    const paymentStatus = p?.payment?.status || p?.offline_payment?.status; 
+    const paymentStatus = p?.payment?.status || p?.offline_payment?.status;
 
     console.log("Payment Record:", p);
     console.log("Extracted Status:", paymentStatus);
@@ -157,9 +162,9 @@ const Payments = () => {
     },
   ];
 
-  
 
- 
+
+
 
   return (
     <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "20px" }}>
@@ -205,77 +210,69 @@ const Payments = () => {
         onCancel={() => setModalVisible(false)}
         footer={null}
       >
-        <Form form={form} layout="vertical" onFinish={handleAddPayment}>
+        <Form form={form} layout="vertical">
           <Row gutter={16}>
             <Col xs={24} sm={12}>
               <Form.Item
                 name="email"
                 label="User Email"
-                rules={[{ required: true }]}
+                rules={[{ required: true, message: 'Email is required' }]}
               >
-                {" "}
-                <Input placeholder="User Email" />{" "}
+                <Input placeholder="User Email" />
               </Form.Item>
               <Form.Item
                 name="course"
                 label="Course"
-                rules={[{ required: true }]}
+                rules={[{ required: true, message: 'Course is required' }]}
               >
-                {" "}
                 <Select placeholder="Select Course">
-                  {" "}
                   {courses?.courses?.map((item) => (
                     <Option key={item._id} value={item._id}>
                       {item.course_title}
                     </Option>
-                  ))}{" "}
-                </Select>{" "}
+                  ))}
+                </Select>
               </Form.Item>
               <Form.Item
                 name="date"
                 label="Payment Date"
-                rules={[{ required: true }]}
+                rules={[{ required: true, message: 'Date is required' }]}
               >
-                {" "}
-                <DatePicker style={{ width: "100%" }} />{" "}
+                <DatePicker style={{ width: "100%" }} />
               </Form.Item>
             </Col>
             <Col xs={24} sm={12}>
               <Form.Item
                 name="paymentType"
                 label="Payment Method"
-                rules={[{ required: true }]}
+                rules={[{ required: true, message: 'Payment method is required' }]}
               >
-                {" "}
-                <Select>
-                  {" "}
-                  <Option value="Cash">Cash</Option>{" "}
-                  <Option value="Bank Transfer">Bank Transfer</Option>{" "}
-                  <Option value="Cheque">Cheque</Option>{" "}
-                </Select>{" "}
+                <Select placeholder="Select Payment Method">
+                  <Option value="Cash">Cash</Option>
+                  <Option value="Bank Transfer">Bank Transfer</Option>
+                  <Option value="Cheque">Cheque</Option>
+                </Select>
               </Form.Item>
               <Form.Item
                 name="transactionId"
                 label="Transaction ID"
-                rules={[{ required: true }]}
+                rules={[{ required: true, message: 'Transaction ID is required' }]}
               >
-                {" "}
-                <Input placeholder="Transaction ID" />{" "}
+                <Input placeholder="Transaction ID" />
               </Form.Item>
               <Form.Item
                 name="price"
                 label="Amount (INR)"
-                rules={[{ required: true }]}
+                rules={[{ required: true, message: 'Price is required' }]}
               >
-                {" "}
-                <Input type="number" prefix="₹" placeholder="Price" />{" "}
+                <Input type="number" prefix="₹" placeholder="Price" />
               </Form.Item>
             </Col>
           </Row>
           <Row justify="end">
             <Space>
               <Button onClick={() => setModalVisible(false)}>Cancel</Button>
-              <Button type="primary" htmlType="submit">
+              <Button type="primary" onClick={handleAddPayment}>
                 Submit Payment
               </Button>
             </Space>

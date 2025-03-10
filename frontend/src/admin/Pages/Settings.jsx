@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Tabs, Input, Button, Upload, Row, Col, Card, Avatar } from "antd";
+import { Input, Button, Upload, Row, Col, Avatar } from "antd";
 import {
   UploadOutlined,
   DeleteOutlined,
@@ -24,7 +24,7 @@ const ProfileSettings = () => {
           <ProfileInfo />
         </TabPane>
 
-        <TabPane tab="Extra Information" key="2">
+        <TabPane tab="Extra Information" key="2">   
           <ExtraInfo />
         </TabPane>
       </Tabs>
