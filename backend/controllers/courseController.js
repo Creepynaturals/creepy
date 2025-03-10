@@ -3,10 +3,12 @@ const Purchase = require("../models/purchaseModel");
 const CourseProgress = require("../models/progressModel");
 const Notification = require("../models/notificationModel");
 const mongoose = require("mongoose");
+const User = require('../models/userModal')
 const {
   sendNotificationToClients,
 } = require("../connections/socketConnection");
 require("dotenv").config();
+const { getAccessibleLessons } = require('../helper/courseHelper')
 
 const { upload } = require("../helper/s3Helper");
 
@@ -170,7 +172,12 @@ const getPurchasedCourses = async (req, res) => {
   try {
     const userId = req.user._id;
 
-    const purchases = await Purchase.find({
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(400).json({ message: "User not found!" });
+    }
+
+    let purchases = await Purchase.find({
       user: userId,
       isPaid: true,
     }).populate("courses.course");
@@ -179,6 +186,41 @@ const getPurchasedCourses = async (req, res) => {
       return res
         .status(200)
         .json({ message: "No purchased courses found!", purchases: [] });
+    }
+
+    if (user.user_type === "offline") {
+      purchases = await Promise.all(
+        purchases.map(async (purchase) => {
+          const filteredCourses = await Promise.all(
+            purchase.courses.map(async (courseData) => {
+              const accessibleLessons = await getAccessibleLessons(userId, courseData.course._id);
+
+              if (accessibleLessons.length === 0) {
+                return null;
+              }
+
+              const filteredLessons = courseData.course.lessons.filter((lesson) =>
+                accessibleLessons.includes(lesson._id.toString())
+              );
+
+              return {
+                ...courseData._doc,
+                course: {
+                  ...courseData.course._doc,
+                  lessons: filteredLessons,
+                },
+              };
+            })
+          );
+
+          return {
+            ...purchase._doc,
+            courses: filteredCourses.filter((course) => course !== null),
+          };
+        })
+      );
+
+      purchases = purchases.filter((purchase) => purchase.courses.length > 0);
     }
 
     return res.status(200).json({ purchases });
