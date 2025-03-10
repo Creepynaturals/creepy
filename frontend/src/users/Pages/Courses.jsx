@@ -4,7 +4,11 @@ import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import Header from "../Global/Header";
 import CustomFooter from "../Global/Footer";
-import { useAddToCartMutation, useGetUserCoursesQuery } from "../../Slices/UserApi";
+import {
+  useAddToCartMutation,
+  useGetUserCoursesQuery,
+  useGetAllUserCoursesQuery,
+} from "../../Slices/UserApi";
 import Cart from "./Cart";
 
 const Course = (courseId) => {
@@ -18,11 +22,30 @@ const Course = (courseId) => {
   const navigate = useNavigate();
   const [addToCart] = useAddToCartMutation();
 
+  const { data: user } = useGetAllUserCoursesQuery();
+  const userCourses =
+    user?.purchases?.flatMap((purchase) =>
+      purchase.courses.map((course) => ({
+        ...course.course,
+        validUntil: course.validUntil,
+      }))
+    ) || [];
+
   const handleAddToCart = async (course) => {
     const storedUser = localStorage.getItem("userInfo");
     if (!storedUser) {
       message.warning("Login to view your cart");
       navigate("/login");
+      return;
+    }
+
+    // Check if the course is already purchased
+    const isAlreadyPurchased = userCourses.some(
+      (purchasedCourse) => purchasedCourse._id === course._id
+    );
+
+    if (isAlreadyPurchased) {
+      message.warning(`${course.course_title} is already purchased.`);
       return;
     }
 
@@ -34,8 +57,6 @@ const Course = (courseId) => {
       message.error("Failed to add to cart");
     }
   };
-
-
 
   return (
     <>
@@ -117,23 +138,39 @@ const Course = (courseId) => {
                     }}
                   >
                     <div style={{ flexGrow: 1 }}>
-                      <Typography.Title level={5} style={{ marginBottom: "5px" }}>
+                      <Typography.Title
+                        level={5}
+                        style={{ marginBottom: "5px" }}
+                      >
                         {course.course_title}
                       </Typography.Title>
 
-                      <Typography.Text style={{ fontSize: "14px", color: "#888" }}>
+                      <Typography.Text
+                        style={{ fontSize: "14px", color: "#888" }}
+                      >
                         <strong>Category:</strong> {course.category?.name}
                       </Typography.Text>
 
-                      <Typography.Text style={{ display: "block", color: "#666", marginTop: "5px" }}>
-                        <strong>Description:</strong> {course.course_description}
+                      <Typography.Text
+                        style={{
+                          display: "block",
+                          color: "#666",
+                          marginTop: "5px",
+                        }}
+                      >
+                        <strong>Description:</strong>{" "}
+                        {course.course_description}
                       </Typography.Text>
 
-                      <Typography.Text style={{ display: "block", marginTop: "10px" }}>
+                      <Typography.Text
+                        style={{ display: "block", marginTop: "10px" }}
+                      >
                         <strong>Price:</strong> ₹{course.price}
                       </Typography.Text>
 
-                      <Typography.Text style={{ display: "block", marginTop: "10px" }}>
+                      <Typography.Text
+                        style={{ display: "block", marginTop: "10px" }}
+                      >
                         <strong>Duration:</strong> {course.course_duration} hrs
                       </Typography.Text>
 
@@ -156,9 +193,7 @@ const Course = (courseId) => {
                     >
                       Add to Cart
                     </Button>
-
                   </Card>
-
                 </Col>
               ))}
             </Row>

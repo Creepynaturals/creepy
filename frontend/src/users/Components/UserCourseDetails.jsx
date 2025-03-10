@@ -25,6 +25,7 @@ import {
   useGetCourseStatusQuery,
 } from "../../Slices/UserApi"; // Import mutation
 import { useSelector } from "react-redux";
+import ReviewSection from "./ReviewModal";
 
 const { Title, Text } = Typography;
 const { Panel } = Collapse;
@@ -66,6 +67,7 @@ const UserCourseDetails = () => {
 
 
   const [selectedPdf, setSelectedPdf] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const openPdfInNewWindow = (pdfUrl) => {
     const newWindow = window.open("", "_blank", "width=800,height=600");
@@ -116,7 +118,6 @@ const UserCourseDetails = () => {
     const video = videoRef.current;
     if (!video) return;
 
-    // Define the function inside the effect to ensure it has access to the current state
     const handleVideoEnded = async () => {
       console.log("Video ended event triggered");
       if (completedLessons[currentLesson._id]) return;
@@ -466,6 +467,8 @@ const UserCourseDetails = () => {
           Back
         </Button>
       </Card>
+
+      <ReviewSection courseId={course._id} />
     </div>
   );
 };

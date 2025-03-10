@@ -1,6 +1,10 @@
 import React, { useState } from "react";
 import { Card, Button, Row, Col, message, Typography } from "antd";
-import { useAddToCartMutation, useGetAllUserCoursesQuery, useGetUserCoursesQuery } from "../../Slices/UserApi";
+import {
+  useAddToCartMutation,
+  useGetAllUserCoursesQuery,
+  useGetUserCoursesQuery,
+} from "../../Slices/UserApi";
 
 import {
   ShoppingCartOutlined,
@@ -19,6 +23,8 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import AvailableCourses from "./AvailableCourse";
+import CoursesTable from "../Components/CoursesTable";
+import CourseStatsCards from "../Components/CourseStatsCard";
 
 const { Title, Text } = Typography;
 
@@ -30,15 +36,20 @@ const Dashboard = () => {
 
   const { data: user } = useGetAllUserCoursesQuery();
 
-  const userCourses = user?.purchases?.flatMap((purchase) =>
-    purchase.courses.map(course => ({
-      ...course.course,  // Spread course details
-      validUntil: course.validUntil  // Include the validity period
-    }))
-  ) || [];
-
+  const userCourses =
+    user?.purchases?.flatMap((purchase) =>
+      purchase.courses.map((course) => ({
+        ...course.course,
+        validUntil: course.validUntil,
+      }))
+    ) || [];
 
   const handleAddToCart = async (courseId) => {
+    if (userCourses.some((course) => course._id === courseId)) {
+      message.warning("You have already purchased this course.");
+      return;
+    }
+
     setLoadingStates((prev) => ({ ...prev, [courseId]: true }));
     try {
       await addToCart({ courseId }).unwrap();
@@ -50,7 +61,6 @@ const Dashboard = () => {
     }
   };
 
-  // Summary Data
   const summaryData = [
     {
       title: "My Course List",
@@ -96,31 +106,10 @@ const Dashboard = () => {
 
   return (
     <>
-      {/* Summary Cards */}
-      <Row gutter={[16, 16]} style={{ marginBottom: "20px" }}>
-        {summaryData.map((item, index) => (
-          <Col key={index} xs={24} sm={12} md={6}>
-            <Card
-              bordered={false}
-              style={{
-                textAlign: "center",
-                boxShadow: "0px 4px 8px rgba(0,0,0,0.1)",
-              }}
-            >
-              <div style={{ fontSize: "32px", color: item.color }}>
-                {item.icon}
-              </div>
-              <Title level={5}>{item.title}</Title>
-              <Title level={3} style={{ color: item.color }}>
-                {item.value}
-              </Title>
-            </Card>
-          </Col>
-        ))}
-      </Row>
 
-      {/* Line Chart */}
-      <Title level={3} style={{ color: "#1890ff" }}>
+      <CourseStatsCards />
+
+      <Title level={3} style={{ color: "#1890ff", marginTop: "20px" }}>
         Course Completion
       </Title>
       <ResponsiveContainer width="100%" height={300}>
@@ -155,51 +144,12 @@ const Dashboard = () => {
 
       <AvailableCourses />
 
-      {/* Course Listing */}
-      <Title level={2}>Available Courses</Title>
-      <Row gutter={[24, 24]}>
-        {courses?.map((course) => (
-          <Col key={course._id} xs={24} sm={12} md={8} lg={6}>
-            <Card
-              title={
-                <Title level={5}>
-                  {course.course_title || "Unnamed Course"}
-                </Title>
-              }
-              cover={
-                <img
-                  alt={course.course_title}
-                  src={course.course_image}
-                  style={{
-                    height: "180px",
-                    objectFit: "cover",
-                    borderRadius: "8px",
-                  }}
-                />
-              }
-              actions={[
-                <Button
-                  type="primary"
-                  icon={<ShoppingCartOutlined />}
-                  loading={loadingStates[course._id] || false}
-                  onClick={() => handleAddToCart(course._id)}
-                >
-                  Add to Cart
-                </Button>,
-              ]}
-              style={{
-                borderRadius: "10px",
-                boxShadow: "0px 4px 8px rgba(0,0,0,0.1)",
-              }}
-            >
-              <Text>{course.description}</Text>
-              <p>
-                <strong>Price:</strong> ₹{course.price}
-              </p>
-            </Card>
-          </Col>
-        ))}
-      </Row>
+      <CoursesTable
+        courses={courses}
+        handleAddToCart={handleAddToCart}
+        loadingStates={loadingStates}
+        userCourses={userCourses}
+      />
     </>
   );
 };

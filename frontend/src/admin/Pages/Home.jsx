@@ -4,6 +4,8 @@ import { Row, Col, Grid } from "antd";
 import StatCard from "../Components/StatCard";
 import TotalRevenueChart from "../Components/TotalRevenueChart";
 import TotalUsersChart from "../Components/TotalUserChart";
+import TotalCategoriesChart from "../Components/TotalCategoriesChart";
+import HighestRatedCoursesTable from "../Components/HighestRatedCoursesTable";
 
 const { useBreakpoint } = Grid;
 
@@ -20,6 +22,12 @@ const AdminHome = () => {
         </Col>
         <Col xs={24} sm={24} md={12} lg={12} xl={12}>
           <TotalRevenueChart />
+        </Col>
+        <Col xs={24} sm={24} md={12} lg={12} xl={12} >
+          <TotalCategoriesChart  />
+        </Col>
+        <Col xs={24} sm={24} md={12} lg={12} xl={12}>
+          <HighestRatedCoursesTable />
         </Col>
       </Row>
     </div>

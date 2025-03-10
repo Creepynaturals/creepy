@@ -13,10 +13,14 @@ const {
   getLiveLink,
   getUsers,
   liveSession,
-  sendMessage
+  sendMessage,
 } = require("../controllers/userController");
 
-const { getPaymentHistory, createPayment, verifyPayment } = require('../controllers/paymentController')
+const {
+  getPaymentHistory,
+  createPayment,
+  verifyPayment,
+} = require("../controllers/paymentController");
 
 const {
   listCourses,
@@ -27,8 +31,13 @@ const {
   viewCourses,
   getAllUserCoursesStatus,
 } = require("../controllers/courseController");
+const { getCoupon } = require("../controllers/couponController");
 
-const { addToCart, removeFromCart, getCart } = require('../controllers/cartController')
+const {
+  addToCart,
+  removeFromCart,
+  getCart,
+} = require("../controllers/cartController");
 
 const authenticateUser = require("../middlewares/userMiddleware");
 
@@ -41,10 +50,11 @@ userroute.get("/review/:courseId", authenticateUser, getReview);
 userroute.get("/status/:courseId", authenticateUser, checkCourseStatus);
 userroute.get("/cart", authenticateUser, getCart);
 userroute.get("/course/:courseId", authenticateUser, viewCourses);
-userroute.get('/status', authenticateUser, getAllUserCoursesStatus)
+userroute.get("/status", authenticateUser, getAllUserCoursesStatus);
 userroute.get("/reviews", getAllReviews);
-userroute.get('/secure-stream/:token',getLiveLink)
-userroute.get('/live',authenticateUser,liveSession)
+userroute.get("/secure-stream/:token", getLiveLink);
+userroute.get("/live", authenticateUser, liveSession);
+userroute.get("/user-coupon", authenticateUser, getCoupon);
 
 // POST Routes
 userroute.post("/register", userRegister);
@@ -57,7 +67,7 @@ userroute.post("/progress", authenticateUser, markLessonAsCompleted);
 userroute.post("/confirm-payment", authenticateUser, createPayment);
 userroute.post("/verify", authenticateUser, verifyPayment);
 userroute.post("/initial-status", authenticateUser, updateCoursesToNotStarted);
-userroute.post('/enquiry',sendMessage)
+userroute.post("/enquiry", sendMessage);
 
 //PUT Routes
 userroute.put("/profile", authenticateUser, updateProfile);

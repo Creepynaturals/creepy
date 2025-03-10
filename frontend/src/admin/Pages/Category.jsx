@@ -265,7 +265,7 @@ const Category = () => {
           </p>
         )}
       </Modal>
-      {/* Edit Category Modal */}
+
       <Modal
         title="Edit Category"
         open={isEditModalVisible}
@@ -292,7 +292,7 @@ const Category = () => {
           </Button>
         </Form>
       </Modal>
-      {/* Delete Confirmation Modal */}
+      
       <Modal
         title="Confirm Deletion"
         open={isDeleteModalVisible}

@@ -10,19 +10,16 @@ const Enquiry = () => {
   const [selectedEnquiry, setSelectedEnquiry] = useState(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
 
-  // Show modal with enquiry details
   const showEnquiryDetails = (enquiry) => {
     setSelectedEnquiry(enquiry);
     setIsModalVisible(true);
   };
 
-  // Close modal
   const handleClose = () => {
     setIsModalVisible(false);
     setSelectedEnquiry(null);
   };
 
-  // Table Columns
   const columns = [
     {
       title: "Name",
@@ -33,7 +30,7 @@ const Enquiry = () => {
       title: "Email",
       dataIndex: "email",
       key: "email",
-      responsive: ["md"], // Hide on small screens
+      responsive: ["md"],
     },
     {
       title: "Phone",
@@ -50,7 +47,7 @@ const Enquiry = () => {
       dataIndex: "message",
       key: "message",
       ellipsis: true,
-      responsive: ["lg"], // Hide on small screens
+      responsive: ["lg"], 
     },
     {
       title: "Action",
@@ -65,7 +62,7 @@ const Enquiry = () => {
 
   return (
     <div style={{ padding: 20 }}>
-      <Title level={3}>📩 Enquiries</Title>
+      <Title level={3}>Enquiries</Title>
       <Table
         columns={columns}
         dataSource={enquiries}
@@ -79,7 +76,7 @@ const Enquiry = () => {
       <Modal
         title={
           <Title level={4} style={{ marginBottom: 0 }}>
-            📜 Enquiry Details
+            Enquiry Details
           </Title>
         }
         open={isModalVisible}

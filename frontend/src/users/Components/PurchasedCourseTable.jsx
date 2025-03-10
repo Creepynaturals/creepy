@@ -1,8 +1,8 @@
 import React from "react";
-import { Table, Progress, Button, Image, Typography } from "antd";
+import { Table, Progress, Button, Image, Typography, Tag } from "antd";
 import moment from "moment";
 import { useNavigate, useParams } from "react-router-dom";
-import { useGetCourseStatusQuery } from "../../Slices/UserApi";
+
 const { Text } = Typography;
 
 const PurchasedCoursesTable = ({ purchasedCourses, courseStatus }) => {
@@ -56,12 +56,10 @@ const PurchasedCoursesTable = ({ purchasedCourses, courseStatus }) => {
       dataIndex: "course",
       key: "lessons",
       render: (course) => {
-        const lessons = course?.lessons || []; // Ensure lessons is an array
-        const completedLessons = lessons.filter((lesson) => lesson.completed)
-          .length;
+        const lessons = course?.lessons || [];
         return (
           <Text>
-            {completedLessons}/{lessons.length} Completed
+            {lessons.length}
           </Text>
         );
       },
@@ -73,14 +71,21 @@ const PurchasedCoursesTable = ({ purchasedCourses, courseStatus }) => {
       render: (course) => {
         const courseId = course?._id;
         const courseProgress = courseStatus?.[courseId] || "Not Started"; // Default if no status found
-
+    
+        // Define color mapping
+        const statusColors = {
+          "Completed": "green",
+          "In Progress": "#ffc53d",  // Yellow color in AntD
+          "Not Started": "red"
+        };
+    
         return (
-          <Text strong style={{ color: courseProgress === "Completed" ? "green" : "gray" }}>
+          <Tag color={statusColors[courseProgress] || "default"}>
             {courseProgress}
-          </Text>
+          </Tag>
         );
       },
-    },
+    },    
     {
       title: "Actions",
       key: "action",

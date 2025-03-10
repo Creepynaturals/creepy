@@ -11,7 +11,8 @@ import {
   ShoppingCartOutlined,
   BookOutlined,
   HomeOutlined,
-  MenuOutlined, // Changed from DoubleLeftOutlined for mobile menu
+  MenuOutlined,
+  SafetyCertificateOutlined,
 } from "@ant-design/icons";
 import styled from "styled-components";
 import NotificationBox from "../Components/NotificationBox";
@@ -162,6 +163,13 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
                 >
                   Notifications
                 </Menu.Item>
+                <Menu.Item
+                  key="Certificates"
+                  icon={<SafetyCertificateOutlined />}
+                  onClick={() => navigate("/certificate")}
+                >
+                  Certificates
+                </Menu.Item>
                 <Menu.Divider />
                 <Menu.Item
                   key="logout"
@@ -174,7 +182,6 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
             }
             placement="bottomRight"
           >
-
             <Avatar
               style={{
                 backgroundColor: "#87d068",

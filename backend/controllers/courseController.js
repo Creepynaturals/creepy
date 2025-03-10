@@ -4,12 +4,12 @@ const CourseProgress = require("../models/progressModel");
 const CourseAccess = require('../models/accessModel')
 const Notification = require("../models/notificationModel");
 const mongoose = require("mongoose");
-const User = require('../models/userModal')
+const User = require("../models/userModal");
 const {
   sendNotificationToClients,
 } = require("../connections/socketConnection");
 require("dotenv").config();
-const { getAccessibleLessons } = require('../helper/courseHelper')
+const { getAccessibleLessons } = require("../helper/courseHelper");
 
 const { upload } = require("../helper/s3Helper");
 
@@ -204,7 +204,7 @@ const addCourse = async (req, res) => {
 
 const listCourses = async (req, res) => {
   try {
-    const courses = await Course.find({});
+    const courses = await Course.find({}).populate('category');
 
     if (!courses) {
       return res.status(404).json({ message: "courses not found!" });
@@ -323,7 +323,9 @@ const getPurchasedCourses = async (req, res) => {
     let purchases = await Purchase.find({
       user: userId,
       isPaid: true,
-    }).populate("courses.course");
+    })
+      .populate("courses.course")
+      .populate("user");
 
     if (!purchases || purchases.length === 0) {
       return res.status(200).json({ message: "No purchased courses found!", purchases: [] });
