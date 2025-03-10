@@ -10,7 +10,7 @@ const sendOTP = require("../helper/otpHelper");
 const mongoose = require("mongoose");
 const Live = require("../models/liveModel");
 const CourseAccess = require("../models/accessModel");
-const Enquiry = require("../models/enquireyModel")
+const Enquiry = require("../models/enquireyModel");
 
 const adminLogin = async (req, res) => {
   try {
@@ -156,7 +156,13 @@ const updateProfile = async (req, res) => {
 
 const getAllReviews = async (req, res) => {
   try {
-    const review = await Review.find({}).populate("user");
+    const review = await Review.find({})
+      .populate("user")
+      .populate({
+        path: "course",
+        populate: { path: "category" }, // Populate category inside course
+      });
+
     return res.status(200).json({ review });
   } catch (error) {
     console.log(error.message);
@@ -246,8 +252,6 @@ const grantAccess = async (req, res) => {
       .json({ message: "Server error", error: error.message });
   }
 };
-
-
 
 const switchToOnline = async (req, res) => {
   try {
@@ -601,5 +605,5 @@ module.exports = {
   uploadCertificate,
   liveUpload,
   getLiveSession,
-  getAllEnquiries
+  getAllEnquiries,
 };

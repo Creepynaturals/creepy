@@ -29,6 +29,7 @@ import Cart from "./users/Pages/Cart";
 import UserPayments from "./users/Pages/UserPayments";
 import MainLayoutUser from "./users/Global/Layout";
 import UserCourseDetails from "./users/Components/UserCourseDetails";
+import Certificate from "./users/Pages/Certificate";
 import Notifications from "./users/Pages/Notifications";
 import AdminNotifications from "./admin/Pages/Notifications";
 const AppRoutes = () => {
@@ -56,6 +57,10 @@ const AppRoutes = () => {
         <Route
           path="/settings"
           element={<ProtectedRoute element={<UserSettings />} />}
+        />
+        <Route
+          path="/certificate"
+          element={<ProtectedRoute element={<Certificate />} />}
         />
         <Route
           path="/payments"

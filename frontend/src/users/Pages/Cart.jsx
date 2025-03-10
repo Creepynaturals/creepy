@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   Card,
   Button,
@@ -10,6 +10,7 @@ import {
   Spin,
   Image,
   message,
+  Select,
 } from "antd";
 import {
   useGetCartQuery,
@@ -17,21 +18,37 @@ import {
   useRemoveFromCartMutation,
 } from "../../Slices/UserApi";
 import { DeleteOutlined } from "@ant-design/icons";
-import { useGetUserCoursesQuery } from "../../Slices/UserApi";
+import {
+  useGetUserCoursesQuery,
+  useGetAllUserCoursesQuery,
+  useGetAllUserCouponQuery,
+} from "../../Slices/UserApi";
 import PaymentModal from "../Components/PaymentModal";
+import moment from "moment";
 
 const { Title, Text } = Typography;
+const { Option } = Select;
 
 const Cart = () => {
-  const {
-    data: cartData,
-    refetch,
-  } = useGetCartQuery();
+  const { data: cartData, refetch } = useGetCartQuery();
   const { data: coursesData, isLoading: coursesLoading } =
-  useGetUserCoursesQuery();
+    useGetUserCoursesQuery();
   const [updateCart] = useAddToCartMutation();
   const [removeFromCart] = useRemoveFromCartMutation();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+
+  const { data: user } = useGetAllUserCoursesQuery();
+  const userCourses =
+    user?.purchases?.flatMap((purchase) =>
+      purchase.courses.map((course) => ({
+        ...course.course,
+        validUntil: course.validUntil,
+      }))
+    ) || [];
+
+  const { data: couponData } = useGetAllUserCouponQuery();
+  console.log("Coupons Data:", couponData);
 
   const cartItems =
     cartData?.cart?.courses?.filter((item) => item.course !== null) || [];
@@ -40,7 +57,43 @@ const Cart = () => {
     0
   );
 
-  const grandTotal = totalPrice;
+  const activeCoupons = useMemo(() => {
+    return (
+      couponData?.coupon?.filter((coupon) => {
+        return moment(coupon.expiry).isAfter(moment()); // Expiry should be in the future
+      }) || []
+    );
+  }, [couponData]);
+
+  const handleApplyCoupon = (coupon) => {
+    if (totalPrice < Number(coupon.min_order)) {
+      message.warning(
+        `This coupon requires a minimum order of ₹${coupon.min_order}`
+      );
+      return;
+    }
+
+    setAppliedCoupon(coupon);
+    message.success(`Coupon ${coupon.coupon_code} applied successfully!`);
+  };
+
+  console.log("Applying Coupon:", appliedCoupon);
+  const discountedTotal = useMemo(() => {
+    if (!appliedCoupon) return totalPrice;
+    console.log("Total Price Before Discount:", totalPrice);
+    let discount = 0;
+    if (appliedCoupon.coupon_type === "percentage") {
+      discount = (totalPrice * appliedCoupon.percentage) / 100;
+    } else if (appliedCoupon.coupon_type === "fixed") {
+      discount = appliedCoupon.percentage;
+    }
+    return Math.max(totalPrice - discount, 0);
+  }, [appliedCoupon, totalPrice]);
+  console.log("Discount Type:", appliedCoupon?.coupon_type);
+
+  useEffect(() => {
+    console.log("Applied Coupon Updated:", appliedCoupon);
+  }, [appliedCoupon]);
 
   const cartCourseIds = new Set(cartItems.map((item) => item.course._id));
   const suggestedCourses =
@@ -53,6 +106,15 @@ const Cart = () => {
   };
 
   const handleAddToCart = async (course) => {
+    const isAlreadyPurchased = userCourses.some(
+      (purchasedCourse) => purchasedCourse._id === course._id
+    );
+
+    if (isAlreadyPurchased) {
+      message.warning(`${course.course_title} is already purchased.`);
+      return;
+    }
+
     try {
       await updateCart({ courseId: course._id }).unwrap();
       message.success(`${course.course_title} added to cart!`);
@@ -166,10 +228,45 @@ const Cart = () => {
             <Text>Subtotal:</Text>
             <Text strong>₹{totalPrice.toFixed(2)}</Text>
           </Row>
+
+          {/* Show coupons only if there are items in the cart and applicable coupons */}
+          {cartItems.length > 0 &&
+            activeCoupons.filter((coupon) => totalPrice >= coupon.min_order)
+              .length > 0 && (
+              <>
+                <Divider />
+                <Text strong>Apply Coupon:</Text>
+                <Select
+                  style={{ width: "100%", marginTop: "8px" }}
+                  placeholder="Select a coupon"
+                  onChange={(code) => {
+                    const selectedCoupon = activeCoupons.find(
+                      (c) => c.coupon_code === code
+                    );
+                    handleApplyCoupon(selectedCoupon);
+                  }}
+                >
+                  {activeCoupons
+                    .filter((coupon) => totalPrice >= coupon.min_order)
+                    .map((coupon) => (
+                      <Option
+                        key={coupon.coupon_code}
+                        value={coupon.coupon_code}
+                      >
+                        {coupon.coupon_code} -{" "}
+                        {coupon.coupon_type === "percentage"
+                          ? `${coupon.percentage}% off`
+                          : `₹${coupon.percentage} off`}
+                      </Option>
+                    ))}
+                </Select>
+              </>
+            )}
+
           <Divider />
           <Row justify="space-between">
             <Title level={4}>Total:</Title>
-            <Title level={4}>₹{grandTotal.toFixed(2)}</Title>
+            <Title level={4}>₹{discountedTotal.toFixed(2)}</Title>
           </Row>
           <Button
             type="primary"

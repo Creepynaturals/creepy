@@ -23,6 +23,7 @@ import {
 import AddCouponModal from "../Components/AddCouponModal";
 import ViewCouponModal from "../Components/ViewCouponModa";
 import EditCouponModal from "../Components/EditCouponModal";
+import CouponStatusCards from "../Components/CouponStatusCard";
 
 const { Title } = Typography;
 
@@ -109,9 +110,10 @@ const Coupons = () => {
 
   return (
     <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "20px" }}>
+      <CouponStatusCards />
       <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
         <Col>
-          <Title level={3}>Coupons</Title>
+       
         </Col>
         <Col>
           <Button

@@ -3,7 +3,7 @@ import { Typography, Row, Col, Card, Button, Spin, message } from "antd";
 import { ShoppingCartOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 // import { useGetAllCoursesQuery } from "../../Slices/AdminApi";
-import { useAddToCartMutation, useGetUserCoursesQuery } from "../../Slices/UserApi"; 
+import { useAddToCartMutation, useGetUserCoursesQuery, useGetAllUserCoursesQuery } from "../../Slices/UserApi"; 
 import Cart from "../Pages/Cart";
 
 const { Title, Text } = Typography;
@@ -13,6 +13,15 @@ const PopularCourses = (courseId) => {
   const { data, isLoading, isError } = useGetUserCoursesQuery();
   const [addToCart] = useAddToCartMutation();
 
+    const { data: user } = useGetAllUserCoursesQuery();
+    const userCourses =
+      user?.purchases?.flatMap((purchase) =>
+        purchase.courses.map((course) => ({
+          ...course.course,
+          validUntil: course.validUntil,
+        }))
+      ) || [];
+
   const handleAddToCart = async (course) => {
     const storedUser = localStorage.getItem("userInfo");
     if (!storedUser) {
@@ -20,7 +29,15 @@ const PopularCourses = (courseId) => {
       navigate("/login");
       return;
     }
-
+  
+    // Check if the course is already purchased
+    const isAlreadyPurchased = userCourses.some((purchasedCourse) => purchasedCourse._id === course._id);
+  
+    if (isAlreadyPurchased) {
+      message.warning(`${course.course_title} is already purchased.`);
+      return;
+    }
+  
     try {
       await addToCart({ courseId: course._id }).unwrap();
       message.success(`${course.course_title} added to cart!`);
@@ -29,6 +46,7 @@ const PopularCourses = (courseId) => {
       message.error("Failed to add to cart");
     }
   };
+  
 
   return (
     <section

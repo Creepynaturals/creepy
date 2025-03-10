@@ -14,20 +14,23 @@ import {
   Typography,
   Empty,
   Tabs,
+  Grid,
 } from "antd";
 import { DownloadOutlined, PlusOutlined } from "@ant-design/icons";
 import {
   useGetAllCoursesQuery,
   useOfflineBookingsMutation,
   useGetAllPaymentsQuery,
-  useManagedownloadCsvMutation
+  useManagedownloadCsvMutation,
 } from "../../Slices/AdminApi";
 import moment from "moment";
 import * as XLSX from "xlsx";
+import PaymentStatusCards from "../Components/PaymentStatusCard";
 
 const { Title } = Typography;
 const { Option } = Select;
 const { TabPane } = Tabs;
+const { useBreakpoint } = Grid;
 
 const Payments = () => {
   const [modalVisible, setModalVisible] = useState(false);
@@ -38,13 +41,14 @@ const Payments = () => {
   console.log(paymentData, "data");
   const [activeTab, setActiveTab] = useState("all");
   const [downloadCsv, { isLoading }] = useManagedownloadCsvMutation();
+  const screens = useBreakpoint();
 
   const handleAddPayment = async () => {
     try {
       const values = await form.validateFields();
-      
-      console.log(values, 'values');
-      
+
+      console.log(values, "values");
+
       const payload = {
         email: values.email,
         paymentDate: values.date.format("YYYY-MM-DD"),
@@ -55,7 +59,7 @@ const Payments = () => {
         paymentMethod: values.paymentType,
         transactionId: values.transactionId,
       };
-  
+
       await offlineBookings(payload).unwrap();
       message.success("Offline payment added successfully!");
       setModalVisible(false);
@@ -158,42 +162,46 @@ const Payments = () => {
       title: "Payment Date",
       dataIndex: "paymentDate",
       key: "paymentDate",
-      render: (date) => (date ? moment(date).format("YYYY-MM-DD HH:mm") : "N/A"),
+      render: (date) =>
+        date ? moment(date).format("YYYY-MM-DD HH:mm") : "N/A",
     },
   ];
 
-
-
-
-
   return (
     <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "20px" }}>
-      <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
+      <PaymentStatusCards />
+
+      {/* Buttons Section */}
+      <Row
+        justify="space-between"
+        align="middle"
+        style={{ marginTop: 16, flexWrap: "wrap" }}
+      >
+        <Col></Col>
         <Col>
-          <Title level={3}>Payments</Title>
-        </Col>
-        <Col>
-          <Button
-            icon={<DownloadOutlined />}
-            onClick={handleDownload}
-            style={{ marginRight: 10 }}
-          >
-            Download
-          </Button>
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => setModalVisible(true)}
-          >
-            Add Payment
-          </Button>
+          <Space direction={screens.xs ? "vertical" : "horizontal"}>
+            <Button icon={<DownloadOutlined />} onClick={handleDownload}>
+              Download
+            </Button>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => setModalVisible(true)}
+            >
+              Add Payment
+            </Button>
+          </Space>
         </Col>
       </Row>
+
+      {/* Tabs Section */}
       <Tabs activeKey={activeTab} onChange={setActiveTab}>
         <TabPane tab="All Payments" key="all" />
         <TabPane tab="Completed" key="completed" />
         <TabPane tab="Failed" key="failed" />
       </Tabs>
+
+      {/* Table or Empty Placeholder */}
       {filteredPayments?.length > 0 ? (
         <Table
           columns={columns}
@@ -204,9 +212,11 @@ const Payments = () => {
       ) : (
         <Empty description="No payments available" />
       )}
+
+      {/* Modal for Adding Offline Payment */}
       <Modal
         title="Add Offline Payment"
-        visible={modalVisible}
+        open={modalVisible}
         onCancel={() => setModalVisible(false)}
         footer={null}
       >
@@ -216,14 +226,14 @@ const Payments = () => {
               <Form.Item
                 name="email"
                 label="User Email"
-                rules={[{ required: true, message: 'Email is required' }]}
+                rules={[{ required: true, message: "Email is required" }]}
               >
                 <Input placeholder="User Email" />
               </Form.Item>
               <Form.Item
                 name="course"
                 label="Course"
-                rules={[{ required: true, message: 'Course is required' }]}
+                rules={[{ required: true, message: "Course is required" }]}
               >
                 <Select placeholder="Select Course">
                   {courses?.courses?.map((item) => (
@@ -236,16 +246,19 @@ const Payments = () => {
               <Form.Item
                 name="date"
                 label="Payment Date"
-                rules={[{ required: true, message: 'Date is required' }]}
+                rules={[{ required: true, message: "Date is required" }]}
               >
                 <DatePicker style={{ width: "100%" }} />
               </Form.Item>
             </Col>
+
             <Col xs={24} sm={12}>
               <Form.Item
                 name="paymentType"
                 label="Payment Method"
-                rules={[{ required: true, message: 'Payment method is required' }]}
+                rules={[
+                  { required: true, message: "Payment method is required" },
+                ]}
               >
                 <Select placeholder="Select Payment Method">
                   <Option value="Cash">Cash</Option>
@@ -256,19 +269,23 @@ const Payments = () => {
               <Form.Item
                 name="transactionId"
                 label="Transaction ID"
-                rules={[{ required: true, message: 'Transaction ID is required' }]}
+                rules={[
+                  { required: true, message: "Transaction ID is required" },
+                ]}
               >
                 <Input placeholder="Transaction ID" />
               </Form.Item>
               <Form.Item
                 name="price"
                 label="Amount (INR)"
-                rules={[{ required: true, message: 'Price is required' }]}
+                rules={[{ required: true, message: "Price is required" }]}
               >
                 <Input type="number" prefix="₹" placeholder="Price" />
               </Form.Item>
             </Col>
           </Row>
+
+          {/* Buttons */}
           <Row justify="end">
             <Space>
               <Button onClick={() => setModalVisible(false)}>Cancel</Button>

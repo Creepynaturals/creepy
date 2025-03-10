@@ -414,6 +414,7 @@ const User = () => {
               display: "flex",
               justifyContent: "flex-end",
               width: "100%",
+              marginTop: "20px",
             }}
           >
             <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
