@@ -1,7 +1,7 @@
 const Course = require("../models/courseModel");
 const Purchase = require("../models/purchaseModel");
 const CourseProgress = require("../models/progressModel");
-const CourseAccess = require('../models/accessModel')
+const CourseAccess = require("../models/accessModel");
 const Notification = require("../models/notificationModel");
 const mongoose = require("mongoose");
 const User = require("../models/userModal");
@@ -47,16 +47,23 @@ const viewCourses = async (req, res) => {
     }
 
     const accessibleLessons = await getAccessibleLessons(userId, courseId);
-    
+
     if (accessibleLessons.length === 0) {
-      return res.status(403).json({ message: "No accessible lessons found for this course" });
+      return res
+        .status(403)
+        .json({ message: "No accessible lessons found for this course" });
     }
 
     const filteredLessons = course.lessons.filter((lesson) =>
-      accessibleLessons.map(id => id.toString()).includes(lesson._id.toString())
+      accessibleLessons
+        .map((id) => id.toString())
+        .includes(lesson._id.toString())
     );
 
-    const accessRecord = await CourseAccess.findOne({ user: userId, course: courseId });
+    const accessRecord = await CourseAccess.findOne({
+      user: userId,
+      course: courseId,
+    });
 
     const filteredCourse = {
       _id: course._id,
@@ -66,11 +73,10 @@ const viewCourses = async (req, res) => {
       category: course.category,
       course_duration: course.course_duration,
       lessons: filteredLessons,
-      access: accessRecord || null
+      access: accessRecord || null,
     };
 
     return res.status(200).json({ course: filteredCourse });
-
   } catch (error) {
     console.error(error.message);
     return res.status(500).json({ message: error.message });
@@ -122,6 +128,8 @@ const addCourse = async (req, res) => {
         course_duration,
         category,
       } = req.body;
+
+      console.log(category, "category")
 
       const existingCourse = await Course.findOne({ course_title });
       if (existingCourse) {
@@ -204,7 +212,7 @@ const addCourse = async (req, res) => {
 
 const listCourses = async (req, res) => {
   try {
-    const courses = await Course.find({}).populate('category');
+    const courses = await Course.find({}).populate("category");
 
     if (!courses) {
       return res.status(404).json({ message: "courses not found!" });
@@ -228,14 +236,27 @@ const editCourse = async (req, res) => {
       }
 
       const { courseId } = req.params;
-      const { course_title, course_description, price, course_duration, category } = req.body;
+      const {
+        course_title,
+        course_description,
+        price,
+        course_duration,
+        category,
+      } = req.body;
+
+      console.log(category,"ID IN EDIt")
+
+      console.log(courseId);
 
       const course = await Course.findById(courseId);
       if (!course) {
         return res.status(404).json({ message: "Course not found" });
       }
 
-      const existingCourse = await Course.findOne({ course_title, _id: { $ne: courseId } });
+      const existingCourse = await Course.findOne({
+        course_title,
+        _id: { $ne: courseId },
+      });
       if (existingCourse) {
         return res.status(400).json({ message: "Course title already exists" });
       }
@@ -243,7 +264,8 @@ const editCourse = async (req, res) => {
       course.course_title = course_title || course.course_title;
       course.category = category || course.category;
       course.price = price || course.price;
-      course.course_description = course_description || course.course_description;
+      course.course_description =
+        course_description || course.course_description;
       course.course_duration = course_duration || course.course_duration;
 
       if (req.files.course_image) {
@@ -259,7 +281,9 @@ const editCourse = async (req, res) => {
         }
 
         parsedLessons.forEach((lesson, index) => {
-          const existingLessonIndex = course.lessons.findIndex((l) => l._id.toString() === lesson._id);
+          const existingLessonIndex = course.lessons.findIndex(
+            (l) => l._id.toString() === lesson._id
+          );
 
           const lessonPdfs =
             req.files.lesson_pdfs?.filter((pdf) =>
@@ -273,7 +297,9 @@ const editCourse = async (req, res) => {
           const updatedLesson = {
             _id: lesson._id ? lesson._id : new mongoose.Types.ObjectId(),
             title: lesson.title,
-            video_url: req.files.lesson_videos ? req.files.lesson_videos[index]?.location : lesson.video_url,
+            video_url: req.files.lesson_videos
+              ? req.files.lesson_videos[index]?.location
+              : lesson.video_url,
             duration: lesson.duration || 0,
             description: lesson.description || "",
             attachments: pdfs.length > 0 ? pdfs : lesson.attachments || [],
@@ -302,14 +328,15 @@ const editCourse = async (req, res) => {
         type: "course_update",
       });
 
-      return res.status(200).json({ message: "Course updated successfully", course });
+      return res
+        .status(200)
+        .json({ message: "Course updated successfully", course });
     });
   } catch (error) {
     console.error(error.message);
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
-
 
 const getPurchasedCourses = async (req, res) => {
   try {
@@ -328,16 +355,19 @@ const getPurchasedCourses = async (req, res) => {
       .populate("user");
 
     if (!purchases || purchases.length === 0) {
-      return res.status(200).json({ message: "No purchased courses found!", purchases: [] });
+      return res
+        .status(200)
+        .json({ message: "No purchased courses found!", purchases: [] });
     }
 
     return res.status(200).json({ purchases });
   } catch (error) {
     console.error(error.message);
-    return res.status(500).json({ message: "Internal Server Error", error: error.message });
+    return res
+      .status(500)
+      .json({ message: "Internal Server Error", error: error.message });
   }
 };
-
 
 const markLessonAsCompleted = async (req, res) => {
   try {
@@ -537,5 +567,5 @@ module.exports = {
   updateCoursesToNotStarted,
   getAllUserCoursesStatus,
   getAllCompletedUsers,
-  editCourse
+  editCourse,
 };

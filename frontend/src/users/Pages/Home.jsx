@@ -70,7 +70,7 @@ const HomePage = () => {
           style={{
             padding: "30px",
             textAlign: "center",
-            background: "#F5F5F5",
+           background: "#F9F8FF"
           }}
         >
           <Row gutter={[16, 16]} justify="center">
@@ -134,7 +134,7 @@ const HomePage = () => {
           style={{
             padding: "50px 0",
             textAlign: "center",
-            background: "#F5F5F5",
+            background: "#F9F8FF"
           }}
         >
           <Title level={2}>Top Categories</Title>

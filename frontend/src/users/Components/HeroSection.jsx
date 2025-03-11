@@ -1,9 +1,12 @@
 import { Row, Col, Typography, Button, Image } from "antd";
 import { PlayCircleOutlined, ArrowRightOutlined } from "@ant-design/icons";
+import { useNavigate  } from "react-router-dom";
 
 const { Title, Text } = Typography;
 
 const HeroSection = () => {
+
+  const navigate = useNavigate();
   return (
     <section
       style={{
@@ -108,6 +111,7 @@ const HeroSection = () => {
                 e.currentTarget.style.backgroundColor = "#FFC107";
                 e.currentTarget.style.color = "#0C0847";
               }}
+              onClick={() => navigate("/login")} // Navigate to login page
             >
               Get Started
             </Button>

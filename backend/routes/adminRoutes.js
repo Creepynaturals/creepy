@@ -62,7 +62,7 @@ adminroute.put("/edit-profile", authenticateAdmin, updateProfile);
 adminroute.put('/edit-category/:categoryId',authenticateAdmin,editCategory)
 adminroute.put("/users/:userId", authenticateAdmin, manageUsers);
 adminroute.put('/reply-review/:reviewId',authenticateAdmin,replyReview)
-adminroute.put('/update-course',authenticateAdmin,editCourse)
+adminroute.put('/update-course/:courseId',authenticateAdmin,editCourse)
 adminroute.post('/certificate',authenticateAdmin,uploadCertificate)
 
 

@@ -1,27 +1,48 @@
-import { Table, Button, message, Spin, Empty } from "antd";
-import { useGetAllUserCoursesQuery } from "../../Slices/UserApi"; // Import your API hook
+import {
+  Table,
+  Button,
+  message,
+  Spin,
+  Empty,
+  Typography,
+  Row,
+  Col,
+} from "antd";
+import { useGetAllUserCoursesQuery } from "../../Slices/UserApi";
 import { DownloadOutlined } from "@ant-design/icons";
 
 const Certificate = () => {
   const { data, isLoading, error } = useGetAllUserCoursesQuery();
 
-  if (isLoading) return <Spin tip="Loading certificates..." />;
-  if (error) return <p>Failed to load certificates.</p>;
+  if (isLoading)
+    return (
+      <Row justify="center" style={{ minHeight: "50vh", alignItems: "center" }}>
+        <Spin tip="Loading certificates..." />
+      </Row>
+    );
 
+  if (error)
+    return (
+      <Row justify="center" style={{ minHeight: "50vh", alignItems: "center" }}>
+        <Typography.Text type="danger">
+          Failed to load certificates.
+        </Typography.Text>
+      </Row>
+    );
 
   const certificates =
     data?.purchases
-      ?.map((purchase) => {
-        return purchase.courses.map((courseItem) => ({
+      ?.map((purchase) =>
+        purchase.courses.map((courseItem) => ({
           key: courseItem.course._id,
           courseName: courseItem.course.course_title,
           status: purchase.isPaid ? "Completed" : "Pending",
-          certificateUrl: purchase.user?.certificate || null, // Assuming certificate URL is under `user.certificate`
+          certificateUrl: purchase.user?.certificate || null,
           issuedDate: purchase.paymentDate
             ? new Date(purchase.paymentDate).toLocaleDateString()
             : "N/A",
-        }));
-      })
+        }))
+      )
       .flat() || [];
 
   const handleDownload = (certificateUrl, certificateName) => {
@@ -43,16 +64,19 @@ const Certificate = () => {
       title: "Course Name",
       dataIndex: "courseName",
       key: "courseName",
+      responsive: ["xs", "sm", "md", "lg"],
     },
     {
       title: "Status",
       dataIndex: "status",
       key: "status",
+      responsive: ["xs", "sm", "md", "lg"],
     },
     {
       title: "Issued On",
       dataIndex: "issuedDate",
       key: "issuedDate",
+      responsive: ["xs", "sm", "md", "lg"],
     },
     {
       title: "Certificate",
@@ -68,20 +92,32 @@ const Certificate = () => {
             Download
           </Button>
         ) : (
-          "Not Available"
+          <Typography.Text type="secondary">Not Available</Typography.Text>
         ),
     },
   ];
 
   return (
-    <div>
-      <h1>My Certificates</h1>
-      <Table
-        dataSource={certificates}
-        columns={columns}
-        pagination={{ pageSize: 5 }}
-      />
-    </div>
+    <Row justify="center" style={{ padding: "20px", minHeight: "100vh" }}>
+      <Col xs={24} sm={20} md={18} lg={16} xl={12}>
+        <Typography.Title
+          level={2}
+          style={{ textAlign: "center", marginBottom: "20px" }}
+        >
+          My Certificates
+        </Typography.Title>
+        {certificates.length > 0 ? (
+          <Table
+            dataSource={certificates}
+            columns={columns}
+            pagination={{ pageSize: 5 }}
+            scroll={{ x: "max-content" }}
+          />
+        ) : (
+          <Empty description="No certificates available" />
+        )}
+      </Col>
+    </Row>
   );
 };
 

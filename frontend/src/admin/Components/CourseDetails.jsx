@@ -16,7 +16,7 @@ const { Panel } = Collapse;
 const CourseDetails = () => {
   const { id: courseId } = useParams();
   const navigate = useNavigate();
-  const videoRef = useRef(null); // Video Ref
+  const videoRef = useRef(null); 
 
   // Fetch course details
   const { data, isLoading, isError } = useGetCourseByIdQuery(courseId);

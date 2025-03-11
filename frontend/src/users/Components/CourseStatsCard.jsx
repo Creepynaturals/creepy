@@ -147,6 +147,9 @@ const CourseStatsCards = () => {
     completedCourseIds.includes(course._id)
   );
 
+  const length = courseStatus ? Object.keys(courseStatus).length : 0;
+  console.log(length); // Output: 3
+
   console.log(completedCourses, "Filtered Completed Courses");
 
   const certificatesEarned = purchases.filter((p) => p.user.certificate).length;
@@ -171,7 +174,7 @@ const CourseStatsCards = () => {
         <CourseCard
           title="Completed Courses"
           defaultFilter="monthly"
-          data={completedCourses}
+          data={[{ date: new Date(), count: length }]}
           metric="count"
           color="#52c41a"
           stroke="#52c41a"

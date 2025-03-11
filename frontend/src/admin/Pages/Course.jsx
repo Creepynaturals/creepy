@@ -22,6 +22,7 @@ import {
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import CourseModal from "../Components/CourseModal";
+import EditCourseModal from "../Components/EditCourseModal";
 import {
   useGetAllCoursesQuery,
   useDeleteCourseMutation,
@@ -35,7 +36,9 @@ const AdminCourse = () => {
   const [isLessonsModalOpen, setIsLessonsModalOpen] = useState(false);
   const navigate = useNavigate();
 
-  // Fetch all courses from API
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [currentCourse, setCurrentCourse] = useState(null);
+
   const { data, isLoading, isError, refetch } = useGetAllCoursesQuery();
   const courses = data?.courses || [];
 
@@ -62,6 +65,11 @@ const AdminCourse = () => {
     message.success("Course created successfully");
     setIsLessonsModalOpen(false);
     refetch();
+  };
+
+  const handleEditCourse = (course) => {
+    setCurrentCourse(course);
+    setIsEditModalOpen(true);
   };
 
   const handleDeleteCourse = async (courseId) => {
@@ -144,6 +152,7 @@ const AdminCourse = () => {
           <Button
             icon={<EditOutlined />}
             style={{ marginRight: 10, cursor: "pointer" }}
+            onClick={() => handleEditCourse(record)}
           />
           <Button
             icon={<DeleteOutlined />}
@@ -185,7 +194,7 @@ const AdminCourse = () => {
           rowKey="_id"
           loading={isDeleting}
           pagination={{ pageSize: 5 }}
-          scroll={{ x: "max-content" }} // Enables horizontal scrolling if needed
+          scroll={{ x: "max-content" }}
           responsive
         />
       )}
@@ -198,6 +207,17 @@ const AdminCourse = () => {
         onNext={handleNext}
         onCourseCreated={onCourseCreated}
         categories={categories}
+      />
+
+      <EditCourseModal
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        courseData={currentCourse}
+        categories={categories}
+        onCourseUpdated={() => {
+          refetch();
+          message.success("Course updated successfully");
+        }}
       />
     </div>
   );

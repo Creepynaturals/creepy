@@ -107,6 +107,13 @@ export const adminApi = createApi({
         method: "GET",
       }),
     }),
+    updateCourse: builder.mutation({
+      query: ({ formData, courseId }) => ({
+        url: `/update-course/${courseId}`,
+        method: "PUT",
+        body: formData,
+      }),
+    }),
     addUser: builder.mutation({
       query: (userData) => ({
         url: "/offline-users",
@@ -265,5 +272,6 @@ export const {
   useGetLiveVideoQuery,
   useUpdateLiveSessionMutation,
   useGrantAccessMutation,
-  useGetEnquiriesQuery
+  useGetEnquiriesQuery,
+  useUpdateCourseMutation
 } = adminApi;
