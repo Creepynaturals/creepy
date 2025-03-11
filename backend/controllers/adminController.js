@@ -254,6 +254,16 @@ const grantAccess = async (req, res) => {
   }
 };
 
+const getGrantedLessons = async(req,res) =>{
+  try{
+    
+  }
+  catch(error){
+    console.log(error.message)
+    return res.status(500).json({message:error.message})
+  }
+}
+
 const switchToOnline = async (req, res) => {
   try {
     const { userId } = req.body;
@@ -614,4 +624,5 @@ module.exports = {
   liveUpload,
   getLiveSession,
   getAllEnquiries,
+  getGrantedLessons
 };

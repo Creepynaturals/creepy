@@ -15,6 +15,7 @@ const {
   getAllEnquiries,
   liveUpload,
   getLiveSession,
+  getGrantedLessons
 } = require('../controllers/adminController')
 const { addCategory,editCategory,deleteCategory,viewCategory,getAllCategory } = require('../controllers/categoryController')
 const { addCourse,deleteCourse,viewCourses,getAllcourses, getAllCompletedUsers, editCourse, viewCourseByAdmin } = require('../controllers/courseController')
@@ -39,6 +40,8 @@ adminroute.get('/download',authenticateAdmin,downloadPayments)
 adminroute.get('/completed-users',authenticateAdmin,getAllCompletedUsers)
 adminroute.get('/get-live-video', authenticateAdmin, getLiveSession)
 adminroute.get('/get-enquiry', authenticateAdmin, getAllEnquiries )
+adminroute.get('/granted-lessons',authenticateAdmin,getGrantedLessons)
+
 
 adminroute.post("/login", adminLogin);
 adminroute.post("/logout", adminLogout);

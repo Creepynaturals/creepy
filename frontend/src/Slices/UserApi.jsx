@@ -173,6 +173,12 @@ export const userApi = createApi({
         method: "GET",
       }),
     }),
+    getAllCertificates: builder.query({
+      query: () => ({
+        url: `/certificates`,
+        method: "GET",
+      }),
+    }),
   }),
 });
 
@@ -203,5 +209,6 @@ export const {
   useFetchLiveVideoMutation,
   useFetchYoutubeUrlMutation,
   useSendEnquiryMutation,
-  useGetAllUserCouponQuery
+  useGetAllUserCouponQuery,
+  useGetAllCertificatesQuery
 } = userApi;

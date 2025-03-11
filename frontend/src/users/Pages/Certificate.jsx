@@ -8,86 +8,60 @@ import {
   Row,
   Col,
 } from "antd";
-import { useGetAllUserCoursesQuery } from "../../Slices/UserApi";
+import { useGetAllCertificatesQuery } from "../../Slices/UserApi";
+import { useSelector } from "react-redux";
 import { DownloadOutlined } from "@ant-design/icons";
 
 const Certificate = () => {
-  const { data, isLoading, error } = useGetAllUserCoursesQuery();
+  const { data, isLoading, error } = useGetAllCertificatesQuery();
+  const certificates = data?.certificates || [];
+  const { userInfo } = useSelector((state)=>state.userAuth)
 
-  if (isLoading)
-    return (
-      <Row justify="center" style={{ minHeight: "50vh", alignItems: "center" }}>
-        <Spin tip="Loading certificates..." />
-      </Row>
-    );
-
-  if (error)
-    return (
-      <Row justify="center" style={{ minHeight: "50vh", alignItems: "center" }}>
-        <Typography.Text type="danger">
-          Failed to load certificates.
-        </Typography.Text>
-      </Row>
-    );
-
-  const certificates =
-    data?.purchases
-      ?.map((purchase) =>
-        purchase.courses.map((courseItem) => ({
-          key: courseItem.course._id,
-          courseName: courseItem.course.course_title,
-          status: purchase.isPaid ? "Completed" : "Pending",
-          certificateUrl: purchase.user?.certificate || null,
-          issuedDate: purchase.paymentDate
-            ? new Date(purchase.paymentDate).toLocaleDateString()
-            : "N/A",
-        }))
-      )
-      .flat() || [];
-
-  const handleDownload = (certificateUrl, certificateName) => {
-    if (!certificateUrl) {
+  const handleDownload = (certificateBase64, certificateName) => {
+    if (!certificateBase64 || !certificateBase64.startsWith("data:application/pdf")) {
       message.warning("Certificate download is not available.");
       return;
     }
-
+  
+    // Convert Base64 to Blob
+    const byteCharacters = atob(certificateBase64.split(",")[1]);
+    const byteNumbers = new Array(byteCharacters.length).fill().map((_, i) => byteCharacters.charCodeAt(i));
+    const byteArray = new Uint8Array(byteNumbers);
+    const blob = new Blob([byteArray], { type: "application/pdf" });
+  
+    // Create a temporary URL and trigger download
     const link = document.createElement("a");
-    link.href = certificateUrl;
-    link.download = certificateName || "certificate.pdf";
+    link.href = URL.createObjectURL(blob);
+    link.download = `${userInfo.username}-certificate.pdf`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
+  
 
   const columns = [
     {
       title: "Course Name",
-      dataIndex: "courseName",
-      key: "courseName",
-      responsive: ["xs", "sm", "md", "lg"],
-    },
-    {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
+      key: "course_title",
+      render: (_, record) => record.courseId?.course_title || "N/A", // Handle missing data
       responsive: ["xs", "sm", "md", "lg"],
     },
     {
       title: "Issued On",
-      dataIndex: "issuedDate",
-      key: "issuedDate",
-      responsive: ["xs", "sm", "md", "lg"],
+      dataIndex: "issuedAt",
+      key: "issuedAt",
+      render: (date) => new Date(date).toLocaleDateString(),
     },
     {
       title: "Certificate",
-      dataIndex: "certificateUrl",
-      key: "certificateUrl",
-      render: (url, record) =>
-        url ? (
+      dataIndex: "certificate",
+      key: "certificate",
+      render: (certificate, record) =>
+        certificate ? (
           <Button
             type="primary"
             icon={<DownloadOutlined />}
-            onClick={() => handleDownload(url, record.courseName)}
+            onClick={() => handleDownload(certificate, record.courseId?.course_title)}
           >
             Download
           </Button>
@@ -96,6 +70,7 @@ const Certificate = () => {
         ),
     },
   ];
+  
 
   return (
     <Row justify="center" style={{ padding: "20px", minHeight: "100vh" }}>
@@ -106,7 +81,17 @@ const Certificate = () => {
         >
           My Certificates
         </Typography.Title>
-        {certificates.length > 0 ? (
+        {isLoading ? (
+          <Row justify="center">
+            <Spin tip="Loading certificates..." />
+          </Row>
+        ) : error ? (
+          <Row justify="center">
+            <Typography.Text type="danger">
+              Failed to load certificates.
+            </Typography.Text>
+          </Row>
+        ) : certificates.length > 0 ? (
           <Table
             dataSource={certificates}
             columns={columns}

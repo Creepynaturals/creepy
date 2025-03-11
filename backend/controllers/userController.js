@@ -326,7 +326,7 @@ const updateProfile = async (req, res) => {
           .json({ message: "Error uploading files: " + err.message });
       }
 
-      console.log(req.files,'file')
+      console.log(req.files, 'file')
 
       const userId = req.user._id;
 
@@ -535,7 +535,7 @@ const getUsers = async (req, res) => {
 };
 
 const sendMessage = async (req, res) => {
-  const { name, email, message,subject,phoneno } = req.body;
+  const { name, email, message, subject, phoneno } = req.body;
 
   if (!name || !email || !message || !subject || !phoneno) {
     return res.status(400).json({ error: "All fields are required" });
@@ -576,6 +576,26 @@ const sendMessage = async (req, res) => {
   }
 };
 
+const getCertificate = async (req, res) => {
+  try {
+    const userId = req.user._id;
+
+    const user = await User.findById(userId)
+      .populate("certificates.courseId", "course_title") 
+      .select("certificates");
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    res.status(200).json({ certificates: user.certificates });
+  } catch (error) {
+    console.error("Error fetching certificates:", error);
+    res.status(500).json({ message: "Error fetching certificates" });
+  }
+};
+
+
 
 module.exports = {
   userRegister,
@@ -590,6 +610,7 @@ module.exports = {
   liveSession,
   getLiveLink,
   getUsers,
-  sendMessage
+  sendMessage,
+  getCertificate
 
 };

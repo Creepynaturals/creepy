@@ -18,7 +18,6 @@ import {
   PlusOutlined,
   UploadOutlined,
   DeleteOutlined,
-  ClockCircleOutlined,
 } from "@ant-design/icons";
 import { useUpdateCourseMutation } from "../../Slices/AdminApi";
 
@@ -26,16 +25,12 @@ const { Panel } = Collapse;
 const { TextArea } = Input;
 const { Title } = Typography;
 
-const EditCourseModal = ({
-  isOpen,
-  onClose,
-  courseData,
-  categories,
-  onCourseUpdated,
-}) => {
+const EditCourseModal = ({ isOpen, onClose, courseData, categories, onCourseUpdated }) => {
   const [form] = Form.useForm();
   const [courseImage, setCourseImage] = useState(null);
   const [lessons, setLessons] = useState([]);
+  const [videoFiles, setVideoFiles] = useState({});
+  const [pdfFiles, setPdfFiles] = useState({});
   const [updateCourse, { isLoading }] = useUpdateCourseMutation();
 
   useEffect(() => {
@@ -44,9 +39,9 @@ const EditCourseModal = ({
         course_title: courseData.course_title?.replace(/"/g, ""),
         course_description: courseData.course_description,
         price: courseData.price,
-        course_duration: courseData.course_duration,
-        category: courseData.category,
+        category: courseData.category._id,
       });
+
       setLessons(courseData.lessons || []);
     }
   }, [courseData, form]);
@@ -54,52 +49,83 @@ const EditCourseModal = ({
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
+      console.log("Form values:", values);
 
+      if (!lessons || lessons.length === 0) {
+        message.error("Please add at least one lesson");
+        return;
+      }
+
+      if (lessons.some((l) => !l.video && !l.video_url)) {
+        message.error("Each lesson must have a video");
+        return;
+      }
+
+      console.log("Preparing form data for course update");
       const formData = new FormData();
+
       formData.append("course_title", values.course_title);
       formData.append("course_description", values.course_description);
       formData.append("price", values.price);
-      formData.append("course_duration", values.course_duration);
       formData.append("category", values.category);
 
       if (courseImage) {
         formData.append("course_image", courseImage);
       }
 
-      // Add lessons to form data
-      if (lessons.length > 0) {
-        formData.append("lessons", JSON.stringify(lessons));
+      lessons.forEach((lesson, index) => {
+        formData.append(`lessons[${index}][title]`, lesson.title || `Lesson ${index + 1}`);
+        formData.append(`lessons[${index}][duration]`, lesson.duration || "0");
+        formData.append(`lessons[${index}][description]`, lesson.description || "");
+        formData.append(`lessons[${index}][_id]`, lesson._id);
 
-        // Handle lesson videos and PDFs if needed
-        lessons.forEach((lesson, index) => {
-          if (lesson.videoFile) {
-            formData.append("lesson_videos", lesson.videoFile);
-          }
+        if (lesson.video instanceof File) {
+          formData.append("lesson_videos", lesson.video);
+        } else if (lesson.video_url) {
+          formData.append(`lessons[${index}][video_url]`, lesson.video_url);
+        }
 
-          if (lesson.pdfFiles && lesson.pdfFiles.length > 0) {
-            lesson.pdfFiles.forEach((pdf, pdfIndex) => {
-              formData.append("lesson_pdfs", pdf.originFileObj);
-            });
-          }
-        });
+        console.log(lesson, 'lesson')
+
+        if (lesson.attachments && lesson.attachments.length > 0) {
+          lesson.attachments.forEach((attachment, attachmentIndex) => {
+            if (attachment.originFileObj) {
+              const renamedFile = new File(
+                [attachment.originFileObj],
+                `lesson_${index}_pdf_${attachmentIndex}_${attachment.originFileObj.name}`,
+                { type: attachment.originFileObj.type }
+              );
+              formData.append("lesson_pdfs", renamedFile);
+            } else if (attachment.pdf_url) {
+              formData.append(`lessons[${index}][attachments][${attachmentIndex}][pdf_url]`, attachment.pdf_url);
+            }
+          });
+        }
+      });
+
+      console.log("FormData Entries:");
+      for (let pair of formData.entries()) {
+        console.log(pair[0], pair[1] instanceof File ? pair[1].name : pair[1]);
       }
 
+      console.log("Submitting updated course data to API");
       const response = await updateCourse({
         courseId: courseData._id,
         formData,
       }).unwrap();
 
+      console.log("API Response:", response);
       message.success("Course updated successfully");
+
       onCourseUpdated();
       onClose();
     } catch (error) {
       console.error("Failed to update course:", error);
-      message.error(
-        "Failed to update course: " +
-          (error.data?.message || error.message || "Unknown error")
-      );
+      message.error("Failed to update course: " + (error.data?.message || "Unknown error"));
     }
   };
+
+
 
   const handleImageChange = (info) => {
     if (info.file.status === "removed") {
@@ -113,7 +139,7 @@ const EditCourseModal = ({
     setLessons([
       ...lessons,
       {
-        _id: Date.now().toString(), // Temporary ID for new lessons
+        _id: Date.now().toString(),
         title: "",
         description: "",
         duration: 0,
@@ -123,13 +149,11 @@ const EditCourseModal = ({
     ]);
   };
 
-  const handleLessonChange = (index, key, value) => {
+  const handleLessonChange = (index, field, value) => {
     const updatedLessons = [...lessons];
-    updatedLessons[index] = {
-      ...updatedLessons[index],
-      [key]: value,
-    };
+    updatedLessons[index][field] = value;
     setLessons(updatedLessons);
+    console.log(`Updated lesson ${index}, field ${field}:`, value);
   };
 
   const handleRemoveLesson = (index) => {
@@ -138,24 +162,17 @@ const EditCourseModal = ({
     setLessons(updatedLessons);
   };
 
-  const handleVideoUpload = (file, index) => {
-    const updatedLessons = [...lessons];
-    updatedLessons[index] = {
-      ...updatedLessons[index],
-      videoFile: file,
-    };
-    setLessons(updatedLessons);
-    return false; // Prevent default upload behavior
+  const handleVideoUpload = (index, file) => {
+    handleLessonChange(index, "video", file);
+    console.log(`Video uploaded for lesson ${index}:`, file);
   };
 
-  const handlePdfUpload = (fileList, index) => {
-    const updatedLessons = [...lessons];
-    updatedLessons[index] = {
-      ...updatedLessons[index],
-      pdfFiles: fileList,
-    };
-    setLessons(updatedLessons);
+  const handlePdfUpload = (index, fileList) => {
+    const files = fileList.fileList || fileList;
+    handleLessonChange(index, "attachments", files);
+    console.log(`PDFs uploaded for lesson ${index}:`, files);
   };
+
 
   return (
     <Modal
@@ -167,12 +184,7 @@ const EditCourseModal = ({
         <Button key="cancel" onClick={onClose}>
           Cancel
         </Button>,
-        <Button
-          key="submit"
-          type="primary"
-          loading={isLoading}
-          onClick={handleSubmit}
-        >
+        <Button key="submit" type="primary" loading={isLoading} onClick={handleSubmit}>
           Update Course
         </Button>,
       ]}
@@ -184,9 +196,7 @@ const EditCourseModal = ({
               <Form.Item
                 name="course_title"
                 label="Course Title"
-                rules={[
-                  { required: true, message: "Please enter course title" },
-                ]}
+                rules={[{ required: true, message: "Please enter course title" }]}
               >
                 <Input placeholder="Enter course title" />
               </Form.Item>
@@ -194,9 +204,7 @@ const EditCourseModal = ({
               <Form.Item
                 name="category"
                 label="Category"
-                rules={[
-                  { required: true, message: "Please select a category" },
-                ]}
+                rules={[{ required: true, message: "Please select a category" }]}
               >
                 <Select placeholder="Select category">
                   {categories?.map((cat) => (
@@ -210,46 +218,14 @@ const EditCourseModal = ({
               <Form.Item
                 name="course_description"
                 label="Description"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please enter course description",
-                  },
-                ]}
+                rules={[{ required: true, message: "Please enter course description" }]}
               >
                 <TextArea rows={4} placeholder="Enter course description" />
               </Form.Item>
 
-              <Space
-                style={{ display: "flex", justifyContent: "space-between" }}
-              >
-                <Form.Item
-                  name="price"
-                  label="Price (₹)"
-                  rules={[{ required: true, message: "Please enter price" }]}
-                  style={{ width: "48%" }}
-                >
-                  <InputNumber
-                    min={0}
-                    style={{ width: "100%" }}
-                    formatter={(value) => `₹ ${value}`}
-                    parser={(value) => value.replace(/₹\s?/g, "")}
-                  />
-                </Form.Item>
-
-                <Form.Item
-                  name="course_duration"
-                  label="Duration (minutes)"
-                  rules={[{ required: true, message: "Please enter duration" }]}
-                  style={{ width: "48%" }}
-                >
-                  <InputNumber
-                    min={1}
-                    style={{ width: "100%" }}
-                    addonAfter={<ClockCircleOutlined />}
-                  />
-                </Form.Item>
-              </Space>
+              <Form.Item name="price" label="Price (₹)" rules={[{ required: true, message: "Please enter price" }]}>
+                <InputNumber min={0} style={{ width: "100%" }} />
+              </Form.Item>
 
               <Form.Item label="Course Image" name="course_image">
                 <Upload
@@ -257,18 +233,6 @@ const EditCourseModal = ({
                   listType="picture-card"
                   beforeUpload={() => false}
                   onChange={handleImageChange}
-                  defaultFileList={
-                    courseData?.course_image
-                      ? [
-                          {
-                            uid: "-1",
-                            name: "Current Image",
-                            status: "done",
-                            url: courseData.course_image,
-                          },
-                        ]
-                      : []
-                  }
                 >
                   <div>
                     <PlusOutlined />
@@ -280,75 +244,39 @@ const EditCourseModal = ({
 
             <Panel header="Lessons" key="lessons">
               {lessons.map((lesson, index) => (
-                <div key={lesson._id || index}>
+                <div key={lesson._id}>
                   <Collapse>
-                    <Panel
-                      header={lesson.title || `Lesson ${index + 1}`}
-                      key={index}
-                      extra={
-                        <Button
-                          icon={<DeleteOutlined />}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleRemoveLesson(index);
-                          }}
-                          danger
-                        />
-                      }
-                    >
+                    <Panel header={lesson.title || `Lesson ${index + 1}`} key={index} extra={
+                      <Button icon={<DeleteOutlined />} onClick={() => handleRemoveLesson(index)} danger />
+                    }>
                       <Form.Item label="Lesson Title">
-                        <Input
-                          value={lesson.title}
-                          onChange={(e) =>
-                            handleLessonChange(index, "title", e.target.value)
-                          }
-                          placeholder="Lesson title"
-                        />
+                        <Input value={lesson.title} onChange={(e) => handleLessonChange(index, "title", e.target.value)} />
                       </Form.Item>
 
                       <Form.Item label="Lesson Description">
-                        <TextArea
-                          value={lesson.description}
-                          onChange={(e) =>
-                            handleLessonChange(
-                              index,
-                              "description",
-                              e.target.value
-                            )
-                          }
-                          rows={3}
-                          placeholder="Lesson description"
-                        />
+                        <TextArea value={lesson.description} onChange={(e) => handleLessonChange(index, "description", e.target.value)} rows={3} />
                       </Form.Item>
 
                       <Form.Item label="Duration (minutes)">
-                        <InputNumber
-                          min={0}
-                          value={lesson.duration}
-                          onChange={(value) =>
-                            handleLessonChange(index, "duration", value)
-                          }
-                          style={{ width: "100%" }}
-                        />
+                        <InputNumber min={0} value={lesson.duration} onChange={(value) => handleLessonChange(index, "duration", value)} style={{ width: "100%" }} />
                       </Form.Item>
 
                       <Form.Item label="Video">
                         <Upload
-                          maxCount={1}
-                          beforeUpload={(file) =>
-                            handleVideoUpload(file, index)
+                          beforeUpload={() => false}
+                          onChange={({ file }) =>
+                            handleVideoUpload(index, file)
                           }
-                          listType="text"
-                          defaultFileList={
-                            lesson.video_url
+                          maxCount={1}
+                          fileList={
+                            lesson.video
                               ? [
-                                  {
-                                    uid: "-1",
-                                    name: "Current Video",
-                                    status: "done",
-                                    url: lesson.video_url,
-                                  },
-                                ]
+                                {
+                                  uid: index,
+                                  name: lesson.video.name,
+                                  status: "done",
+                                },
+                              ]
                               : []
                           }
                         >
@@ -360,38 +288,35 @@ const EditCourseModal = ({
 
                       <Form.Item label="PDF Attachments">
                         <Upload
-                          multiple
-                          listType="text"
-                          beforeUpload={() => false}
-                          onChange={({ fileList }) =>
-                            handlePdfUpload(fileList, index)
-                          }
-                          defaultFileList={
-                            lesson.attachments?.map((attachment, i) => ({
-                              uid: `-attachment-${i}`,
-                              name: `Attachment ${i + 1}`,
-                              status: "done",
-                              url: attachment.pdf_url,
-                            })) || []
-                          }
+                          beforeUpload={(file) => {
+                            const isPDF = file.type === "application/pdf";
+                            const isLt5M = file.size / 1024 / 1024 < 5;
+
+                            if (!isPDF) {
+                              message.error("Only PDF files are allowed!");
+                            }
+                            if (!isLt5M) {
+                              message.error("PDF must be smaller than 5MB!");
+                            }
+
+                            return false;
+                          }}
+                          onChange={(info) => handlePdfUpload(index, info)}
+                          multiple={true}
+                          fileList={lesson.attachments || []}
                         >
-                          <Button icon={<UploadOutlined />}>Upload PDFs</Button>
+                          <Button icon={<UploadOutlined />}>
+                            Upload PDF
+                          </Button>
                         </Upload>
                       </Form.Item>
                     </Panel>
                   </Collapse>
-                  <Divider style={{ margin: "12px 0" }} />
+                  <Divider />
                 </div>
               ))}
 
-              <Button
-                type="dashed"
-                onClick={handleAddLesson}
-                style={{ width: "100%", marginTop: 16 }}
-                icon={<PlusOutlined />}
-              >
-                Add Lesson
-              </Button>
+              <Button type="dashed" onClick={handleAddLesson} icon={<PlusOutlined />}>Add Lesson</Button>
             </Panel>
           </Collapse>
         </Form>
@@ -401,3 +326,6 @@ const EditCourseModal = ({
 };
 
 export default EditCourseModal;
+
+
+
