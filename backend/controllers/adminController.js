@@ -11,6 +11,7 @@ const mongoose = require("mongoose");
 const Live = require("../models/liveModel");
 const CourseAccess = require("../models/accessModel");
 const Enquiry = require("../models/enquireyModel");
+const Course = require('../models/courseModel')
 
 const adminLogin = async (req, res) => {
   try {
@@ -492,9 +493,8 @@ const manageUsers = async (req, res) => {
     );
 
     return res.status(200).json({
-      message: `User ${
-        updatedUser.is_blocked ? "blocked" : "unblocked"
-      } successfully`,
+      message: `User ${updatedUser.is_blocked ? "blocked" : "unblocked"
+        } successfully`,
       user: updatedUser,
     });
   } catch (error) {
@@ -505,9 +505,11 @@ const manageUsers = async (req, res) => {
 
 const uploadCertificate = async (req, res) => {
   try {
-    const { userId, certificateUrl, courseId } = req.body;
+    const { userId, certificate, courseId } = req.body;
 
-    if (!userId || !certificateUrl || !courseId) {
+    console.log(req.body, 'bodyyy')
+
+    if (!userId || !certificate || !courseId) {
       return res.status(400).json({ message: "User ID, course ID, and certificate URL are required." });
     }
 
@@ -517,17 +519,23 @@ const uploadCertificate = async (req, res) => {
       return res.status(404).json({ message: "User not found." });
     }
 
+    const course = await Course.findById({ _id: courseId })
+
+    if (!course) {
+      return res.status(400).json({ message: "course not found!!" })
+    }
+
     const existingCertificate = user.certificates.find(cert => cert.courseId.toString() === courseId);
 
     if (existingCertificate) {
       return res.status(400).json({ message: "Certificate for this course already uploaded!" });
     }
 
-    user.certificates.push({ courseId, certificateUrl });
+    user.certificates.push({ courseId, certificate });
 
     await user.save();
 
-    res.status(200).json({ message: "Certificate saved successfully!", certificates: user.certificates });
+    res.status(200).json({ message: "Certificate saved successfully!", certificates: user.certificates,course:course });
 
   } catch (error) {
     console.error("Error saving certificate:", error);
@@ -586,6 +594,7 @@ const getAllEnquiries = async (req, res) => {
     res.status(500).json({ error: "Failed to fetch enquiries" });
   }
 };
+
 
 module.exports = {
   adminLogin,

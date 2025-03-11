@@ -555,6 +555,23 @@ const getAllCompletedUsers = async (req, res) => {
   }
 };
 
+const viewCourseByAdmin = async (req, res) => {
+  try {
+    const { courseId } = req.params;
+
+    const course = await Course.findById({ _id: courseId });
+
+    if (!course) {
+      return res.status(404).json({ message: "course not found!" });
+    }
+
+    return res.status(200).json({ course });
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({ message: error.message });
+  }
+}
+
 module.exports = {
   getAllcourses,
   viewCourses,
@@ -568,4 +585,8 @@ module.exports = {
   getAllUserCoursesStatus,
   getAllCompletedUsers,
   editCourse,
+<<<<<<< HEAD
+=======
+  viewCourseByAdmin
+>>>>>>> e6c79d0d6a45e32ce77632024ead8a412cc4362e
 };

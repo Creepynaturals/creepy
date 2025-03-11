@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Typography, Spin, Button, Card } from "antd";
 import { useNavigate } from "react-router-dom";
 import { useFetchLiveVideoMutation, useFetchYoutubeUrlMutation } from "../../Slices/UserApi";
+import { useSelector } from "react-redux";
 
 const { Title, Text } = Typography;
 
@@ -15,7 +16,7 @@ const LiveTelecast = () => {
   const [fetchLiveVideo, { isLoading }] = useFetchLiveVideoMutation();
   const [youtubeUrl] = useFetchYoutubeUrlMutation();
 
-  const userInfo = JSON.parse(localStorage.getItem("userInfo"));
+  const { userInfo } = useSelector((state) => state.userAuth)
 
   useEffect(() => {
     getLiveSession();
@@ -41,6 +42,7 @@ const LiveTelecast = () => {
   const handleWatchVideo = async () => {
     if (!userInfo) {
       navigate('/login')
+      return;
     }
 
     if (secureVideoUrl) {

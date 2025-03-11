@@ -39,8 +39,8 @@ const userSchema = new mongoose.Schema(
     },
     certificates: [
       {
-        courseId: { type: mongoose.Schema.Types.ObjectId, ref: "Course" },
-        certificateUrl: { type: String },
+        courseId: { type: mongoose.Schema.Types.ObjectId, ref: "Course"},
+        certificate: { type: String, },
         issuedAt: { type: Date, default: Date.now }
       }
     ],

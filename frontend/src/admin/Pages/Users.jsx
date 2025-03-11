@@ -182,6 +182,8 @@ const User = () => {
     }
   };
 
+  
+
   const [loading, setLoading] = useState(false);
 
   const generateCertificate = async (record) => {
@@ -235,7 +237,7 @@ const User = () => {
           const response = await downloadCertificate({
             userId: record._id,
             certificate: base64Data,
-            courseId:courseId
+            courseId:record.courseId
             
           }).unwrap();
 
