@@ -4,7 +4,7 @@ const { Text } = Typography;
 
 const ReviewCard = ({ reviewData }) => {
   if (!reviewData) return null;
-  
+
   const { user, rating, review } = reviewData;
   const userName = user?.username || "Anonymous";
   const userEmail = user?.email || "N/A";
@@ -12,22 +12,27 @@ const ReviewCard = ({ reviewData }) => {
   return (
     <Card
       style={{
-        width: "100%",
-        maxWidth: "350px",
+        width: "90%", // Adjust width dynamically
+        maxWidth: "350px", // Maximum size on larger screens
         padding: "20px",
         borderRadius: "10px",
         boxShadow: "0 4px 10px rgba(0, 0, 0, 0.1)",
-        margin: "auto",
+        margin: "10px auto", // Centers card and adds spacing
         textAlign: "center",
-        marginBottom: "20px", // Added space between cards
       }}
     >
-      <Text strong style={{ fontSize: "1rem" }}>{userName}</Text>
+      <Text strong style={{ fontSize: "1rem" }}>
+        {userName}
+      </Text>
       <br />
-      <Text type="secondary" style={{ fontSize: "0.9rem" }}>{userEmail}</Text>
+      <Text type="secondary" style={{ fontSize: "0.9rem" }}>
+        {userEmail}
+      </Text>
       <br />
       <Rate disabled value={rating} style={{ marginTop: "8px" }} />
-      <p style={{ marginTop: "10px", color: "#555", fontSize: "0.9rem" }}>{review}</p>
+      <p style={{ marginTop: "10px", color: "#555", fontSize: "0.9rem" }}>
+        {review}
+      </p>
     </Card>
   );
 };

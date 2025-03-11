@@ -84,6 +84,7 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
   }, []);
 
   const user = useSelector((state) => state.userAuth?.userInfo);
+  const isOfflineUser = user?.user_type === "offline";
 
   const handleLogout = async () => {
     try {
@@ -105,7 +106,7 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
         />
 
         <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-          {user && (
+          {user && !isOfflineUser && (
             <Button
               type="text"
               shape="circle"
@@ -163,13 +164,16 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
                 >
                   Notifications
                 </Menu.Item>
-                <Menu.Item
-                  key="Certificates"
-                  icon={<SafetyCertificateOutlined />}
-                  onClick={() => navigate("/certificate")}
-                >
-                  Certificates
-                </Menu.Item>
+                {user && !isOfflineUser && (
+                  <Menu.Item
+                    key="Certificates"
+                    icon={<SafetyCertificateOutlined />}
+                    onClick={() => navigate("/certificate")}
+                  >
+                    Certificates
+                  </Menu.Item>
+                )}
+
                 <Menu.Divider />
                 <Menu.Item
                   key="logout"

@@ -10,6 +10,7 @@ import {
   Typography,
   Spin,
   message,
+  Empty,
 } from "antd";
 import {
   PlayCircleOutlined,
@@ -36,26 +37,24 @@ const UserCourseDetails = () => {
   const videoRef = useRef(null);
 
   const { data: userData } = useGetAllUserCoursesQuery();
-  const user_id = userData?.purchases?.length ? userData.purchases[0].user : null;
-  const { userInfo } = useSelector((state)=>state.userAuth)
+  const user_id = userData?.purchases?.length
+    ? userData.purchases[0].user
+    : null;
+  const { userInfo } = useSelector((state) => state.userAuth);
   const user_type = userInfo?.user_type || "online";
-
 
   console.log(user_id);
 
   const { data, isLoading, isError } = useGetCourseByIdQuery(courseId);
 
-
-  console.log(data, 'daaa')
+  console.log(data, "daaa");
   const [markLessonCompleted] = useMarkLessonAsCompletedMutation();
   const course = data?.course;
 
-  console.log(course,'courses')
-
-
+  console.log(course, "courses");
 
   const [currentLessonIndex, setCurrentLessonIndex] = useState(0);
-  
+
   const [completedLessons, setCompletedLessons] = useState({});
 
   const [courseStatus, setCourseStatus] = useState("");
@@ -64,7 +63,6 @@ const UserCourseDetails = () => {
 
   const lessons = course?.lessons || [];
   const currentLesson = lessons[currentLessonIndex];
-
 
   const [selectedPdf, setSelectedPdf] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -181,11 +179,11 @@ const UserCourseDetails = () => {
     };
   }, [currentLessonIndex]);
 
-  console.log(course,'course')
+  console.log(course, "course");
 
   if (isLoading) return <Spin size="large" />;
   if (isError || !course || lessons.length === 0)
-    return <Text type="danger">Failed to load course details</Text>;
+    return <Empty description="Failed to load Course" />;
 
   const handlePrevious = () => {
     if (currentLessonIndex > 0) {
@@ -255,30 +253,29 @@ const UserCourseDetails = () => {
 
   const hasAccessInfo = !!course?.access;
 
-  console.log(hasAccessInfo,'info')
+  console.log(hasAccessInfo, "info");
   const accessInfo = course?.access;
-  console.log(accessInfo,'access')
+  console.log(accessInfo, "access");
 
   const getLessonExpiryInfo = (lessonId) => {
     if (!hasAccessInfo) return null;
-    
+
     const lessonAccess = accessInfo.grantedLessons.find(
-      item => item.lessonId === lessonId
+      (item) => item.lessonId === lessonId
     );
-    
+
     if (!lessonAccess) return null;
-    
+
     const expiryDate = new Date(lessonAccess.accessExpiresAt);
     const now = new Date();
     const daysLeft = Math.ceil((expiryDate - now) / (1000 * 60 * 60 * 24));
-    
+
     return {
       expiryDate,
       daysLeft,
-      expired: now > expiryDate
+      expired: now > expiryDate,
     };
   };
-
 
   return (
     <div className="course-details-container" style={{ padding: "20px" }}>
@@ -316,9 +313,7 @@ const UserCourseDetails = () => {
                     onClick={handlePrevious}
                     disabled={currentLessonIndex === 0}
                     icon={<StepBackwardOutlined />}
-                  >
-                    Previous
-                  </Button>
+                  ></Button>
 
                   <Button
                     onClick={() =>
@@ -339,13 +334,48 @@ const UserCourseDetails = () => {
                     onClick={handleNext}
                     disabled={currentLessonIndex === course.lessons.length - 1}
                     icon={<StepForwardOutlined />}
-                  >
-                    Next
-                  </Button>
+                  ></Button>
                 </div>
               </>
             ) : (
-              <Text type="danger">No video available</Text>
+              <>
+                <Empty description="No video Available" />
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "center",
+                    gap: 10,
+                    marginTop: 10,
+                  }}
+                >
+                  <Button
+                    onClick={handlePrevious}
+                    disabled={currentLessonIndex === 0}
+                    icon={<StepBackwardOutlined />}
+                  ></Button>
+
+                  <Button
+                    onClick={() =>
+                      videoRef.current.paused
+                        ? videoRef.current.play()
+                        : videoRef.current.pause()
+                    }
+                    icon={
+                      videoRef.current?.paused ? (
+                        <PlayCircleOutlined />
+                      ) : (
+                        <PauseCircleOutlined />
+                      )
+                    }
+                  />
+
+                  <Button
+                    onClick={handleNext}
+                    disabled={currentLessonIndex === course.lessons.length - 1}
+                    icon={<StepForwardOutlined />}
+                  ></Button>
+                </div>
+              </>
             )}
           </Card>
         </Col>
@@ -353,14 +383,17 @@ const UserCourseDetails = () => {
         <Col xs={24} md={8}>
           <Card title="Course Lessons" className="course-content-card">
             {hasAccessInfo && (
-              <Text type="warning" style={{ marginBottom: "10px", display: "block" }}>
+              <Text
+                type="warning"
+                style={{ marginBottom: "10px", display: "block" }}
+              >
                 Offline mode: Only showing granted lessons
               </Text>
             )}
             <Collapse accordion>
               {lessons.map((lesson, index) => {
                 const expiryInfo = getLessonExpiryInfo(lesson._id);
-                
+
                 return (
                   <Panel
                     key={lesson._id || index}
@@ -371,7 +404,7 @@ const UserCourseDetails = () => {
                           alignItems: "center",
                           justifyContent: "space-between",
                           cursor: "pointer",
-                          width: "100%"
+                          width: "100%",
                         }}
                       >
                         <div
@@ -391,8 +424,12 @@ const UserCourseDetails = () => {
                           <span>{lesson.title || `Lesson ${index + 1}`}</span>
                         </div>
                         {expiryInfo && (
-                          <Tag color={expiryInfo.daysLeft < 3 ? "red" : "orange"}>
-                            {expiryInfo.expired ? "Expired" : `${expiryInfo.daysLeft} days left`}
+                          <Tag
+                            color={expiryInfo.daysLeft < 3 ? "red" : "orange"}
+                          >
+                            {expiryInfo.expired
+                              ? "Expired"
+                              : `${expiryInfo.daysLeft} days left`}
                           </Tag>
                         )}
                       </div>
@@ -451,19 +488,54 @@ const UserCourseDetails = () => {
         </Col>
       </Row>
 
-      <Card className="course-info-card" style={{ marginTop: "20px" }}>
-        <Title level={2}>{course.course_title}</Title>
-        <Tag color="blue">{course.category}</Tag>
-        <Title level={4}>About this Course</Title>
-        <Text>{course.course_description}</Text>
-        <Title level={4}>Course Details</Title>
-        <p>
-          <ClockCircleOutlined /> Duration: {course.course_duration} mins
-        </p>
-        <p>
-          <PlayCircleOutlined /> Lessons: {course.lessons.length || 0}
-        </p>
-        <Button type="default" onClick={() => navigate("/course")}>
+      <Card
+        className="course-info-card stylish-card"
+        style={{ marginTop: "20px" }}
+      >
+        <Collapse className="custom-collapse">
+          <Panel
+            header={
+              <div className="panel-header">
+                <Title level={4} className="course-title">
+                  {course.course_title}
+                </Title>
+                <Tag color="blue" className="category-tag">
+                  {course?.category?.name}
+                </Tag>
+              </div>
+            }
+            key="1"
+          >
+            {/* About the Course */}
+            <Title level={4} className="section-title">
+              About this Course
+            </Title>
+            <Text className="course-description">
+              {course.course_description}
+            </Text>
+
+            {/* Course Stats */}
+            <Title level={4} className="section-title">
+              Course Details
+            </Title>
+            <p className="course-detail">
+              <ClockCircleOutlined className="icon" /> Duration:{" "}
+              {course.course_duration} mins
+            </p>
+            <p className="course-detail">
+              <PlayCircleOutlined className="icon" /> Lessons:{" "}
+              {course.lessons.length || 0}
+            </p>
+          </Panel>
+        </Collapse>
+
+        {/* Back Button */}
+        <Button
+          type="default"
+          className="back-button"
+          style={{ marginTop: "20px" }}
+          onClick={() => navigate("/admin/course")}
+        >
           Back
         </Button>
       </Card>

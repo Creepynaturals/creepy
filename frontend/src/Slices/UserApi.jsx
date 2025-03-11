@@ -164,12 +164,18 @@ export const userApi = createApi({
       query: (formData) => ({
         url: `enquiry`,
         method: "POST",
-        body:formData
+        body: formData,
       }),
     }),
     getAllUserCoupon: builder.query({
       query: () => ({
         url: `/user-coupon`,
+        method: "GET",
+      }),
+    }),
+    getAllUserCategory: builder.query({
+      query: () => ({
+        url: "/all-categories",
         method: "GET",
       }),
     }),
@@ -203,5 +209,6 @@ export const {
   useFetchLiveVideoMutation,
   useFetchYoutubeUrlMutation,
   useSendEnquiryMutation,
-  useGetAllUserCouponQuery
+  useGetAllUserCouponQuery,
+  useGetAllUserCategoryQuery
 } = userApi;

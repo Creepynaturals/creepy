@@ -1,6 +1,16 @@
 import { useState, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Card, Tag, Button, Row, Col, Collapse, Typography, Spin } from "antd";
+import {
+  Card,
+  Tag,
+  Button,
+  Row,
+  Col,
+  Collapse,
+  Typography,
+  Spin,
+  Empty,
+} from "antd";
 import {
   PlayCircleOutlined,
   PauseCircleOutlined,
@@ -16,25 +26,31 @@ const { Panel } = Collapse;
 const CourseDetails = () => {
   const { id: courseId } = useParams();
   const navigate = useNavigate();
-  const videoRef = useRef(null); 
-
-  // Fetch course details
+  const videoRef = useRef(null);
+  const [isPlaying, setIsPlaying] = useState(false);
   const { data, isLoading, isError } = useGetCourseByIdQuery(courseId);
   const course = data?.course;
-
-  // State to track the selected video
   const [currentLessonIndex, setCurrentLessonIndex] = useState(0);
 
   if (isLoading) return <Spin size="large" />;
   if (isError || !course || course.lessons.length === 0)
-    return <Text type="danger">Failed to load course details</Text>;
+    return <Empty description="Failed to load Course" />;
 
   const currentLesson = course.lessons[currentLessonIndex];
 
-  // Handle Previous Lesson
   const handlePrevious = () => {
     if (currentLessonIndex > 0) {
       setCurrentLessonIndex((prevIndex) => prevIndex - 1);
+    }
+  };
+
+  const togglePlayPause = () => {
+    if (videoRef.current.paused) {
+      videoRef.current.play();
+      setIsPlaying(true);
+    } else {
+      videoRef.current.pause();
+      setIsPlaying(false);
     }
   };
 
@@ -45,7 +61,7 @@ const CourseDetails = () => {
     }
   };
 
-  // Play Selected Lesson
+  // Play Selected Lesson dskjhfksdjfkjhsdf
   const playSelectedLesson = (index) => {
     setCurrentLessonIndex(index);
     setTimeout(() => {
@@ -58,76 +74,121 @@ const CourseDetails = () => {
 
   return (
     <div className="course-details-container" style={{ padding: "20px" }}>
-      <Row gutter={[24, 24]}>
-        {/* Left: Video Player */}
+      <Row gutter={[20, 20]} style={{ width: "100%" }}>
+        {/* Video Section (Left Side) */}
         <Col xs={24} md={16}>
-          <Card className="video-card">
+          <Card
+            className="video-card"
+            style={{ display: "flex", justifyContent: "center" }}
+          >
             {currentLesson.video_url ? (
               <>
-                <video
-                  ref={videoRef}
-                  key={currentLessonIndex} // Ensure re-render
-                  width="100%"
-                  height="350px"
-                  controls
-                  poster={course.course_image}
-                  style={{ objectFit: "cover" }}
-                >
-                  <source
-                    src={`https://${currentLesson.video_url}`}
-                    type="video/mp4"
-                  />
-                  Your browser does not support the video tag.
-                </video>
-
-                {/* Video Controls */}
                 <div
                   style={{
-                    display: "flex",
-                    justifyContent: "center",
-                    gap: 10,
-                    marginTop: 10,
+                    position: "relative",
+                    width: "100%",
+                    maxWidth: "900px",
+                    aspectRatio: "16/9",
+                    borderRadius: "8px",
+                    overflow: "hidden",
+                    background: "#000",
                   }}
                 >
-                  <Button
-                    onClick={handlePrevious}
-                    disabled={currentLessonIndex === 0}
-                    icon={<StepBackwardOutlined />}
+                  <video
+                    ref={videoRef}
+                    key={currentLessonIndex}
+                    controls
+                    controlsList="nodownload"
+                    poster={course.course_image}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                    }}
                   >
-                    Previous
-                  </Button>
-
-                  <Button
-                    onClick={() =>
-                      videoRef.current.paused
-                        ? videoRef.current.play()
-                        : videoRef.current.pause()
-                    }
-                    icon={
-                      videoRef.current?.paused ? (
-                        <PlayCircleOutlined />
-                      ) : (
-                        <PauseCircleOutlined />
-                      )
-                    }
-                  />
-
-                  <Button
-                    onClick={handleNext}
-                    disabled={currentLessonIndex === course.lessons.length - 1}
-                    icon={<StepForwardOutlined />}
-                  >
-                    Next
-                  </Button>
+                    <source
+                      src={`https://${currentLesson.video_url?.replace(
+                        /^https?:\/\//,
+                        ""
+                      )}`}
+                      type="video/mp4"
+                    />
+                    Your browser does not support the video tag.
+                  </video>
                 </div>
+
+                {/* Video Controls */}
+                <Row
+                  justify="center"
+                  gutter={[10, 10]}
+                  style={{ marginTop: 15 }}
+                >
+                  <Col xs={8} sm={6} md={5}>
+                    <Button
+                      block
+                      onClick={handlePrevious}
+                      disabled={currentLessonIndex === 0}
+                      icon={<StepBackwardOutlined />}
+                    />
+                  </Col>
+                  <Col xs={8} sm={6} md={4}>
+                    <Button
+                      block
+                      onClick={togglePlayPause}
+                      icon={
+                        isPlaying ? (
+                          <PauseCircleOutlined />
+                        ) : (
+                          <PlayCircleOutlined />
+                        )
+                      }
+                    />
+                  </Col>
+                  <Col xs={8} sm={6} md={5}>
+                    <Button
+                      block
+                      onClick={handleNext}
+                      disabled={
+                        currentLessonIndex === course.lessons.length - 1
+                      }
+                      icon={<StepForwardOutlined />}
+                    />
+                  </Col>
+                </Row>
               </>
             ) : (
-              <Text type="danger">No video available</Text>
+              <>
+                <Empty description="No video Available" />
+                <Row
+                  justify="center"
+                  gutter={[10, 10]}
+                  style={{ marginTop: 15 }}
+                >
+                  <Col xs={8} sm={6} md={5}>
+                    <Button
+                      block
+                      onClick={handlePrevious}
+                      disabled={currentLessonIndex === 0}
+                      icon={<StepBackwardOutlined />}
+                    />
+                  </Col>
+                  <Col xs={8} sm={6} md={5}>
+                    <Button
+                      block
+                      onClick={handleNext}
+                      disabled={
+                        currentLessonIndex === course.lessons.length - 1
+                      }
+                      icon={<StepForwardOutlined />}
+                    />
+                  </Col>
+                </Row>
+              </>
             )}
           </Card>
         </Col>
 
-        {/* Right: Course Lessons (Sidebar) */}
+        {/* Lessons Section (Right Side) */}
         <Col xs={24} md={8}>
           <Card title="Course Lessons" className="course-content-card">
             <Collapse accordion>
@@ -160,6 +221,7 @@ const CourseDetails = () => {
                       height="200px"
                       poster={course.course_image}
                       controls
+                      controlsList="nodownload"
                       style={{ objectFit: "cover" }}
                     >
                       <source
@@ -177,8 +239,8 @@ const CourseDetails = () => {
                     <div style={{ marginTop: 10 }}>
                       <Text strong>Attachments:</Text>
                       <ul>
-                        {lesson.attachments.map((attachment) => (
-                         
+                        {lesson.attachments.map((attachment, idx) => (
+                          <li key={idx}>
                             <a
                               href={attachment.pdf_url}
                               target="_blank"
@@ -187,7 +249,7 @@ const CourseDetails = () => {
                             >
                               Download PDF
                             </a>
-                          
+                          </li>
                         ))}
                       </ul>
                     </div>
@@ -200,26 +262,54 @@ const CourseDetails = () => {
       </Row>
 
       {/* Course Details Below */}
-      <Card className="course-info-card" style={{ marginTop: "20px" }}>
-        <Title level={2}>{course.course_title}</Title>
+      <Card
+        className="course-info-card stylish-card"
+        style={{ marginTop: "20px" }}
+      >
+        <Collapse className="custom-collapse">
+          <Panel
+            header={
+              <div className="panel-header">
+                <Title level={4} className="course-title">
+                  {course.course_title}
+                </Title>
+                <Tag color="blue" className="category-tag">
+                  {course?.category?.name}
+                </Tag>
+              </div>
+            }
+            key="1"
+          >
+            {/* About the Course */}
+            <Title level={4} className="section-title">
+              About this Course
+            </Title>
+            <Text className="course-description">
+              {course.course_description}
+            </Text>
 
-        <Tag color="blue">{course.category}</Tag>
-
-        {/* About the Course */}
-        <Title level={4}>About this Course</Title>
-        <Text>{course.course_description}</Text>
-
-        {/* Course Stats */}
-        <Title level={4}>Course Details</Title>
-        <p>
-          <ClockCircleOutlined /> Duration: {course.course_duration} mins
-        </p>
-        <p>
-          <PlayCircleOutlined /> Lessons: {course.lessons.length || 0}
-        </p>
+            {/* Course Stats */}
+            <Title level={4} className="section-title">
+              Course Details
+            </Title>
+            <p className="course-detail">
+              <ClockCircleOutlined className="icon" /> Duration:{" "}
+              {course.course_duration} mins
+            </p>
+            <p className="course-detail">
+              <PlayCircleOutlined className="icon" /> Lessons:{" "}
+              {course.lessons.length || 0}
+            </p>
+          </Panel>
+        </Collapse>
 
         {/* Back Button */}
-        <Button type="default" onClick={() => navigate("/admin/course")}>
+        <Button
+          type="default"
+          className="back-button"
+          style={{ marginTop: "20px" }}
+          onClick={() => navigate("/admin/course")}
+        >
           Back
         </Button>
       </Card>

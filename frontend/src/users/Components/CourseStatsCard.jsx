@@ -1,10 +1,12 @@
 import { Card, Col, Select, Typography, Row } from "antd";
 import { AreaChart, Area, XAxis, ResponsiveContainer } from "recharts";
 import { useState } from "react";
+import { useSelector } from "react-redux";
 import moment from "moment";
 import {
   useGetAllUserCoursesQuery,
   useGetAllCourseStatusQuery,
+  useGetUserProfileQuery,
 } from "../../Slices/UserApi"; // API Hook
 
 const { Title, Text } = Typography;
@@ -126,6 +128,13 @@ const CourseCard = ({
 const CourseStatsCards = () => {
   const { data: coursesData } = useGetAllUserCoursesQuery();
   const { data: courseStatus } = useGetAllCourseStatusQuery();
+  const { data: users } = useGetUserProfileQuery();
+  const userInfo = useSelector((state) => state.userAuth.userInfo);
+  const isOnlineUser = userInfo?.user_type === "online";
+
+  const certificates = users?.user?.certificates || [];
+
+  console.log(certificates, "certificates");
   console.log(courseStatus, "status");
   const purchases = coursesData?.purchases || [];
 
@@ -152,10 +161,15 @@ const CourseStatsCards = () => {
 
   console.log(completedCourses, "Filtered Completed Courses");
 
-  const certificatesEarned = purchases.filter((p) => p.user.certificate).length;
+  const certificatesEarned = certificates.length;
+
   const totalHoursSpent = purchases.reduce(
     (sum, p) =>
-      sum + p.courses.reduce((acc, c) => acc + c.course.course_duration, 0),
+      sum +
+      p.courses.reduce(
+        (acc, c) => acc + (c?.course?.course_duration || 0), // Ensure a default value of 0
+        0
+      ),
     0
   );
 
@@ -180,15 +194,17 @@ const CourseStatsCards = () => {
           stroke="#52c41a"
           fill="#b7eb8f"
         />
-        <CourseCard
-          title="Certificates Earned"
-          defaultFilter="monthly"
-          data={[{ date: new Date(), count: certificatesEarned }]}
-          metric="count"
-          color="#faad14"
-          stroke="#faad14"
-          fill="#ffd666"
-        />
+        {isOnlineUser && (
+          <CourseCard
+            title="Certificates Earned"
+            defaultFilter="monthly"
+            data={[{ date: new Date(), count: certificatesEarned }]}
+            metric="count"
+            color="#faad14"
+            stroke="#faad14"
+            fill="#ffd666"
+          />
+        )}
         <CourseCard
           title="Total Hours Spent"
           defaultFilter="monthly"

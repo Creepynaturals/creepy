@@ -47,6 +47,10 @@ const CoursesTable = ({
       title: "Action",
       key: "action",
       render: (text, record) => {
+        // Retrieve user info from localStorage
+        const userInfo = JSON.parse(localStorage.getItem("userInfo")) || {};
+        const isOfflineUser = userInfo?.user_type === "offline"; // Check user_type
+
         // Check if the user has already purchased the course
         const isPurchased = userCourses?.some(
           (course) => course._id === record._id
@@ -56,11 +60,15 @@ const CoursesTable = ({
           <Button
             type="primary"
             icon={<ShoppingCartOutlined />}
-            disabled={isPurchased}
+            disabled={isPurchased || isOfflineUser} // Disable if purchased or offline
             loading={loadingStates[record._id] || false}
             onClick={() => handleAddToCart(record._id)}
           >
-            {isPurchased ? "Purchased" : "Add to Cart"}
+            {isOfflineUser
+              ? "Not Allowed"
+              : isPurchased
+              ? "Purchased"
+              : "Add to Cart"}
           </Button>
         );
       },

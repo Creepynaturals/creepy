@@ -25,6 +25,7 @@ import {
 import AvailableCourses from "./AvailableCourse";
 import CoursesTable from "../Components/CoursesTable";
 import CourseStatsCards from "../Components/CourseStatsCard";
+import CourseCompletionChart from "../Components/CourseCompletionChart";
 
 const { Title, Text } = Typography;
 
@@ -106,41 +107,9 @@ const Dashboard = () => {
 
   return (
     <>
-
       <CourseStatsCards />
 
-      <Title level={3} style={{ color: "#1890ff", marginTop: "20px" }}>
-        Course Completion
-      </Title>
-      <ResponsiveContainer width="100%" height={300}>
-        <LineChart
-          data={courseCompletionData}
-          margin={{ top: 10, right: 30, left: 0, bottom: 0 }}
-        >
-          <XAxis dataKey="month" />
-          <YAxis />
-          <Tooltip />
-          <Legend />
-          <Line
-            type="monotone"
-            dataKey="wellnessCare"
-            stroke="#1890ff"
-            name="Wellness Care"
-          />
-          <Line
-            type="monotone"
-            dataKey="faceCare"
-            stroke="#52c41a"
-            name="Face Care"
-          />
-          <Line
-            type="monotone"
-            dataKey="soapMaking"
-            stroke="#fa541c"
-            name="Soap Making"
-          />
-        </LineChart>
-      </ResponsiveContainer>
+      <CourseCompletionChart />
 
       <AvailableCourses />
 

@@ -221,7 +221,6 @@ const Cart = () => {
         </Card>
       </Col>
 
-      {/* Cart Summary Section */}
       <Col xs={24} md={8}>
         <Card title="Cart Summary" bordered>
           <Row justify="space-between">
@@ -229,7 +228,6 @@ const Cart = () => {
             <Text strong>₹{totalPrice.toFixed(2)}</Text>
           </Row>
 
-          {/* Show coupons only if there are items in the cart and applicable coupons */}
           {cartItems.length > 0 &&
             activeCoupons.filter((coupon) => totalPrice >= coupon.min_order)
               .length > 0 && (
@@ -280,11 +278,11 @@ const Cart = () => {
         </Card>
       </Col>
 
-      {/* Payment Modal */}
       <PaymentModal
         isModalOpen={isModalOpen}
         closeModal={() => setIsModalOpen(false)}
         cart={{ courses: cartItems }}
+        discountedTotal={discountedTotal}
       />
     </Row>
   );

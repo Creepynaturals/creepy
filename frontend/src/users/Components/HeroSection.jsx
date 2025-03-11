@@ -1,11 +1,10 @@
 import { Row, Col, Typography, Button, Image } from "antd";
 import { PlayCircleOutlined, ArrowRightOutlined } from "@ant-design/icons";
-import { useNavigate  } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 const { Title, Text } = Typography;
 
 const HeroSection = () => {
-
   const navigate = useNavigate();
   return (
     <section
@@ -143,6 +142,12 @@ const HeroSection = () => {
                 e.currentTarget.style.backgroundColor = "transparent";
                 e.currentTarget.style.color = "#fff";
               }}
+              onClick={() =>
+                window.open(
+                  "https://www.youtube.com/watch?v=WS578vPSxBM",
+                  "_blank"
+                )
+              }
             >
               <PlayCircleOutlined
                 style={{

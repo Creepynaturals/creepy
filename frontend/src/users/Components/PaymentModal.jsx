@@ -5,7 +5,7 @@ import {
   useVerifyPaymentMutation,
 } from "../../Slices/UserApi";
 
-const PaymentModal = ({ isModalOpen, closeModal, cart, grandTotal }) => {
+const PaymentModal = ({ isModalOpen, closeModal, cart, discountedTotal }) => {
   if (!cart || !cart.courses || cart.courses.length === 0) return null;
 
   const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
@@ -38,7 +38,7 @@ const PaymentModal = ({ isModalOpen, closeModal, cart, grandTotal }) => {
 
       const options = {
         key: razorpayKey,
-        amount: grandTotal * 100,
+        amount: discountedTotal * 100,
         currency: "INR",
         name: "Your Company Name",
         description: `Payment for ${cart.courses.length} courses`,
@@ -90,7 +90,7 @@ const PaymentModal = ({ isModalOpen, closeModal, cart, grandTotal }) => {
           Cancel
         </Button>,
         <Button key="pay" type="primary" onClick={handlePayment}>
-          Confirm to Pay ₹{totalAmount}
+          Confirm to Pay ₹{discountedTotal}
         </Button>,
       ]}
     >
@@ -112,7 +112,7 @@ const PaymentModal = ({ isModalOpen, closeModal, cart, grandTotal }) => {
                   {item.course.course_title}
                 </Typography.Title>
                 <Typography.Paragraph>
-                  <strong>Price:</strong> ₹{item.price}
+                  <strong>Price:</strong> ₹{discountedTotal}
                 </Typography.Paragraph>
                 <Typography.Paragraph>
                   <strong>Duration:</strong> {item.course.course_duration} hours

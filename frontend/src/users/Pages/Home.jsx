@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Row, Col, Button, Card, Typography, Statistic } from "antd";
+import { Row, Col, Button, Card, Typography, Statistic, Spin } from "antd";
 import Header from "../Global/Header";
 import CustomFooter from "../Global/Footer";
 import LiveTelecast from "../Components/LiveTelecast";
@@ -12,6 +12,7 @@ import { useNavigate } from "react-router-dom";
 import {
   useGetAllReviewsQuery,
   useGetAllUsersQuery,
+  useGetAllUserCategoryQuery,
 } from "../../Slices/UserApi";
 
 const { Title, Text } = Typography;
@@ -28,16 +29,19 @@ const HomePage = () => {
     allReviews.length > 0 ? totalRatings / allReviews.length : 0;
 
   const { data: users } = useGetAllUsersQuery();
-  const user = users?.count;
+  const user = users?.length;
   console.log(user);
+  const { data: cat, isLoading } = useGetAllUserCategoryQuery();
 
+  // Extract top-level categories (categories without parentCategory)
+  const categories = cat?.categories?.filter(cat => !cat.parentCategory) || [];
   console.log("Overall Rating Average:", averageRating.toFixed(2));
 
   const stats = [
-    { title: "International Rating", value: averageRating, suffix: "/5" },
+    { title: "Students Rating", value: averageRating, suffix: "/5" },
     { title: "Total Students", value: user, suffix: "+" },
-    { title: "Teachers & Professors", value: 2000, suffix: "+" },
-    { title: "Subjects & Skills", value: 200, suffix: "+" },
+    { title: "Successfull Students", value: 2000, suffix: "+" },
+    { title: "Courses & Categories", value: 200, suffix: "+" },
   ];
 
   const [buttonStyle, setButtonStyle] = useState({
@@ -68,9 +72,9 @@ const HomePage = () => {
 
         <section
           style={{
-            padding: "30px",
+            padding: "40px",
             textAlign: "center",
-           background: "#F9F8FF"
+            background: "#F9F8FF",
           }}
         >
           <Row gutter={[16, 16]} justify="center">
@@ -94,31 +98,39 @@ const HomePage = () => {
                 >
                   <Card
                     style={{
-                      width: "220px", // Fixed width for all cards
-                      height: "140px", // Fixed height for all cards
+                      width: "260px",
+                      height: "160px",
                       textAlign: "center",
-                      borderRadius: "12px",
-                      boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
+                      borderRadius: "14px",
+                      background: "#F9F8FF",
+                      boxShadow: "0 6px 15px rgba(0,0,0,0.1)",
                       display: "flex",
                       flexDirection: "column",
                       justifyContent: "center",
                       alignItems: "center",
+                      transition: "transform 0.3s ease-in-out",
                     }}
+                    hoverable
                   >
                     <h3
                       style={{
-                        fontSize: "1rem",
-                        fontWeight: 600,
-                        marginBottom: "8px",
+                        fontSize: "1.1rem",
+                        fontWeight: "700",
+                        marginBottom: "10px",
+                        color: "#0C0847",
+                        letterSpacing: "0.5px",
+                        textTransform: "uppercase",
                       }}
                     >
                       {stat.title}
                     </h3>
                     <h2
                       style={{
-                        color: "#1890ff",
-                        fontSize: "1.8rem",
-                        fontWeight: 700,
+                        color: "#0C0847",
+                        fontSize: "2rem",
+                        fontWeight: "800",
+                        fontFamily: "'Poppins', sans-serif",
+                        textShadow: "1px 1px 4px rgba(0, 0, 0, 0.1)",
                       }}
                     >
                       <CountUp end={stat.value} duration={2} separator="," />{" "}
@@ -130,11 +142,12 @@ const HomePage = () => {
             ))}
           </Row>
         </section>
+
         <section
           style={{
             padding: "50px 0",
             textAlign: "center",
-            background: "#F9F8FF"
+            background: "#F9F8FF",
           }}
         >
           <Title level={2}>Top Categories</Title>
@@ -143,10 +156,12 @@ const HomePage = () => {
           </Text>
 
           <Row gutter={[16, 16]} justify="center" style={{ marginTop: 30 }}>
-            {["Skin Care", "Hair Care", "Soap Making", "Wellness Courses"].map(
-              (category, index) => (
+            {isLoading ? (
+              <Spin size="large" />
+            ) : (
+              categories?.map((category, index) => (
                 <Col
-                  key={index}
+                  key={category.id || index}
                   xs={24}
                   sm={12}
                   md={6}
@@ -156,8 +171,8 @@ const HomePage = () => {
                     hoverable
                     cover={
                       <img
-                        alt={category}
-                        src={`/icon-${index + 1}.png`}
+                        alt={category.name}
+                        src={category.image || `/icon-${index + 1}.png`}
                         style={{
                           maxWidth: "100%",
                           height: "180px",
@@ -175,10 +190,10 @@ const HomePage = () => {
                       boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
                     }}
                   >
-                    <Card.Meta title={category} />
+                    <Card.Meta title={category.name} />
                   </Card>
                 </Col>
-              )
+              ))
             )}
           </Row>
 
