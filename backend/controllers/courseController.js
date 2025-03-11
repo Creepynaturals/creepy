@@ -47,7 +47,7 @@ const viewCourses = async (req, res) => {
     }
 
     const accessibleLessons = await getAccessibleLessons(userId, courseId);
-    
+
     if (accessibleLessons.length === 0) {
       return res.status(403).json({ message: "No accessible lessons found for this course" });
     }
@@ -525,6 +525,23 @@ const getAllCompletedUsers = async (req, res) => {
   }
 };
 
+const viewCourseByAdmin = async (req, res) => {
+  try {
+    const { courseId } = req.params;
+
+    const course = await Course.findById({ _id: courseId });
+
+    if (!course) {
+      return res.status(404).json({ message: "course not found!" });
+    }
+
+    return res.status(200).json({ course });
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({ message: error.message });
+  }
+}
+
 module.exports = {
   getAllcourses,
   viewCourses,
@@ -537,5 +554,6 @@ module.exports = {
   updateCoursesToNotStarted,
   getAllUserCoursesStatus,
   getAllCompletedUsers,
-  editCourse
+  editCourse,
+  viewCourseByAdmin
 };

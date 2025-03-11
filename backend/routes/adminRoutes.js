@@ -17,7 +17,7 @@ const {
   getLiveSession,
 } = require('../controllers/adminController')
 const { addCategory,editCategory,deleteCategory,viewCategory,getAllCategory } = require('../controllers/categoryController')
-const { addCourse,deleteCourse,viewCourses,getAllcourses, getAllCompletedUsers, editCourse } = require('../controllers/courseController')
+const { addCourse,deleteCourse,viewCourses,getAllcourses, getAllCompletedUsers, editCourse, viewCourseByAdmin } = require('../controllers/courseController')
 const { addCoupon,editCoupon,deleteCoupon,getCoupon,viewCoupon } = require('../controllers/couponController')
 const { getAllpayments,offlineBookings,downloadPayments } = require('../controllers/paymentController')
 
@@ -29,7 +29,7 @@ adminroute.get('/users',authenticateAdmin,getAllusers)
 adminroute.get('/all-categories',authenticateAdmin,getAllCategory)
 adminroute.get('/category/:categoryId',authenticateAdmin,viewCategory)
 adminroute.get('/all-course',authenticateAdmin,getAllcourses)
-adminroute.get('/course/:courseId',authenticateAdmin,viewCourses)
+adminroute.get('/course/:courseId',authenticateAdmin,viewCourseByAdmin)
 adminroute.get('/payments',authenticateAdmin,getAllpayments)
 adminroute.get("/profile",authenticateAdmin,getProfile)
 adminroute.get('/coupon',authenticateAdmin,getCoupon)
