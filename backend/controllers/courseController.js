@@ -585,8 +585,5 @@ module.exports = {
   getAllUserCoursesStatus,
   getAllCompletedUsers,
   editCourse,
-<<<<<<< HEAD
-=======
   viewCourseByAdmin
->>>>>>> e6c79d0d6a45e32ce77632024ead8a412cc4362e
 };
