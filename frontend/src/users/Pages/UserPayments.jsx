@@ -103,7 +103,7 @@ const UserPayments = () => {
         <Table
           columns={columns}
           dataSource={tableData}
-          pagination={{ pageSize: 5 }}
+          pagination={{ pageSize: 9 }}
           scroll={{ x: true }} // Enables horizontal scrolling on small screens
         />
       ) : (

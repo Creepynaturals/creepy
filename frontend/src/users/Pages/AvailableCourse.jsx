@@ -21,7 +21,7 @@ const AvailableCourses = () => {
 
   const courseIds =
     purchasedData?.purchases?.flatMap((purchase) =>
-      purchase.courses.map((course) => course.course._id)
+      purchase.courses.map((course) => course?.course?._id)
     ) || [];
 
   console.log(courseIds, "ids");

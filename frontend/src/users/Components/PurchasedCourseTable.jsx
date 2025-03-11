@@ -105,7 +105,7 @@ const PurchasedCoursesTable = ({ purchasedCourses, courseStatus }) => {
       dataSource={purchasedCourses}
       columns={columns}
       rowKey={(record) => record.course?._id || Math.random()} // Ensure unique key
-      pagination={{ pageSize: 5 }}
+      pagination={{ pageSize: 8 }}
       bordered
       scroll={{ x: true }}
     />

@@ -17,6 +17,8 @@ const {
   getCertificate
 } = require("../controllers/userController");
 
+const { getAllCategory } = require("../controllers/categoryController");
+
 const {
   getPaymentHistory,
   createPayment,
@@ -44,6 +46,7 @@ const authenticateUser = require("../middlewares/userMiddleware");
 
 userroute.get("/courses", listCourses);
 userroute.get("/all-users", getUsers);
+userroute.get("/all-categories", getAllCategory);
 userroute.get("/user-courses", authenticateUser, getPurchasedCourses);
 userroute.get("/profile", authenticateUser, getProfile);
 userroute.get("/payment", authenticateUser, getPaymentHistory);

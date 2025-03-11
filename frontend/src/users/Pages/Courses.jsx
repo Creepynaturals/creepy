@@ -1,5 +1,5 @@
 import React from "react";
-import { Typography, Card, Row, Col, Button, Spin, message } from "antd";
+import { Typography, Card, Row, Col, Button, Spin, message, Empty } from "antd";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import Header from "../Global/Header";
@@ -105,9 +105,7 @@ const Course = (courseId) => {
               <Spin size="large" />
             </div>
           ) : error ? (
-            <Typography.Text type="danger">
-              Failed to load courses. Please try again.
-            </Typography.Text>
+            <Empty description="Failed to load Course" />
           ) : (
             <Row gutter={[24, 24]} justify="center">
               {courses.map((course) => (

@@ -172,7 +172,7 @@ const User = () => {
             mobile: user.user?.mobile || "N/A",
             profileImage: user.user?.profileImage || null,
             courseTitle: user.course?.course_title || "No Course",
-            courseId:user.course._id,
+            courseId:user?.course?._id,
             completionDate: user.createdAt,
           })) || []
         );
@@ -250,7 +250,7 @@ const User = () => {
           }
         } catch (error) {
           console.error("Upload error:", error);
-          message.error("Error uploading certificate.");
+          message.error(error?.data?.message);
         }
       };
 

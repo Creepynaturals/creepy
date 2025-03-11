@@ -131,7 +131,7 @@ const addCourse = async (req, res) => {
         category,
       } = req.body;
 
-      console.log(category, "category")
+      console.log(category, "category");
 
       const existingCourse = await Course.findOne({ course_title });
       if (existingCourse) {
@@ -547,7 +547,9 @@ const viewCourseByAdmin = async (req, res) => {
   try {
     const { courseId } = req.params;
 
-    const course = await Course.findById({ _id: courseId });
+    const course = await Course.findById({ _id: courseId }).populate(
+      "category"
+    );
 
     if (!course) {
       return res.status(404).json({ message: "course not found!" });
@@ -558,7 +560,7 @@ const viewCourseByAdmin = async (req, res) => {
     console.log(error.message);
     return res.status(500).json({ message: error.message });
   }
-}
+};
 
 
 

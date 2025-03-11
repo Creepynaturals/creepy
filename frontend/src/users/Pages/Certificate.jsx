@@ -66,7 +66,7 @@ const Certificate = () => {
             Download
           </Button>
         ) : (
-          <Typography.Text type="secondary">Not Available</Typography.Text>
+          "Not Available"
         ),
     },
   ];

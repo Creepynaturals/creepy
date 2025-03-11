@@ -164,7 +164,7 @@ export const userApi = createApi({
       query: (formData) => ({
         url: `enquiry`,
         method: "POST",
-        body:formData
+        body: formData,
       }),
     }),
     getAllUserCoupon: builder.query({
@@ -176,6 +176,11 @@ export const userApi = createApi({
     getAllCertificates: builder.query({
       query: () => ({
         url: `/certificates`,
+      })
+    }),
+    getAllUserCategory: builder.query({
+      query: () => ({
+        url: "/all-categories",
         method: "GET",
       }),
     }),
@@ -210,5 +215,6 @@ export const {
   useFetchYoutubeUrlMutation,
   useSendEnquiryMutation,
   useGetAllUserCouponQuery,
-  useGetAllCertificatesQuery
+  useGetAllCertificatesQuery,
+  useGetAllUserCategoryQuery,
 } = userApi;

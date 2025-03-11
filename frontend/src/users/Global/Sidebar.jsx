@@ -30,6 +30,7 @@ const Sidebar = ({
   const location = useLocation();
   const selectedKey = location.pathname;
   const userInfo = useSelector((state) => state.userAuth.userInfo);
+  const isOnlineUser = userInfo?.user_type === "online";
   console.log(userInfo);
 
   const dispatch = useDispatch();
@@ -70,13 +71,17 @@ const Sidebar = ({
       icon: <CreditCardOutlined />,
       label: "Payment",
     },
+    ...(isOnlineUser
+      ? [
+          {
+            key: "/certificate",
+            icon: <SafetyCertificateOutlined />,
+            label: "Certificates",
+          },
+        ]
+      : []),
     {
-      key: "/certificate", // Add the new Settings tab
-      icon: <SafetyCertificateOutlined />,
-      label: "Certificates",
-    },
-    {
-      key: "/settings", // Add the new Settings tab
+      key: "/settings",
       icon: <SettingOutlined />,
       label: "Settings",
     },

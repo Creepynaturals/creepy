@@ -1,30 +1,28 @@
 import { useState, useEffect } from "react";
 import { useGetAllReviewsQuery } from "../../Slices/UserApi";
-import { Carousel, Spin, Alert } from "antd";
+import { Carousel, Spin, Alert, Grid } from "antd";
 import ReviewCard from "./ReviewCard";
+
+const { useBreakpoint } = Grid;
 
 const ReviewsSection = () => {
   const { data, isLoading, error } = useGetAllReviewsQuery();
   const reviews = data?.review || []; // Ensure it's an array
+  const screens = useBreakpoint(); // Get screen breakpoints
+
   const [slidesToShow, setSlidesToShow] = useState(4);
 
   useEffect(() => {
-    const updateSlidesToShow = () => {
-      if (window.innerWidth >= 1024) {
-        setSlidesToShow(4);
-      } else if (window.innerWidth >= 768) {
-        setSlidesToShow(3);
-      } else if (window.innerWidth >= 480) {
-        setSlidesToShow(2);
-      } else {
-        setSlidesToShow(1);
-      }
-    };
-
-    updateSlidesToShow();
-    window.addEventListener("resize", updateSlidesToShow);
-    return () => window.removeEventListener("resize", updateSlidesToShow);
-  }, []);
+    if (screens.xl) {
+      setSlidesToShow(4);
+    } else if (screens.lg) {
+      setSlidesToShow(3);
+    } else if (screens.md) {
+      setSlidesToShow(2);
+    } else {
+      setSlidesToShow(1);
+    }
+  }, [screens]);
 
   if (isLoading)
     return <Spin size="large" style={{ display: "block", margin: "auto" }} />;
@@ -32,21 +30,37 @@ const ReviewsSection = () => {
     return <Alert message="Failed to load reviews" type="error" showIcon />;
 
   return (
-    <Carousel
-      autoplay
-      dots
-      slidesToShow={slidesToShow} // Dynamically change slides count
-      style={{ width: "100%", margin: "auto", textAlign: "center",  background: "#F9F8FF", }}
-    >
-      {reviews.map((review) => (
-        <div
-          key={review._id}
-          style={{ display: "flex", justifyContent: "center" }}
-        >
-          <ReviewCard reviewData={review} />
-        </div>
-      ))}
-    </Carousel>
+    <div style={{ width: "100%", padding: "20px 0", background: "#F9F8FF" }}>
+      <Carousel
+        autoplay
+        dots
+        slidesToShow={slidesToShow} // Dynamically adjust slides
+        slidesToScroll={1} // Move one slide at a time
+        responsive={[
+          { breakpoint: 1024, settings: { slidesToShow: 3 } },
+          { breakpoint: 768, settings: { slidesToShow: 2 } },
+          { breakpoint: 480, settings: { slidesToShow: 1 } },
+        ]}
+        style={{
+          maxWidth: "1200px",
+          margin: "0 auto",
+          textAlign: "center",
+        }}
+      >
+        {reviews.map((review) => (
+          <div
+            key={review._id}
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              padding: "10px",
+            }}
+          >
+            <ReviewCard reviewData={review} />
+          </div>
+        ))}
+      </Carousel>
+    </div>
   );
 };
 
