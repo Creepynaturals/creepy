@@ -78,9 +78,8 @@ const Payments = () => {
 
   const handleDownload = async () => {
     try {
-      const fileBlob = await downloadCsv().unwrap(); // Trigger API call and get blob
+      const fileBlob = await downloadCsv().unwrap();
 
-      // Check if response is valid
       if (!(fileBlob instanceof Blob)) {
         throw new Error("Invalid file format");
       }
@@ -88,7 +87,7 @@ const Payments = () => {
       const url = window.URL.createObjectURL(fileBlob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "payments.csv"; // Set filename
+      a.download = "payments.csv"; 
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -214,7 +213,6 @@ const Payments = () => {
         </Col>
       </Row>
 
-      {/* Tabs Section */}
       <Tabs activeKey={activeTab} onChange={setActiveTab}>
         <TabPane tab="All Payments" key="all" />
         <TabPane tab="Completed" key="completed" />
