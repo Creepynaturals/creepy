@@ -677,20 +677,32 @@ const getCertificate = async (req, res) => {
   }
 };
 
-const getNotifications = async(req,res) =>{
-  try{
-    const notifications = await Notification.find({ recepientType: 'User'})
-    if(!notifications){
-      return res.status(404).json({message:'notifications not found!!'})
+const getNotifications = async (req, res) => {
+  try {
+   
+
+    const notifications = await Notification.find({ recipientType: "User" })
+      .populate("recipient", "name") 
+      .sort({ createdAt: -1 }) 
+      
+
+    const totalNotifications = await Notification.countDocuments({
+      recipientType: "Admin",
+    });
+
+    if (!notifications.length) {
+      return res.status(404).json({ message: "No notifications found!" });
     }
 
-    return res.status(200).json({notifications})
+    return res.status(200).json({
+      total: totalNotifications,
+      notifications,
+    });
+  } catch (error) {
+    console.error("Error fetching notifications:", error.message);
+    return res.status(500).json({ message: "Internal Server Error" });
   }
-  catch(error){
-    console.log(error.message)
-    return res.status(500).json({message:error.message})
-  }
-}
+};
 
 
 

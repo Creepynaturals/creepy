@@ -12,6 +12,7 @@ const Live = require("../models/liveModel");
 const CourseAccess = require("../models/accessModel");
 const Enquiry = require("../models/enquireyModel");
 const Course = require("../models/courseModel");
+const Notification = require("../models/notificationModel");
 
 const adminLogin = async (req, res) => {
   try {
@@ -269,7 +270,7 @@ const getGrantedLessons = async (req, res) => {
       course: courseId,
     })
       .populate("user", "name email")
-      .populate("course")
+      .populate("course");
 
     if (!accessRecord) {
       return res.status(404).json({
@@ -648,21 +649,32 @@ const getAllEnquiries = async (req, res) => {
   }
 };
 
-const getNotifications = async(req,res) =>{
-  try{
-    const notifications = await Notification.find({ recepientType: 'Admin'})
-    if(!notifications){
-      return res.status(404).json({message:'notifications not found!!'})
+const getNotifications = async (req, res) => {
+  try {
+   
+
+    const notifications = await Notification.find({ recipientType: "Admin" })
+      .populate("recipient", "username email") 
+      .sort({ createdAt: -1 }) 
+      
+
+    const totalNotifications = await Notification.countDocuments({
+      recipientType: "Admin",
+    });
+
+    if (!notifications.length) {
+      return res.status(404).json({ message: "No notifications found!" });
     }
 
-    return res.status(200).json({notifications})
+    return res.status(200).json({
+      total: totalNotifications,
+      notifications,
+    });
+  } catch (error) {
+    console.error("Error fetching notifications:", error.message);
+    return res.status(500).json({ message: "Internal Server Error" });
   }
-  catch(error){
-    console.log(error.message)
-    return res.status(500).json({message:error.message})
-  }
-}
-
+};
 
 module.exports = {
   adminLogin,
@@ -683,5 +695,5 @@ module.exports = {
   getLiveSession,
   getAllEnquiries,
   getGrantedLessons,
-  getNotifications
+  getNotifications,
 };

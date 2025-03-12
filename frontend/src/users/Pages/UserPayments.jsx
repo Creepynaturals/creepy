@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { useGetPaymentHistoryQuery } from "../../Slices/UserApi";
 import { Table, Tag, Spin, Alert, Image, Empty } from "antd";
 import { AlignCenter } from "lucide-react";
+import moment from "moment"
 
 const UserPayments = () => {
   const { data, error, isLoading } = useGetPaymentHistoryQuery();
@@ -69,18 +70,24 @@ const UserPayments = () => {
     },
   ];
 
-  // Transform API data for Ant Design Table
   const tableData = data?.payments?.map((payment) => ({
     key: payment._id,
-    status: payment.payment?.status || "Pending",
-    method: payment.payment?.method || "Offline",
+    status:
+      payment.bookingType === "Offline"
+        ? payment.offline_payment?.status || "Pending"
+        : payment.payment?.status || "Pending",
+    method:
+      payment.bookingType === "Offline"
+        ? payment.offline_payment?.method || "Cash"
+        : payment.payment?.method || "Online",
     amount: payment.amount,
+    currency: payment.currency || "INR",
     courses: payment.courses.map((c) => ({
       key: c?.course?._id,
       image: c?.course?.course_image,
       title: c?.course?.course_title,
     })),
-    paymentDate: payment.paymentDate,
+    paymentDate: moment(payment.paymentDate).format("DD MMM YYYY, h:mm A"),
   }));
 
   return (
@@ -89,14 +96,12 @@ const UserPayments = () => {
         Payment History
       </h1>
 
-      {/* Loading State */}
       {isLoading && (
         <div className="flex justify-center">
           <Spin size="large" />
         </div>
       )}
 
-      {/* Error State */}
       {error && (
         <Alert
           message="Error"
@@ -107,7 +112,6 @@ const UserPayments = () => {
         />
       )}
 
-      {/* Payment History Table */}
       {data?.payments?.length > 0 ? (
         <Table
           columns={columns}

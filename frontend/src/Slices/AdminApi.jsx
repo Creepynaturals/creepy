@@ -243,6 +243,9 @@ export const adminApi = createApi({
         method: "GET",
       }),
     }),
+    getAdminNotifications: builder.query({
+      query: () => "/notifications",
+    }),
   }),
 });
 
@@ -281,4 +284,5 @@ export const {
   useGetEnquiriesQuery,
   useUpdateCourseMutation,
   useGetAccessGrantedLessonsQuery,
+  useGetAdminNotificationsQuery,
 } = adminApi;

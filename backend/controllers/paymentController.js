@@ -119,7 +119,7 @@ const verifyPayment = async (req, res) => {
 
     const adminNotification = new Notification({
       recipientType: "Admin",
-      message: `New course purchased by ${userExist.name} (${userExist.email})`,
+      message: `New course purchased by ${userExist.username} (${userExist.email})`,
       type: "Course Purchase",
     });
 

@@ -176,7 +176,7 @@ export const userApi = createApi({
     getAllCertificates: builder.query({
       query: () => ({
         url: `/certificates`,
-      })
+      }),
     }),
     getAllUserCategory: builder.query({
       query: () => ({
@@ -190,6 +190,9 @@ export const userApi = createApi({
         method: "POST",
         body: { code },
       }),
+    }),
+    getUserNotifications: builder.query({
+      query: () => "/notifications",
     }),
   }),
 });
@@ -224,5 +227,6 @@ export const {
   useGetAllUserCouponQuery,
   useGetAllCertificatesQuery,
   useGetAllUserCategoryQuery,
-  useGoogleLoginMutation
+  useGoogleLoginMutation,
+  useGetUserNotificationsQuery,
 } = userApi;
