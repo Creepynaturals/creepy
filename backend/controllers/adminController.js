@@ -231,7 +231,15 @@ const grantAccess = async (req, res) => {
 
     if (accessRecord) {
       accessRecord.accessType = accessType;
-      accessRecord.grantedLessons = grantedLessons;
+    
+      const existingLessonIds = new Set(accessRecord.grantedLessons.map(lesson => lesson.lessonId.toString()));
+    
+      grantedLessons.forEach((lesson) => {
+        if (!existingLessonIds.has(lesson.lessonId.toString())) {
+          accessRecord.grantedLessons.push(lesson);
+        }
+      });
+    
     } else {
       accessRecord = new CourseAccess({
         user: userId,
@@ -240,6 +248,7 @@ const grantAccess = async (req, res) => {
         grantedLessons,
       });
     }
+    
 
     await accessRecord.save();
 
