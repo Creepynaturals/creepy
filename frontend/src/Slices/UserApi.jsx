@@ -1,6 +1,9 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
-const baseUrl = "http://localhost:5001/api/users";
+const baseUrl =
+  import.meta.env.MODE === "development"
+    ? "http://localhost:5001/api/users"
+    : import.meta.env.VITE_BACKEND_URL;
 
 export const userApi = createApi({
   reducerPath: "userApi",
