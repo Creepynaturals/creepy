@@ -25,33 +25,41 @@ const Enquiry = () => {
       title: "Name",
       dataIndex: "name",
       key: "name",
+      align: "center",
     },
     {
       title: "Email",
       dataIndex: "email",
       key: "email",
+      align: "center",
+
       responsive: ["md"],
     },
     {
       title: "Phone",
       dataIndex: "phoneno",
       key: "phoneno",
+      align: "center",
     },
     {
       title: "Subject",
       dataIndex: "subject",
       key: "subject",
+      align: "center",
     },
     {
       title: "Message",
       dataIndex: "message",
       key: "message",
       ellipsis: true,
-      responsive: ["lg"], 
+      responsive: ["lg"],
+      align: "center",
     },
     {
       title: "Action",
       key: "action",
+      align: "center",
+
       render: (_, record) => (
         <Button type="link" onClick={() => showEnquiryDetails(record)}>
           <EyeOutlined style={{ fontSize: "18px", color: "#1890ff" }} />
@@ -82,7 +90,7 @@ const Enquiry = () => {
         open={isModalVisible}
         onCancel={handleClose}
         footer={[
-          <Button key="close"  onClick={handleClose}>
+          <Button key="close" onClick={handleClose}>
             Close
           </Button>,
         ]}

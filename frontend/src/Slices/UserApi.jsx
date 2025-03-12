@@ -184,6 +184,13 @@ export const userApi = createApi({
         method: "GET",
       }),
     }),
+    googleLogin: builder.mutation({
+      query: ({ code }) => ({
+        url: "/google-login",
+        method: "POST",
+        body: { code },
+      }),
+    }),
   }),
 });
 
@@ -217,4 +224,5 @@ export const {
   useGetAllUserCouponQuery,
   useGetAllCertificatesQuery,
   useGetAllUserCategoryQuery,
+  useGoogleLoginMutation
 } = userApi;

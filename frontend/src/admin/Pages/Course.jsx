@@ -96,6 +96,8 @@ const AdminCourse = () => {
       title: "Course Image",
       dataIndex: "course_image",
       key: "course_image",
+      align: "center",
+
       render: (text) => (
         <Image
           src={text}
@@ -108,6 +110,8 @@ const AdminCourse = () => {
       title: "Course Name",
       dataIndex: "course_title",
       key: "course_title",
+      align: "center",
+
       render: (text) =>
         text && text !== '"estytryt"'
           ? text.replace(/"/g, "")
@@ -117,6 +121,8 @@ const AdminCourse = () => {
       title: "Duration",
       dataIndex: "course_duration",
       key: "course_duration",
+      align: "center",
+
       render: (text) => (
         <Tag color="blue" icon={<ClockCircleOutlined />}>
           {text} mins
@@ -127,12 +133,16 @@ const AdminCourse = () => {
       title: "Price",
       dataIndex: "price",
       key: "price",
+      align: "center",
+
       render: (text) => <Tag color="green">₹ {text}</Tag>,
     },
     {
       title: "Lessons",
       dataIndex: "lessons",
       key: "lessons",
+      align: "center",
+
       render: (lessons) =>
         `${lessons?.length || 0} ${
           lessons?.length === 1 ? "lesson" : "lessons"
@@ -141,6 +151,8 @@ const AdminCourse = () => {
     {
       title: "Actions",
       key: "actions",
+      align: "center",
+
       render: (_, record) => (
         <Space>
           <Button

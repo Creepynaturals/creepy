@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useGetAllReviewsQuery } from "../../Slices/UserApi";
-import { Carousel, Spin, Alert, Grid } from "antd";
+import { Carousel, Spin, Alert, Grid, Empty } from "antd";
 import ReviewCard from "./ReviewCard";
 
 const { useBreakpoint } = Grid;
@@ -26,8 +26,7 @@ const ReviewsSection = () => {
 
   if (isLoading)
     return <Spin size="large" style={{ display: "block", margin: "auto" }} />;
-  if (error)
-    return <Alert message="Failed to load reviews" type="error" showIcon />;
+  if (error) return <Empty description="No Reviews found" />;
 
   return (
     <div style={{ width: "100%", padding: "20px 0", background: "#F9F8FF" }}>

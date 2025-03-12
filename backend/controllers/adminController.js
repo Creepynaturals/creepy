@@ -11,7 +11,7 @@ const mongoose = require("mongoose");
 const Live = require("../models/liveModel");
 const CourseAccess = require("../models/accessModel");
 const Enquiry = require("../models/enquireyModel");
-const Course = require('../models/courseModel')
+const Course = require("../models/courseModel");
 
 const adminLogin = async (req, res) => {
   try {
@@ -254,15 +254,49 @@ const grantAccess = async (req, res) => {
   }
 };
 
-const getGrantedLessons = async(req,res) =>{
-  try{
-    
+const getGrantedLessons = async (req, res) => {
+  try {
+    const { userId, courseId } = req.query;
+
+    if (!userId || !courseId) {
+      return res.status(400).json({
+        message: "Both userId and courseId are required",
+      });
+    }
+
+    const accessRecord = await CourseAccess.findOne({
+      user: userId,
+      course: courseId,
+    })
+      .populate("user", "name email")
+      .populate("course")
+
+    if (!accessRecord) {
+      return res.status(404).json({
+        message: "No access record found for this user and course",
+      });
+    }
+
+    const currentDate = new Date();
+    const expiredLessons = accessRecord.grantedLessons.filter(
+      (lesson) =>
+        lesson.accessExpiresAt && new Date(lesson.accessExpiresAt) < currentDate
+    );
+
+    return res.status(200).json({
+      success: true,
+      accessRecord,
+      hasExpiredLessons: expiredLessons.length > 0,
+      expiredLessonsCount: expiredLessons.length,
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      message: "Server error",
+      error: error.message,
+    });
   }
-  catch(error){
-    console.log(error.message)
-    return res.status(500).json({message:error.message})
-  }
-}
+};
 
 const switchToOnline = async (req, res) => {
   try {
@@ -503,8 +537,9 @@ const manageUsers = async (req, res) => {
     );
 
     return res.status(200).json({
-      message: `User ${updatedUser.is_blocked ? "blocked" : "unblocked"
-        } successfully`,
+      message: `User ${
+        updatedUser.is_blocked ? "blocked" : "unblocked"
+      } successfully`,
       user: updatedUser,
     });
   } catch (error) {
@@ -517,10 +552,12 @@ const uploadCertificate = async (req, res) => {
   try {
     const { userId, certificate, courseId } = req.body;
 
-    console.log(req.body, 'bodyyy')
+    console.log(req.body, "bodyyy");
 
     if (!userId || !certificate || !courseId) {
-      return res.status(400).json({ message: "User ID, course ID, and certificate URL are required." });
+      return res.status(400).json({
+        message: "User ID, course ID, and certificate URL are required.",
+      });
     }
 
     const user = await User.findById(userId);
@@ -529,30 +566,36 @@ const uploadCertificate = async (req, res) => {
       return res.status(404).json({ message: "User not found." });
     }
 
-    const course = await Course.findById({ _id: courseId })
+    const course = await Course.findById({ _id: courseId });
 
     if (!course) {
-      return res.status(400).json({ message: "course not found!!" })
+      return res.status(400).json({ message: "course not found!!" });
     }
 
-    const existingCertificate = user.certificates.find(cert => cert.courseId.toString() === courseId);
+    const existingCertificate = user.certificates.find(
+      (cert) => cert.courseId.toString() === courseId
+    );
 
     if (existingCertificate) {
-      return res.status(400).json({ message: "Certificate for this course already uploaded!" });
+      return res
+        .status(400)
+        .json({ message: "Certificate for this course already uploaded!" });
     }
 
     user.certificates.push({ courseId, certificate });
 
     await user.save();
 
-    res.status(200).json({ message: "Certificate saved successfully!", certificates: user.certificates,course:course });
-
+    res.status(200).json({
+      message: "Certificate saved successfully!",
+      certificates: user.certificates,
+      course: course,
+    });
   } catch (error) {
     console.error("Error saving certificate:", error);
     res.status(500).json({ message: "Failed to save certificate" });
   }
 };
-
 
 const liveUpload = async (req, res) => {
   try {

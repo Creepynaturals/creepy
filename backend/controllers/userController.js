@@ -1,5 +1,6 @@
 const bcrypt = require("bcryptjs");
 const User = require("../models/userModal");
+const { OAuth2Client } = require("google-auth-library");
 const Otp = require("../models/otpModel");
 const generateUserToken = require("../authentication/generateUserToken");
 const sendOTP = require("../helper/otpHelper");
@@ -21,6 +22,10 @@ const { S3Client, PutObjectCommand } = require("@aws-sdk/client-s3");
 const os = require("os");
 const Enquiry = require("../models/enquireyModel");
 const nodemailer = require("nodemailer");
+
+const CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
+const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
+const client = new OAuth2Client(CLIENT_ID);
 
 const userRegister = async (req, res) => {
   try {
@@ -81,14 +86,14 @@ const userRegister = async (req, res) => {
 
     const adminNotification = new Notification({
       recipientType: "Admin",
-      message: `New user registered, ${userData.username} (${userExist.email})`,
+      message: `New user registered, ${userData.username} (${userData.email})`,
       type: "new_user",
     });
 
     await adminNotification.save();
 
     sendNotificationToAdmins({
-      message: `New course purchased by ${userExist.name}`,
+      message: `New course purchased by ${userData.name}`,
       type: "new_user",
     });
 
@@ -178,6 +183,85 @@ const userLogin = async (req, res) => {
   } catch (error) {
     console.log(error.message);
     return res.status(500).json({ message: error.message });
+  }
+};
+
+const googleLogin = async (req, res) => {
+  try {
+    const { code } = req.body;
+    if (!code) {
+      return res
+        .status(400)
+        .json({ message: "Authorization code is required" });
+    }
+
+    const client = new OAuth2Client(
+      CLIENT_ID,
+      CLIENT_SECRET,
+      process.env.FRONTEND_URL
+    );
+    const { tokens } = await client.getToken(code);
+    const idToken = tokens.id_token;
+
+    if (!idToken) {
+      return res.status(400).json({ message: "Failed to retrieve ID Token" });
+    }
+
+    const ticket = await client.verifyIdToken({
+      idToken: idToken,
+      audience: CLIENT_ID,
+    });
+
+    const payload = ticket.getPayload();
+    const googleId = payload.sub;
+    const email = payload.email;
+    const name = payload.name;
+    const profileImage = payload.picture;
+
+    let user = await User.findOne({ $or: [{ googleId }, { email }] });
+
+    if (user) {
+      if (user.is_blocked) {
+        return res.status(401).json({ message: "Your account is blocked" });
+      }
+    } else {
+      user = new User({
+        username: name,
+        email,
+        profileImage,
+        role: "user",
+        user_type: "online",
+        is_verified: true, 
+        googleId,
+      });
+
+      await user.save();
+    }
+
+    user.activeDevice = {
+      deviceId: req.headers["user-agent"], // Using user-agent as deviceId
+      ipAddress: req.ip,
+      browserFingerprint: req.headers["sec-ch-ua"], // Optional fingerprinting
+      lastLogin: new Date(),
+    };
+    await user.save();
+    const generatedToken = generateUserToken(res, user._id);
+
+    return res.status(200).json({
+      user: {
+        _id: user._id,
+        username: user.username,
+        email: user.email,
+        profileImage: user.profileImage,
+        role: user.role,
+        user_type: user.user_type,
+        is_verified: user.is_verified,
+      },
+      token: generatedToken,
+    });
+  } catch (error) {
+    console.error("Google Login Error:", error.message);
+    return res.status(500).json({ message: "Internal Server Error" });
   }
 };
 
@@ -325,7 +409,7 @@ const updateProfile = async (req, res) => {
           .json({ message: "Error uploading files: " + err.message });
       }
 
-      console.log(req.files, 'file')
+      console.log(req.files, "file");
 
       const userId = req.user._id;
 
@@ -625,5 +709,6 @@ module.exports = {
   getUsers,
   sendMessage,
   getCertificate,
-  getNotifications
+  getNotifications,
+  googleLogin,
 };

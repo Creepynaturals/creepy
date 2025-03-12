@@ -3,6 +3,7 @@ import { Modal, Form, Select, InputNumber, Button, message, Spin } from "antd";
 import {
   useGrantAccessMutation,
   useGetAllCoursesQuery,
+  useGetAccessGrantedLessonsQuery,
 } from "../../Slices/AdminApi";
 
 const { Option } = Select;
@@ -11,11 +12,18 @@ const GrantAccessModal = ({ open, onCancel, user }) => {
   const [form] = Form.useForm();
   const [selectedCourse, setSelectedCourse] = useState(null);
   const [selectedLessons, setSelectedLessons] = useState([]);
+  const [grantedLessonIds, setGrantedLessonIds] = useState([]);
 
-  // Fetch courses
   const { data: coursesData, isLoading: coursesLoading } =
     useGetAllCoursesQuery();
   const [grantAccess, { isLoading: grantingAccess }] = useGrantAccessMutation();
+
+  // Fetch granted lessons for the selected user and course
+  const { data: grantedLessonsData, isLoading: grantedLessonsLoading } =
+    useGetAccessGrantedLessonsQuery(
+      { userId: user?._id, courseId: selectedCourse },
+      { skip: !user || !selectedCourse }
+    );
 
   useEffect(() => {
     if (user) {
@@ -23,14 +31,24 @@ const GrantAccessModal = ({ open, onCancel, user }) => {
     }
   }, [user, form]);
 
-  // Handle course selection change
+  // Update granted lessons when data is fetched
+  useEffect(() => {
+    if (grantedLessonsData?.accessRecord?.grantedLessons) {
+      setGrantedLessonIds(
+        grantedLessonsData.accessRecord.grantedLessons.map(
+          (lesson) => lesson.lessonId
+        )
+      );
+    }
+  }, [grantedLessonsData]);
+
   const handleCourseChange = (courseId) => {
     setSelectedCourse(courseId);
-    setSelectedLessons([]); // Reset lessons when course changes
+    setSelectedLessons([]);
+    setGrantedLessonIds([]); // Reset granted lessons when switching courses
     form.setFieldsValue({ lessonIds: [] });
   };
 
-  // Handle lesson selection
   const handleLessonChange = (lessonIds) => {
     setSelectedLessons(lessonIds);
   };
@@ -40,7 +58,7 @@ const GrantAccessModal = ({ open, onCancel, user }) => {
       const payload = {
         userId: values.userId,
         courseId: values.courseId,
-        lessonIds: values.lessonIds, // Sending as an array
+        lessonIds: values.lessonIds,
         accessType: values.accessType,
         duration:
           values.accessType === "Temporary" ? values.duration : undefined,
@@ -51,6 +69,7 @@ const GrantAccessModal = ({ open, onCancel, user }) => {
       form.resetFields();
       setSelectedCourse(null);
       setSelectedLessons([]);
+      setGrantedLessonIds([]);
       onCancel(); // Close modal
     } catch (error) {
       console.error(error);
@@ -60,7 +79,7 @@ const GrantAccessModal = ({ open, onCancel, user }) => {
 
   return (
     <Modal title="Grant Access" open={open} onCancel={onCancel} footer={null}>
-      {coursesLoading ? (
+      {coursesLoading || grantedLessonsLoading ? (
         <Spin size="large" />
       ) : (
         <Form form={form} layout="vertical" onFinish={onFinish}>
@@ -75,19 +94,16 @@ const GrantAccessModal = ({ open, onCancel, user }) => {
             </Select>
           </Form.Item>
 
-          {/* Access Type */}
           <Form.Item
             name="accessType"
             label="Access Type"
             rules={[{ required: true }]}
           >
             <Select placeholder="Select access type">
-              <Option value="Permanent">Permanent</Option>
               <Option value="Temporary">Temporary</Option>
             </Select>
           </Form.Item>
 
-          {/* Course Selection */}
           <Form.Item
             name="courseId"
             label="Select Course"
@@ -102,7 +118,6 @@ const GrantAccessModal = ({ open, onCancel, user }) => {
             </Select>
           </Form.Item>
 
-          {/* Lesson Selection (Multiple Selection) */}
           {selectedCourse && (
             <Form.Item
               name="lessonIds"
@@ -118,15 +133,20 @@ const GrantAccessModal = ({ open, onCancel, user }) => {
                 {coursesData?.courses
                   .find((course) => course._id === selectedCourse)
                   ?.lessons.map((lesson) => (
-                    <Option key={lesson._id} value={lesson._id}>
-                      {lesson.title}
+                    <Option
+                      key={lesson._id}
+                      value={lesson._id}
+                      disabled={grantedLessonIds.includes(lesson._id)}
+                    >
+                      {lesson.title || lesson._id}{" "}
+                      {grantedLessonIds.includes(lesson._id) &&
+                        "(Already Granted)"}
                     </Option>
                   ))}
               </Select>
             </Form.Item>
           )}
 
-          {/* Duration (Conditional) */}
           <Form.Item shouldUpdate>
             {({ getFieldValue }) =>
               getFieldValue("accessType") === "Temporary" ? (
@@ -141,7 +161,6 @@ const GrantAccessModal = ({ open, onCancel, user }) => {
             }
           </Form.Item>
 
-          {/* Submit Button */}
           <Form.Item>
             <Button type="primary" htmlType="submit" loading={grantingAccess}>
               Grant Access

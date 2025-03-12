@@ -118,6 +118,15 @@ const Category = () => {
       dataIndex: "description",
       key: "description",
       align: "center",
+      width: 300,
+      ellipsis: {
+        showTitle: false,
+      },
+      render: (text) => (
+        <span style={{ whiteSpace: "normal", wordWrap: "break-word" }}>
+          {text}
+        </span>
+      ),
     },
     {
       title: "Actions",
@@ -276,14 +285,18 @@ const Category = () => {
           <Form.Item
             label="Category Name"
             name="name"
-            rules={[{ required: true, message: "Please enter the category name" }]}
+            rules={[
+              { required: true, message: "Please enter the category name" },
+            ]}
           >
             <Input />
           </Form.Item>
           <Form.Item
             label="Description"
             name="description"
-            rules={[{ required: true, message: "Please enter the description" }]}
+            rules={[
+              { required: true, message: "Please enter the description" },
+            ]}
           >
             <Input.TextArea rows={3} />
           </Form.Item>
@@ -292,7 +305,7 @@ const Category = () => {
           </Button>
         </Form>
       </Modal>
-      
+
       <Modal
         title="Confirm Deletion"
         open={isDeleteModalVisible}

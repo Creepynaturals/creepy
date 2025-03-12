@@ -2,11 +2,10 @@ import React from "react";
 import { Table, Progress, Button, Image, Typography, Tag } from "antd";
 import moment from "moment";
 import { useNavigate, useParams } from "react-router-dom";
-
 const { Text } = Typography;
 
 const PurchasedCoursesTable = ({ purchasedCourses, courseStatus }) => {
-  console.log(courseStatus, "status"); // Debugging
+  console.log(courseStatus, "status"); 
 
   const navigate = useNavigate();
   
@@ -70,12 +69,11 @@ const PurchasedCoursesTable = ({ purchasedCourses, courseStatus }) => {
       key: "progress",
       render: (course) => {
         const courseId = course?._id;
-        const courseProgress = courseStatus?.[courseId] || "Not Started"; // Default if no status found
+        const courseProgress = courseStatus?.[courseId] || "Not Started"; 
     
-        // Define color mapping
         const statusColors = {
           "Completed": "green",
-          "In Progress": "#ffc53d",  // Yellow color in AntD
+          "In Progress": "#ffc53d", 
           "Not Started": "red"
         };
     
@@ -104,7 +102,7 @@ const PurchasedCoursesTable = ({ purchasedCourses, courseStatus }) => {
     <Table
       dataSource={purchasedCourses}
       columns={columns}
-      rowKey={(record) => record.course?._id || Math.random()} // Ensure unique key
+      rowKey={(record) => record.course?._id || Math.random()} 
       pagination={{ pageSize: 8 }}
       bordered
       scroll={{ x: true }}

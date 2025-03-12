@@ -15,7 +15,7 @@ const NotificationContainer = styled(Card)`
   }
 `;
 
-const AdminNotificationBox = ({ notifications }) => {
+const AdminNotificationsBox = ({ notifications }) => {
   const menu = (
     <NotificationContainer title="Notifications">
       {notifications.length > 0 ? (
@@ -52,4 +52,4 @@ const AdminNotificationBox = ({ notifications }) => {
   );
 };
 
-export default AdminNotificationBox;
+export default AdminNotificationsBox;

@@ -26,7 +26,7 @@ const Header = () => {
 
   const profileMenu = (
     <Menu>
-      <Menu.Item key="user"  style={{ fontWeight: "bold" }}>
+      <Menu.Item key="user" style={{ fontWeight: "bold" }}>
         Hi, {user?.username}
       </Menu.Item>
       <Divider style={{ margin: "5px 0" }} />
@@ -119,6 +119,7 @@ const Header = () => {
               <Avatar
                 style={{ cursor: "pointer", backgroundColor: "#ffcc00" }}
                 icon={<UserOutlined />}
+                src={user.profileImage}
               />
             </Dropdown>
           ) : (

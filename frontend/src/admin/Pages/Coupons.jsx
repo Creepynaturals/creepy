@@ -65,20 +65,49 @@ const Coupons = () => {
   };
 
   const columns = [
-    { title: "Coupon Code", dataIndex: "coupon_code", key: "coupon_code" },
-    { title: "Discount Type", dataIndex: "coupon_type", key: "coupon_type" },
-    { title: "Discount", dataIndex: "percentage", key: "percentage" },
+    {
+      title: "Coupon Code",
+      dataIndex: "coupon_code",
+      key: "coupon_code",
+      align: "center",
+    },
+    {
+      title: "Discount Type",
+      dataIndex: "coupon_type",
+      key: "coupon_type",
+      align: "center",
+    },
+    {
+      title: "Discount",
+      dataIndex: "percentage",
+      key: "percentage",
+      align: "center",
+    },
     {
       title: "Expire Date",
       dataIndex: "expiry",
       key: "expiry",
+      align: "center",
+
       render: (text) => new Date(text).toLocaleDateString(),
     },
-    { title: "Max Usable", dataIndex: "max_times", key: "max_times" },
-    { title: "Minimum Order", dataIndex: "min_order", key: "min_order" },
+    {
+      title: "Max Usable",
+      dataIndex: "max_times",
+      key: "max_times",
+      align: "center",
+    },
+    {
+      title: "Minimum Order",
+      dataIndex: "min_order",
+      key: "min_order",
+      align: "center",
+    },
     {
       title: "Actions",
       key: "actions",
+      align: "center",
+
       render: (record) => (
         <Space>
           <Button
@@ -112,9 +141,7 @@ const Coupons = () => {
     <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "20px" }}>
       <CouponStatusCards />
       <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
-        <Col>
-       
-        </Col>
+        <Col></Col>
         <Col>
           <Button
             type="primary"

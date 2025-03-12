@@ -1,5 +1,5 @@
 import React from "react";
-import { Typography, Card, Row, Col, Button, Spin, message, Empty } from "antd";
+import { Typography, Card, Row, Col, Button, Spin, message, Empty,Image } from "antd";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import Header from "../Global/Header";
@@ -113,7 +113,7 @@ const Course = (courseId) => {
                   <Card
                     className="course-card"
                     cover={
-                      <img
+                      <Image
                         className="course-card-img"
                         alt={course.course_title}
                         src={course.course_image}
@@ -149,7 +149,7 @@ const Course = (courseId) => {
                         <strong>Category:</strong> {course.category?.name}
                       </Typography.Text>
 
-                      <Typography.Text
+                      {/* <Typography.Text
                         style={{
                           display: "block",
                           color: "#666",
@@ -158,7 +158,7 @@ const Course = (courseId) => {
                       >
                         <strong>Description:</strong>{" "}
                         {course.course_description}
-                      </Typography.Text>
+                      </Typography.Text> */}
 
                       <Typography.Text
                         style={{ display: "block", marginTop: "10px" }}

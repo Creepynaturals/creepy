@@ -34,14 +34,15 @@ const HomePage = () => {
   const { data: cat, isLoading } = useGetAllUserCategoryQuery();
 
   // Extract top-level categories (categories without parentCategory)
-  const categories = cat?.categories?.filter(cat => !cat.parentCategory) || [];
+  const categories =
+    cat?.categories?.filter((cat) => !cat.parentCategory) || [];
   console.log("Overall Rating Average:", averageRating.toFixed(2));
 
   const stats = [
     { title: "Students Rating", value: averageRating, suffix: "/5" },
-    { title: "Total Students", value: user, suffix: "+" },
-    { title: "Successfull Students", value: 2000, suffix: "+" },
-    { title: "Courses & Categories", value: 200, suffix: "+" },
+    { title: "Total Students", value: "250", suffix: "+" },
+    { title: "Successfull Students", value: 200, suffix: "+" },
+    { title: "Courses & Categories", value: 10, suffix: "+" },
   ];
 
   const [buttonStyle, setButtonStyle] = useState({
