@@ -2,12 +2,13 @@ import React from "react";
 import { Dropdown, Badge, Button, Menu, Card } from "antd";
 import { BellOutlined } from "@ant-design/icons";
 import styled from "styled-components";
+import { useNavigate } from "react-router-dom";
 
 const NotificationContainer = styled(Card)`
   width: 100%;
   max-width: 300px;
   min-width: 250px;
-  max-height: 250px;
+  max-height: 300px;
   overflow-y: auto;
   @media (max-width: 480px) {
     max-width: 250px;
@@ -16,18 +17,29 @@ const NotificationContainer = styled(Card)`
 `;
 
 const AdminNotificationsBox = ({ notifications }) => {
+  const navigate = useNavigate();
+
+  const latestNotifications = notifications.slice(0, 5);
+
   const menu = (
     <NotificationContainer title="Notifications">
       {notifications.length > 0 ? (
-        <Menu>
-          {notifications.map((n) => (
-            <Menu.Item key={n.id}>{n.message}</Menu.Item>
-          ))}
-        </Menu>
+        <>
+          <Menu>
+            {latestNotifications.map((n) => (
+              <Menu.Item key={n.id}>{n.message}</Menu.Item>
+            ))}
+          </Menu>
+          {notifications.length > 5 && (
+            <div style={{ textAlign: "center", padding: "8px" }}>
+              <Button type="link" onClick={() => navigate("/admin/notifications")}>
+                View More
+              </Button>
+            </div>
+          )}
+        </>
       ) : (
-        <p style={{ textAlign: "center", color: "#999", margin: 0 }}>
-          No Notifications
-        </p>
+        <p style={{ textAlign: "center", color: "#999", margin: 0 }}>No Notifications</p>
       )}
     </NotificationContainer>
   );

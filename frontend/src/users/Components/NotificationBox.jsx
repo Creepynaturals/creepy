@@ -2,6 +2,8 @@ import React from "react";
 import { Dropdown, Badge, Button, Menu, Card } from "antd";
 import { BellOutlined } from "@ant-design/icons";
 import styled from "styled-components";
+import { useGetUserNotificationsQuery } from "../../Slices/UserApi";
+
 
 const NotificationContainer = styled(Card)`
   width: 100%;

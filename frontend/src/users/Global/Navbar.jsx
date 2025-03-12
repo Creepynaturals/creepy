@@ -18,6 +18,7 @@ import styled from "styled-components";
 import NotificationBox from "../Components/NotificationBox";
 import { useLogoutUserMutation, useGetCartQuery } from "../../Slices/UserApi";
 import { Userlogout } from "../../Slices/UserSlice";
+import socket from "../../utils/socket";
 
 const { Header } = Layout;
 
@@ -68,7 +69,7 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
     }
   };
 
-  const [notifications] = useState([]);
+  const [notifications,setNotifications] = useState([]);
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -82,6 +83,19 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
   useEffect(() => {
     refetch();
   }, []);
+
+  useEffect(() => {
+      socket.emit("user_connected");
+  
+      socket.on("new_course_added", (notification) => {
+        console.log('new course', notification)
+        setNotifications((prev) => [notification, ...prev]);
+      });
+    
+      return () => {
+        socket.off("new_course_added");
+      };
+    }, [socket]);
 
   const user = useSelector((state) => state.userAuth?.userInfo);
   const isOfflineUser = user?.user_type === "offline";

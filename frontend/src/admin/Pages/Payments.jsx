@@ -40,8 +40,14 @@ const Payments = () => {
   const { data: paymentData } = useGetAllPaymentsQuery();
   console.log(paymentData, "data");
   const [activeTab, setActiveTab] = useState("all");
+  const [selectedPrice, setSelectedPrice] = useState("");
   const [downloadCsv, { isLoading }] = useManagedownloadCsvMutation();
   const screens = useBreakpoint();
+
+  const handleCourseChange = (courseId) => {
+    const selectedCourse = courses?.courses?.find((course) => course._id === courseId);
+    setSelectedPrice(selectedCourse ? selectedCourse.price : "");
+  };
 
   const handleAddPayment = async () => {
     try {
@@ -249,10 +255,10 @@ const Payments = () => {
                 label="Course"
                 rules={[{ required: true, message: "Course is required" }]}
               >
-                <Select placeholder="Select Course">
+                <Select placeholder="Select a course" onChange={handleCourseChange}>
                   {courses?.courses?.map((item) => (
                     <Option key={item._id} value={item._id}>
-                      {item.course_title}
+                      {item.course_title} - ₹{item.price} {/* Show price in dropdown */}
                     </Option>
                   ))}
                 </Select>
@@ -289,13 +295,8 @@ const Payments = () => {
               >
                 <Input placeholder="Transaction ID" />
               </Form.Item>
-              <Form.Item
-                name="price"
-                label="Amount (INR)"
-                rules={[{ required: true, message: "Price is required" }]}
-              >
-                <Input type="number" prefix="₹" placeholder="Price" />
-              </Form.Item>
+              <Form.Item name="price" label="Amount (INR)" rules={[{ required: true, message: "Price is required" }]}>
+                <Input type="number" prefix="₹" value={selectedPrice} placeholder="Price" readOnly />              </Form.Item>
             </Col>
           </Row>
 
