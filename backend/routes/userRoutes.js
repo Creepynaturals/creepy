@@ -58,7 +58,7 @@ userroute.get("/cart", authenticateUser, getCart);
 userroute.get("/course/:courseId", authenticateUser, viewCourses);
 userroute.get("/status", authenticateUser, getAllUserCoursesStatus);
 userroute.get("/reviews", getAllReviews);
-userroute.get("/secure-stream/:token", getLiveLink);
+userroute.get("/secure-stream", getLiveLink);
 userroute.get("/live", authenticateUser, liveSession);
 userroute.get("/user-coupon", authenticateUser, getCoupon);
 userroute.get('/certificates',authenticateUser,getCertificate);
