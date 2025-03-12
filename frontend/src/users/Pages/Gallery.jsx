@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Typography, Card, Row, Col, Button } from "antd";
-import Header from "../Global/Header";
-import CustomFooter from "../Global/Footer";
+import Header from "../../../../frontend/src/users/Global/Header";
+import CustomFooter from "../../../../frontend/src/users/Global/Footer";
 
 const images = [
   "https://creepysnaturalcare.com/wp-content/uploads/2020/01/0ef8193c-b076-445f-b452-81a92321a690.jpg",

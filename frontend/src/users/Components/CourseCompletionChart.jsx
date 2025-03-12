@@ -9,7 +9,7 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from "recharts";
-import { useGetAllUserCoursesQuery } from "../../Slices/UserApi";
+import { useGetAllUserCoursesQuery } from "../../../../frontend/src/Slices/UserApi";
 
 const { Title } = Typography;
 

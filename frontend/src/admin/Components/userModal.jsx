@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Modal, Form, Input, Checkbox, Button, message } from "antd";
-import { useAddUserMutation, useVerifyOtpMutation } from "../../Slices/AdminApi"; // Ensure both are imported
+import { useAddUserMutation, useVerifyOtpMutation } from "../../../../frontend/src/Slices/AdminApi"; // Ensure both are imported
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 

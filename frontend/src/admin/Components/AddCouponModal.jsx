@@ -8,7 +8,7 @@ import {
   Row,
   Col,
 } from "antd";
-import { useAddCouponMutation } from "../../Slices/AdminApi";
+import { useAddCouponMutation } from "../../../../frontend/src/Slices/AdminApi";
 
 const { Option } = Select;
 

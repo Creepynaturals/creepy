@@ -26,7 +26,7 @@ import {
   useDeleteCategoryMutation,
   useGetCategoryByIdQuery,
   useEditCategoryMutation,
-} from "../../Slices/AdminApi";
+} from "../../../../frontend/src/Slices/AdminApi";
 
 const { Title } = Typography;
 

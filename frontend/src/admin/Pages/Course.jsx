@@ -21,13 +21,13 @@ import {
   ClockCircleOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
-import CourseModal from "../Components/CourseModal";
-import EditCourseModal from "../Components/EditCourseModal";
+import CourseModal from "../../../../frontend/src/admin/Components/CourseModal";
+import EditCourseModal from "../../../../frontend/src/admin/Components/EditCourseModal";
 import {
   useGetAllCoursesQuery,
   useDeleteCourseMutation,
   useGetAllCategoriesQuery,
-} from "../../Slices/AdminApi";
+} from "../../../../frontend/src/Slices/AdminApi";
 
 const { Title } = Typography;
 

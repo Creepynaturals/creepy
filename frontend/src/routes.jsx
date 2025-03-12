@@ -1,37 +1,39 @@
 import { Routes, Route } from "react-router-dom";
-import ProtectedAdmin from "./admin/Global/ProtectedAdmin";
-import LoginPage from "./admin/Auth/Adminlogin";
-import AdminHome from "./admin/Pages/Home";
-import MainLayout from "./admin/Global/Layout";
-import User from "./admin/Pages/Users";
-import Category from "./admin/Pages/Category";
-import AdminCourse from "./admin/Pages/Course";
-import CourseDetails from "./admin/Components/CourseDetails";
-import Coupons from "./admin/Pages/Coupons";
-import Payments from "./admin/Pages/Payments";
-import Live from "./admin/Pages/Live";
-import SettingsPage from "./admin/Pages/Settings";
-import Enquiry from "./admin/Pages/Enquries";
+import ProtectedAdmin from "../../frontend/src/admin/Global/ProtectedAdmin";
+import LoginPage from "../../frontend/src/admin/Auth/Adminlogin";
+import AdminHome from "../../frontend/src/admin/Pages/Home";
+import MainLayout from "../../frontend/src/admin/Global/Layout";
+import User from "../../frontend/src/admin/Pages/Users";
+import Category from "../../frontend/src/admin/Pages/Category";
+import AdminCourse from "../../frontend/src/admin/Pages/Course";
+import CourseDetails from "../../frontend/src/admin/Components/CourseDetails";
+import Coupons from "../../frontend/src/admin/Pages/Coupons";
+import Payments from "../../frontend/src/admin/Pages/Payments";
+import Live from "../../frontend/src/admin/Pages/Live";
+import SettingsPage from "../../frontend/src/admin/Pages/Settings";
+import Enquiry from "../../frontend/src/admin/Pages/Enquries";
+import AdminNotifications from "../../frontend/src/admin/Pages/Notifications";
 
-import ProtectedRoute from "./users/Auth/ProtectedRoutes";
-import LoginForm from "./users/Auth/Login";
-import RegisterForm from "./users/Auth/Register";
-import Home from "./users/Pages/Home";
-import About from "./users/Pages/About";
-import Gallery from "./users/Pages/Gallery";
-import Course from "./users/Pages/Courses";
-import Contact from "./users/Pages/Contact";
-import ForgotPassword from "./users/Auth/ForgotPassword";
-import Dashboard from "./users/Pages/Dashboard";
-import UserSettings from "./users/Pages/Settings";
-import AvailableCourses from "./users/Pages/AvailableCourse";
-import Cart from "./users/Pages/Cart";
-import UserPayments from "./users/Pages/UserPayments";
-import MainLayoutUser from "./users/Global/Layout";
-import UserCourseDetails from "./users/Components/UserCourseDetails";
-import Certificate from "./users/Pages/Certificate";
-import Notifications from "./users/Pages/Notifications";
-import AdminNotifications from "./admin/Pages/Notifications";
+
+import ProtectedRoute from "../../frontend/src/users/Auth/ProtectedRoutes";
+import LoginForm from "../../frontend/src/users/Auth/Login";
+import RegisterForm from "../../frontend/src/users/Auth/Register";
+import Home from "../../frontend/src/users/Pages/Home";
+import About from "../../frontend/src/users/Pages/About";
+import Gallery from "../../frontend/src/users/Pages/Gallery";
+import Course from "../../frontend/src/users/Pages/Courses";
+import Contact from "../../frontend/src/users/Pages/Contact";
+import ForgotPassword from "../../frontend/src/users/Auth/ForgotPassword";
+import Dashboard from "../../frontend/src/users/Pages/Dashboard";
+import UserSettings from "../../frontend/src/users/Pages/Settings";
+import AvailableCourses from "../../frontend/src/users/Pages/AvailableCourse";
+import Cart from "../../frontend/src/users/Pages/Cart";
+import UserPayments from "../../frontend/src/users/Pages/UserPayments";
+import MainLayoutUser from "../../frontend/src/users/Global/Layout";
+import UserCourseDetails from "../../frontend/src/users/Components/UserCourseDetails";
+import Certificate from "../../frontend/src/users/Pages/Certificate";
+import Notifications from "../../frontend/src/users/Pages/Notifications";
+
 const AppRoutes = () => {
   return (
     <Routes>
@@ -113,7 +115,7 @@ const AppRoutes = () => {
           path="/admin/course/:id"
           element={<ProtectedAdmin element={<CourseDetails />} />}
         />
-         <Route
+        <Route
           path="/admin/notifications"
           element={<ProtectedAdmin element={<AdminNotifications />} />}
         />

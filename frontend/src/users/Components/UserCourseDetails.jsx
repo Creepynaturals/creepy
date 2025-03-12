@@ -24,9 +24,9 @@ import {
   useGetCourseByIdQuery,
   useMarkLessonAsCompletedMutation,
   useGetCourseStatusQuery,
-} from "../../Slices/UserApi"; // Import mutation
+} from "../../../../frontend/src/Slices/UserApi"; // Import mutation
 import { useSelector } from "react-redux";
-import ReviewSection from "./ReviewModal";
+import ReviewSection from "../../../../frontend/src/users/Components/ReviewModal";
 
 const { Title, Text } = Typography;
 const { Panel } = Collapse;

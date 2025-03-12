@@ -19,11 +19,11 @@ import {
 import {
   useRegisterUserMutation,
   useVerifyOtpMutation,
-} from "../../Slices/UserApi";
+} from "../../../../frontend/src/Slices/UserApi";
 import { useDispatch } from "react-redux";
-import { setUserCredentials } from "../../Slices/UserSlice";
-import Header from "../Global/Header";
-import CustomFooter from "../Global/Footer";
+import { setUserCredentials } from "../../../../frontend/src/Slices/UserSlice";
+import Header from "../../../../frontend/src/users/Global/Header";
+import CustomFooter from "../../../../frontend/src/users/Global/Footer";
 
 const { Title, Text } = Typography;
 

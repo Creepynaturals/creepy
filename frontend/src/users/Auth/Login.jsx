@@ -15,11 +15,11 @@ import { useGoogleLogin } from "@react-oauth/google";
 import {
   useLoginUserMutation,
   useGoogleLoginMutation,
-} from "../../Slices/UserApi";
-import Header from "../Global/Header";
-import CustomFooter from "../Global/Footer";
+} from "../../../../frontend/src/Slices/UserApi";
+import Header from "../../../../frontend/src/users/Global/Header";
+import CustomFooter from "../../../../frontend/src/users/Global/Footer";
 import { useDispatch } from "react-redux";
-import { setUserCredentials } from "../../Slices/UserSlice";
+import { setUserCredentials } from "../../../../frontend/src/Slices/UserSlice";
 
 const { Title, Text } = Typography;
 

@@ -4,7 +4,7 @@ import {
   useGrantAccessMutation,
   useGetAllCoursesQuery,
   useGetAccessGrantedLessonsQuery,
-} from "../../Slices/AdminApi";
+} from "../../../../frontend/src/Slices/AdminApi";
 
 const { Option } = Select;
 
@@ -18,7 +18,6 @@ const GrantAccessModal = ({ open, onCancel, user }) => {
     useGetAllCoursesQuery();
   const [grantAccess, { isLoading: grantingAccess }] = useGrantAccessMutation();
 
-  // Fetch granted lessons for the selected user and course
   const { data: grantedLessonsData, isLoading: grantedLessonsLoading } =
     useGetAccessGrantedLessonsQuery(
       { userId: user?._id, courseId: selectedCourse },
@@ -31,7 +30,6 @@ const GrantAccessModal = ({ open, onCancel, user }) => {
     }
   }, [user, form]);
 
-  // Update granted lessons when data is fetched
   useEffect(() => {
     if (grantedLessonsData?.accessRecord?.grantedLessons) {
       setGrantedLessonIds(

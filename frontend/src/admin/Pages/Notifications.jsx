@@ -9,7 +9,7 @@ import {
   Divider,
   Badge,
 } from "antd";
-import { useGetAdminNotificationsQuery } from "../../Slices/AdminApi";
+import { useGetAdminNotificationsQuery } from "../../../../frontend/src/Slices/AdminApi";
 import moment from "moment";
 
 const AdminNotifications = () => {

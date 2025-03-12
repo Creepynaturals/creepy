@@ -1,11 +1,11 @@
 import React from "react";
 import { Row, Col, Grid } from "antd";
 
-import StatCard from "../Components/StatCard";
-import TotalRevenueChart from "../Components/TotalRevenueChart";
-import TotalUsersChart from "../Components/TotalUserChart";
-import TotalCategoriesChart from "../Components/TotalCategoriesChart";
-import HighestRatedCoursesTable from "../Components/HighestRatedCoursesTable";
+import StatCard from "../../../../frontend/src/admin/Components/StatCard";
+import TotalRevenueChart from "../../../../frontend/src/admin/Components/TotalRevenueChart";
+import TotalUsersChart from "../../../../frontend/src/admin/Components/TotalUserChart";
+import TotalCategoriesChart from "../../../../frontend/src/admin/Components/TotalCategoriesChart";
+import HighestRatedCoursesTable from "../../../../frontend/src/admin/Components/HighestRatedCoursesTable";
 
 const { useBreakpoint } = Grid;
 

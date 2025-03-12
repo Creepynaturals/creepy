@@ -2,8 +2,8 @@ import React from "react";
 import { Form, Input, Button, Typography, Card } from "antd";
 import { LeftOutlined } from "@ant-design/icons";
 import { Link } from "react-router-dom";
-import Header from "../Global/Header";
-import CustomFooter from "../Global/Footer";
+import Header from "../../../../frontend/src/users/Global/Header";
+import CustomFooter from "../../../../frontend/src/users/Global/Footer";
 
 const { Title, Text } = Typography;
 

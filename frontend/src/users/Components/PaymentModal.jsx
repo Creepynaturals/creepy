@@ -3,7 +3,7 @@ import { Modal, Button, Typography, Row, Col, Image, message } from "antd";
 import {
   useCreatePaymentMutation,
   useVerifyPaymentMutation,
-} from "../../Slices/UserApi";
+} from "../../../../frontend/src/Slices/UserApi";
 
 const PaymentModal = ({ isModalOpen, closeModal, cart, discountedTotal }) => {
   if (!cart || !cart.courses || cart.courses.length === 0) return null;

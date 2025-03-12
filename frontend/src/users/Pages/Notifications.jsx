@@ -9,7 +9,7 @@ import {
   Divider,
   Tag,
 } from "antd";
-import { useGetUserNotificationsQuery } from "../../Slices/UserApi";
+import { useGetUserNotificationsQuery } from "../../../../frontend/src/Slices/UserApi";
 import moment from "moment";
 
 const Notifications = () => {

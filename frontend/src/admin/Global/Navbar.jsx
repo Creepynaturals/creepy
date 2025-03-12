@@ -17,10 +17,10 @@ import {
   AppstoreOutlined,
 } from "@ant-design/icons";
 import styled from "styled-components";
-import { useLogoutadminMutation } from "../../Slices/AdminApi";
-import { adminlogout } from "../../Slices/AdminSlice";
-import socket from "../../utils/socket";
-import AdminNotificationsBox from "../Components/AdminNotificationsBox";
+import { useLogoutadminMutation } from "../../../../frontend/src/Slices/AdminApi";
+import { adminlogout } from "../../../../frontend/src/Slices/AdminSlice";
+import socket from "../../../../frontend/src/utils/socket";
+import AdminNotificationsBox from "../../../../frontend/src/admin/Components/AdminNotificationsBox";
 
 const { Header } = Layout;
 

@@ -1,7 +1,7 @@
 import React from "react";
-import AvailableCourses from "../Pages/AvailableCourse";
-import UserPayments from "../Pages/UserPayments";
-import Notifications from "../Pages/Notifications";
+import AvailableCourses from "../../../../frontend/src/users/Pages/AvailableCourse";
+import UserPayments from "../../../../frontend/src/users/Pages/UserPayments";
+import Notifications from "../../../../frontend/src/users/Pages/Notifications";
 const ExtraInfoTab = () => {
   return (
     <div>

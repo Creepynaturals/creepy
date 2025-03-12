@@ -5,9 +5,9 @@ import {
   PhoneOutlined,
   EnvironmentOutlined,
 } from "@ant-design/icons";
-import Header from "../Global/Header";
-import CustomFooter from "../Global/Footer";
-import { useSendEnquiryMutation } from "../../Slices/UserApi";
+import Header from "../../../../frontend/src/users/Global/Header";
+import CustomFooter from "../../../../frontend/src/users/Global/Footer";
+import { useSendEnquiryMutation } from "../../../../frontend/src/Slices/UserApi";
 
 const { Title, Text } = Typography;
 const { Option } = Select;

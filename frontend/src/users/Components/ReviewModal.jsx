@@ -9,7 +9,7 @@ import {
   Typography,
   Spin,
 } from "antd";
-import { usePostReviewMutation, useGetReviewQuery } from "../../Slices/UserApi"; // Adjust the import path
+import { usePostReviewMutation, useGetReviewQuery } from "../../../../frontend/src/Slices/UserApi"; // Adjust the import path
 
 const { Title, Text } = Typography;
 

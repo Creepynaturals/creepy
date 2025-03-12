@@ -2,7 +2,7 @@ import { Card, Col, Select, Typography, Row } from "antd";
 import { AreaChart, Area, XAxis, ResponsiveContainer } from "recharts";
 import { useState } from "react";
 import moment from "moment";
-import { useGetAllPaymentsQuery } from "../../Slices/AdminApi"; // Adjust as needed
+import { useGetAllPaymentsQuery } from "../../../../frontend/src/Slices/AdminApi"; // Adjust as needed
 
 const { Title, Text } = Typography;
 const { Option } = Select;

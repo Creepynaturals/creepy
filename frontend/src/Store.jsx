@@ -1,8 +1,8 @@
 import { configureStore } from "@reduxjs/toolkit";
-import userAuthReducer from "./Slices/UserSlice";
-import adminAuthReducer from './Slices/AdminSlice'
-import { userApi } from "./Slices/UserApi";
-import { adminApi } from "./Slices/AdminApi";
+import userAuthReducer from "../../frontend/src/Slices/UserSlice";
+import adminAuthReducer from '../../frontend/src/Slices/AdminSlice'
+import { userApi } from "../../frontend/src/Slices/UserApi";
+import { adminApi } from "../../frontend/src/Slices/AdminApi";
 
 const store = configureStore({
   reducer: {

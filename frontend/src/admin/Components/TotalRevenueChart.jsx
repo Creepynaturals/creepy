@@ -9,7 +9,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import moment from "moment";
-import { useGetAllPaymentsQuery } from "../../Slices/AdminApi";
+import { useGetAllPaymentsQuery } from "../../../../frontend/src/Slices/AdminApi";
 
 const { Title } = Typography;
 const { Option } = Select;

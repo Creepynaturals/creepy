@@ -8,8 +8,8 @@ import {
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { useLoginadminMutation } from "../../Slices/AdminApi";
-import { setCredentials } from "../../Slices/AdminSlice";
+import { useLoginadminMutation } from "../../../../frontend/src/Slices/AdminApi";
+import { setCredentials } from "../../../../frontend/src/Slices/AdminSlice";
 
 const LoginPage = () => {
   const navigate = useNavigate();

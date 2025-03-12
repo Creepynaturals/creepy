@@ -1,6 +1,6 @@
 import React from "react";
 import { useParams } from "react-router-dom";
-import { useGetPaymentHistoryQuery } from "../../Slices/UserApi";
+import { useGetPaymentHistoryQuery } from "../../../../frontend/src/Slices/UserApi";
 import { Table, Tag, Spin, Alert, Image, Empty } from "antd";
 import { AlignCenter } from "lucide-react";
 import moment from "moment"

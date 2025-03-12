@@ -1,7 +1,7 @@
 import React from "react";
 import { Card, Typography, Spin, Row, Col, Table } from "antd";
 import { AppstoreOutlined } from "@ant-design/icons"; // Icon for title
-import { useGetAllCategoriesQuery } from "../../Slices/AdminApi";
+import { useGetAllCategoriesQuery } from "../../../../frontend/src/Slices/AdminApi";
 
 const { Title } = Typography;
 

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import { useGetAllReviewsQuery } from "../../Slices/UserApi";
+import { useGetAllReviewsQuery } from "../../../../frontend/src/Slices/UserApi";
 import { Carousel, Spin, Alert, Grid, Empty } from "antd";
-import ReviewCard from "./ReviewCard";
+import ReviewCard from "../../../../frontend/src/users/Components/ReviewCard";
 
 const { useBreakpoint } = Grid;
 

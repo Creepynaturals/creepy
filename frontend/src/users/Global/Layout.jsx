@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Layout } from "antd";
-import Sidebar from "./SideBar";
-import Navbar from "./Navbar";
+import Sidebar from "../../../../frontend/src/users/Global/Sidebar";
+import Navbar from "../../../../frontend/src/users/Global/Navbar";
 import { Outlet } from "react-router-dom";
 
 const { Content } = Layout;

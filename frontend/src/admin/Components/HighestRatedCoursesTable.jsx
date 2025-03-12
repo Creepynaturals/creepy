@@ -1,7 +1,7 @@
 import React from "react";
 import { Card, Table, Typography, Spin, Row, Col } from "antd";
 import { StarFilled } from "@ant-design/icons";
-import { useGetReviewsQuery } from "../../Slices/AdminApi";
+import { useGetReviewsQuery } from "../../../../frontend/src/Slices/AdminApi";
 
 const { Title } = Typography;
 

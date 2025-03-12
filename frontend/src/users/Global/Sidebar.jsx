@@ -13,8 +13,8 @@ import {
 } from "@ant-design/icons";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { useLogoutUserMutation } from "../../Slices/UserApi";
-import { Userlogout } from "../../Slices/UserSlice";
+import { useLogoutUserMutation } from "../../../../frontend/src/Slices/UserApi";
+import { Userlogout } from "../../../../frontend/src/Slices/UserSlice";
 import { useSelector } from "react-redux";
 const { Sider } = Layout;
 

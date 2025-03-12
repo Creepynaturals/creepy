@@ -7,7 +7,7 @@ import {
   useGetAllUserCoursesQuery,
   useGetAllCourseStatusQuery,
   useGetUserProfileQuery,
-} from "../../Slices/UserApi"; // API Hook
+} from "../../../../frontend/src/Slices/UserApi"; 
 
 const { Title, Text } = Typography;
 const { Option } = Select;

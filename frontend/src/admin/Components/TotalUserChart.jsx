@@ -9,7 +9,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-import { useGetAllUsersQuery } from "../../Slices/AdminApi";
+import { useGetAllUsersQuery } from "../../../../frontend/src/Slices/AdminApi";
 import moment from "moment";
 
 const { Title } = Typography;

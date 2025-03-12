@@ -16,14 +16,14 @@ import {
   useGetCartQuery,
   useAddToCartMutation,
   useRemoveFromCartMutation,
-} from "../../Slices/UserApi";
+} from "../../../../frontend/src/Slices/UserApi";
 import { DeleteOutlined } from "@ant-design/icons";
 import {
   useGetUserCoursesQuery,
   useGetAllUserCoursesQuery,
   useGetAllUserCouponQuery,
-} from "../../Slices/UserApi";
-import PaymentModal from "../Components/PaymentModal";
+} from "../../../../frontend/src/Slices/UserApi";
+import PaymentModal from "../../../../frontend/src/users/Components/PaymentModal";
 import moment from "moment";
 
 const { Title, Text } = Typography;

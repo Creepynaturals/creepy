@@ -1,5 +1,5 @@
 import { Card, Col, Row, Typography } from "antd";
-import { useGetCouponsQuery } from "../../Slices/AdminApi";
+import { useGetCouponsQuery } from "../../../../frontend/src/Slices/AdminApi";
 import moment from "moment";
 
 const { Title } = Typography;

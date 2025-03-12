@@ -8,7 +8,7 @@ import {
   Row,
   Col,
 } from "antd";
-import { useGetAllCertificatesQuery } from "../../Slices/UserApi";
+import { useGetAllCertificatesQuery } from "../../../../frontend/src/Slices/UserApi";
 import { useSelector } from "react-redux";
 import { DownloadOutlined } from "@ant-design/icons";
 

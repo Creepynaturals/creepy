@@ -7,8 +7,8 @@ import {
   useAddToCartMutation,
   useGetUserCoursesQuery,
   useGetAllUserCoursesQuery,
-} from "../../Slices/UserApi";
-import Cart from "../Pages/Cart";
+} from "../../../../frontend/src/Slices/UserApi";
+import Cart from "../../../../frontend/src/users/Pages/Cart";
 
 const { Title, Text } = Typography;
 

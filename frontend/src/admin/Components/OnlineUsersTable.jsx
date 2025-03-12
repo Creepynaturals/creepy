@@ -1,5 +1,5 @@
 import { Table, Avatar, Tag, Typography, Spin, Alert } from "antd";
-import { useGetAllUsersQuery } from "../../Slices/AdminApi";
+import { useGetAllUsersQuery } from "../../../../frontend/src/Slices/AdminApi";
 import { useEffect, useState } from "react";
 
 const { Title } = Typography;

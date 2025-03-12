@@ -18,7 +18,7 @@ import {
   StepForwardOutlined,
   ClockCircleOutlined,
 } from "@ant-design/icons";
-import { useGetCourseByIdQuery } from "../../Slices/AdminApi"; // API Hook
+import { useGetCourseByIdQuery } from "../../../../frontend/src/Slices/AdminApi"; // API Hook
 
 const { Title, Text } = Typography;
 const { Panel } = Collapse;
