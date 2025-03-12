@@ -125,10 +125,10 @@ const verifyPayment = async (req, res) => {
 
     await adminNotification.save();
 
-    sendNotificationToAdmins({
-      message: `New course purchased by ${userExist.name}`,
-      type: "Course Purchase",
+    sendNotificationToAdmins("Course Purchase", {
+      message: `New course purchased by ${userExist.username}`,
     });
+
 
     res.status(200).json({
       success: true,
@@ -263,7 +263,7 @@ const downloadPayments = async (req, res) => {
     const csvStream = fastCsv.format({ headers: true });
 
     const readableStream = new Readable({
-      read() {},
+      read() { },
     });
 
     res.setHeader("Content-Disposition", "attachment; filename=bookings.csv");

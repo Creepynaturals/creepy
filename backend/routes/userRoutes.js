@@ -14,7 +14,8 @@ const {
   getUsers,
   liveSession,
   sendMessage,
-  getCertificate
+  getCertificate,
+  getNotifications
 } = require("../controllers/userController");
 
 const { getAllCategory } = require("../controllers/categoryController");
@@ -59,7 +60,8 @@ userroute.get("/reviews", getAllReviews);
 userroute.get("/secure-stream/:token", getLiveLink);
 userroute.get("/live", authenticateUser, liveSession);
 userroute.get("/user-coupon", authenticateUser, getCoupon);
-userroute.get('/certificates',authenticateUser,getCertificate)
+userroute.get('/certificates',authenticateUser,getCertificate);
+userroute.get('/notifications',authenticateUser,getNotifications)
 
 // POST Routes
 userroute.post("/register", userRegister);

@@ -191,14 +191,13 @@ const addCourse = async (req, res) => {
       const userNotification = new Notification({
         recipientType: "User",
         message: `New course Added by Creepy`,
-        type: "Course Purchase",
+        type: "new_course",
       });
 
       await userNotification.save();
 
-      sendNotificationToClients({
-        message: `New course Added by Creepy!!`,
-        type: "new_course",
+      sendNotificationToClients("new_course", {
+        message: `New course added by Creepy`,
       });
 
       return res
@@ -261,50 +260,64 @@ const editCourse = async (req, res) => {
       console.log("Video files count:", videoFiles.length);
       console.log("PDF files count:", pdfFiles.length);
 
-      // **Step 1: Create a Map of Videos and PDFs**
+      // Create a better mapping approach for videos - by using index information from the filename
       const videoMap = {};
       videoFiles.forEach((file) => {
-        const lesson = parsedLessons.find(l => file.originalname.includes(l.title));
-        if (lesson) videoMap[lesson._id] = file.location;
+        const match = file.originalname.match(/lesson_(\d+)/);
+        if (match) {
+          const lessonIndex = parseInt(match[1]);
+          videoMap[lessonIndex] = file.location;
+        }
       });
 
+      // Map PDFs similarly
       const pdfMap = {};
       pdfFiles.forEach((pdf) => {
-        const lesson = parsedLessons.find(l => pdf.originalname.includes(l.title));
-        if (lesson) {
-          if (!pdfMap[lesson._id]) pdfMap[lesson._id] = [];
-          pdfMap[lesson._id].push({ pdf_url: pdf.location });
+        const match = pdf.originalname.match(/lesson_(\d+)/);
+        if (match) {
+          const lessonIndex = parseInt(match[1]);
+          if (!pdfMap[lessonIndex]) pdfMap[lessonIndex] = [];
+          pdfMap[lessonIndex].push({ pdf_url: pdf.location });
         }
       });
 
       console.log("Video Map:", videoMap);
       console.log("PDF Map:", pdfMap);
 
-      // **Step 2: Assign the Correct Files to Each Lesson**
-      parsedLessons.forEach((lesson) => {
-        let existingLesson = course.lessons.find(l => l._id.toString() === lesson._id);
+      // Process each lesson from the request
+      parsedLessons.forEach((lesson, index) => {
+        let existingLesson = lesson._id && course.lessons.find(l => l._id.toString() === lesson._id);
 
         if (existingLesson) {
+          // Update existing lesson
           existingLesson.title = lesson.title || existingLesson.title;
           existingLesson.description = lesson.description || existingLesson.description;
           existingLesson.duration = lesson.duration || existingLesson.duration;
-
-          if (videoMap[lesson._id]) {
-            existingLesson.video_url = videoMap[lesson._id];
+          
+          // Check if there's a new video for this lesson
+          if (videoMap[index]) {
+            existingLesson.video_url = videoMap[index];
+          } else if (lesson.video_url) {
+            // Keep existing video if no new one
+            existingLesson.video_url = lesson.video_url;
           }
 
-          if (pdfMap[lesson._id]) {
-            existingLesson.attachments = [...existingLesson.attachments, ...pdfMap[lesson._id]];
+          // Add new PDFs while preserving existing ones
+          if (pdfMap[index]) {
+            // Merge new PDFs with existing ones
+            const existingPdfs = existingLesson.attachments || [];
+            existingLesson.attachments = [...existingPdfs, ...pdfMap[index]];
           }
         } else {
-          // New lesson
+          // Create new lesson with a proper MongoDB ObjectId
           const newLesson = {
             _id: new mongoose.Types.ObjectId(),
-            title: lesson.title || "New Lesson",
+            title: lesson.title || `Lesson ${index + 1}`,
             description: lesson.description || "",
             duration: lesson.duration || 0,
-            video_url: videoMap[lesson._id] || "",
-            attachments: pdfMap[lesson._id] || [],
+            // Try to get video from the map or use the one provided in the request
+            video_url: videoMap[index] || lesson.video_url || "",
+            attachments: pdfMap[index] || lesson.attachments || [],
           };
 
           course.lessons.push(newLesson);

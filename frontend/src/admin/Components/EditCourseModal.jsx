@@ -32,6 +32,7 @@ const EditCourseModal = ({ isOpen, onClose, courseData, categories, onCourseUpda
   const [videoFiles, setVideoFiles] = useState({});
   const [pdfFiles, setPdfFiles] = useState({});
   const [updateCourse, { isLoading }] = useUpdateCourseMutation();
+  console.log(courseData, 'course-data')
 
   useEffect(() => {
     if (courseData) {
@@ -77,25 +78,25 @@ const EditCourseModal = ({ isOpen, onClose, courseData, categories, onCourseUpda
         formData.append(`lessons[${index}][title]`, lesson.title || `Lesson ${index + 1}`);
         formData.append(`lessons[${index}][duration]`, lesson.duration || "0");
         formData.append(`lessons[${index}][description]`, lesson.description || "");
-        formData.append(`lessons[${index}][_id]`, lesson._id);
 
-        if (lesson.video instanceof File) {
+        if (lesson._id) {
+          formData.append(`lessons[${index}][_id]`, lesson._id);
+        }
+
+        // Handle video upload - very important part
+        if (lesson.video && lesson.video.originFileObj) {
+          formData.append("lesson_videos", lesson.video.originFileObj);
+        } else if (lesson.video instanceof File) {
           formData.append("lesson_videos", lesson.video);
         } else if (lesson.video_url) {
           formData.append(`lessons[${index}][video_url]`, lesson.video_url);
         }
 
-        console.log(lesson, 'lesson')
-
+        // Handle PDF attachments
         if (lesson.attachments && lesson.attachments.length > 0) {
           lesson.attachments.forEach((attachment, attachmentIndex) => {
             if (attachment.originFileObj) {
-              const renamedFile = new File(
-                [attachment.originFileObj],
-                `lesson_${index}_pdf_${attachmentIndex}_${attachment.originFileObj.name}`,
-                { type: attachment.originFileObj.type }
-              );
-              formData.append("lesson_pdfs", renamedFile);
+              formData.append("lesson_pdfs", attachment.originFileObj);
             } else if (attachment.pdf_url) {
               formData.append(`lessons[${index}][attachments][${attachmentIndex}][pdf_url]`, attachment.pdf_url);
             }
@@ -163,14 +164,36 @@ const EditCourseModal = ({ isOpen, onClose, courseData, categories, onCourseUpda
   };
 
   const handleVideoUpload = (index, file) => {
-    handleLessonChange(index, "video", file);
-    console.log(`Video uploaded for lesson ${index}:`, file);
+    const renamedFile = new File(
+      [file.originFileObj || file],
+      `lesson_${index}_video_${file.name || file.originFileObj.name}`,
+      { type: file.type || file.originFileObj.type }
+    );
+
+    handleLessonChange(index, "video", renamedFile);
+    console.log(`Video uploaded for lesson ${index}:`, renamedFile);
   };
 
   const handlePdfUpload = (index, fileList) => {
     const files = fileList.fileList || fileList;
-    handleLessonChange(index, "attachments", files);
-    console.log(`PDFs uploaded for lesson ${index}:`, files);
+
+    const renamedFiles = files.map((file, fileIndex) => {
+      if (file.originFileObj) {
+        const renamedFile = new File(
+          [file.originFileObj],
+          `lesson_${index}_pdf_${fileIndex}_${file.originFileObj.name}`,
+          { type: file.originFileObj.type }
+        );
+        return {
+          ...file,
+          originFileObj: renamedFile
+        };
+      }
+      return file;
+    });
+
+    handleLessonChange(index, "attachments", renamedFiles);
+    console.log(`PDFs uploaded for lesson ${index}:`, renamedFiles);
   };
 
 
@@ -262,11 +285,17 @@ const EditCourseModal = ({ isOpen, onClose, courseData, categories, onCourseUpda
                       </Form.Item>
 
                       <Form.Item label="Video">
+                        {lesson.video_url && !lesson.video && (
+                          <div style={{ marginBottom: '8px' }}>
+                            <div>Current video:</div>
+                            <a href={lesson.video_url} target="_blank" rel="noopener noreferrer">
+                              {lesson.video_url.split('/').pop()}
+                            </a>
+                          </div>
+                        )}
                         <Upload
                           beforeUpload={() => false}
-                          onChange={({ file }) =>
-                            handleVideoUpload(index, file)
-                          }
+                          onChange={({ file }) => handleVideoUpload(index, file)}
                           maxCount={1}
                           fileList={
                             lesson.video
@@ -281,12 +310,26 @@ const EditCourseModal = ({ isOpen, onClose, courseData, categories, onCourseUpda
                           }
                         >
                           <Button icon={<UploadOutlined />}>
-                            Upload Video
+                            {lesson.video_url && !lesson.video ? "Replace Video" : "Upload Video"}
                           </Button>
                         </Upload>
                       </Form.Item>
 
                       <Form.Item label="PDF Attachments">
+                        {lesson.attachments && lesson.attachments.length > 0 && (
+                          <div style={{ marginBottom: '8px' }}>
+                            <div>Current attachments:</div>
+                            {lesson.attachments.map((attachment, idx) => (
+                              attachment.pdf_url && !attachment.originFileObj && (
+                                <div key={idx} style={{ display: 'flex', alignItems: 'center', marginBottom: '4px' }}>
+                                  <a href={attachment.pdf_url} target="_blank" rel="noopener noreferrer">
+                                    {attachment.pdf_url.split('/').pop()}
+                                  </a>
+                                </div>
+                              )
+                            ))}
+                          </div>
+                        )}
                         <Upload
                           beforeUpload={(file) => {
                             const isPDF = file.type === "application/pdf";
@@ -303,10 +346,10 @@ const EditCourseModal = ({ isOpen, onClose, courseData, categories, onCourseUpda
                           }}
                           onChange={(info) => handlePdfUpload(index, info)}
                           multiple={true}
-                          fileList={lesson.attachments || []}
+                          fileList={lesson.attachments?.filter(att => att.originFileObj) || []}
                         >
                           <Button icon={<UploadOutlined />}>
-                            Upload PDF
+                            {lesson.attachments?.some(att => att.pdf_url && !att.originFileObj) ? "Add More PDFs" : "Upload PDF"}
                           </Button>
                         </Upload>
                       </Form.Item>

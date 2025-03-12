@@ -143,7 +143,7 @@ const userLogin = async (req, res) => {
       if (
         userExist.activeDevice.deviceId !== deviceInfo.deviceId ||
         userExist.activeDevice.browserFingerprint !==
-          deviceInfo.browserFingerprint ||
+        deviceInfo.browserFingerprint ||
         userExist.activeDevice.ipAddress !== deviceInfo.ipAddress
       ) {
         console.log("hello");
@@ -418,9 +418,8 @@ const postReview = async (req, res) => {
 
     await adminNotification.save();
 
-    sendNotificationToAdmins({
-      message: `Review added by ${user.name}`,
-      type: "new_review",
+    sendNotificationToAdmins("new_review", {
+      message: `New review added by ${user.username}`,
     });
 
     return res.status(200).json({ reviewDoc });
@@ -580,7 +579,7 @@ const getCertificate = async (req, res) => {
     const userId = req.user._id;
 
     const user = await User.findById(userId)
-      .populate("certificates.courseId", "course_title") 
+      .populate("certificates.courseId", "course_title")
       .select("certificates");
 
     if (!user) {
@@ -593,6 +592,21 @@ const getCertificate = async (req, res) => {
     res.status(500).json({ message: "Error fetching certificates" });
   }
 };
+
+const getNotifications = async(req,res) =>{
+  try{
+    const notifications = await Notification.find({ recepientType: 'User'})
+    if(!notifications){
+      return res.status(404).json({message:'notifications not found!!'})
+    }
+
+    return res.status(200).json({notifications})
+  }
+  catch(error){
+    console.log(error.message)
+    return res.status(500).json({message:error.message})
+  }
+}
 
 
 
@@ -610,6 +624,6 @@ module.exports = {
   getLiveLink,
   getUsers,
   sendMessage,
-  getCertificate
-
+  getCertificate,
+  getNotifications
 };

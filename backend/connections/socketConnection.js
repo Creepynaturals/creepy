@@ -32,6 +32,7 @@ const initializeSocket = (server, corsOptions) => {
 };
 
 const sendNotificationToAdmins = (eventType, notification) => {
+    console.log(eventType,'type')
     if (eventType === "Course Purchase") {
         io.emit("new_course_purchase", notification);
     } else if (eventType === "new_user") {

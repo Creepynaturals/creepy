@@ -64,9 +64,9 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
 
   const toggleSidebar = () => {
     if (isMobile) {
-      setDrawerVisible(true); 
+      setDrawerVisible(true);
     } else {
-      setCollapsed(!collapsed); 
+      setCollapsed(!collapsed);
     }
   };
 
@@ -76,13 +76,28 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
 
   useEffect(() => {
     socket.emit("admin_connected");
+
     socket.on("new_course_purchase", (notification) => {
+      console.log('new course', notification)
       setNotifications((prev) => [notification, ...prev]);
     });
+
+    socket.on("new_user_registered", (notification) => {
+      console.log("New user registered:", notification);
+      setNotifications((prev) => [notification, ...prev]);
+    });
+
+    socket.on("new_review", (notification) => {
+      console.log("New review", notification);
+      setNotifications((prev) => [notification, ...prev]);
+    });
+
     return () => {
       socket.off("new_course_purchase");
+      socket.off("new_user_registered");
+      socket.off("new_review");
     };
-  }, []);
+  }, [socket]);
 
   const navigate = useNavigate();
   const dispatch = useDispatch();

@@ -605,6 +605,21 @@ const getAllEnquiries = async (req, res) => {
   }
 };
 
+const getNotifications = async(req,res) =>{
+  try{
+    const notifications = await Notification.find({ recepientType: 'Admin'})
+    if(!notifications){
+      return res.status(404).json({message:'notifications not found!!'})
+    }
+
+    return res.status(200).json({notifications})
+  }
+  catch(error){
+    console.log(error.message)
+    return res.status(500).json({message:error.message})
+  }
+}
+
 
 module.exports = {
   adminLogin,
@@ -624,5 +639,6 @@ module.exports = {
   liveUpload,
   getLiveSession,
   getAllEnquiries,
-  getGrantedLessons
+  getGrantedLessons,
+  getNotifications
 };
