@@ -47,8 +47,7 @@ const LiveTelecast = () => {
 
     if (secureVideoUrl) {
       try {
-        const token = secureVideoUrl.split("/").pop();
-        const response = await youtubeUrl(token);
+        const response = await youtubeUrl();
 
         console.log("Fetched response:", response);
 

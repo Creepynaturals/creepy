@@ -155,8 +155,8 @@ export const userApi = createApi({
       }),
     }),
     fetchYoutubeUrl: builder.mutation({
-      query: (token) => ({
-        url: `/secure-stream/${token}`,
+      query: () => ({
+        url: `/secure-stream`,
         method: "GET",
       }),
     }),

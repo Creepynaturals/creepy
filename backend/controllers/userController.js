@@ -11,7 +11,6 @@ const Review = require("../models/reviewModel");
 const Purchase = require("../models/purchaseModel");
 const { sendNotificationToAdmins } = require("../connections/socketConnection");
 const Notification = require("../models/notificationModel");
-const redis = require("../helper/redisClientHelper");
 const Live = require("../models/liveModel");
 const crypto = require("crypto");
 const util = require("util");
@@ -572,13 +571,8 @@ const liveSession = async (req, res) => {
         await latestLive.save();
       }
     }
-
-    const token = crypto.randomBytes(16).toString("hex");
-
-    await redis.setex(`live_token:${token}`, 800, latestLive.live_video_url);
-
     res.json({
-      live_video_url: `/api/users/secure-stream/${token}`,
+      live_video_url: `/api/users/secure-stream`,
 
       thumbnail_url: latestLive.thumbnail_url || thumbnailUrl || null,
     });
@@ -590,15 +584,12 @@ const liveSession = async (req, res) => {
 
 const getLiveLink = async (req, res) => {
   try {
-    const { token } = req.params;
+    const latestLive = await Live.findOne().sort({ createdAt: -1 });
 
-    const videoUrl = await redis.get(`live_token:${token}`);
-
+    const videoUrl = latestLive.live_video_url;
     if (!videoUrl) {
       return res.status(403).json({ message: "Expired or invalid link." });
     }
-
-    await redis.del(`live_token:${token}`);
 
     return res.json({ videoUrl });
   } catch (error) {
