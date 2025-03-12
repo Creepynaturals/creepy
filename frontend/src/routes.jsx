@@ -1,7 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 import ProtectedAdmin from "./admin/Global/ProtectedAdmin";
 import LoginPage from "./admin/Auth/Adminlogin";
-import AdminHome from "./admin/pages/home";
+import AdminHome from "./admin/Pages/Home";
 import MainLayout from "./admin/Global/Layout";
 import User from "./admin/Pages/Users";
 import Category from "./admin/Pages/Category";
