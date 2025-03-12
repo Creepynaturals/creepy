@@ -9,7 +9,7 @@ import {
   Row,
   Col,
 } from "antd";
-import { useEditCouponMutation } from "../../Slices/AdminApi";
+import { useEditCouponMutation } from "../../../../frontend/src/Slices/AdminApi";
 import moment from "moment";
 
 const { Option } = Select;

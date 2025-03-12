@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Typography, Spin, Button, Card, Empty } from "antd";
 import { useNavigate } from "react-router-dom";
-import { useFetchLiveVideoMutation, useFetchYoutubeUrlMutation } from "../../Slices/UserApi";
+import { useFetchLiveVideoMutation, useFetchYoutubeUrlMutation } from "../../../../frontend/src/Slices/UserApi";
 import { useSelector } from "react-redux";
 
 const { Title, Text } = Typography;

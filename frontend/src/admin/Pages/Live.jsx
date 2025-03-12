@@ -3,7 +3,7 @@ import { Card, Form, Input, Button, Typography, message, Spin } from "antd";
 import {
   useUpdateLiveSessionMutation,
   useGetLiveVideoQuery,
-} from "../../Slices/AdminApi";
+} from "../../../../frontend/src/Slices/AdminApi";
 
 const { Title, Text } = Typography;
 

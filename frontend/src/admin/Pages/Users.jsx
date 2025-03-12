@@ -32,12 +32,12 @@ import {
   useReplyreviewMutation,
   useGetCompleteUsersQuery,
   useDownloadCertificateMutation,
-} from "../../Slices/AdminApi";
-import UserModal from "../Components/userModal";
+} from "../../../../frontend/src/Slices/AdminApi";
+import UserModal from "../../../../frontend/src/admin/Components/userModal";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import * as pdfjsLib from "pdfjs-dist";
-import GrantAccessModal from "../Components/GrantAcessModal";
-import UserStatusCards from "../Components/UserStatsCard";
+import GrantAccessModal from "../../../../frontend/src/admin/Components/GrantAcessModal";
+import UserStatusCards from "../../../../frontend/src/admin/Components/UserStatsCard";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc =
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.js";

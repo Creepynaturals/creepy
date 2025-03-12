@@ -19,11 +19,11 @@ import {
 import {
   useGetCouponsQuery,
   useDeleteCouponMutation,
-} from "../../Slices/AdminApi";
-import AddCouponModal from "../Components/AddCouponModal";
-import ViewCouponModal from "../Components/ViewCouponModa";
-import EditCouponModal from "../Components/EditCouponModal";
-import CouponStatusCards from "../Components/CouponStatusCard";
+} from "../../../../frontend/src/Slices/AdminApi";
+import AddCouponModal from "../../../../frontend/src/admin/Components/AddCouponModal";
+import ViewCouponModal from "../../../../frontend/src/admin/Components/ViewCouponModa";
+import EditCouponModal from "../../../../frontend/src/admin/Components/EditCouponModal";
+import CouponStatusCards from "../../../../frontend/src/admin/Components/CouponStatusCard";
 
 const { Title } = Typography;
 

@@ -14,8 +14,8 @@ import {
 } from "@ant-design/icons";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { useLogoutadminMutation } from "../../Slices/AdminApi";
-import { adminlogout } from "../../Slices/AdminSlice";
+import { useLogoutadminMutation } from "../../../../frontend/src/Slices/AdminApi";
+import { adminlogout } from "../../../../frontend/src/Slices/AdminSlice";
 const { Sider } = Layout;
 
 const Sidebar = ({

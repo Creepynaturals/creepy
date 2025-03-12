@@ -15,10 +15,10 @@ import {
   SafetyCertificateOutlined,
 } from "@ant-design/icons";
 import styled from "styled-components";
-import NotificationBox from "../Components/NotificationBox";
-import { useLogoutUserMutation, useGetCartQuery } from "../../Slices/UserApi";
-import { Userlogout } from "../../Slices/UserSlice";
-import socket from "../../utils/socket";
+import NotificationBox from "../../../../frontend/src/users/Components/NotificationBox";
+import { useLogoutUserMutation, useGetCartQuery } from "../../../../frontend/src/Slices/UserApi";
+import { Userlogout } from "../../../../frontend/src/Slices/UserSlice";
+import socket from "../../../../frontend/src/utils/socket";
 
 const { Header } = Layout;
 

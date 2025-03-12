@@ -4,7 +4,7 @@ import {
   useGrantAccessMutation,
   useGetAllCoursesQuery,
   useGetAccessGrantedLessonsQuery,
-} from "../../Slices/AdminApi";
+} from "../../../../frontend/src/Slices/AdminApi";
 
 const { Option } = Select;
 

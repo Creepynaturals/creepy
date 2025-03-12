@@ -11,7 +11,7 @@ import {
   message,
 } from "antd";
 import { PlusOutlined, UploadOutlined } from "@ant-design/icons";
-import { useAddCourseMutation } from "../../Slices/AdminApi";
+import { useAddCourseMutation } from "../../../../frontend/src/Slices/AdminApi";
 
 const { Option } = Select;
 const { Step } = Steps;

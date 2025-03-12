@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Table, Modal, Button, Typography, Space } from "antd";
 import { EyeOutlined } from "@ant-design/icons";
-import { useGetEnquiriesQuery } from "../../Slices/AdminApi";
+import { useGetEnquiriesQuery } from "../../../../frontend/src/Slices/AdminApi";
 
 const { Title, Text } = Typography;
 

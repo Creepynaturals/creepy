@@ -2,14 +2,14 @@ import React from "react";
 import { Typography, Card, Row, Col, Button, Spin, message, Empty,Image } from "antd";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import Header from "../Global/Header";
-import CustomFooter from "../Global/Footer";
+import Header from "../../../../frontend/src/users/Global/Header";
+import CustomFooter from "../../../../frontend/src/users/Global/Footer";
 import {
   useAddToCartMutation,
   useGetUserCoursesQuery,
   useGetAllUserCoursesQuery,
-} from "../../Slices/UserApi";
-import Cart from "./Cart";
+} from "../../../../frontend/src/Slices/UserApi";
+import Cart from "../../../../frontend/src/users/Pages/Cart";
 
 const Course = (courseId) => {
   const { data, isLoading, error } = useGetUserCoursesQuery();

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Tabs, Card } from "antd";
-import UserProfileTab from "../Components/UserProfileTab";
-import ExtraInfoTab from "../Components/ExtraInfoTab";
+import UserProfileTab from "../../../../frontend/src/users/Components/UserProfileTab";
+import ExtraInfoTab from "../../../../frontend/src/users/Components/ExtraInfoTab";
 const { TabPane } = Tabs;
 
 const UserSettings = () => {

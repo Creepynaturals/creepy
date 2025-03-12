@@ -6,11 +6,11 @@ import {
   UserOutlined,
 } from "@ant-design/icons";
 import { useSelector, useDispatch } from "react-redux";
-import { setCredentials } from "../../Slices/AdminSlice";
-import { useEditProfileMutation } from "../../Slices/AdminApi";
+import { setCredentials } from "../../../../frontend/src/Slices/AdminSlice";
+import { useEditProfileMutation } from "../../../../frontend/src/Slices/AdminApi";
 
-import ProfileInfo from "../Components/ProfileInfo";
-import ExtraInfo from "../Components/ExtraInfo";
+import ProfileInfo from '../../../../frontend/src/admin/Components/ProfileInfo';
+import ExtraInfo from "../../../../frontend/src/admin/Components/ExtraInfo";
 
 const { TabPane } = Tabs;
 

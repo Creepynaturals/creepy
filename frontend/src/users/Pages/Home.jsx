@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { Row, Col, Button, Card, Typography, Statistic, Spin } from "antd";
-import Header from "../Global/Header";
-import CustomFooter from "../Global/Footer";
-import LiveTelecast from "../Components/LiveTelecast";
-import PopularCourses from "../Components/PopularCourses";
-import ReviewsSection from "../Components/ReviewSection";
-import HeroSection from "../Components/HeroSection";
+import Header from "../../../../frontend/src/users/Global/Header";
+import CustomFooter from "../../../../frontend/src/users/Global/Footer";
+import LiveTelecast from "../../../../frontend/src/users/Components/LiveTelecast";
+import PopularCourses from "../../../../frontend/src/users/Components/PopularCourses";
+import ReviewsSection from "../../../../frontend/src/users/Components/ReviewSection";
+import HeroSection from "../../../../frontend/src/users/Components/HeroSection";
 import CountUp from "react-countup";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";

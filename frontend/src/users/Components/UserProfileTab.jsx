@@ -20,10 +20,10 @@ import {
 import {
   useUpdateProfileMutation,
   useGetUserProfileQuery,
-} from "../../Slices/UserApi";
+} from "../../../../frontend/src/Slices/UserApi";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
-import { setUserCredentials } from "../../Slices/UserSlice";
+import { setUserCredentials } from "../../../../frontend/src/Slices/UserSlice";
 import moment from "moment";
 
 const UserProfile = () => {

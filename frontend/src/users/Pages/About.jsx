@@ -1,11 +1,11 @@
 import React from "react";
 import { Typography } from "antd";
 import { CheckOutlined } from "@ant-design/icons";
-import Header from "../Global/Header";
-import CustomFooter from "../Global/Footer";
-import ReviewsSection from "../Components/ReviewSection";
-import LogoCarousel from "../Components/LogoCarousal";
-import BenefitsSection from "../Components/BenefitsSection";
+import Header from "../../../../frontend/src/users/Global/Header";
+import CustomFooter from "../../../../frontend/src/users/Global/Footer";
+import ReviewsSection from "../../../../frontend/src/users/Components/ReviewSection";
+import LogoCarousel from "../../../../frontend/src/users/Components/LogoCarousal";
+import BenefitsSection from "../../../../frontend/src/users/Components/BenefitsSection";
 const About = () => {
   return (
     <>

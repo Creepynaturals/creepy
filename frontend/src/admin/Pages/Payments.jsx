@@ -22,10 +22,10 @@ import {
   useOfflineBookingsMutation,
   useGetAllPaymentsQuery,
   useManagedownloadCsvMutation,
-} from "../../Slices/AdminApi";
+} from "../../../../frontend/src/Slices/AdminApi";
 import moment from "moment";
 import * as XLSX from "xlsx";
-import PaymentStatusCards from "../Components/PaymentStatusCard";
+import PaymentStatusCards from "../../../../frontend/src/admin/Components/PaymentStatusCard";
 
 const { Title } = Typography;
 const { Option } = Select;

@@ -5,8 +5,8 @@ import {
   useGetAllUserCoursesQuery,
   useUpdateInitialStatusMutation,
   useGetAllCourseStatusQuery,
-} from "../../Slices/UserApi";
-import PurchasedCoursesTable from "../Components/PurchasedCourseTable";
+} from "../../../../frontend/src/Slices/UserApi";
+import PurchasedCoursesTable from "../../../../frontend/src/users/Components/PurchasedCourseTable";
 import { UserRoundIcon } from "lucide-react";
 
 const { Title } = Typography;

@@ -19,7 +19,7 @@ import {
   UploadOutlined,
   DeleteOutlined,
 } from "@ant-design/icons";
-import { useUpdateCourseMutation } from "../../Slices/AdminApi";
+import { useUpdateCourseMutation } from "../../../../frontend/src/Slices/AdminApi";
 
 const { Panel } = Collapse;
 const { TextArea } = Input;

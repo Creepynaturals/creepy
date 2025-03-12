@@ -4,10 +4,10 @@ import { Pie } from "@ant-design/plots";
 
 import {
   useGetAllUsersQuery,
-} from "../../Slices/AdminApi";
-import ProfitCard from "./ProfitCard";
-import SalesCard from "./SalesCard";
-import UsersCard from "./UserCard";
+} from "../../../../frontend/src/Slices/AdminApi";
+import ProfitCard from "../../../../frontend/src/admin/Components/ProfitCard";
+import SalesCard from "../../../../frontend/src/admin/Components/SalesCard";
+import UsersCard from "../../../../frontend/src/admin/Components/UserCard";
 
 const { Title, Text } = Typography;
 

@@ -4,7 +4,7 @@ import {
   useAddToCartMutation,
   useGetAllUserCoursesQuery,
   useGetUserCoursesQuery,
-} from "../../Slices/UserApi";
+} from "../../../../frontend/src/Slices/UserApi";
 
 import {
   ShoppingCartOutlined,
@@ -22,10 +22,10 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-import AvailableCourses from "./AvailableCourse";
-import CoursesTable from "../Components/CoursesTable";
-import CourseStatsCards from "../Components/CourseStatsCard";
-import CourseCompletionChart from "../Components/CourseCompletionChart";
+import AvailableCourses from "../../../../frontend/src/users/Pages/AvailableCourse";
+import CoursesTable from "../../../../frontend/src/users/Components/CoursesTable";
+import CourseStatsCards from "../../../../frontend/src/users/Components/CourseStatsCard";
+import CourseCompletionChart from "../../../../frontend/src/users/Components/CourseCompletionChart";
 
 const { Title, Text } = Typography;
 
