@@ -290,6 +290,7 @@ const UserCourseDetails = () => {
                   width="100%"
                   height="350px"
                   controls
+                  controlsList="nodownload"
                   poster={course.course_image}
                   style={{ objectFit: "cover" }}
                   onPlay={handleVideoPlay}
@@ -441,6 +442,7 @@ const UserCourseDetails = () => {
                         height="200px"
                         poster={course.course_image}
                         controls
+                        controlsList="nodownload"
                       >
                         <source
                           src={`https://${lesson.video_url}`}

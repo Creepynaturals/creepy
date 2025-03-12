@@ -273,6 +273,8 @@ const User = () => {
     {
       title: "User",
       key: "user",
+      align: "center",
+
       render: (_, record) => (
         <Space>
           {record.profileImage ? (
@@ -303,11 +305,15 @@ const User = () => {
       title: "Email",
       dataIndex: "email",
       key: "email",
+      align: "center",
+
     },
     {
       title: "Phone",
       dataIndex: "mobile",
       key: "mobile",
+      align: "center",
+
     },
     ...(activeTab === "reviews"
       ? [
@@ -315,16 +321,22 @@ const User = () => {
             title: "Rating",
             dataIndex: "rating",
             key: "rating",
+            align: "center",
+
             render: (rating) => <Rate disabled value={rating} />,
           },
           {
             title: "Review",
             dataIndex: "reviewText",
             key: "reviewText",
+            align: "center",
+
           },
           {
             title: "Actions",
             key: "actions",
+            align: "center",
+
             render: (_, record) => (
               <Button
                 icon={<MessageOutlined />}
@@ -341,6 +353,8 @@ const User = () => {
             title: "Status",
             dataIndex: "status",
             key: "status",
+            align: "center",
+
             render: (status) => (
               <span style={{ color: status === "Completed" ? "green" : "red" }}>
                 {status}
@@ -351,16 +365,22 @@ const User = () => {
             title: "Course Title",
             dataIndex: "courseTitle",
             key: "courseTitle",
+            align: "center",
+
           },
           {
             title: "Completion Date",
             dataIndex: "completionDate",
             key: "completionDate",
+            align: "center",
+
             render: (date) => new Date(date).toLocaleDateString(),
           },
           {
             title: "Actions",
             key: "actions",
+            align: "center",
+
             render: (_, record) => (
               <Button onClick={() => generateCertificate(record)}>
                 Generate & Save Certificate
@@ -373,10 +393,14 @@ const User = () => {
             title: "User Type",
             dataIndex: "user_type",
             key: "user_type",
+            align: "center",
+
           },
           {
             title: "Actions",
             key: "actions",
+            align: "center",
+
             render: (_, record) => (
               <Space>
                 <Button

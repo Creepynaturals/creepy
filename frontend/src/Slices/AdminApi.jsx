@@ -237,6 +237,12 @@ export const adminApi = createApi({
         method: "GET",
       }),
     }),
+    getAccessGrantedLessons: builder.query({
+      query: ({ userId, courseId }) => ({
+        url: `/granted-lessons?userId=${userId}&courseId=${courseId}`,
+        method: "GET",
+      }),
+    }),
   }),
 });
 
@@ -273,5 +279,6 @@ export const {
   useUpdateLiveSessionMutation,
   useGrantAccessMutation,
   useGetEnquiriesQuery,
-  useUpdateCourseMutation
+  useUpdateCourseMutation,
+  useGetAccessGrantedLessonsQuery,
 } = adminApi;

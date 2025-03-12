@@ -41,8 +41,6 @@ adminroute.get('/completed-users',authenticateAdmin,getAllCompletedUsers)
 adminroute.get('/get-live-video', authenticateAdmin, getLiveSession)
 adminroute.get('/get-enquiry', authenticateAdmin, getAllEnquiries )
 adminroute.get('/granted-lessons',authenticateAdmin,getGrantedLessons)
-
-
 adminroute.post("/login", adminLogin);
 adminroute.post("/logout", adminLogout);
 adminroute.post("/add-category", authenticateAdmin, addCategory);

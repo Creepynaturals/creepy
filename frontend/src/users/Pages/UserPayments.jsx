@@ -1,11 +1,10 @@
 import React from "react";
 import { useParams } from "react-router-dom";
 import { useGetPaymentHistoryQuery } from "../../Slices/UserApi";
-import { Table, Tag, Spin, Alert, Image } from "antd";
+import { Table, Tag, Spin, Alert, Image, Empty } from "antd";
 import { AlignCenter } from "lucide-react";
 
 const UserPayments = () => {
-
   const { data, error, isLoading } = useGetPaymentHistoryQuery();
 
   console.log("Payment Data:", data);
@@ -17,18 +16,16 @@ const UserPayments = () => {
       align: "center",
       key: "status",
       render: (status) => (
-        <Tag color={status === "Completed" ? "green" : "red"}>
-          {status}
-        </Tag>
+        <Tag color={status === "Completed" ? "green" : "red"}>{status}</Tag>
       ),
-      responsive: ["xs", "sm", "md", "lg"], 
+      responsive: ["xs", "sm", "md", "lg"],
     },
     {
       title: "Payment Method",
       dataIndex: "method",
       align: "center",
       key: "method",
-      responsive: ["xs","sm", "md", "lg"], 
+      responsive: ["xs", "sm", "md", "lg"],
     },
     {
       title: "Amount (INR)",
@@ -43,9 +40,19 @@ const UserPayments = () => {
       align: "center",
       key: "courses",
       render: (courses) => (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", justifyContent: "center" }}>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "10px",
+            justifyContent: "center",
+          }}
+        >
           {courses.map((course) => (
-            <div key={course.key} style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <div
+              key={course.key}
+              style={{ display: "flex", alignItems: "center", gap: "8px" }}
+            >
               <Image width={40} height={40} src={course.image} alt="Course" />
               <span>{course.title}</span>
             </div>
@@ -69,16 +76,18 @@ const UserPayments = () => {
     method: payment.payment?.method || "Offline",
     amount: payment.amount,
     courses: payment.courses.map((c) => ({
-      key: c.course._id,
-      image: c.course.course_image,
-      title: c.course.course_title,
+      key: c?.course?._id,
+      image: c?.course?.course_image,
+      title: c?.course?.course_title,
     })),
     paymentDate: payment.paymentDate,
   }));
 
   return (
     <div className="p-4 max-w-5xl mx-auto">
-      <h1 className="text-2xl font-semibold mb-4 text-center">Payment History</h1>
+      <h1 className="text-2xl font-semibold mb-4 text-center">
+        Payment History
+      </h1>
 
       {/* Loading State */}
       {isLoading && (
@@ -104,10 +113,10 @@ const UserPayments = () => {
           columns={columns}
           dataSource={tableData}
           pagination={{ pageSize: 9 }}
-          scroll={{ x: true }} // Enables horizontal scrolling on small screens
+          scroll={{ x: true }}
         />
       ) : (
-        !isLoading && <p className="text-center text-gray-600">No payment history found.</p>
+        !isLoading && <Empty description="No payments found" />
       )}
     </div>
   );

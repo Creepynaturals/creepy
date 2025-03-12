@@ -37,7 +37,7 @@ const viewCourses = async (req, res) => {
       return res.status(400).json({ message: "User not found!" });
     }
 
-    const course = await Course.findById(courseId);
+    const course = await Course.findById(courseId).populate('category');
     if (!course) {
       return res.status(404).json({ message: "Course not found!" });
     }
@@ -321,10 +321,6 @@ const editCourse = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
-
-
-
-
 
 const getPurchasedCourses = async (req, res) => {
   try {

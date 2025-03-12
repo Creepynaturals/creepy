@@ -11,7 +11,11 @@ import {
   message,
 } from "antd";
 import { LockOutlined, MailOutlined, GoogleOutlined } from "@ant-design/icons";
-import { useLoginUserMutation } from "../../Slices/UserApi";
+import { useGoogleLogin } from "@react-oauth/google";
+import {
+  useLoginUserMutation,
+  useGoogleLoginMutation,
+} from "../../Slices/UserApi";
 import Header from "../Global/Header";
 import CustomFooter from "../Global/Footer";
 import { useDispatch } from "react-redux";
@@ -23,6 +27,7 @@ const LoginForm = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [login, { isLoading }] = useLoginUserMutation();
+  const [googleSignin] = useGoogleLoginMutation();
 
   useEffect(() => {
     const storedUser = localStorage.getItem("userInfo");
@@ -34,7 +39,8 @@ const LoginForm = () => {
   const onFinish = async (values) => {
     try {
       const response = await login(values).unwrap();
-      const { username, email, mobile, profileImage, user_type } = response.user;
+      const { username, email, mobile, profileImage, user_type } =
+        response.user;
 
       const userData = { username, email, mobile, profileImage, user_type };
 
@@ -52,9 +58,39 @@ const LoginForm = () => {
     }
   };
 
-  const handleGoogleSignIn = () => {
-    console.log("Google Sign-In Clicked");
-  };
+  const handleGoogleSignIn = useGoogleLogin({
+    onSuccess: async (response) => {
+      try {
+        const result = await googleSignin({ code: response.code }).unwrap();
+        const { username, email, mobile, profileImage, user_type } =
+          result.user;
+
+        const userDataOne = {
+          username,
+          email,
+          mobile,
+          profileImage,
+          user_type,
+        };
+        console.log(userDataOne, "user Data");
+        if (userDataOne) {
+          dispatch(setUserCredentials(userDataOne));
+          message.success("User logged in successfully");
+          navigate("/dashboard");
+        } else {
+          message.error("Google login failed. Please try again.");
+        }
+      } catch (error) {
+        message.error(error?.data?.message || "Google login failed.");
+      }
+    },
+    onError: () => {
+      message.error("Google login failed. Please try again.");
+    },
+    flow: "auth-code",
+    scope:
+      "openid email profile https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile",
+  });
 
   return (
     <div>
@@ -118,9 +154,7 @@ const LoginForm = () => {
             {/* Remember Me & Forgot Password */}
             <Form.Item>
               <Row justify="space-between" align="middle" gutter={[8, 8]}>
-                <Col xs={24} sm={12}>
-
-                </Col>
+                <Col xs={24} sm={12}></Col>
                 <Col xs={24} sm={12} style={{ textAlign: "right" }}>
                   <Text
                     type="secondary"

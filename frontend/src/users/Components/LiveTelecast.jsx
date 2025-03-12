@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Typography, Spin, Button, Card } from "antd";
+import { Typography, Spin, Button, Card, Empty } from "antd";
 import { useNavigate } from "react-router-dom";
 import { useFetchLiveVideoMutation, useFetchYoutubeUrlMutation } from "../../Slices/UserApi";
 import { useSelector } from "react-redux";
@@ -73,7 +73,7 @@ const LiveTelecast = () => {
         <Spin style={{ marginTop: 20 }} />
       ) : (
         <>
-          {error && <div style={{ color: "red", margin: "10px 0" }}>{error}</div>}
+          {error && <Empty description="No Live Telecast Availabel" />}
 
           {thumbnailUrl && (
             <Card

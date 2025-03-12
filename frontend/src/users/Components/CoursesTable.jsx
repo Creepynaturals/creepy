@@ -14,6 +14,7 @@ const CoursesTable = ({
       title: "Image",
       dataIndex: "course_image",
       key: "course_image",
+      align: "center",
       render: (text, record) => (
         <Image
           src={record.course_image}
@@ -29,29 +30,44 @@ const CoursesTable = ({
       title: "Title",
       dataIndex: "course_title",
       key: "course_title",
+      align: "center",
+
       render: (text) => <Text strong>{text || "Unnamed Course"}</Text>,
     },
     {
       title: "Description",
       dataIndex: "course_description",
       key: "course_description",
+      align: "center",
+
       responsive: ["md", "lg"],
+      width: 300,
+      ellipsis: {
+        showTitle: false,
+      },
+      render: (text) => (
+        <span style={{ whiteSpace: "normal", wordWrap: "break-word" }}>
+          {text}
+        </span>
+      ),
     },
     {
       title: "Price",
       dataIndex: "price",
       key: "price",
+      align: "center",
+
       render: (price) => `₹${price}`,
     },
     {
       title: "Action",
       key: "action",
-      render: (text, record) => {
-        // Retrieve user info from localStorage
-        const userInfo = JSON.parse(localStorage.getItem("userInfo")) || {};
-        const isOfflineUser = userInfo?.user_type === "offline"; // Check user_type
+      align: "center",
 
-        // Check if the user has already purchased the course
+      render: (text, record) => {
+        const userInfo = JSON.parse(localStorage.getItem("userInfo")) || {};
+        const isOfflineUser = userInfo?.user_type === "offline"; 
+
         const isPurchased = userCourses?.some(
           (course) => course._id === record._id
         );
@@ -60,7 +76,7 @@ const CoursesTable = ({
           <Button
             type="primary"
             icon={<ShoppingCartOutlined />}
-            disabled={isPurchased || isOfflineUser} // Disable if purchased or offline
+            disabled={isPurchased || isOfflineUser}
             loading={loadingStates[record._id] || false}
             onClick={() => handleAddToCart(record._id)}
           >

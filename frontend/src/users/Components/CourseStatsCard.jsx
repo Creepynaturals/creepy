@@ -152,12 +152,10 @@ const CourseStatsCards = () => {
 
   const totalCourses = purchases.length;
 
-  const completedCourses = courses.filter((course) =>
-    completedCourseIds.includes(course._id)
-  );
+  const completedCourses = completedCourseIds.length;
 
-  const length = courseStatus ? Object.keys(courseStatus).length : 0;
-  console.log(length); // Output: 3
+  // const length = courseStatus ? Object.keys(courseStatus).length : 0;
+  // console.log(length);
 
   console.log(completedCourses, "Filtered Completed Courses");
 
@@ -188,7 +186,7 @@ const CourseStatsCards = () => {
         <CourseCard
           title="Completed Courses"
           defaultFilter="monthly"
-          data={[{ date: new Date(), count: length }]}
+          data={[{ date: new Date(), count: completedCourses }]}
           metric="count"
           color="#52c41a"
           stroke="#52c41a"

@@ -1,9 +1,13 @@
 import { useState, useEffect } from "react";
-import { Typography, Row, Col, Card, Button, Spin, message } from "antd";
+import { Typography, Row, Col, Card, Button, Spin, message, Empty } from "antd";
 import { ShoppingCartOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 // import { useGetAllCoursesQuery } from "../../Slices/AdminApi";
-import { useAddToCartMutation, useGetUserCoursesQuery, useGetAllUserCoursesQuery } from "../../Slices/UserApi"; 
+import {
+  useAddToCartMutation,
+  useGetUserCoursesQuery,
+  useGetAllUserCoursesQuery,
+} from "../../Slices/UserApi";
 import Cart from "../Pages/Cart";
 
 const { Title, Text } = Typography;
@@ -13,14 +17,14 @@ const PopularCourses = (courseId) => {
   const { data, isLoading, isError } = useGetUserCoursesQuery();
   const [addToCart] = useAddToCartMutation();
 
-    const { data: user } = useGetAllUserCoursesQuery();
-    const userCourses =
-      user?.purchases?.flatMap((purchase) =>
-        purchase.courses.map((course) => ({
-          ...course.course,
-          validUntil: course.validUntil,
-        }))
-      ) || [];
+  const { data: user } = useGetAllUserCoursesQuery();
+  const userCourses =
+    user?.purchases?.flatMap((purchase) =>
+      purchase.courses.map((course) => ({
+        ...course.course,
+        validUntil: course.validUntil,
+      }))
+    ) || [];
 
   const handleAddToCart = async (course) => {
     const storedUser = localStorage.getItem("userInfo");
@@ -29,15 +33,17 @@ const PopularCourses = (courseId) => {
       navigate("/login");
       return;
     }
-  
+
     // Check if the course is already purchased
-    const isAlreadyPurchased = userCourses.some((purchasedCourse) => purchasedCourse._id === course._id);
-  
+    const isAlreadyPurchased = userCourses.some(
+      (purchasedCourse) => purchasedCourse._id === course._id
+    );
+
     if (isAlreadyPurchased) {
       message.warning(`${course.course_title} is already purchased.`);
       return;
     }
-  
+
     try {
       await addToCart({ courseId: course._id }).unwrap();
       message.success(`${course.course_title} added to cart!`);
@@ -46,7 +52,6 @@ const PopularCourses = (courseId) => {
       message.error("Failed to add to cart");
     }
   };
-  
 
   return (
     <section
@@ -62,7 +67,7 @@ const PopularCourses = (courseId) => {
       {isLoading ? (
         <Spin size="large" style={{ marginTop: "30px" }} />
       ) : isError ? (
-        <Text type="danger">Failed to load courses. Please try again.</Text>
+        <Empty description="No Courses Found" />
       ) : (
         <Row justify="center" gutter={[24, 24]} style={{ marginTop: 30 }}>
           {data?.courses?.map((course) => (

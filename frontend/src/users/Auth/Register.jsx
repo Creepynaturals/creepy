@@ -37,19 +37,18 @@ const RegisterForm = () => {
   const [userEmail, setUserEmail] = useState("");
   const [otp, setOtp] = useState("");
 
-  // Handle Registration
   const onFinish = async (values) => {
     try {
       const response = await register(values).unwrap();
+      console.log(response, "response")
       setUserEmail(values.email);
-      setOtpModalVisible(true); // Show OTP modal after successful registration
+      setOtpModalVisible(true); 
     } catch (error) {
       console.error("Registration Error:", error);
       message.error("Registration failed! Please try again.");
     }
   };
 
-  // Handle OTP Verification
   const handleOtpVerification = async () => {
     try {
       const response = await verifyOtp({ email: userEmail, otp }).unwrap();
@@ -219,7 +218,6 @@ const RegisterForm = () => {
       </Row>
       <CustomFooter />
 
-      {/* OTP Modal */}
       <Modal
         title="Verify OTP"
         open={isOtpModalVisible}

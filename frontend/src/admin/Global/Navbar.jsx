@@ -20,6 +20,7 @@ import styled from "styled-components";
 import { useLogoutadminMutation } from "../../Slices/AdminApi";
 import { adminlogout } from "../../Slices/AdminSlice";
 import socket from "../../utils/socket";
+import AdminNotificationsBox from "../Components/AdminNotificationsBox";
 
 const { Header } = Layout;
 
@@ -64,9 +65,9 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
 
   const toggleSidebar = () => {
     if (isMobile) {
-      setDrawerVisible(true); 
+      setDrawerVisible(true);
     } else {
-      setCollapsed(!collapsed); 
+      setCollapsed(!collapsed);
     }
   };
 
@@ -101,33 +102,13 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
   return (
     <AppBar blur>
       <Toolbar>
-        {/* Sidebar Toggle Button */}
         <Button
           type="text"
           icon={<DoubleLeftOutlined style={{ fontSize: "18px" }} />}
           onClick={toggleSidebar}
         />
         <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-          <Dropdown
-            overlay={
-              <Menu>
-                {notifications.map((n) => (
-                  <Menu.Item key={n.id}>{n.message}</Menu.Item>
-                ))}
-              </Menu>
-            }
-            placement="bottomRight"
-          >
-            <Badge count={notifications.length} offset={[5, 0]}>
-              <Button
-                type="text"
-                shape="circle"
-                icon={
-                  <BellOutlined style={{ fontSize: "18px", color: "#555" }} />
-                }
-              />
-            </Badge>
-          </Dropdown>
+          <AdminNotificationsBox notifications={notifications} />
 
           <Dropdown
             overlay={

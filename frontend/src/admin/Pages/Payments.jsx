@@ -107,28 +107,37 @@ const Payments = () => {
       title: "User Name",
       dataIndex: ["user", "username"],
       key: "username",
+      align: "center",
+
       render: (username) => username || "N/A",
     },
     {
       title: "Email",
       dataIndex: ["user", "email"],
       key: "email",
+      align: "center",
+
       render: (email) => email || "N/A",
     },
     {
       title: "Amount",
       dataIndex: "amount",
       key: "amount",
+      align: "center",
+
       render: (amount, record) => `${record.currency} ${amount}`,
     },
     {
       title: "Booking Type",
       dataIndex: "bookingType",
       key: "bookingType",
+      align: "center",
     },
     {
       title: "Payment Method",
       key: "paymentMethod",
+      align: "center",
+
       render: (_, record) => {
         if (record.bookingType === "Online") {
           return record.payment?.method || "N/A";
@@ -141,6 +150,8 @@ const Payments = () => {
     {
       title: "Payment Status",
       key: "paymentStatus",
+      align: "center",
+
       render: (_, record) => {
         if (record.bookingType === "Online") {
           return record.payment?.status || "Pending";
@@ -153,6 +164,8 @@ const Payments = () => {
     {
       title: "Transaction ID",
       key: "transactionId",
+      align: "center",
+
       render: (_, record) =>
         record.bookingType === "Offline"
           ? record.offline_payment?.transactionId || "N/A"
@@ -161,6 +174,7 @@ const Payments = () => {
     {
       title: "Payment Date",
       dataIndex: "paymentDate",
+      align: "center",
       key: "paymentDate",
       render: (date) =>
         date ? moment(date).format("YYYY-MM-DD HH:mm") : "N/A",
