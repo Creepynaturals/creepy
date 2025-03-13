@@ -232,7 +232,6 @@ const AdminCourse = () => {
         categories={categories}
         onCourseUpdated={() => {
           refetch();
-          message.success("Course updated successfully");
         }}
       />
     </div>
