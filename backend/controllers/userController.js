@@ -199,6 +199,8 @@ const googleLogin = async (req, res) => {
       CLIENT_SECRET,
       process.env.FRONTEND_URL
     );
+
+    console.log(client,'client')
     const { tokens } = await client.getToken(code);
     const idToken = tokens.id_token;
 
