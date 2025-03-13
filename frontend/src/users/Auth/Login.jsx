@@ -60,6 +60,7 @@ const LoginForm = () => {
 
   const handleGoogleSignIn = useGoogleLogin({
     onSuccess: async (response) => {
+       console.log("Redirect URI being used:", window.location.origin);
       try {
         const result = await googleSignin({ code: response.code }).unwrap();
         const { username, email, mobile, profileImage, user_type } =
