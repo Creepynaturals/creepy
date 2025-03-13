@@ -39,7 +39,6 @@ const Course = (courseId) => {
       return;
     }
 
-    // Check if the course is already purchased
     const isAlreadyPurchased = userCourses.some(
       (purchasedCourse) => purchasedCourse._id === course._id
     );

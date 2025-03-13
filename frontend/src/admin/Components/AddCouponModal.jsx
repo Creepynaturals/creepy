@@ -51,7 +51,6 @@ const AddCouponModal = ({ visible, onClose }) => {
     >
       <Form form={form} layout="vertical" onFinish={handleSaveCoupon}>
         <Row gutter={16}>
-          {/* Left Column */}
           <Col span={12}>
             <Form.Item
               name="couponCode"

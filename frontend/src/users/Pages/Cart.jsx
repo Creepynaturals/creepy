@@ -136,7 +136,7 @@ const Cart = () => {
 
   return (
     <Row gutter={[16, 16]} style={{ padding: "20px" }}>
-      {/* Cart Section */}
+
       <Col xs={24} md={16}>
         <Card title="Your Cart" bordered>
           {cartItems.length > 0 ? (

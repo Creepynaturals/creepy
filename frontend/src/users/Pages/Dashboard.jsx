@@ -5,7 +5,7 @@ import {
   useGetAllUserCoursesQuery,
   useGetUserCoursesQuery,
 } from "../../../../frontend/src/Slices/UserApi";
-
+import { useNavigate } from "react-router-dom";
 import {
   ShoppingCartOutlined,
   FileTextOutlined,
@@ -30,6 +30,7 @@ import CourseCompletionChart from "../../../../frontend/src/users/Components/Cou
 const { Title, Text } = Typography;
 
 const Dashboard = () => {
+  const navigate = useNavigate();
   const { data, isLoading } = useGetUserCoursesQuery();
   const courses = data?.courses;
   const [addToCart, { isLoading: isAdding }] = useAddToCartMutation();
@@ -55,6 +56,7 @@ const Dashboard = () => {
     try {
       await addToCart({ courseId }).unwrap();
       message.success("Course added to cart successfully!");
+      navigate("/cart");
     } catch (error) {
       message.error(error.data?.message || "Failed to add course to cart.");
     } finally {
