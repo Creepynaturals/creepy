@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Tabs, Card } from "antd";
 import UserProfileTab from "../../../../frontend/src/users/Components/UserProfileTab";
 import ExtraInfoTab from "../../../../frontend/src/users/Components/ExtraInfoTab";
