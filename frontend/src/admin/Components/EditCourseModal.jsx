@@ -33,12 +33,12 @@ const EditCourseModal = ({
   onCourseUpdated,
 }) => {
   const [form] = Form.useForm();
-  const [courseImage, setCourseImage] = useState(null);
+  const [courseImage, setCourseImage] = useState([]);
   const [lessons, setLessons] = useState([]);
   const [videoFiles, setVideoFiles] = useState({});
   const [pdfFiles, setPdfFiles] = useState({});
   const [updateCourse, { isLoading }] = useUpdateCourseMutation();
-  console.log(courseData, 'course-data')
+  console.log(courseData, "course-data");
 
   useEffect(() => {
     if (courseData) {
@@ -64,7 +64,6 @@ const EditCourseModal = ({
     }
   }, [courseData, form]);
 
-
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
@@ -88,9 +87,10 @@ const EditCourseModal = ({
       formData.append("price", values.price);
       formData.append("category", values.category);
 
-      if (courseImage) {
-        formData.append("course_image", courseImage);
+      if (courseImage && courseImage.length > 0) {
+        formData.append("course_image", courseImage[0].originFileObj || courseImage[0]);
       }
+      
 
       lessons.forEach((lesson, index) => {
         formData.append(
@@ -157,23 +157,15 @@ const EditCourseModal = ({
     console.log("Upload Info:", info);
 
     if (info.file.status === "removed") {
-      setCourseImage(null);
+      setCourseImage([]);
       console.log("Image removed");
       return;
     }
 
     console.log("File List:", info.fileList);
 
-    const latestFile = info.fileList[0];
-
-    const selectedFile = latestFile?.originFileObj || latestFile;
-    if (selectedFile instanceof File) {
-      setCourseImage(selectedFile);
-    } else {
-      console.error("Selected file is not a valid File object", selectedFile);
-    }
+    setCourseImage(info.fileList.map((file) => file.originFileObj || file));
   };
-
 
   const handleAddLesson = () => {
     setLessons([
@@ -318,7 +310,7 @@ const EditCourseModal = ({
                   fileList={courseImage}
                   onChange={handleImageChange}
                 >
-                  {courseImage?.length ? null : (
+                  {courseImage.length ? null : (
                     <div>
                       <PlusOutlined />
                       <div style={{ marginTop: 8 }}>Upload</div>
@@ -326,7 +318,6 @@ const EditCourseModal = ({
                   )}
                 </Upload>
               </Form.Item>
-
             </Panel>
 
             <Panel header="Lessons" key="lessons">
@@ -400,12 +391,12 @@ const EditCourseModal = ({
                           fileList={
                             lesson.video
                               ? [
-                                {
-                                  uid: index,
-                                  name: lesson.video.name,
-                                  status: "done",
-                                },
-                              ]
+                                  {
+                                    uid: index,
+                                    name: lesson.video.name,
+                                    status: "done",
+                                  },
+                                ]
                               : []
                           }
                         >
