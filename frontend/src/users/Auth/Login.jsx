@@ -89,6 +89,7 @@ const LoginForm = () => {
       message.error("Google login failed. Please try again.");
     },
     flow: "auth-code",
+    redirectUri: "https://creepy-jet.vercel.app/",
     scope:
       "openid email profile https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile",
   });
