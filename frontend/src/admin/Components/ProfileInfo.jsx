@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Input, Button, Upload, Row, Col, Card,Avatar } from "antd";
+import { Input, Button, Upload, Row, Col, Card, Avatar } from "antd";
 import {
   UploadOutlined,
   DeleteOutlined,
@@ -37,11 +37,19 @@ const ProfileInfo = () => {
     uploadFormData.append("profileImage", file);
 
     try {
-      const response = await editProfile({ name: adminInfo?.name, formData: uploadFormData }).unwrap();
+      const response = await editProfile({
+        name: adminInfo?.name,
+        formData: uploadFormData,
+      }).unwrap();
 
       if (response.admin) {
         setFormData({ ...formData, profileImage: response.admin.profileImage });
-        dispatch(setCredentials({ ...adminInfo, profileImage: response.admin.profileImage }));
+        dispatch(
+          setCredentials({
+            ...adminInfo,
+            profileImage: response.admin.profileImage,
+          })
+        );
         message.success("Profile image updated successfully!");
       }
     } catch (error) {
@@ -54,61 +62,71 @@ const ProfileInfo = () => {
     setFormData({ ...formData, profileImage: "" });
   };
 
-
   return (
     <Row gutter={[16, 16]} align="middle" justify="center">
-    <Col span={24} style={{ textAlign: "center" }}>
-      <Avatar
-        size={100}
-        src={formData.profileImage}
-        icon={!formData.profileImage && <UserOutlined />}
-      />
-      {isEditing && (
-        <div style={{ marginTop: "10px" }}>
-          <Upload
-            showUploadList={false}
-            beforeUpload={() => false}
-            onChange={handleUpload}
-          >
-            <Button icon={<UploadOutlined />}>Upload</Button>
-          </Upload>
-          <Button
-            icon={<DeleteOutlined />}
-            onClick={handleRemove}
-            style={{ marginLeft: "10px" }}
-            danger
-          >
-            Remove
-          </Button>
-        </div>
-      )}
-    </Col>
+      <Col span={24} style={{ textAlign: "center" }}>
+        <Avatar
+          size={100}
+          src={formData.profileImage}
+          icon={!formData.profileImage && <UserOutlined />}
+        />
+        {isEditing && (
+          <div style={{ marginTop: "10px" }}>
+            <Upload
+              showUploadList={false}
+              beforeUpload={() => false}
+              onChange={handleUpload}
+            >
+              <Button icon={<UploadOutlined />}>Upload</Button>
+            </Upload>
+            <Button
+              icon={<DeleteOutlined />}
+              onClick={handleRemove}
+              style={{ marginLeft: "10px" }}
+              danger
+            >
+              Remove
+            </Button>
+          </div>
+        )}
+      </Col>
 
-    <Col span={12}>
-      <h4>Full Name *</h4>
-      <Input name="fullName" value={formData.name} disabled />
-    </Col>
+      <Col span={12}>
+        <h4>Full Name *</h4>
+        <Input name="fullName" value={formData.name} disabled />
+      </Col>
 
-    <Col span={24} style={{ textAlign: "right", marginTop: "10px" }}>
-      {isEditing ? (
-        <>
+      <Col span={24} style={{ textAlign: "right", marginTop: "10px" }}>
+        {isEditing ? (
+          <>
+            <Button onClick={handleCancel} style={{ marginRight: "10px" }}>
+              Cancel
+            </Button>
+            <Button
+              type="primary"
+              onClick={handleSave}
+              style={{
+                backgroundColor: "#0c0847",
+                borderColor: "#0c0847",
+              }}
+            >
+              Save
+            </Button>
+          </>
+        ) : (
           <Button
-            onClick={handleCancel}
-            style={{ marginRight: "10px" }}
+            type="primary"
+            onClick={handleEdit}
+            style={{
+              backgroundColor: "#0c0847",
+              borderColor: "#0c0847",
+            }}
           >
-            Cancel
+            Edit
           </Button>
-          <Button type="primary" onClick={handleSave}>
-            Save
-          </Button>
-        </>
-      ) : (
-        <Button type="primary" onClick={handleEdit}>
-          Edit
-        </Button>
-      )}
-    </Col>
-  </Row>
+        )}
+      </Col>
+    </Row>
   );
 };
 

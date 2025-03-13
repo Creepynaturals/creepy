@@ -16,7 +16,10 @@ import {
 } from "@ant-design/icons";
 import styled from "styled-components";
 import NotificationBox from "../../../../frontend/src/users/Components/NotificationBox";
-import { useLogoutUserMutation, useGetCartQuery } from "../../../../frontend/src/Slices/UserApi";
+import {
+  useLogoutUserMutation,
+  useGetCartQuery,
+} from "../../../../frontend/src/Slices/UserApi";
 import { Userlogout } from "../../../../frontend/src/Slices/UserSlice";
 import socket from "../../../../frontend/src/utils/socket";
 
@@ -69,7 +72,7 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
     }
   };
 
-  const [notifications,setNotifications] = useState([]);
+  const [notifications, setNotifications] = useState([]);
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -85,17 +88,17 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
   }, []);
 
   useEffect(() => {
-      socket.emit("user_connected");
-  
-      socket.on("new_course_added", (notification) => {
-        console.log('new course', notification)
-        setNotifications((prev) => [notification, ...prev]);
-      });
-    
-      return () => {
-        socket.off("new_course_added");
-      };
-    }, [socket]);
+    socket.emit("user_connected");
+
+    socket.on("new_course_added", (notification) => {
+      console.log("new course", notification);
+      setNotifications((prev) => [notification, ...prev]);
+    });
+
+    return () => {
+      socket.off("new_course_added");
+    };
+  }, [socket]);
 
   const user = useSelector((state) => state.userAuth?.userInfo);
   const isOfflineUser = user?.user_type === "offline";
@@ -111,11 +114,11 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
   };
 
   return (
-    <AppBar blur>
-      <Toolbar>
+    <AppBar  style={{ background: "#f0f0f0" }} blur>
+      <Toolbar style={{ background: "#0c0847" }}>
         <Button
           type="text"
-          icon={<MenuOutlined style={{ fontSize: "18px" }} />}
+          icon={<MenuOutlined style={{ fontSize: "18px", color: "white" }} />}
           onClick={toggleSidebar}
         />
 
@@ -130,7 +133,7 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
                   offset={[5, 0]}
                 >
                   <ShoppingCartOutlined
-                    style={{ fontSize: "18px", color: "#555" }}
+                    style={{ fontSize: "18px",  color: "white" }}
                   />
                 </Badge>
               }

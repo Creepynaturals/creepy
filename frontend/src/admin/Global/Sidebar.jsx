@@ -96,7 +96,7 @@ const Sidebar = ({
     <div
       style={{
         height: "100%",
-        background: "#ffffff",
+        background: "#0c0847",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
@@ -109,14 +109,15 @@ const Sidebar = ({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
+          
         }}
       >
         <img
-          src="https://creepysnaturalcare.com/wp-content/uploads/2019/12/creppy-logo-d-1.png"
-          alt="MyApp Logo"
+          src="https://creepysnaturalcare.com/wp-content/uploads/2019/12/creppy-logo-1.png"
+          alt="Brand Logo"
           style={{
-            height: collapsed ? "24px" : "36px",
-            transition: "height 0.3s",
+            height: isMobile ? "24px" : "36px",
+            transition: "height 0.3s ease",
           }}
         />
       </div>
@@ -125,14 +126,14 @@ const Sidebar = ({
         mode="inline"
         selectedKeys={[selectedKey]}
         onClick={handleMenuClick}
-        style={{ background: "#ffffff", borderRight: "none" }}
+        style={{  background: "#0c0847", borderRight: "none" }}
       >
         {menuItems.map((item) => (
           <Menu.Item
             key={item.key}
             icon={item.icon}
             style={{
-              color: selectedKey === item.key ? "blueviolet" : "black",
+              color: selectedKey === item.key ? "blue" : "white",
               backgroundColor:
                 selectedKey === item.key
                   ? "lavender"
@@ -175,13 +176,26 @@ const Sidebar = ({
       placement="left"
       closable
       onClose={() => setDrawerVisible(false)}
-      open={drawerVisible} // Changed 'visible' to 'open' (Ant Design v4 update)
+      open={drawerVisible}
       bodyStyle={{ padding: 0 }}
     >
       {SidebarContent}
     </Drawer>
   ) : (
-    <Sider collapsible collapsed={collapsed} trigger={null}>
+    <Sider
+      collapsible
+      collapsed={collapsed}
+      trigger={null}
+      style={{
+        overflow: "auto",
+        height: "100vh",
+        position: "fixed",
+        left: 0,
+        top: 0,
+        bottom: 0,
+        zIndex: 1,
+      }}
+    >
       {SidebarContent}
     </Sider>
   );

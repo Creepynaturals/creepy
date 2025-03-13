@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Layout } from "antd";
 import Sidebar from "../../../../frontend/src/admin/Global/Sidebar";
 import Navbar from "../../../../frontend/src/admin/Global/Navbar";
@@ -7,8 +7,19 @@ import { Outlet } from "react-router-dom";
 const { Content } = Layout;
 
 const MainLayout = () => {
-  const [collapsed, setCollapsed] = useState(false);
+  const[collapsed, setCollapsed] = useState(false);
   const [drawerVisible, setDrawerVisible] = useState(false);
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   return (
     <Layout style={{ minHeight: "100vh" }}>
       <Sidebar
@@ -17,7 +28,12 @@ const MainLayout = () => {
         drawerVisible={drawerVisible}
         setDrawerVisible={setDrawerVisible}
       />
-      <Layout>
+      <Layout
+        style={{
+          marginLeft: isMobile ? 0 : collapsed ? "80px" : "200px",
+          transition: "all 0.2s",
+        }}
+      >
         <Navbar
           collapsed={collapsed}
           setCollapsed={setCollapsed}
@@ -26,7 +42,7 @@ const MainLayout = () => {
         <Content
           style={{ margin: "24px", padding: "24px", background: "#fff" }}
         >
-          <Outlet /> {/* This renders the admin page inside MainLayout */}
+          <Outlet />
         </Content>
       </Layout>
     </Layout>

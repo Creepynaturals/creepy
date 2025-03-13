@@ -25,14 +25,20 @@ const { Panel } = Collapse;
 const { TextArea } = Input;
 const { Title } = Typography;
 
-const EditCourseModal = ({ isOpen, onClose, courseData, categories, onCourseUpdated }) => {
+const EditCourseModal = ({
+  isOpen,
+  onClose,
+  courseData,
+  categories,
+  onCourseUpdated,
+}) => {
   const [form] = Form.useForm();
   const [courseImage, setCourseImage] = useState(null);
   const [lessons, setLessons] = useState([]);
   const [videoFiles, setVideoFiles] = useState({});
   const [pdfFiles, setPdfFiles] = useState({});
   const [updateCourse, { isLoading }] = useUpdateCourseMutation();
-  console.log(courseData, 'course-data')
+  console.log(courseData, "course-data");
 
   useEffect(() => {
     if (courseData) {
@@ -75,9 +81,15 @@ const EditCourseModal = ({ isOpen, onClose, courseData, categories, onCourseUpda
       }
 
       lessons.forEach((lesson, index) => {
-        formData.append(`lessons[${index}][title]`, lesson.title || `Lesson ${index + 1}`);
+        formData.append(
+          `lessons[${index}][title]`,
+          lesson.title || `Lesson ${index + 1}`
+        );
         formData.append(`lessons[${index}][duration]`, lesson.duration || "0");
-        formData.append(`lessons[${index}][description]`, lesson.description || "");
+        formData.append(
+          `lessons[${index}][description]`,
+          lesson.description || ""
+        );
 
         if (lesson._id) {
           formData.append(`lessons[${index}][_id]`, lesson._id);
@@ -98,7 +110,10 @@ const EditCourseModal = ({ isOpen, onClose, courseData, categories, onCourseUpda
             if (attachment.originFileObj) {
               formData.append("lesson_pdfs", attachment.originFileObj);
             } else if (attachment.pdf_url) {
-              formData.append(`lessons[${index}][attachments][${attachmentIndex}][pdf_url]`, attachment.pdf_url);
+              formData.append(
+                `lessons[${index}][attachments][${attachmentIndex}][pdf_url]`,
+                attachment.pdf_url
+              );
             }
           });
         }
@@ -122,11 +137,11 @@ const EditCourseModal = ({ isOpen, onClose, courseData, categories, onCourseUpda
       onClose();
     } catch (error) {
       console.error("Failed to update course:", error);
-      message.error("Failed to update course: " + (error.data?.message || "Unknown error"));
+      message.error(
+        "Failed to update course: " + (error.data?.message || "Unknown error")
+      );
     }
   };
-
-
 
   const handleImageChange = (info) => {
     if (info.file.status === "removed") {
@@ -186,7 +201,7 @@ const EditCourseModal = ({ isOpen, onClose, courseData, categories, onCourseUpda
         );
         return {
           ...file,
-          originFileObj: renamedFile
+          originFileObj: renamedFile,
         };
       }
       return file;
@@ -195,7 +210,6 @@ const EditCourseModal = ({ isOpen, onClose, courseData, categories, onCourseUpda
     handleLessonChange(index, "attachments", renamedFiles);
     console.log(`PDFs uploaded for lesson ${index}:`, renamedFiles);
   };
-
 
   return (
     <Modal
@@ -207,7 +221,16 @@ const EditCourseModal = ({ isOpen, onClose, courseData, categories, onCourseUpda
         <Button key="cancel" onClick={onClose}>
           Cancel
         </Button>,
-        <Button key="submit" type="primary" loading={isLoading} onClick={handleSubmit}>
+        <Button
+          key="submit"
+          type="primary"
+          loading={isLoading}
+          onClick={handleSubmit}
+          style={{
+            backgroundColor: "#0c0847",
+            borderColor: "#0c0847",
+          }}
+        >
           Update Course
         </Button>,
       ]}
@@ -219,7 +242,9 @@ const EditCourseModal = ({ isOpen, onClose, courseData, categories, onCourseUpda
               <Form.Item
                 name="course_title"
                 label="Course Title"
-                rules={[{ required: true, message: "Please enter course title" }]}
+                rules={[
+                  { required: true, message: "Please enter course title" },
+                ]}
               >
                 <Input placeholder="Enter course title" />
               </Form.Item>
@@ -227,7 +252,9 @@ const EditCourseModal = ({ isOpen, onClose, courseData, categories, onCourseUpda
               <Form.Item
                 name="category"
                 label="Category"
-                rules={[{ required: true, message: "Please select a category" }]}
+                rules={[
+                  { required: true, message: "Please select a category" },
+                ]}
               >
                 <Select placeholder="Select category">
                   {categories?.map((cat) => (
@@ -241,12 +268,21 @@ const EditCourseModal = ({ isOpen, onClose, courseData, categories, onCourseUpda
               <Form.Item
                 name="course_description"
                 label="Description"
-                rules={[{ required: true, message: "Please enter course description" }]}
+                rules={[
+                  {
+                    required: true,
+                    message: "Please enter course description",
+                  },
+                ]}
               >
                 <TextArea rows={4} placeholder="Enter course description" />
               </Form.Item>
 
-              <Form.Item name="price" label="Price (₹)" rules={[{ required: true, message: "Please enter price" }]}>
+              <Form.Item
+                name="price"
+                label="Price (₹)"
+                rules={[{ required: true, message: "Please enter price" }]}
+              >
                 <InputNumber min={0} style={{ width: "100%" }} />
               </Form.Item>
 
@@ -269,67 +305,119 @@ const EditCourseModal = ({ isOpen, onClose, courseData, categories, onCourseUpda
               {lessons.map((lesson, index) => (
                 <div key={lesson._id}>
                   <Collapse>
-                    <Panel header={lesson.title || `Lesson ${index + 1}`} key={index} extra={
-                      <Button icon={<DeleteOutlined />} onClick={() => handleRemoveLesson(index)} danger />
-                    }>
+                    <Panel
+                      header={lesson.title || `Lesson ${index + 1}`}
+                      key={index}
+                      extra={
+                        <Button
+                          icon={<DeleteOutlined />}
+                          onClick={() => handleRemoveLesson(index)}
+                          danger
+                        />
+                      }
+                    >
                       <Form.Item label="Lesson Title">
-                        <Input value={lesson.title} onChange={(e) => handleLessonChange(index, "title", e.target.value)} />
+                        <Input
+                          value={lesson.title}
+                          onChange={(e) =>
+                            handleLessonChange(index, "title", e.target.value)
+                          }
+                        />
                       </Form.Item>
 
                       <Form.Item label="Lesson Description">
-                        <TextArea value={lesson.description} onChange={(e) => handleLessonChange(index, "description", e.target.value)} rows={3} />
+                        <TextArea
+                          value={lesson.description}
+                          onChange={(e) =>
+                            handleLessonChange(
+                              index,
+                              "description",
+                              e.target.value
+                            )
+                          }
+                          rows={3}
+                        />
                       </Form.Item>
 
                       <Form.Item label="Duration (minutes)">
-                        <InputNumber min={0} value={lesson.duration} onChange={(value) => handleLessonChange(index, "duration", value)} style={{ width: "100%" }} />
+                        <InputNumber
+                          min={0}
+                          value={lesson.duration}
+                          onChange={(value) =>
+                            handleLessonChange(index, "duration", value)
+                          }
+                          style={{ width: "100%" }}
+                        />
                       </Form.Item>
 
                       <Form.Item label="Video">
                         {lesson.video_url && !lesson.video && (
-                          <div style={{ marginBottom: '8px' }}>
+                          <div style={{ marginBottom: "8px" }}>
                             <div>Current video:</div>
-                            <a href={lesson.video_url} target="_blank" rel="noopener noreferrer">
-                              {lesson.video_url.split('/').pop()}
+                            <a
+                              href={lesson.video_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {lesson.video_url.split("/").pop()}
                             </a>
                           </div>
                         )}
                         <Upload
                           beforeUpload={() => false}
-                          onChange={({ file }) => handleVideoUpload(index, file)}
+                          onChange={({ file }) =>
+                            handleVideoUpload(index, file)
+                          }
                           maxCount={1}
                           fileList={
                             lesson.video
                               ? [
-                                {
-                                  uid: index,
-                                  name: lesson.video.name,
-                                  status: "done",
-                                },
-                              ]
+                                  {
+                                    uid: index,
+                                    name: lesson.video.name,
+                                    status: "done",
+                                  },
+                                ]
                               : []
                           }
                         >
                           <Button icon={<UploadOutlined />}>
-                            {lesson.video_url && !lesson.video ? "Replace Video" : "Upload Video"}
+                            {lesson.video_url && !lesson.video
+                              ? "Replace Video"
+                              : "Upload Video"}
                           </Button>
                         </Upload>
                       </Form.Item>
 
                       <Form.Item label="PDF Attachments">
-                        {lesson.attachments && lesson.attachments.length > 0 && (
-                          <div style={{ marginBottom: '8px' }}>
-                            <div>Current attachments:</div>
-                            {lesson.attachments.map((attachment, idx) => (
-                              attachment.pdf_url && !attachment.originFileObj && (
-                                <div key={idx} style={{ display: 'flex', alignItems: 'center', marginBottom: '4px' }}>
-                                  <a href={attachment.pdf_url} target="_blank" rel="noopener noreferrer">
-                                    {attachment.pdf_url.split('/').pop()}
-                                  </a>
-                                </div>
-                              )
-                            ))}
-                          </div>
-                        )}
+                        {lesson.attachments &&
+                          lesson.attachments.length > 0 && (
+                            <div style={{ marginBottom: "8px" }}>
+                              <div>Current attachments:</div>
+                              {lesson.attachments.map(
+                                (attachment, idx) =>
+                                  attachment.pdf_url &&
+                                  !attachment.originFileObj && (
+                                    <div
+                                      key={idx}
+                                      style={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        marginBottom: "4px",
+                                      }}
+                                    >
+                                      <a
+                                        href={attachment.pdf_url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                      >
+                                        {attachment.pdf_url.split("/").pop()}
+                                      </a>
+                                    </div>
+                                  )
+                              )}
+                            </div>
+                          )}
                         <Upload
                           beforeUpload={(file) => {
                             const isPDF = file.type === "application/pdf";
@@ -346,10 +434,18 @@ const EditCourseModal = ({ isOpen, onClose, courseData, categories, onCourseUpda
                           }}
                           onChange={(info) => handlePdfUpload(index, info)}
                           multiple={true}
-                          fileList={lesson.attachments?.filter(att => att.originFileObj) || []}
+                          fileList={
+                            lesson.attachments?.filter(
+                              (att) => att.originFileObj
+                            ) || []
+                          }
                         >
                           <Button icon={<UploadOutlined />}>
-                            {lesson.attachments?.some(att => att.pdf_url && !att.originFileObj) ? "Add More PDFs" : "Upload PDF"}
+                            {lesson.attachments?.some(
+                              (att) => att.pdf_url && !att.originFileObj
+                            )
+                              ? "Add More PDFs"
+                              : "Upload PDF"}
                           </Button>
                         </Upload>
                       </Form.Item>
@@ -359,7 +455,13 @@ const EditCourseModal = ({ isOpen, onClose, courseData, categories, onCourseUpda
                 </div>
               ))}
 
-              <Button type="dashed" onClick={handleAddLesson} icon={<PlusOutlined />}>Add Lesson</Button>
+              <Button
+                type="dashed"
+                onClick={handleAddLesson}
+                icon={<PlusOutlined />}
+              >
+                Add Lesson
+              </Button>
             </Panel>
           </Collapse>
         </Form>
@@ -369,6 +471,3 @@ const EditCourseModal = ({ isOpen, onClose, courseData, categories, onCourseUpda
 };
 
 export default EditCourseModal;
-
-
-

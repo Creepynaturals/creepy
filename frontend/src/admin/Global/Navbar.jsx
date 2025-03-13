@@ -115,11 +115,11 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
   };
 
   return (
-    <AppBar blur>
-      <Toolbar>
+    <AppBar  style={{ background: "#f0f0f0" }} blur>
+      <Toolbar style={{ background: "#0c0847" }}>
         <Button
           type="text"
-          icon={<DoubleLeftOutlined style={{ fontSize: "18px" }} />}
+          icon={<DoubleLeftOutlined style={{ fontSize: "18px", color: "white" }} />}
           onClick={toggleSidebar}
         />
         <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>

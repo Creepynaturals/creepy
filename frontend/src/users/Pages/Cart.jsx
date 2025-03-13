@@ -209,6 +209,7 @@ const Cart = () => {
                   <Button
                     type="primary"
                     onClick={() => handleAddToCart(course)}
+                    style={{ backgroundColor: "#0c0847" }}
                   >
                     Add to Cart
                   </Button>
@@ -269,7 +270,13 @@ const Cart = () => {
           <Button
             type="primary"
             block
-            style={{ marginTop: "10px" }}
+            style={{
+              marginTop: "10px",
+              backgroundColor: cartItems.length > 0 ? "#0c0847" : "transparent",
+              borderColor: cartItems.length > 0 ? "#0c0847" : "#d9d9d9",
+              color: cartItems.length > 0 ? "#ffffff" : "#999999",
+              cursor: cartItems.length > 0 ? "pointer" : "not-allowed",
+            }}
             onClick={handleCheckout}
             disabled={cartItems.length === 0}
           >

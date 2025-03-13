@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import { Typography, Spin, Button, Card, Empty } from "antd";
 import { useNavigate } from "react-router-dom";
-import { useFetchLiveVideoMutation, useFetchYoutubeUrlMutation } from "../../../../frontend/src/Slices/UserApi";
+import {
+  useFetchLiveVideoMutation,
+  useFetchYoutubeUrlMutation,
+} from "../../../../frontend/src/Slices/UserApi";
 import { useSelector } from "react-redux";
 
 const { Title, Text } = Typography;
@@ -16,7 +19,7 @@ const LiveTelecast = () => {
   const [fetchLiveVideo, { isLoading }] = useFetchLiveVideoMutation();
   const [youtubeUrl] = useFetchYoutubeUrlMutation();
 
-  const { userInfo } = useSelector((state) => state.userAuth)
+  const { userInfo } = useSelector((state) => state.userAuth);
 
   useEffect(() => {
     getLiveSession();
@@ -26,7 +29,7 @@ const LiveTelecast = () => {
     try {
       setError("");
       const data = await fetchLiveVideo().unwrap();
-      console.log("Response data:", data.thumbnail_url, 'url');
+      console.log("Response data:", data.thumbnail_url, "url");
 
       setSecureVideoUrl(data.live_video_url);
       setThumbnailUrl(data.thumbnail_url);
@@ -37,11 +40,9 @@ const LiveTelecast = () => {
     }
   };
 
-
-
   const handleWatchVideo = async () => {
     if (!userInfo) {
-      navigate('/login')
+      navigate("/login");
       return;
     }
 
@@ -64,7 +65,9 @@ const LiveTelecast = () => {
   };
 
   return (
-    <section style={{ padding: "50px 5%", textAlign: "center", background: "#F9F8FF" }}>
+    <section
+      style={{ padding: "50px 5%", textAlign: "center", background: "#F9F8FF" }}
+    >
       <Title level={2}>Live Telecast</Title>
       <Text>Stay tuned for real-time updates!</Text>
 
@@ -78,17 +81,17 @@ const LiveTelecast = () => {
             <Card
               hoverable
               style={{
-                width: '100%',
+                width: "100%",
                 maxWidth: 600,
-                margin: '20px auto',
-                overflow: 'hidden'
+                margin: "20px auto",
+                overflow: "hidden",
               }}
               cover={
                 <div
                   style={{
-                    position: 'relative',
-                    cursor: 'pointer',
-                    overflow: 'hidden'
+                    position: "relative",
+                    cursor: "pointer",
+                    overflow: "hidden",
                   }}
                   onClick={handleWatchVideo}
                 >
@@ -96,48 +99,52 @@ const LiveTelecast = () => {
                     alt="Live Stream Thumbnail"
                     src={thumbnailUrl}
                     style={{
-                      width: '100%',
-                      transition: 'transform 0.3s ease'
+                      width: "100%",
+                      transition: "transform 0.3s ease",
                     }}
-                    onMouseOver={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                    onMouseOut={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                    onMouseOver={(e) =>
+                      (e.currentTarget.style.transform = "scale(1.05)")
+                    }
+                    onMouseOut={(e) =>
+                      (e.currentTarget.style.transform = "scale(1)")
+                    }
                   />
                   <div
                     style={{
-                      position: 'absolute',
-                      top: '50%',
-                      left: '50%',
-                      transform: 'translate(-50%, -50%)',
-                      backgroundColor: 'rgba(0, 0, 0, 0.7)',
-                      borderRadius: '50%',
-                      width: '60px',
-                      height: '60px',
-                      display: 'flex',
-                      justifyContent: 'center',
-                      alignItems: 'center'
+                      position: "absolute",
+                      top: "50%",
+                      left: "50%",
+                      transform: "translate(-50%, -50%)",
+                      backgroundColor: "rgba(0, 0, 0, 0.7)",
+                      borderRadius: "50%",
+                      width: "60px",
+                      height: "60px",
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
                     }}
                   >
                     <div
                       style={{
                         width: 0,
                         height: 0,
-                        borderTop: '10px solid transparent',
-                        borderBottom: '10px solid transparent',
-                        borderLeft: '20px solid white',
-                        marginLeft: '5px'
+                        borderTop: "10px solid transparent",
+                        borderBottom: "10px solid transparent",
+                        borderLeft: "20px solid white",
+                        marginLeft: "5px",
                       }}
                     />
                   </div>
                   <div
                     style={{
-                      position: 'absolute',
-                      top: '10px',
-                      right: '10px',
-                      backgroundColor: 'rgba(255, 0, 0, 0.8)',
-                      color: 'white',
-                      padding: '5px 10px',
-                      borderRadius: '4px',
-                      fontWeight: 'bold'
+                      position: "absolute",
+                      top: "10px",
+                      right: "10px",
+                      backgroundColor: "rgba(255, 0, 0, 0.8)",
+                      color: "white",
+                      padding: "5px 10px",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
                     }}
                   >
                     LIVE
@@ -147,12 +154,14 @@ const LiveTelecast = () => {
             >
               <Card.Meta
                 title={liveInfo?.title || "Live Stream"}
-                description={liveInfo?.description || "Click to watch our live stream"}
+                description={
+                  liveInfo?.description || "Click to watch our live stream"
+                }
               />
               <Button
                 type="primary"
                 onClick={handleWatchVideo}
-                style={{ marginTop: '15px' }}
+                style={{ marginTop: "15px", backgroundColor: "#0c0847" }}
                 block
               >
                 Watch Now

@@ -135,7 +135,12 @@ const Live = () => {
         >
           <Input placeholder="Enter live video URL" />
         </Form.Item>
-        <Button type="primary" htmlType="submit" loading={isUpdating}>
+        <Button
+          type="primary"
+          htmlType="submit"
+          loading={isUpdating}
+          style={{ backgroundColor: "#0c0847" }}
+        >
           Update Live Video
         </Button>
       </Form>

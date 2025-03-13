@@ -47,7 +47,14 @@ const AdminNotifications = () => {
       key: "action",
       align: "center",
       render: (_, record) => (
-        <Button type="primary" onClick={() => handleView(record)}>
+        <Button
+          type="primary"
+          onClick={() => handleView(record)}
+          style={{
+            backgroundColor: "#0c0847",
+            borderColor: "#0c0847",
+          }}
+        >
           View
         </Button>
       ),

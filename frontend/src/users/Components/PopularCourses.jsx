@@ -112,7 +112,7 @@ const PopularCourses = (courseId) => {
                     marginTop: "15px",
                   }}
                 >
-                  <Text strong style={{ fontSize: "18px", color: "#1890ff" }}>
+                  <Text strong style={{ fontSize: "18px", color: "#0c0847" }}>
                     ₹{course.price}
                   </Text>
 
@@ -120,6 +120,7 @@ const PopularCourses = (courseId) => {
                     type="primary"
                     shape="circle"
                     icon={<ShoppingCartOutlined />}
+                    style={{backgroundColor: "#0c0847"}}
                     size="large"
                     onClick={() => handleAddToCart(course)} // Redirects if not logged in
                   />

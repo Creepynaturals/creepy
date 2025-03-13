@@ -536,7 +536,7 @@ const UserCourseDetails = () => {
           type="default"
           className="back-button"
           style={{ marginTop: "20px" }}
-          onClick={() => navigate("/admin/course")}
+          onClick={() => navigate("/course")}
         >
           Back
         </Button>

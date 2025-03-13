@@ -7,7 +7,7 @@ import {
   useGetAllUserCoursesQuery,
   useGetAllCourseStatusQuery,
   useGetUserProfileQuery,
-} from "../../../../frontend/src/Slices/UserApi"; 
+} from "../../../../frontend/src/Slices/UserApi";
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -91,7 +91,13 @@ const CourseCard = ({
   return (
     <Col xs={24} sm={12} md={8} lg={6} xl={6} xxl={6}>
       <Card hoverable>
-        <div style={{ display: "flex", justifyContent: "space-between" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+           
+          }}
+        >
           <div>
             <Title level={5}>{title}</Title>
             <Text type="secondary">
@@ -164,10 +170,7 @@ const CourseStatsCards = () => {
   const totalHoursSpent = purchases.reduce(
     (sum, p) =>
       sum +
-      p.courses.reduce(
-        (acc, c) => acc + (c?.course?.course_duration || 0), // Ensure a default value of 0
-        0
-      ),
+      p.courses.reduce((acc, c) => acc + (c?.course?.course_duration || 0), 0),
     0
   );
 
@@ -179,18 +182,18 @@ const CourseStatsCards = () => {
           defaultFilter="monthly"
           data={[{ date: new Date(), count: totalCourses }]}
           metric="count"
-          color="#1890ff"
-          stroke="#1890ff"
-          fill="#bae7ff"
+          color="#0c0847"
+          stroke="#0c0847"
+          fill="#0c0847"
         />
         <CourseCard
           title="Completed Courses"
           defaultFilter="monthly"
           data={[{ date: new Date(), count: completedCourses }]}
           metric="count"
-          color="#52c41a"
-          stroke="#52c41a"
-          fill="#b7eb8f"
+          color="#0c0847"
+          stroke="#0c0847"
+          fill="#0c0847"
         />
         {isOnlineUser && (
           <CourseCard
@@ -198,9 +201,9 @@ const CourseStatsCards = () => {
             defaultFilter="monthly"
             data={[{ date: new Date(), count: certificatesEarned }]}
             metric="count"
-            color="#faad14"
-            stroke="#faad14"
-            fill="#ffd666"
+            color="#0c0847"
+            stroke="#0c0847"
+            fill="#0c0847"
           />
         )}
         <CourseCard
@@ -208,9 +211,9 @@ const CourseStatsCards = () => {
           defaultFilter="monthly"
           data={[{ date: new Date(), hours_spent: totalHoursSpent / 60 }]} // Convert minutes to hours
           metric="hours_spent"
-          color="#722ed1"
-          stroke="#722ed1"
-          fill="#d3adf7"
+          color="#0c0847"
+          stroke="#0c0847"
+          fill="#0c0847"
         />
       </Row>
     </div>

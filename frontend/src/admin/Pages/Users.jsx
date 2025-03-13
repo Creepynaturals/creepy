@@ -172,7 +172,7 @@ const User = () => {
             mobile: user.user?.mobile || "N/A",
             profileImage: user.user?.profileImage || null,
             courseTitle: user.course?.course_title || "No Course",
-            courseId:user?.course?._id,
+            courseId: user?.course?._id,
             completionDate: user.createdAt,
           })) || []
         );
@@ -181,8 +181,6 @@ const User = () => {
         return users;
     }
   };
-
-  
 
   const [loading, setLoading] = useState(false);
 
@@ -237,8 +235,7 @@ const User = () => {
           const response = await downloadCertificate({
             userId: record._id,
             certificate: base64Data,
-            courseId:record.courseId
-            
+            courseId: record.courseId,
           }).unwrap();
 
           console.log(response, "Response from server");
@@ -254,7 +251,6 @@ const User = () => {
         }
       };
 
-      // Trigger download for user
       const link = document.createElement("a");
       link.href = URL.createObjectURL(pdfBlob);
       link.download = `${record.username}_Certificate.pdf`;
@@ -306,14 +302,12 @@ const User = () => {
       dataIndex: "email",
       key: "email",
       align: "center",
-
     },
     {
       title: "Phone",
       dataIndex: "mobile",
       key: "mobile",
       align: "center",
-
     },
     ...(activeTab === "reviews"
       ? [
@@ -330,7 +324,6 @@ const User = () => {
             dataIndex: "reviewText",
             key: "reviewText",
             align: "center",
-
           },
           {
             title: "Actions",
@@ -366,7 +359,6 @@ const User = () => {
             dataIndex: "courseTitle",
             key: "courseTitle",
             align: "center",
-
           },
           {
             title: "Completion Date",
@@ -394,7 +386,6 @@ const User = () => {
             dataIndex: "user_type",
             key: "user_type",
             align: "center",
-
           },
           {
             title: "Actions",
@@ -446,14 +437,21 @@ const User = () => {
               marginTop: "20px",
             }}
           >
-            <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={handleAdd}
+              style={{
+                backgroundColor: "#0c0847",
+                borderColor: "#0c0847",
+              }}
+            >
               Add User
             </Button>
           </div>
         </Col>
       </Row>
 
-      {/* Tabs for User Categories */}
       <Tabs
         activeKey={activeTab}
         onChange={setActiveTab}
@@ -466,7 +464,6 @@ const User = () => {
         <TabPane tab="Reviews" key="reviews" />
       </Tabs>
 
-      {/* User Table */}
       <div style={{ marginTop: 16 }}>
         {isLoading ? (
           <Spin tip="Loading users..." />
@@ -483,7 +480,6 @@ const User = () => {
         )}
       </div>
 
-      {/* Confirmation Modal */}
       <Modal
         title={
           selectedUser?.is_blocked
@@ -525,6 +521,12 @@ const User = () => {
           onOk={handleReplySubmit}
           onCancel={() => setModalReview(false)}
           okText="Send Reply"
+          okButtonProps={{
+            style: {
+              backgroundColor: "#0c0847",
+              borderColor: "#0c0847",
+            },
+          }}
         >
           <p>
             <strong>User:</strong> {selectedReview?.username}

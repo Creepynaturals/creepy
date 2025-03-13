@@ -91,6 +91,7 @@ const PurchasedCoursesTable = ({ purchasedCourses, courseStatus }) => {
         <Button
           type="primary"
           onClick={() => navigate(`/course/${record.course?._id}`)}
+          style={{ backgroundColor: "#0c0847", borderColor: "#003a8c" }}
         >
           View Course
         </Button>

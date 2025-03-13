@@ -48,7 +48,7 @@ const Notifications = () => {
       key: "action",
       align: "center",
       render: (_, record) => (
-        <Button type="primary" onClick={() => handleView(record)}>
+        <Button type="primary" style={{backgroundColor: "#0c0847"}} onClick={() => handleView(record)}>
           View
         </Button>
       ),
@@ -87,7 +87,7 @@ const Notifications = () => {
         open={isModalOpen}
         onCancel={handleClose}
         footer={[
-          <Button key="close" type="primary" onClick={handleClose}>
+          <Button key="close" style={{backgroundColor: "#0c0847"}} type="primary" onClick={handleClose}>
             Close
           </Button>,
         ]}

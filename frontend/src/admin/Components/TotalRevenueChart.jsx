@@ -78,7 +78,6 @@ const TotalRevenueChart = () => {
   return (
     <Card style={{ borderRadius: "10px", padding: "16px" }}>
       <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
-        {/* Title */}
         <Col xs={24} sm={12}>
           <Title
             level={4}
@@ -88,7 +87,6 @@ const TotalRevenueChart = () => {
           </Title>
         </Col>
 
-        {/* Filter Dropdown (responsive alignment) */}
         <Col xs={24} sm={12} style={{ textAlign: "center" }}>
           <Select
             value={filter}
@@ -102,7 +100,6 @@ const TotalRevenueChart = () => {
         </Col>
       </Row>
 
-      {/* Chart Section */}
       {isLoading ? (
         <Row justify="center" style={{ height: 300 }}>
           <Spin size="large" />
@@ -113,7 +110,7 @@ const TotalRevenueChart = () => {
             <XAxis dataKey="month" />
             <YAxis />
             <Tooltip />
-            <Bar dataKey="value" fill="#d3adf7" />
+            <Bar dataKey="value" fill="#0c0847" />
           </BarChart>
         </ResponsiveContainer>
       )}

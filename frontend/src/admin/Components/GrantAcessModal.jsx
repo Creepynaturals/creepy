@@ -160,7 +160,15 @@ const GrantAccessModal = ({ open, onCancel, user }) => {
           </Form.Item>
 
           <Form.Item>
-            <Button type="primary" htmlType="submit" loading={grantingAccess}>
+            <Button
+              type="primary"
+              htmlType="submit"
+              loading={grantingAccess}
+              style={{
+                backgroundColor: "#0c0847",
+                borderColor: "#0c0847",
+              }}
+            >
               Grant Access
             </Button>
           </Form.Item>

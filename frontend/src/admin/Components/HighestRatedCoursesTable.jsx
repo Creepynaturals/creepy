@@ -9,7 +9,6 @@ const HighestRatedCoursesTable = () => {
   const { data, isLoading } = useGetReviewsQuery();
   const reviews = data?.review || [];
 
-  // Aggregate ratings and group by category
   const categoryRatings = reviews.reduce((acc, review) => {
     const course = review.course || {};
     const categoryName = course.category?.name || "Uncategorized";
@@ -35,7 +34,6 @@ const HighestRatedCoursesTable = () => {
     return acc;
   }, {});
 
-  // Convert categories object into an array and calculate average ratings
   const sortedCourses = Object.values(categoryRatings)
     .flatMap((courses) =>
       Object.values(courses).map((course) => ({
@@ -43,7 +41,7 @@ const HighestRatedCoursesTable = () => {
         avgRating: (course.totalRating / course.reviewCount).toFixed(1),
       }))
     )
-    .sort((a, b) => b.avgRating - a.avgRating); // Sort by highest rating
+    .sort((a, b) => b.avgRating - a.avgRating);
 
   const columns = [
     {
@@ -121,7 +119,7 @@ const HighestRatedCoursesTable = () => {
           <Title
             level={4}
             style={{
-              color: "#2c3e50",
+              color: "#0c0847",
               textAlign: "center",
               display: "flex",
               alignItems: "center",
@@ -144,7 +142,7 @@ const HighestRatedCoursesTable = () => {
           pagination={{ pageSize: 5, responsive: true }}
           bordered
           rowKey="course_title"
-          scroll={{ x: "max-content" }} // Enables horizontal scrolling for smaller screens
+          scroll={{ x: "max-content" }}
           style={{ borderRadius: "8px", overflow: "hidden" }}
         />
       )}

@@ -32,7 +32,6 @@ const CourseModal = ({
 
   console.log(categories, "category");
 
-  // Initialize at least one lesson when the lessons modal opens
   useEffect(() => {
     if (isLessonsModalOpen && lessons.length === 0) {
       addLesson();
@@ -185,6 +184,10 @@ const CourseModal = ({
                   console.log("Validation failed:", error);
                 });
             }}
+            style={{
+              backgroundColor: "#0c0847",
+              borderColor: "#0c0847",
+            }}
           >
             Next
           </Button>,
@@ -267,6 +270,10 @@ const CourseModal = ({
             type="primary"
             onClick={handleSubmit}
             loading={isLoading}
+            style={{
+              backgroundColor: "#0c0847",
+              borderColor: "#0c0847",
+            }}
           >
             Create Course
           </Button>,

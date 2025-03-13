@@ -62,11 +62,16 @@ const EditCouponModal = ({ visible, coupon, onClose }) => {
       open={visible}
       onCancel={onClose}
       onOk={form.submit}
+      okButtonProps={{
+        style: {
+          backgroundColor: "#0c0847",
+          borderColor: "#0c0847",
+        },
+      }}
       confirmLoading={isLoading}
     >
       <Form form={form} layout="vertical" onFinish={handleUpdateCoupon}>
         <Row gutter={16}>
-          {/* Left Column */}
           <Col span={12}>
             <Form.Item
               name="couponCode"
@@ -97,7 +102,6 @@ const EditCouponModal = ({ visible, coupon, onClose }) => {
             </Form.Item>
           </Col>
 
-          {/* Right Column */}
           <Col span={12}>
             <Form.Item
               name="discount"

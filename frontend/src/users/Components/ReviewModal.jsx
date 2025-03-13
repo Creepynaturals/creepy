@@ -8,8 +8,13 @@ import {
   message,
   Typography,
   Spin,
+  Row,
+  Col,
 } from "antd";
-import { usePostReviewMutation, useGetReviewQuery } from "../../../../frontend/src/Slices/UserApi"; // Adjust the import path
+import {
+  usePostReviewMutation,
+  useGetReviewQuery,
+} from "../../../../frontend/src/Slices/UserApi"; // Adjust the import path
 
 const { Title, Text } = Typography;
 
@@ -84,15 +89,19 @@ const ReviewSection = ({ courseId }) => {
 
               {/* Submit Button */}
               <Form.Item>
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  loading={isPosting}
-                  block
-                  disabled={reviewSubmitted}
-                >
-                  Submit Review
-                </Button>
+                <Row justify="center">
+                  <Col xs={16} sm={12} md={8} lg={6}>
+                    <Button
+                      type="primary"
+                      htmlType="submit"
+                      loading={isPosting}
+                      style={{ backgroundColor: "#0c0847", width: "100%" }}
+                      disabled={reviewSubmitted}
+                    >
+                      Submit Review
+                    </Button>
+                  </Col>
+                </Row>
               </Form.Item>
             </Form>
           )}

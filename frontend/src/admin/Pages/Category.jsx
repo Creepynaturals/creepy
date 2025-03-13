@@ -186,6 +186,10 @@ const Category = () => {
             type="primary"
             icon={<PlusOutlined />}
             onClick={() => setIsAddModalVisible(true)}
+            style={{
+              backgroundColor: "#0c0847",
+              borderColor: "#0c0847",
+            }}
           >
             Add Category
           </Button>
@@ -242,12 +246,17 @@ const Category = () => {
               ))}
             </Select>
           </Form.Item>
-          <Button type="primary" htmlType="submit" block>
+          <Button
+            type="primary"
+            style={{ backgroundColor: "#0c0847" }}
+            htmlType="submit"
+            block
+          >
             Add Category
           </Button>
         </Form>
       </Modal>
-      {/* View Category Modal */}
+
       <Modal
         title="Category Details"
         open={isViewModalVisible}
@@ -300,7 +309,16 @@ const Category = () => {
           >
             <Input.TextArea rows={3} />
           </Form.Item>
-          <Button type="primary" htmlType="submit" block loading={isLoading}>
+          <Button
+            type="primary"
+            htmlType="submit"
+            block
+            loading={isLoading}
+            style={{
+              backgroundColor: "#0c0847",
+              borderColor: "#0c0847",
+            }}
+          >
             Update Category
           </Button>
         </Form>

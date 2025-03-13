@@ -151,12 +151,10 @@ const PaymentStatusCard = ({
   );
 };
 
-// Main Payment Cards Component
 const PaymentStatusCards = () => {
   const { data: paymentData } = useGetAllPaymentsQuery();
   const payments = paymentData?.payments || [];
 
-  // Filtered Data
   const totalPayments = payments;
   const onlinePayments = payments.filter((p) => p.bookingType === "Online");
   const offlinePayments = payments.filter((p) => p.bookingType === "Offline");
@@ -174,33 +172,33 @@ const PaymentStatusCards = () => {
             title="Total Payments"
             defaultFilter="monthly"
             data={totalPayments}
-            color="#722ed1"
-            stroke="#722ed1"
-            fill="#d3adf7"
+            color="#0c0847"
+            stroke="#0c0847"
+            fill="#0c0847"      
           />
           <PaymentStatusCard
             title="Online Payments"
             defaultFilter="monthly"
             data={onlinePayments}
-            color="#1890ff"
-            stroke="#1890ff"
-            fill="#91d5ff"
+            color="#0c0847"
+            stroke="#0c0847"
+            fill="#0c0847"
           />
           <PaymentStatusCard
             title="Offline Payments"
             defaultFilter="monthly"
             data={offlinePayments}
-            color="#faad14"
-            stroke="#faad14"
-            fill="#ffe58f"
+            color="#0c0847"
+            stroke="#0c0847"
+            fill="#0c0847"
           />
           <PaymentStatusCard
             title="Completed Payments"
             defaultFilter="monthly"
             data={completedPayments}
-            color="#52c41a"
-            stroke="#52c41a"
-            fill="#b7eb8f"
+            color="#0c0847"
+            stroke="#0c0847"
+            fill="#0c0847"
           />
         </Row>
       </div>

@@ -40,7 +40,7 @@ const NotificationBox = ({ notifications }) => {
         <Button
           type="text"
           shape="circle"
-          icon={<BellOutlined style={{ fontSize: "18px", color: "#555" }} />}
+          icon={<BellOutlined style={{ fontSize: "18px", color: "white" }} />}
           style={{
             width: 40,
             height: 40,

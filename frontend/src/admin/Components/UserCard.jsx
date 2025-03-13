@@ -11,7 +11,6 @@ const UsersCard = () => {
   const { data: usersData } = useGetAllUsersQuery();
   const [filter, setFilter] = useState("monthly");
 
-  // Get the start date based on the selected filter
   const getStartDate = () => {
     switch (filter) {
       case "weekly":
@@ -25,16 +24,13 @@ const UsersCard = () => {
     }
   };
 
-  // Filter users based on created date and the selected range
   const filteredUsers =
     usersData?.users?.filter((user) =>
       moment(user.createdAt).isSameOrAfter(getStartDate())
     ) || [];
 
-  // Total users count in selected time range
   const totalUsers = filteredUsers.length;
 
-  // Group users by day, week, or month for graph
   const groupedData = {};
   filteredUsers.forEach((user) => {
     let key;
@@ -48,7 +44,6 @@ const UsersCard = () => {
     groupedData[key] = (groupedData[key] || 0) + 1;
   });
 
-  // Labels for x-axis
   let labels = [];
   if (filter === "weekly") {
     labels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -71,7 +66,6 @@ const UsersCard = () => {
     ];
   }
 
-  // Convert grouped data into an array for the wave graph
   const chartData = labels.map((label) => ({
     label,
     value: groupedData[label] || 0, // Ensure missing values default to 0
@@ -101,7 +95,6 @@ const UsersCard = () => {
             </Text>
           </div>
 
-          {/* Filter Dropdown */}
           <Select
             defaultValue="monthly"
             onChange={(value) => setFilter(value)}
@@ -114,14 +107,12 @@ const UsersCard = () => {
           </Select>
         </div>
 
-        {/* Total Users Count */}
         <div>
           <Title level={3} className="mb-1">
             {totalUsers.toLocaleString()}
           </Title>
         </div>
 
-        {/* Wave Graph */}
         <div style={{ width: "100%", height: "80px", marginTop: "12px" }}>
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={chartData}>
@@ -129,8 +120,8 @@ const UsersCard = () => {
               <Area
                 type="monotone"
                 dataKey="value"
-                stroke="#9254de"
-                fill="#d3adf7"
+                stroke="#0c0847"
+                fill="#0c0847"
                 strokeWidth={2}
               />
             </AreaChart>

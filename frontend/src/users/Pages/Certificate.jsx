@@ -61,6 +61,7 @@ const Certificate = () => {
           <Button
             type="primary"
             icon={<DownloadOutlined />}
+            style={{backgroundColor: "#0c0847"}}
             onClick={() => handleDownload(certificate, record.courseId?.course_title)}
           >
             Download

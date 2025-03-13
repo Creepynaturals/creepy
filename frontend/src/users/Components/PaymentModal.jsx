@@ -89,7 +89,7 @@ const PaymentModal = ({ isModalOpen, closeModal, cart, discountedTotal }) => {
         <Button key="cancel" onClick={closeModal}>
           Cancel
         </Button>,
-        <Button key="pay" type="primary" onClick={handlePayment}>
+        <Button key="pay" type="primary" style={{backgroundColor: "#0c0847"}} onClick={handlePayment}>
           Confirm to Pay ₹{discountedTotal}
         </Button>,
       ]}

@@ -294,12 +294,13 @@ const UserProfile = () => {
                 onClick={handleSave}
                 icon={<SaveOutlined />}
                 loading={isUpdating}
+                style={{backgroundColor: "#0c0847"}}
               >
                 Save
               </Button>
             </>
           ) : (
-            <Button type="primary" onClick={handleEdit} icon={<EditOutlined />}>
+            <Button type="primary" onClick={handleEdit} style={{backgroundColor: "#0c0847"}} icon={<EditOutlined />}>
               Edit Profile
             </Button>
           )}

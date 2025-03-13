@@ -73,10 +73,9 @@ const SalesCard = () => {
     ];
   }
 
-  // Convert grouped data into an array for the wave graph
   const chartData = labels.map((label) => ({
     label,
-    value: groupedData[label] || 0, // Ensure missing values default to 0
+    value: groupedData[label] || 0, 
   }));
 
   return (
@@ -92,7 +91,6 @@ const SalesCard = () => {
           justifyContent: "space-between",
         }}
       >
-        {/* Header */}
         <div className="d-flex justify-between">
           <div>
             <Title level={5} className="mb-1 text-nowrap">
@@ -103,7 +101,6 @@ const SalesCard = () => {
             </Text>
           </div>
 
-          {/* Filter Dropdown */}
           <Select
             defaultValue="monthly"
             onChange={(value) => setFilter(value)}
@@ -116,14 +113,12 @@ const SalesCard = () => {
           </Select>
         </div>
 
-        {/* Total Sales Count */}
         <div>
           <Title level={3} className="mb-1">
             {totalSales.toLocaleString()}
           </Title>
         </div>
 
-        {/* Wave Graph */}
         <div style={{ width: "100%", height: "80px", marginTop: "12px" }}>
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={chartData}>
@@ -131,8 +126,8 @@ const SalesCard = () => {
               <Area
                 type="monotone"
                 dataKey="value"
-                stroke="#9254de"
-                fill="#d3adf7"
+                stroke="#0c0847"
+                fill="#0c0847"
                 strokeWidth={2}
               />
             </AreaChart>

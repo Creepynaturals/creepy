@@ -115,7 +115,7 @@ const ProfitCard = () => {
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData}>
               <XAxis dataKey="label" axisLine={false} tickLine={false} />
-              <Bar dataKey="value" fill="#d3adf7" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="value" fill="#0c0847" radius={[6, 6, 0, 0]} />  
             </BarChart>
           </ResponsiveContainer>
         </div>

@@ -190,6 +190,10 @@ const AdminCourse = () => {
           type="primary"
           icon={<PlusOutlined />}
           onClick={() => setIsCourseModalOpen(true)}
+          style={{
+            backgroundColor: "#0c0847",
+            borderColor: "#0c0847",
+          }}
         >
           Add Course
         </Button>

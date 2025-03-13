@@ -17,16 +17,14 @@ const { Option } = Select;
 
 const TotalUsersChart = () => {
   const { data: usersData, isLoading } = useGetAllUsersQuery();
-  const [timeRange, setTimeRange] = useState("monthly"); // Default filter is "Monthly"
+  const [timeRange, setTimeRange] = useState("monthly"); 
 
-  // Function to generate data for different time filters
   const chartData = useMemo(() => {
     if (!usersData?.users) return [];
 
     const now = moment();
 
     if (timeRange === "yearly") {
-      // Yearly Data - Group users by year
       const usersByYear = [];
       for (let i = 4; i >= 0; i--) {
         const year = now.clone().subtract(i, "years").format("YYYY");
@@ -46,7 +44,6 @@ const TotalUsersChart = () => {
     }
 
     if (timeRange === "weekly") {
-      // Weekly Data - Group users by last 7 days
       const usersByWeek = [];
       for (let i = 6; i >= 0; i--) {
         const day = now.clone().subtract(i, "days").format("ddd");
@@ -65,7 +62,6 @@ const TotalUsersChart = () => {
       return usersByWeek;
     }
 
-    // Default: Monthly Data - Group users by month
     return Array(12)
       .fill(null)
       .map((_, index) => {
@@ -86,7 +82,6 @@ const TotalUsersChart = () => {
 
   return (
     <Card style={{ borderRadius: "10px", padding: "16px" }}>
-      {/* Title & Filter Dropdown */}
       <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
         <Col xs={24} sm={12}>
           <Title
@@ -109,7 +104,6 @@ const TotalUsersChart = () => {
         </Col>
       </Row>
 
-      {/* Chart Section */}
       {isLoading ? (
         <Row justify="center" style={{ height: 300 }}>
           <Spin size="large" />
@@ -124,7 +118,7 @@ const TotalUsersChart = () => {
             <Line
               type="monotone"
               dataKey="online"
-              stroke="#d3adf7"
+              stroke="#0c0847"
               strokeWidth={2}
             />
             <Line

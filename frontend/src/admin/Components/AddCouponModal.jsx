@@ -42,6 +42,12 @@ const AddCouponModal = ({ visible, onClose }) => {
       onCancel={onClose}
       onOk={form.submit}
       confirmLoading={isLoading}
+      okButtonProps={{
+        style: {
+          backgroundColor: "#0c0847",
+          borderColor: "#0c0847",
+        },
+      }}
     >
       <Form form={form} layout="vertical" onFinish={handleSaveCoupon}>
         <Row gutter={16}>
@@ -50,9 +56,16 @@ const AddCouponModal = ({ visible, onClose }) => {
             <Form.Item
               name="couponCode"
               label="Coupon Code *"
-              rules={[{ required: true, message: "Coupon Code is required" }]}
+              rules={[
+                { required: true, message: "Coupon Code is required" },
+                {
+                  pattern: /^(?=.*[A-Za-z])(?=.*\d)(?=.*[\W_]).{6}$/,
+                  message:
+                    "Coupon must be 6 characters long, include a letter, a number, and a special character.",
+                },
+              ]}
             >
-              <Input />
+              <Input maxLength={6} />
             </Form.Item>
 
             <Form.Item

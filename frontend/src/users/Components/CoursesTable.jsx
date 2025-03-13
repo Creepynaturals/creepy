@@ -66,7 +66,7 @@ const CoursesTable = ({
 
       render: (text, record) => {
         const userInfo = JSON.parse(localStorage.getItem("userInfo")) || {};
-        const isOfflineUser = userInfo?.user_type === "offline"; 
+        const isOfflineUser = userInfo?.user_type === "offline";
 
         const isPurchased = userCourses?.some(
           (course) => course._id === record._id
@@ -78,6 +78,19 @@ const CoursesTable = ({
             icon={<ShoppingCartOutlined />}
             disabled={isPurchased || isOfflineUser}
             loading={loadingStates[record._id] || false}
+            style={
+              !isPurchased && !isOfflineUser
+                ? {
+                    backgroundColor: "#0c0847",
+                    borderColor: "#003a8c",
+                    color: "#ffffff",
+                  }
+                : {
+                    backgroundColor: "transparent",
+                    borderColor: "transparent",
+                    color: "#999999",
+                  }
+            }
             onClick={() => handleAddToCart(record._id)}
           >
             {isOfflineUser
