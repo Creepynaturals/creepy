@@ -17,6 +17,8 @@ const {
   getCertificate,
   getNotifications,
   googleLogin,
+  verifyOTPAndResetPassword,
+  forgotPassword,
 } = require("../controllers/userController");
 
 const { getAllCategory } = require("../controllers/categoryController");
@@ -68,6 +70,8 @@ userroute.get("/certificates", authenticateUser, getCertificate);
 // POST Routes
 userroute.post("/register", userRegister);
 userroute.post("/login", userLogin);
+userroute.post("/forgot-password", forgotPassword);
+userroute.post('/verify-otp-reset-password', verifyOTPAndResetPassword);
 userroute.post("/verify-otp", verifyOtp);
 userroute.post("/google-login", googleLogin);
 userroute.post("/logout", authenticateUser, userLogout);

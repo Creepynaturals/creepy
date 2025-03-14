@@ -26,6 +26,111 @@ const CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
 const client = new OAuth2Client(CLIENT_ID);
 
+const generateOTP = () => {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+};
+
+const forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({ message: "Email is required" });
+    }
+
+    const user = await User.findOne({ email });
+
+    if (!user) {
+      return res
+        .status(404)
+        .json({ message: "User with this email doesn't exist" });
+    }
+
+    const otp = generateOTP();
+    const otpExpiry = Date.now() + 600000;
+    const hashedOTP = await bcrypt.hash(otp, 10);
+
+    user.resetPasswordOTP = hashedOTP;
+    user.resetPasswordExpiry = otpExpiry;
+    await user.save();
+
+    const message = `
+      <h1>Password Reset Request</h1>
+      <p>You requested a password reset. Please use the following OTP to reset your password:</p>
+      <h2 style="font-size: 24px; background-color: #f4f4f4; padding: 10px; text-align: center;">${otp}</h2>
+      <p>If you didn't request this, please ignore this email.</p>
+      <p>This OTP will expire in 10 minutes.</p>
+    `;
+
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: process.env.USER_EMAIL,
+        pass: process.env.USER_PASSWORD,
+      },
+    });
+
+    await transporter.sendMail({
+      to: user.email,
+      from: process.env.USER_EMAIL,
+      subject: "Password Reset OTP",
+      html: message,
+    });
+
+    return res.status(200).json({
+      message: "OTP sent to your email",
+      success: true,
+      email: user.email,
+    });
+  } catch (error) {
+    console.error("Forgot password error:", error);
+    return res.status(500).json({ message: "Error processing your request" });
+  }
+};
+
+const verifyOTPAndResetPassword = async (req, res) => {
+  try {
+    const { email, otp, password, confirmPassword } = req.body;
+
+    if (!email || !otp || !password || !confirmPassword) {
+      return res.status(400).json({ message: "All fields are required" });
+    }
+
+    if (password !== confirmPassword) {
+      return res.status(400).json({ message: "Passwords do not match" });
+    }
+
+    const user = await User.findOne({
+      email,
+      resetPasswordExpiry: { $gt: Date.now() },
+    });
+
+    if (!user) {
+      return res.status(400).json({ message: "Invalid email or expired OTP" });
+    }
+
+    const isValidOTP = await bcrypt.compare(otp, user.resetPasswordOTP);
+    if (!isValidOTP) {
+      return res.status(400).json({ message: "Invalid OTP" });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    user.password = hashedPassword;
+    user.resetPasswordOTP = undefined;
+    user.resetPasswordExpiry = undefined;
+    await user.save();
+
+    return res.status(200).json({
+      message: "Password reset successful",
+      success: true,
+    });
+  } catch (error) {
+    console.error("Reset password error:", error);
+    return res.status(500).json({ message: "Error processing your request" });
+  }
+};
+
 const userRegister = async (req, res) => {
   try {
     const { username, email, mobile, password, confirmPassword } = req.body;
@@ -147,7 +252,7 @@ const userLogin = async (req, res) => {
       if (
         userExist.activeDevice.deviceId !== deviceInfo.deviceId ||
         userExist.activeDevice.browserFingerprint !==
-        deviceInfo.browserFingerprint ||
+          deviceInfo.browserFingerprint ||
         userExist.activeDevice.ipAddress !== deviceInfo.ipAddress
       ) {
         console.log("hello");
@@ -200,7 +305,7 @@ const googleLogin = async (req, res) => {
       process.env.FRONTEND_URL
     );
 
-    console.log(client,'client')
+    console.log(client, "client");
     const { tokens } = await client.getToken(code);
     const idToken = tokens.id_token;
 
@@ -232,7 +337,7 @@ const googleLogin = async (req, res) => {
         profileImage,
         role: "user",
         user_type: "online",
-        is_verified: true, 
+        is_verified: true,
         googleId,
       });
 
@@ -672,12 +777,9 @@ const getCertificate = async (req, res) => {
 
 const getNotifications = async (req, res) => {
   try {
-   
-
     const notifications = await Notification.find({ recipientType: "User" })
-      .populate("recipient", "name") 
-      .sort({ createdAt: -1 }) 
-      
+      .populate("recipient", "name")
+      .sort({ createdAt: -1 });
 
     const totalNotifications = await Notification.countDocuments({
       recipientType: "Admin",
@@ -697,8 +799,6 @@ const getNotifications = async (req, res) => {
   }
 };
 
-
-
 module.exports = {
   userRegister,
   userLogin,
@@ -716,4 +816,6 @@ module.exports = {
   getCertificate,
   getNotifications,
   googleLogin,
+  forgotPassword,
+  verifyOTPAndResetPassword,
 };

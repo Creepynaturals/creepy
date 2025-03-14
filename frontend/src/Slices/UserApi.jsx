@@ -197,6 +197,20 @@ export const userApi = createApi({
     getUserNotifications: builder.query({
       query: () => "/notifications",
     }),
+    forgotPassword: builder.mutation({
+      query: (data) => ({
+        url: '/forgot-password',
+        method: 'POST',
+        body: data,
+      }),
+    }),
+    verifyOtpResetPassword: builder.mutation({
+      query: (data) => ({
+        url: '/verify-otp-reset-password',
+        method: 'POST',
+        body: data,
+      }),
+    }),
   }),
 });
 
@@ -232,4 +246,6 @@ export const {
   useGetAllUserCategoryQuery,
   useGoogleLoginMutation,
   useGetUserNotificationsQuery,
+  useForgotPasswordMutation,
+  useVerifyOtpResetPasswordMutation,
 } = userApi;
