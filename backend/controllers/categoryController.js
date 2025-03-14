@@ -1,6 +1,21 @@
 const { default: mongoose } = require('mongoose');
 const Category = require('../models/categoryModel')
 
+const getCategoryWithFullParentHierarchy = async (categoryId) => {
+  const category = await Category.findById(categoryId).populate("parentCategory", "name parentCategory");
+
+  if (!category) return null;
+
+  return {
+    _id: category._id,
+    name: category.name,
+    description: category.description,
+    parentCategory: category.parentCategory
+      ? await getCategoryWithFullParentHierarchy(category.parentCategory._id)
+      : null
+  };
+};
+
 const addCategory = async (req, res) => {
   try {
     const { name, description, parentCategory } = req.body;
@@ -110,22 +125,22 @@ const getAllCategory = async (req, res) => {
 
 const viewCategory = async (req, res) => {
   try {
-    const { categoryId } = req.params;
+      const { categoryId } = req.params;
 
-    if (!mongoose.Types.ObjectId.isValid(categoryId)) {
-      return res.status(400).json({ message: "Invalid category ID" });
-    }
+      if (!mongoose.Types.ObjectId.isValid(categoryId)) {
+          return res.status(400).json({ message: "Invalid category ID" });
+      }
 
-    const category = await Category.findById(categoryId).populate("parentCategory", "name");
+      const categoryHierarchy = await getCategoryWithFullParentHierarchy(categoryId);
 
-    if (!category) {
-      return res.status(404).json({ message: "Category not found!" });
-    }
+      if (!categoryHierarchy) {
+          return res.status(404).json({ message: "Category not found!" });
+      }
 
-    return res.status(200).json({ category });
+      return res.status(200).json({ category: categoryHierarchy });
   } catch (error) {
-    console.error(error.message);
-    return res.status(500).json({ message: "Internal Server Error" });
+      console.error(error.message);
+      return res.status(500).json({ message: "Internal Server Error" });
   }
 };
 
