@@ -39,27 +39,23 @@ const userSchema = new mongoose.Schema(
     },
     certificates: [
       {
-        courseId: { type: mongoose.Schema.Types.ObjectId, ref: "Course"},
-        certificate: { type: String, },
-        issuedAt: { type: Date, default: Date.now }
-      }
+        courseId: { type: mongoose.Schema.Types.ObjectId, ref: "Course" },
+        certificate: { type: String },
+        issuedAt: { type: Date, default: Date.now },
+      },
     ],
     activeDevice: {
-      deviceId:
-      {
-        type: String
+      deviceId: {
+        type: String,
       },
-      ipAddress:
-      {
-        type: String
+      ipAddress: {
+        type: String,
       },
-      browserFingerprint:
-      {
-        type: String
+      browserFingerprint: {
+        type: String,
       },
-      lastLogin:
-      {
-        type: Date
+      lastLogin: {
+        type: Date,
       },
     },
     created_at: {
@@ -74,10 +70,16 @@ const userSchema = new mongoose.Schema(
     startDate: { type: Date },
     endDate: { type: Date },
     designation: { type: String },
+    resetPasswordOTP: {
+      type: String,
+    },
+    resetPasswordExpiry: {
+      type: Date,
+    },
   },
 
-  { timestamps: true },
-)
+  { timestamps: true }
+);
 
 const User = mongoose.model("User", userSchema);
 

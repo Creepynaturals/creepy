@@ -57,6 +57,9 @@ const HeroSection = () => {
               "Build the business of your dreams",
               "Become an Organic Skincare Entrepreneur",
               "Create unique organic cosmetics",
+              "Creepys Natural Care Academy (A Central Government affiliated Vocational Service)",
+              "International Accreditation Global Partners LAPT - London Academy of professional Training",
+              "GSAAA - Global Standarization and Accreditation Agency",
             ].map((point, index) => (
               <Text
                 key={index}

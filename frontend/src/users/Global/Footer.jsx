@@ -17,7 +17,6 @@ const CustomFooter = () => {
   return (
     <Footer style={footerStyle}>
       <Row gutter={[24, 32]} justify="space-between">
-        {/* Left - Brand Details */}
         <Col xs={24} sm={24} md={12} lg={6} xl={6}>
           <div style={columnStyle}>
             <img
@@ -26,11 +25,11 @@ const CustomFooter = () => {
               style={logoStyle}
             />
             <Title level={5} style={titleStyle}>
-              Creepys Natural Care
+              Creepy's Natural Care
             </Title>
             <Space direction="vertical" size={4} style={{ width: "100%" }}>
               <Text style={textStyle}>
-                Creepys Cosmetics, Indian Overseas Bank, <br />
+                Creepy's Natural Care, Indian Overseas Bank, <br />
                 Current A/C: 149202000001118, <br />
                 IFSC: IOBA0001492, <br />
                 KK Nagar Branch, Chennai.
@@ -42,7 +41,6 @@ const CustomFooter = () => {
           </div>
         </Col>
 
-        {/* Center - Quick Links */}
         <Col xs={24} sm={12} md={6} lg={4} xl={4}>
           <div style={columnStyle}>
             <Title level={5} style={titleStyle}>
@@ -86,7 +84,6 @@ const CustomFooter = () => {
           </div>
         </Col>
 
-        {/* Location */}
         <Col xs={24} sm={24} md={12} lg={6} xl={6}>
           <div style={columnStyle}>
             <Title level={5} style={titleStyle}>
@@ -106,7 +103,6 @@ const CustomFooter = () => {
           </div>
         </Col>
 
-        {/* Contact Details */}
         <Col xs={24} sm={12} md={12} lg={6} xl={6}>
           <div style={columnStyle}>
             <Title level={5} style={titleStyle}>
@@ -144,7 +140,6 @@ const CustomFooter = () => {
         </Col>
       </Row>
 
-      {/* Copyright Section */}
       <Row
         justify="center"
         style={{
@@ -164,7 +159,6 @@ const CustomFooter = () => {
   );
 };
 
-// Styles
 const footerStyle = {
   background: "#0c0847",
   color: "#fff",
