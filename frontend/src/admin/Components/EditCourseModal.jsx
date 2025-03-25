@@ -18,7 +18,7 @@ import {
   UploadOutlined,
   DeleteOutlined,
 } from "@ant-design/icons";
-import { useUpdateCourseMutation } from "../../../../frontend/src/Slices/AdminApi";
+import { useUpdateCourseMutation, useDeleteLessonMutation } from "../../../../frontend/src/Slices/AdminApi";
 
 const { Panel } = Collapse;
 const { TextArea } = Input;
@@ -37,6 +37,7 @@ const EditCourseModal = ({
   const [videoFiles, setVideoFiles] = useState({});
   const [pdfFiles, setPdfFiles] = useState({});
   const [updateCourse, { isLoading }] = useUpdateCourseMutation();
+  const [deleteLesson] = useDeleteLessonMutation();
   console.log(courseData, "course-data");
 
   useEffect(() => {
@@ -89,7 +90,7 @@ const EditCourseModal = ({
       if (courseImage && courseImage.length > 0) {
         formData.append("course_image", courseImage[0].originFileObj || courseImage[0]);
       }
-      
+
 
       lessons.forEach((lesson, index) => {
         formData.append(
@@ -153,23 +154,27 @@ const EditCourseModal = ({
   };
 
   const handleDeleteLesson = async (lessonId) => {
-      Modal.confirm({
-        title: "Are you sure you want to delete this lesson?",
-        content: "This action cannot be undone.",
-        okText: "Yes, Delete",
-        okType: "danger",
-        cancelText: "Cancel",
-        async onOk() {
-          try {
-            await deleteLesson(lessonId).unwrap();
-            message.success("Lesson deleted successfully");
-            refetch();
-          } catch (error) {
-            message.error("Failed to delete lesson");
-          }
-        },
-      });
-    };
+    Modal.confirm({
+      title: "Are you sure you want to delete this lesson?",
+      content: "This action cannot be undone.",
+      okText: "Yes, Delete",
+      okType: "danger",
+      cancelText: "Cancel",
+      async onOk() {
+        try {
+          await deleteLesson({
+            courseId: courseData._id,
+            lessonIds: [lessonId]
+          }).unwrap();
+
+          message.success("Lesson deleted successfully");
+          onCourseUpdated();
+        } catch (error) {
+          message.error("Failed to delete lesson");
+        }
+      },
+    });
+  };
 
   const handleImageChange = (info) => {
     console.log("Upload Info:", info);
@@ -200,28 +205,38 @@ const EditCourseModal = ({
   };
 
   const handleLessonChange = (index, field, value) => {
+    console.log(index, field, value, 'valuessss')
     const updatedLessons = [...lessons];
+    console.log(updatedLessons, 'lessons--')
     updatedLessons[index][field] = value;
     setLessons(updatedLessons);
     console.log(`Updated lesson ${index}, field ${field}:`, value);
   };
 
-  const handleRemoveLesson = (index) => {
-    const updatedLessons = [...lessons];
-    updatedLessons.splice(index, 1);
-    setLessons(updatedLessons);
-  };
+  console.log(lessons, 'lesss')
 
   const handleVideoUpload = (index, file) => {
+    console.log(file, 'file');
+
     const renamedFile = new File(
       [file.originFileObj || file],
       `lesson_${index}_video_${file.name || file.originFileObj.name}`,
       { type: file.type || file.originFileObj.type }
     );
 
-    handleLessonChange(index, "video", renamedFile);
+    const updatedLessons = [...lessons];
+    const updatedLesson = { ...updatedLessons[index] };
+
+    updatedLesson.video = renamedFile;
+
+    updatedLessons[index] = updatedLesson;
+
+    setLessons(updatedLessons);
+
     console.log(`Video uploaded for lesson ${index}:`, renamedFile);
   };
+
+
 
   const handlePdfUpload = (index, fileList) => {
     const files = fileList.fileList || fileList;
@@ -348,7 +363,7 @@ const EditCourseModal = ({
                       extra={
                         <Button
                           icon={<DeleteOutlined />}
-                          onClick={() => handleDeleteLesson(index)}
+                          onClick={() => handleDeleteLesson(lesson._id)}
                           danger
                         />
                       }
@@ -388,7 +403,7 @@ const EditCourseModal = ({
                       </Form.Item>
 
                       <Form.Item label="Video">
-                        {lesson.video_url && !lesson.video && (
+                        {lesson.video_url && (
                           <div style={{ marginBottom: "8px" }}>
                             <div>Current video:</div>
                             <a
@@ -400,31 +415,23 @@ const EditCourseModal = ({
                             </a>
                           </div>
                         )}
+
                         <Upload
                           beforeUpload={() => false}
-                          onChange={({ file }) =>
-                            handleVideoUpload(index, file)
-                          }
+                          onChange={({ file }) => handleVideoUpload(index, file)}
                           maxCount={1}
                           fileList={
                             lesson.video
-                              ? [
-                                  {
-                                    uid: index,
-                                    name: lesson.video.name,
-                                    status: "done",
-                                  },
-                                ]
+                              ? [{ uid: index, name: lesson.video.name, status: "done" }]
                               : []
                           }
                         >
                           <Button icon={<UploadOutlined />}>
-                            {lesson.video_url && !lesson.video
-                              ? "Replace Video"
-                              : "Upload Video"}
+                            {lesson.video_url && !lesson.video ? "Replace Video" : "Upload Video"}
                           </Button>
                         </Upload>
                       </Form.Item>
+
 
                       <Form.Item label="PDF Attachments">
                         {lesson.attachments &&

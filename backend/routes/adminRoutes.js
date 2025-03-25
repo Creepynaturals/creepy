@@ -19,7 +19,7 @@ const {
   getNotifications
 } = require('../controllers/adminController')
 const { addCategory,editCategory,deleteCategory,viewCategory,getAllCategory } = require('../controllers/categoryController')
-const { addCourse,deleteCourse,viewCourses,getAllcourses, getAllCompletedUsers, editCourse, viewCourseByAdmin } = require('../controllers/courseController')
+const { addCourse,deleteCourse,viewCourses,getAllcourses, getAllCompletedUsers, editCourse, viewCourseByAdmin,deleteLesson } = require('../controllers/courseController')
 const { addCoupon,editCoupon,deleteCoupon,getCoupon,viewCoupon } = require('../controllers/couponController')
 const { getAllpayments,offlineBookings,downloadPayments } = require('../controllers/paymentController')
 
@@ -64,6 +64,7 @@ adminroute.post('/offline-users',authenticateAdmin,addOfflineUser)
 
 adminroute.put("/edit-coupon/:id", authenticateAdmin, editCoupon);
 adminroute.put("/edit-profile", authenticateAdmin, updateProfile);
+adminroute.put('/lesson',authenticateAdmin,deleteLesson)
 adminroute.put('/edit-category/:categoryId',authenticateAdmin,editCategory)
 adminroute.put("/users/:userId", authenticateAdmin, manageUsers);
 adminroute.put('/reply-review/:reviewId',authenticateAdmin,replyReview)
