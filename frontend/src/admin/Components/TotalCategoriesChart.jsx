@@ -70,7 +70,7 @@ const TotalCategoriesTable = () => {
               gap: "10px",
             }}
           >
-            <AppstoreOutlined style={{ color: "#0c0847", fontSize: "24px" }} />
+            <AppstoreOutlined style={{ color: "#0c0847" }} />
             Available Categories
           </Title>
         </Col>

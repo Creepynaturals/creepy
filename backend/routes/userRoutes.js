@@ -87,4 +87,5 @@ userroute.post("/enquiry", sendMessage);
 userroute.put("/profile", authenticateUser, updateProfile);
 userroute.put("/remove/:courseId", authenticateUser, removeFromCart);
 
+
 module.exports = userroute;

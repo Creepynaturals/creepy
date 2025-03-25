@@ -255,12 +255,12 @@ const editCourse = async (req, res) => {
       console.log("Parsed lessons count:", parsedLessons.length);
 
       const videoFiles = req.files?.lesson_videos || [];
+      console.log(videoFiles,'files')
       const pdfFiles = req.files?.lesson_pdfs || [];
 
       console.log("Video files count:", videoFiles.length);
       console.log("PDF files count:", pdfFiles.length);
 
-      // Create a better mapping approach for videos - by using index information from the filename
       const videoMap = {};
       videoFiles.forEach((file) => {
         const match = file.originalname.match(/lesson_(\d+)/);
@@ -270,7 +270,6 @@ const editCourse = async (req, res) => {
         }
       });
 
-      // Map PDFs similarly
       const pdfMap = {};
       pdfFiles.forEach((pdf) => {
         const match = pdf.originalname.match(/lesson_(\d+)/);
@@ -281,41 +280,33 @@ const editCourse = async (req, res) => {
         }
       });
 
-      console.log("Video Map:", videoMap);
+      console.log("Video Map:", videoMap);    
       console.log("PDF Map:", pdfMap);
 
-      // Process each lesson from the request
       parsedLessons.forEach((lesson, index) => {
         let existingLesson = lesson._id && course.lessons.find(l => l._id.toString() === lesson._id);
 
         if (existingLesson) {
-          // Update existing lesson
           existingLesson.title = lesson.title || existingLesson.title;
           existingLesson.description = lesson.description || existingLesson.description;
           existingLesson.duration = lesson.duration || existingLesson.duration;
           
-          // Check if there's a new video for this lesson
           if (videoMap[index]) {
             existingLesson.video_url = videoMap[index];
           } else if (lesson.video_url) {
-            // Keep existing video if no new one
             existingLesson.video_url = lesson.video_url;
           }
 
-          // Add new PDFs while preserving existing ones
           if (pdfMap[index]) {
-            // Merge new PDFs with existing ones
             const existingPdfs = existingLesson.attachments || [];
             existingLesson.attachments = [...existingPdfs, ...pdfMap[index]];
           }
         } else {
-          // Create new lesson with a proper MongoDB ObjectId
           const newLesson = {
             _id: new mongoose.Types.ObjectId(),
             title: lesson.title || `Lesson ${index + 1}`,
             description: lesson.description || "",
             duration: lesson.duration || 0,
-            // Try to get video from the map or use the one provided in the request
             video_url: videoMap[index] || lesson.video_url || "",
             attachments: pdfMap[index] || lesson.attachments || [],
           };

@@ -76,6 +76,10 @@ const userSchema = new mongoose.Schema(
     resetPasswordExpiry: {
       type: Date,
     },
+    isGoogle:{
+      type: Boolean,
+      default: false,
+    }
   },
 
   { timestamps: true }

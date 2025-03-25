@@ -5,6 +5,9 @@ import { Provider } from "react-redux";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import store from "../../frontend/src/Store";
 import App from "../../frontend/src/App";
+import '../../frontend/src/assets/scss/global.scss'
+
+
 const clientId =
   "439688728956-d59nl6vnhvtu7ul1i4agt2f2tnfl5g92.apps.googleusercontent.com";
 createRoot(document.getElementById("root")).render(

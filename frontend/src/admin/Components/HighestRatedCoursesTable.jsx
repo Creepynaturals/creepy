@@ -126,7 +126,7 @@ const HighestRatedCoursesTable = () => {
               gap: "10px",
             }}
           >
-            <StarFilled style={{ color: "#fadb14", fontSize: "24px" }} />
+            <StarFilled style={{ color: "#fadb14"}} />
             Highest Rated Courses
           </Title>
         </Col>

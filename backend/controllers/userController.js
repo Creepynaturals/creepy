@@ -225,17 +225,23 @@ const userLogin = async (req, res) => {
       return res.status(402).json({ message: "User doesn't exist" });
     }
 
+    if (userExist.isGoogle === true) {
+      if (userExist.password === undefined) {
+        return res.status(402).json({ message: "you authenticated via google signin,Please create a strong password for this email or else reset password if you forget the password!" })
+      }
+    }
+
     if (userExist.is_blocked) {
       return res.status(403).json({ message: "Your account is blocked" });
     }
-
-    console.log(userExist, "exist");
 
     const passwordMatch = await bcrypt.compare(password, userExist.password);
 
     if (!passwordMatch) {
       return res.status(400).json({ message: "Incorrect password" });
     }
+
+   
 
     const deviceInfo = generateDeviceInfo(req);
     console.log(deviceInfo, "info");
@@ -252,7 +258,7 @@ const userLogin = async (req, res) => {
       if (
         userExist.activeDevice.deviceId !== deviceInfo.deviceId ||
         userExist.activeDevice.browserFingerprint !==
-          deviceInfo.browserFingerprint ||
+        deviceInfo.browserFingerprint ||
         userExist.activeDevice.ipAddress !== deviceInfo.ipAddress
       ) {
         console.log("hello");
@@ -339,6 +345,7 @@ const googleLogin = async (req, res) => {
         user_type: "online",
         is_verified: true,
         googleId,
+        isGoogle: true
       });
 
       await user.save();
