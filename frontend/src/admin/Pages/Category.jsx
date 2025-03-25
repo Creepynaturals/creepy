@@ -106,6 +106,16 @@ const Category = () => {
     }
   };
 
+  const displayCategoryHierarchy = (category) => {
+    let hierarchy = [];
+    while (category.parentCategory) {
+      hierarchy.push(category.parentCategory.name);
+      category = category.parentCategory;
+    }
+    return hierarchy.reverse().join(" > ");
+  };
+
+
   const columns = [
     {
       title: "Category Name",
@@ -276,12 +286,25 @@ const Category = () => {
             <Descriptions.Item label="Description">
               {categoryDetails.category.description}
             </Descriptions.Item>
+
+            {/* Check if the category is a subcategory */}
+            {categoryDetails.category.parentCategory ? (
+              <Descriptions.Item label="Parent Category">
+                {displayCategoryHierarchy(categoryDetails.category)}
+              </Descriptions.Item>
+            ) : (
+              <Descriptions.Item label="Category Type">
+                <strong>Top-Level Category</strong>
+              </Descriptions.Item>
+            )}
           </Descriptions>
         ) : (
           <p style={{ textAlign: "center", color: "#888", fontSize: "14px" }}>
             No category details found.
           </p>
         )}
+
+
       </Modal>
 
       <Modal

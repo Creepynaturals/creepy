@@ -1,5 +1,5 @@
 import React from "react";
-import { Typography } from "antd";
+import { Typography, Image } from "antd";
 import { CheckOutlined } from "@ant-design/icons";
 import Header from "../../../../frontend/src/users/Global/Header";
 import CustomFooter from "../../../../frontend/src/users/Global/Footer";
@@ -165,8 +165,8 @@ const About = () => {
               padding: "20px",
             }}
           >
-            <img
-              src="/about.webp"
+            <Image
+              src="/about-us-01.png"
               alt="Kavitha Anand"
               style={{
                 width: "100%",
