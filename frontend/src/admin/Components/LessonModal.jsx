@@ -88,7 +88,15 @@ const LessonModal = ({ visible, onClose, onSave }) => {
                       }
                     />
                   </Form.Item>
-                  <Form.Item label="Description">
+                  <Form.Item
+                    label="Description"
+                    rules={[
+                      {
+                        required: true,
+                        message: "Please enter lesson description",
+                      },
+                    ]}
+                  >
                     <Input.TextArea
                       placeholder="Enter lesson description"
                       value={lesson.description}

@@ -20,7 +20,7 @@ const CustomFooter = () => {
         <Col xs={24} sm={24} md={12} lg={6} xl={6}>
           <div style={columnStyle}>
             <img
-              src="https://creepysnaturalcare.com/wp-content/uploads/2019/12/creppy-logo-1.png"
+              src="/Creepy-logo.png"
               alt="Creepys Logo"
               style={logoStyle}
             />

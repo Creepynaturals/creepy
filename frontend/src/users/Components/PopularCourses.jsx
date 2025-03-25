@@ -34,7 +34,6 @@ const PopularCourses = (courseId) => {
       return;
     }
 
-    // Check if the course is already purchased
     const isAlreadyPurchased = userCourses.some(
       (purchasedCourse) => purchasedCourse._id === course._id
     );
@@ -49,7 +48,7 @@ const PopularCourses = (courseId) => {
       message.success(`${course.course_title} added to cart!`);
       navigate("/cart");
     } catch (error) {
-      message.error("Failed to add to cart");
+      message.error(error?.data?.message);
     }
   };
 

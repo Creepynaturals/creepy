@@ -54,14 +54,12 @@ const CourseDetails = () => {
     }
   };
 
-  // Handle Next Lesson
   const handleNext = () => {
     if (currentLessonIndex < course.lessons.length - 1) {
       setCurrentLessonIndex((prevIndex) => prevIndex + 1);
     }
   };
 
-  // Play Selected Lesson dskjhfksdjfkjhsdf
   const playSelectedLesson = (index) => {
     setCurrentLessonIndex(index);
     setTimeout(() => {
@@ -75,7 +73,6 @@ const CourseDetails = () => {
   return (
     <div className="course-details-container" style={{ padding: "20px" }}>
       <Row gutter={[20, 20]} style={{ width: "100%" }}>
-        {/* Video Section (Left Side) */}
         <Col xs={24} md={16}>
           <Card
             className="video-card"
@@ -155,6 +152,14 @@ const CourseDetails = () => {
                     />
                   </Col>
                 </Row>
+
+                <div style={{ marginTop: 20 }}>
+                  <h3>{currentLesson.title}</h3>
+                  <p>
+                    {currentLesson.description ||
+                      "No description available for this course"}
+                  </p>
+                </div>
               </>
             ) : (
               <>
@@ -183,6 +188,11 @@ const CourseDetails = () => {
                     />
                   </Col>
                 </Row>
+
+                <div style={{ marginTop: 20 }}>
+                  <h3>{currentLesson.title}</h3>
+                  <p>{currentLesson.description}</p>
+                </div>
               </>
             )}
           </Card>
@@ -240,16 +250,14 @@ const CourseDetails = () => {
                       <Text strong>Attachments:</Text>
                       <ul>
                         {lesson.attachments.map((attachment, idx) => (
-                          <li key={idx}>
-                            <a
-                              href={attachment.pdf_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              style={{ color: "#1890ff" }}
-                            >
-                              Download PDF
-                            </a>
-                          </li>
+                          <a
+                            href={attachment.pdf_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ color: "#1890ff" }}
+                          >
+                            Download PDF
+                          </a>
                         ))}
                       </ul>
                     </div>

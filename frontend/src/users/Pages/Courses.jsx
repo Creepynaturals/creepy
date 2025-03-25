@@ -53,7 +53,7 @@ const Course = (courseId) => {
       message.success(`${course.course_title} added to cart!`);
       navigate("/cart");
     } catch (error) {
-      message.error("Failed to add to cart");
+      message.error(error?.data?.message);
     }
   };
 
