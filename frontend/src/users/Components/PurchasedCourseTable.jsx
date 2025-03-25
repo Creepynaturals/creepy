@@ -5,7 +5,7 @@ import { useNavigate, useParams } from "react-router-dom";
 const { Text } = Typography;
 
 const PurchasedCoursesTable = ({ purchasedCourses, courseStatus }) => {
-  console.log(courseStatus, "status"); 
+  console.log(courseStatus,purchasedCourses,  "status"); 
 
   const navigate = useNavigate();
   

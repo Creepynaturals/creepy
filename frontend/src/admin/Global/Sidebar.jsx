@@ -113,7 +113,7 @@ const Sidebar = ({
         }}
       >
         <img
-          src="https://creepysnaturalcare.com/wp-content/uploads/2019/12/creppy-logo-1.png"
+          src="/Creepy-logo.png"
           alt="Brand Logo"
           style={{
             height: isMobile ? "24px" : "36px",

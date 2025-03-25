@@ -112,7 +112,7 @@ const PaymentModal = ({ isModalOpen, closeModal, cart, discountedTotal }) => {
                   {item.course.course_title}
                 </Typography.Title>
                 <Typography.Paragraph>
-                  <strong>Price:</strong> ₹{discountedTotal}
+                  <strong>Price:</strong> ₹{item.course.price}
                 </Typography.Paragraph>
                 <Typography.Paragraph>
                   <strong>Duration:</strong> {item.course.course_duration} hours

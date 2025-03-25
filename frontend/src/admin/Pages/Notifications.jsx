@@ -93,7 +93,7 @@ const AdminNotifications = () => {
         open={isModalOpen}
         onCancel={handleClose}
         footer={[
-          <Button key="close" type="primary" onClick={handleClose}>
+          <Button key="close" style={{backgroundColor: "#0c0847"}} type="primary" onClick={handleClose}>
             Close
           </Button>,
         ]}

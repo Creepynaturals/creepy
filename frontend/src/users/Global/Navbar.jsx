@@ -114,7 +114,7 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
   };
 
   return (
-    <AppBar  style={{ background: "#f0f0f0" }} blur>
+    <AppBar style={{ background: "#f0f0f0" }} blur>
       <Toolbar style={{ background: "#0c0847" }}>
         <Button
           type="text"
@@ -133,7 +133,7 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
                   offset={[5, 0]}
                 >
                   <ShoppingCartOutlined
-                    style={{ fontSize: "18px",  color: "white" }}
+                    style={{ fontSize: "18px", color: "white" }}
                   />
                 </Badge>
               }
@@ -195,6 +195,7 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
                 <Menu.Item
                   key="logout"
                   icon={<LogoutOutlined />}
+                  style={{ color: "#f5222d"}}
                   onClick={handleLogout}
                 >
                   Log Out

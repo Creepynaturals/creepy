@@ -10,7 +10,7 @@ import {
   Typography,
   Spin,
   message,
-  Empty,
+  Result
 } from "antd";
 import {
   PlayCircleOutlined,
@@ -45,7 +45,7 @@ const UserCourseDetails = () => {
 
   console.log(user_id);
 
-  const { data, isLoading, isError } = useGetCourseByIdQuery(courseId);
+  const { data, isLoading } = useGetCourseByIdQuery(courseId);
 
   console.log(data, "daaa");
   const [markLessonCompleted] = useMarkLessonAsCompletedMutation();
@@ -182,8 +182,7 @@ const UserCourseDetails = () => {
   console.log(course, "course");
 
   if (isLoading) return <Spin size="large" />;
-  if (isError || !course || lessons.length === 0)
-    return <Empty description="Failed to load Course" />;
+  
 
   const handlePrevious = () => {
     if (currentLessonIndex > 0) {
@@ -278,272 +277,321 @@ const UserCourseDetails = () => {
   };
 
   return (
-    <div className="course-details-container" style={{ padding: "20px" }}>
-      <Row gutter={[24, 24]}>
-        <Col xs={24} md={16}>
-          <Card className="video-card">
-            {currentLesson.video_url ? (
-              <>
-                <video
-                  ref={videoRef}
-                  key={currentLessonIndex}
-                  width="100%"
-                  height="350px"
-                  controls
-                  controlsList="nodownload"
-                  poster={course.course_image}
-                  style={{ objectFit: "cover" }}
-                  onPlay={handleVideoPlay}
-                >
-                  <source
-                    src={`https://${currentLesson.video_url}`}
-                    type="video/mp4"
-                  />
-                  Your browser does not support the video tag.
-                </video>
+    <>
+      {course && course.lessons && course.lessons.length > 0 ? (
+        <div className="course-details-container" style={{ padding: "20px" }}>
+          <Row gutter={[24, 24]}>
+            <Col xs={24} md={16}>
+              <Card className="video-card">
+                {currentLesson.video_url ? (
+                  <>
+                    <video
+                      ref={videoRef}
+                      key={currentLessonIndex}
+                      width="100%"
+                      height="350px"
+                      controls
+                      controlsList="nodownload"
+                      poster={course.course_image}
+                      style={{ objectFit: "cover" }}
+                      onPlay={handleVideoPlay}
+                    >
+                      <source
+                        src={`https://${currentLesson.video_url}`}
+                        type="video/mp4"
+                      />
+                      Your browser does not support the video tag.
+                    </video>
 
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "center",
-                    gap: 10,
-                    marginTop: 10,
-                  }}
-                >
-                  <Button
-                    onClick={handlePrevious}
-                    disabled={currentLessonIndex === 0}
-                    icon={<StepBackwardOutlined />}
-                  ></Button>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "center",
+                        gap: 10,
+                        marginTop: 10,
+                      }}
+                    >
+                      <Button
+                        onClick={handlePrevious}
+                        disabled={currentLessonIndex === 0}
+                        icon={<StepBackwardOutlined />}
+                      ></Button>
 
-                  <Button
-                    onClick={() =>
-                      videoRef.current.paused
-                        ? videoRef.current.play()
-                        : videoRef.current.pause()
-                    }
-                    icon={
-                      videoRef.current?.paused ? (
-                        <PlayCircleOutlined />
-                      ) : (
-                        <PauseCircleOutlined />
-                      )
-                    }
-                  />
+                      <Button
+                        onClick={() =>
+                          videoRef.current.paused
+                            ? videoRef.current.play()
+                            : videoRef.current.pause()
+                        }
+                        icon={
+                          videoRef.current?.paused ? (
+                            <PlayCircleOutlined />
+                          ) : (
+                            <PauseCircleOutlined />
+                          )
+                        }
+                      />
 
-                  <Button
-                    onClick={handleNext}
-                    disabled={currentLessonIndex === course.lessons.length - 1}
-                    icon={<StepForwardOutlined />}
-                  ></Button>
-                </div>
-              </>
-            ) : (
-              <>
-                <Empty description="No video Available" />
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "center",
-                    gap: 10,
-                    marginTop: 10,
-                  }}
-                >
-                  <Button
-                    onClick={handlePrevious}
-                    disabled={currentLessonIndex === 0}
-                    icon={<StepBackwardOutlined />}
-                  ></Button>
+                      <Button
+                        onClick={handleNext}
+                        disabled={
+                          currentLessonIndex === course.lessons.length - 1
+                        }
+                        icon={<StepForwardOutlined />}
+                      ></Button>
+                    </div>
 
-                  <Button
-                    onClick={() =>
-                      videoRef.current.paused
-                        ? videoRef.current.play()
-                        : videoRef.current.pause()
-                    }
-                    icon={
-                      videoRef.current?.paused ? (
-                        <PlayCircleOutlined />
-                      ) : (
-                        <PauseCircleOutlined />
-                      )
-                    }
-                  />
+                    <div style={{ marginTop: 20 }}>
+                      <h3>{currentLesson.title}</h3>
+                      <p>
+                        {currentLesson.description ||
+                          "No description available for this course"}
+                      </p>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <Empty description="No video Available" />
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "center",
+                        gap: 10,
+                        marginTop: 10,
+                      }}
+                    >
+                      <Button
+                        onClick={handlePrevious}
+                        disabled={currentLessonIndex === 0}
+                        icon={<StepBackwardOutlined />}
+                      ></Button>
 
-                  <Button
-                    onClick={handleNext}
-                    disabled={currentLessonIndex === course.lessons.length - 1}
-                    icon={<StepForwardOutlined />}
-                  ></Button>
-                </div>
-              </>
-            )}
-          </Card>
-        </Col>
+                      <Button
+                        onClick={() =>
+                          videoRef.current.paused
+                            ? videoRef.current.play()
+                            : videoRef.current.pause()
+                        }
+                        icon={
+                          videoRef.current?.paused ? (
+                            <PlayCircleOutlined />
+                          ) : (
+                            <PauseCircleOutlined />
+                          )
+                        }
+                      />
 
-        <Col xs={24} md={8}>
-          <Card title="Course Lessons" className="course-content-card">
-            {hasAccessInfo && (
-              <Text
-                type="warning"
-                style={{ marginBottom: "10px", display: "block" }}
-              >
-                Offline mode: Only showing granted lessons
-              </Text>
-            )}
-            <Collapse accordion>
-              {lessons.map((lesson, index) => {
-                const expiryInfo = getLessonExpiryInfo(lesson._id);
+                      <Button
+                        onClick={handleNext}
+                        disabled={
+                          currentLessonIndex === course.lessons.length - 1
+                        }
+                        icon={<StepForwardOutlined />}
+                      ></Button>
+                    </div>
 
-                return (
-                  <Panel
-                    key={lesson._id || index}
-                    header={
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "space-between",
-                          cursor: "pointer",
-                          width: "100%",
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                          }}
-                          onClick={() => playSelectedLesson(index)}
-                        >
-                          <PlayCircleOutlined
-                            style={{
-                              marginRight: 8,
-                              color:
-                                currentLessonIndex === index ? "blue" : "black",
-                            }}
-                          />
-                          <span>{lesson.title || `Lesson ${index + 1}`}</span>
-                        </div>
-                        {expiryInfo && (
-                          <Tag
-                            color={expiryInfo.daysLeft < 3 ? "red" : "orange"}
-                          >
-                            {expiryInfo.expired
-                              ? "Expired"
-                              : `${expiryInfo.daysLeft} days left`}
-                          </Tag>
-                        )}
-                      </div>
-                    }
+                    <div style={{ marginTop: 20 }}>
+                      <h3>{currentLesson.title}</h3>
+                      <p>
+                        {currentLesson.description ||
+                          "No description available for this course"}
+                      </p>
+                    </div>
+                  </>
+                )}
+              </Card>
+            </Col>
+
+            <Col xs={24} md={8}>
+              <Card title="Course Lessons" className="course-content-card">
+                {hasAccessInfo && (
+                  <Text
+                    type="warning"
+                    style={{ marginBottom: "10px", display: "block" }}
                   >
-                    {lesson.video_url && (
-                      <video
-                        width="100%"
-                        height="200px"
-                        poster={course.course_image}
-                        controls
-                        controlsList="nodownload"
-                      >
-                        <source
-                          src={`https://${lesson.video_url}`}
-                          type="video/mp4"
-                        />
-                        Your browser does not support the video tag.
-                      </video>
-                    )}
-                    <Text strong>Description:</Text>
-                    <p>{lesson.description || "No description available"}</p>
-                    {lesson.attachments && lesson.attachments.length > 0 && (
-                      <div style={{ marginTop: 10 }}>
-                        <Text strong>Attachments:</Text>
-                        <ul>
-                          {lesson.attachments.map((attachment, idx) => (
-                            <button
-                              key={idx}
-                              onClick={() =>
-                                openPdfInNewWindow(attachment.pdf_url)
-                              }
+                    Offline mode: Only showing granted lessons
+                  </Text>
+                )}
+                <Collapse accordion>
+                  {lessons.map((lesson, index) => {
+                    const expiryInfo = getLessonExpiryInfo(lesson._id);
+
+                    return (
+                      <Panel
+                        key={lesson._id || index}
+                        header={
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "space-between",
+                              cursor: "pointer",
+                              width: "100%",
+                            }}
+                          >
+                            <div
                               style={{
-                                color: "#1890ff",
-                                background: "none",
-                                border: "none",
-                                cursor: "pointer",
+                                display: "flex",
+                                alignItems: "center",
                               }}
+                              onClick={() => playSelectedLesson(index)}
                             >
-                              View PDF
-                            </button>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                    {expiryInfo && (
-                      <div style={{ marginTop: 10 }}>
-                        <Text strong>Access expires:</Text>
-                        <p>{expiryInfo.expiryDate.toLocaleString()}</p>
-                      </div>
-                    )}
-                  </Panel>
-                );
-              })}
-            </Collapse>
-          </Card>
-        </Col>
-      </Row>
+                              <PlayCircleOutlined
+                                style={{
+                                  marginRight: 8,
+                                  color:
+                                    currentLessonIndex === index
+                                      ? "blue"
+                                      : "black",
+                                }}
+                              />
+                              <span>
+                                {lesson.title || `Lesson ${index + 1}`}
+                              </span>
+                            </div>
+                            {expiryInfo && (
+                              <Tag
+                                color={
+                                  expiryInfo.daysLeft < 3 ? "red" : "orange"
+                                }
+                              >
+                                {expiryInfo.expired
+                                  ? "Expired"
+                                  : `${expiryInfo.daysLeft} days left`}
+                              </Tag>
+                            )}
+                          </div>
+                        }
+                      >
+                        {lesson.video_url && (
+                          <video
+                            width="100%"
+                            height="200px"
+                            poster={course.course_image}
+                            controls
+                            controlsList="nodownload"
+                          >
+                            <source
+                              src={`https://${lesson.video_url}`}
+                              type="video/mp4"
+                            />
+                            Your browser does not support the video tag.
+                          </video>
+                        )}
+                        <Text strong>Description:</Text>
+                        <p>
+                          {lesson.description || "No description available"}
+                        </p>
+                        {lesson.attachments &&
+                          lesson.attachments.length > 0 && (
+                            <div style={{ marginTop: 10 }}>
+                              <Text strong>Attachments:</Text>
+                              <ul>
+                                {lesson.attachments.map((attachment, idx) => (
+                                  <button
+                                    key={idx}
+                                    onClick={() =>
+                                      openPdfInNewWindow(attachment.pdf_url)
+                                    }
+                                    style={{
+                                      color: "#1890ff",
+                                      background: "none",
+                                      border: "none",
+                                      cursor: "pointer",
+                                    }}
+                                  >
+                                    View PDF
+                                  </button>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        {expiryInfo && (
+                          <div style={{ marginTop: 10 }}>
+                            <Text strong>Access expires:</Text>
+                            <p>{expiryInfo.expiryDate.toLocaleString()}</p>
+                          </div>
+                        )}
+                      </Panel>
+                    );
+                  })}
+                </Collapse>
+              </Card>
+            </Col>
+          </Row>
 
-      <Card
-        className="course-info-card stylish-card"
-        style={{ marginTop: "20px" }}
-      >
-        <Collapse className="custom-collapse">
-          <Panel
-            header={
-              <div className="panel-header">
-                <Title level={4} className="course-title">
-                  {course.course_title}
-                </Title>
-                <Tag color="blue" className="category-tag">
-                  {course?.category?.name}
-                </Tag>
-              </div>
-            }
-            key="1"
+          <Card
+            className="course-info-card stylish-card"
+            style={{ marginTop: "20px" }}
           >
-            {/* About the Course */}
-            <Title level={4} className="section-title">
-              About this Course
-            </Title>
-            <Text className="course-description">
-              {course.course_description}
-            </Text>
+            <Collapse className="custom-collapse">
+              <Panel
+                header={
+                  <div className="panel-header">
+                    <Title level={4} className="course-title">
+                      {course.course_title}
+                    </Title>
+                    <Tag color="blue" className="category-tag">
+                      {course?.category?.name}
+                    </Tag>
+                  </div>
+                }
+                key="1"
+              >
+                {/* About the Course */}
+                <Title level={4} className="section-title">
+                  About this Course
+                </Title>
+                <Text className="course-description">
+                  {course.course_description}
+                </Text>
 
-            {/* Course Stats */}
-            <Title level={4} className="section-title">
-              Course Details
-            </Title>
-            <p className="course-detail">
-              <ClockCircleOutlined className="icon" /> Duration:{" "}
-              {course.course_duration} mins
-            </p>
-            <p className="course-detail">
-              <PlayCircleOutlined className="icon" /> Lessons:{" "}
-              {course.lessons.length || 0}
-            </p>
-          </Panel>
-        </Collapse>
+                {/* Course Stats */}
+                <Title level={4} className="section-title">
+                  Course Details
+                </Title>
+                <p className="course-detail">
+                  <ClockCircleOutlined className="icon" /> Duration:{" "}
+                  {course.course_duration} mins
+                </p>
+                <p className="course-detail">
+                  <PlayCircleOutlined className="icon" /> Lessons:{" "}
+                  {course.lessons.length || 0}
+                </p>
+              </Panel>
+            </Collapse>
 
-        {/* Back Button */}
-        <Button
-          type="default"
-          className="back-button"
-          style={{ marginTop: "20px" }}
-          onClick={() => navigate("/course")}
+            {/* Back Button */}
+            <Button
+              type="default"
+              className="back-button"
+              style={{ marginTop: "20px" }}
+              onClick={() => navigate("/course")}
+            >
+              Back
+            </Button>
+          </Card>
+
+          <ReviewSection courseId={course._id} />
+        </div>
+      ) : (
+        <div
+          className="error-container"
+          style={{ padding: "50px", textAlign: "center" }}
         >
-          Back
-        </Button>
-      </Card>
-
-      <ReviewSection courseId={course._id} />
-    </div>
+          <Result
+            status="warning"
+            title="No Course Data Available"
+            subTitle="Sorry, we couldn't find the course you're looking for."
+            extra={
+              <Button type="primary"  style={{ backgroundColor: "#0c0847", borderColor: "#003a8c" }} onClick={() => navigate("/course")}>
+                Back to Courses
+              </Button>
+            }
+          />
+        </div>
+      )}
+    </>
   );
 };
 

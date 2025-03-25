@@ -14,6 +14,7 @@ import {
   useGetAllUsersQuery,
   useGetAllUserCategoryQuery,
 } from "../../Slices/UserApi";
+import LogoCarousel from "../Components/LogoCarousal";
 
 const { Title, Text } = Typography;
 
@@ -71,11 +72,16 @@ const HomePage = () => {
       <div className="homepage">
         <HeroSection />
 
+        <section>
+          <LogoCarousel />
+        </section>
+
         <section
           style={{
             padding: "40px",
             textAlign: "center",
             background: "#F9F8FF",
+            marginTop: "10px"
           }}
         >
           <Row gutter={[16, 16]} justify="center">

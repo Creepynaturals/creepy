@@ -152,6 +152,25 @@ const EditCourseModal = ({
     }
   };
 
+  const handleDeleteLesson = async (lessonId) => {
+      Modal.confirm({
+        title: "Are you sure you want to delete this lesson?",
+        content: "This action cannot be undone.",
+        okText: "Yes, Delete",
+        okType: "danger",
+        cancelText: "Cancel",
+        async onOk() {
+          try {
+            await deleteLesson(lessonId).unwrap();
+            message.success("Lesson deleted successfully");
+            refetch();
+          } catch (error) {
+            message.error("Failed to delete lesson");
+          }
+        },
+      });
+    };
+
   const handleImageChange = (info) => {
     console.log("Upload Info:", info);
 
@@ -329,7 +348,7 @@ const EditCourseModal = ({
                       extra={
                         <Button
                           icon={<DeleteOutlined />}
-                          onClick={() => handleRemoveLesson(index)}
+                          onClick={() => handleDeleteLesson(index)}
                           danger
                         />
                       }

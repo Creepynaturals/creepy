@@ -37,6 +37,7 @@ const Cart = () => {
   const [removeFromCart] = useRemoveFromCartMutation();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [cart,setCart] = useState([])
 
   const { data: user } = useGetAllUserCoursesQuery();
   const userCourses =
@@ -56,6 +57,11 @@ const Cart = () => {
     (total, item) => total + parseFloat(item.price),
     0
   );
+
+  useEffect(() => {
+    refetch(); 
+  }, [refetch]);
+  
 
   const activeCoupons = useMemo(() => {
     return (

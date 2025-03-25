@@ -175,48 +175,48 @@ const CourseStatsCards = () => {
   );
 
   return (
-    <div style={{ width: "100%", padding: "0 16px" }}>
-      <Row gutter={[16, 16]} justify="center">
+    <div className="w-full px-4">
+    <Row gutter={[16, 16]} justify="center">
+      <CourseCard
+        title="Total Courses"
+        defaultFilter="monthly"
+        data={[{ date: new Date(), count: totalCourses }]}
+        metric="count"
+        color="#0c0847"
+        stroke="#0c0847"
+        fill="#0c0847"
+      />
+      <CourseCard
+        title="Completed Courses"
+        defaultFilter="monthly"
+        data={[{ date: new Date(), count: completedCourses }]}
+        metric="count"
+        color="#0c0847"
+        stroke="#0c0847"
+        fill="#0c0847"
+      />
+      {isOnlineUser && (
         <CourseCard
-          title="Total Courses"
+          title="Certificates Earned"
           defaultFilter="monthly"
-          data={[{ date: new Date(), count: totalCourses }]}
+          data={[{ date: new Date(), count: certificatesEarned }]}
           metric="count"
           color="#0c0847"
           stroke="#0c0847"
           fill="#0c0847"
         />
-        <CourseCard
-          title="Completed Courses"
-          defaultFilter="monthly"
-          data={[{ date: new Date(), count: completedCourses }]}
-          metric="count"
-          color="#0c0847"
-          stroke="#0c0847"
-          fill="#0c0847"
-        />
-        {isOnlineUser && (
-          <CourseCard
-            title="Certificates Earned"
-            defaultFilter="monthly"
-            data={[{ date: new Date(), count: certificatesEarned }]}
-            metric="count"
-            color="#0c0847"
-            stroke="#0c0847"
-            fill="#0c0847"
-          />
-        )}
-        <CourseCard
-          title="Total Hours Spent"
-          defaultFilter="monthly"
-          data={[{ date: new Date(), hours_spent: totalHoursSpent / 60 }]} // Convert minutes to hours
-          metric="hours_spent"
-          color="#0c0847"
-          stroke="#0c0847"
-          fill="#0c0847"
-        />
-      </Row>
-    </div>
+      )}
+      <CourseCard
+        title="Total Hours Spent"
+        defaultFilter="monthly"
+        data={[{ date: new Date(), hours_spent: totalHoursSpent / 60 }]} 
+        metric="hours_spent"
+        color="#0c0847"
+        stroke="#0c0847"
+        fill="#0c0847"
+      />
+    </Row>
+  </div>
   );
 };
 
