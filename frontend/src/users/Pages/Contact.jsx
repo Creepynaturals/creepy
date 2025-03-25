@@ -70,7 +70,7 @@ const Contact = () => {
             <Title level={3} style={{ marginBottom: "8px" }}>
               Our Offices
             </Title>
-            <Text>Schedule your visit with us.</Text>
+            <Text style={{ fontSize: "16px" }}>Schedule your visit with us.</Text>
           </Col>
           <Col xs={24} sm={24} md={16} lg={18}>
             <Row gutter={[20, 20]}>
@@ -122,7 +122,7 @@ const Contact = () => {
             <Title level={3} style={{ marginBottom: "8px" }}>
               Enquiries
             </Title>
-            <Text>
+            <Text style={{ fontSize: "16px" }}>
               Fill in this form or <strong>send us an email</strong> with your
               inquiry.
             </Text>
@@ -168,6 +168,10 @@ const Contact = () => {
                       {
                         required: true,
                         message: "Please enter your phone number",
+                      },
+                      {
+                        pattern: /^[0-9]{10}$/,
+                        message: "Phone Number should be of 10 digits !!!",
                       },
                     ]}
                   >

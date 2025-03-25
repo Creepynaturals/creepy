@@ -77,10 +77,9 @@ const Enquiry = () => {
         loading={isLoading}
         rowKey="_id"
         pagination={{ pageSize: 5 }}
-        scroll={{ x: "max-content" }} // Make table responsive
+        scroll={{ x: "max-content" }} 
       />
 
-      {/* Styled Enquiry Details Modal */}
       <Modal
         title={
           <Title level={4} style={{ marginBottom: 0 }}>
@@ -90,7 +89,7 @@ const Enquiry = () => {
         open={isModalVisible}
         onCancel={handleClose}
         footer={[
-          <Button key="close" onClick={handleClose}>
+          <Button key="close" type="primary"style={{backgroundColor: "#0c0847"}} onClick={handleClose}>
             Close
           </Button>,
         ]}
