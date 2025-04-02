@@ -4,7 +4,6 @@ import moment from "moment";
 
 const { Title } = Typography;
 
-// Wave Pattern SVG
 const WavePattern = ({ color }) => (
   <svg
     viewBox="0 0 500 150"
