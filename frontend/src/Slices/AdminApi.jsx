@@ -161,6 +161,13 @@ export const adminApi = createApi({
         method: "DELETE",
       }),
     }),
+    deleteLesson: builder.mutation({
+      query:(body) =>({
+        url: '/lesson',
+        method: "PUT",
+        body
+      })
+    }),
     getCoupons: builder.query({
       query: () => "/coupon",
       providesTags: ["Coupon"],
@@ -249,6 +256,7 @@ export const adminApi = createApi({
     getAdminNotifications: builder.query({
       query: () => "/notifications",
     }),
+    
   }),
 });
 
@@ -272,6 +280,7 @@ export const {
   useVerifyOtpMutation,
   useOfflineBookingsMutation,
   useDeleteCourseMutation,
+  useDeleteLessonMutation,
   useGetCouponsQuery,
   useViewCouponQuery,
   useAddCouponMutation,

@@ -255,7 +255,7 @@ const editCourse = async (req, res) => {
       console.log("Parsed lessons count:", parsedLessons.length);
 
       const videoFiles = req.files?.lesson_videos || [];
-      console.log(videoFiles,'files')
+      console.log(videoFiles, 'files')
       const pdfFiles = req.files?.lesson_pdfs || [];
 
       console.log("Video files count:", videoFiles.length);
@@ -280,7 +280,7 @@ const editCourse = async (req, res) => {
         }
       });
 
-      console.log("Video Map:", videoMap);    
+      console.log("Video Map:", videoMap);
       console.log("PDF Map:", pdfMap);
 
       parsedLessons.forEach((lesson, index) => {
@@ -290,7 +290,7 @@ const editCourse = async (req, res) => {
           existingLesson.title = lesson.title || existingLesson.title;
           existingLesson.description = lesson.description || existingLesson.description;
           existingLesson.duration = lesson.duration || existingLesson.duration;
-          
+
           if (videoMap[index]) {
             existingLesson.video_url = videoMap[index];
           } else if (lesson.video_url) {
@@ -562,6 +562,44 @@ const viewCourseByAdmin = async (req, res) => {
   }
 };
 
+const deleteLesson = async (req, res) => {
+  try {
+    const { courseId, lessonIds } = req.body; 
+
+    if (!courseId || !Array.isArray(lessonIds) || lessonIds.length === 0) {
+      return res.status(400).json({ message: "Course ID and lesson IDs are required!" });
+    }
+
+    const course = await Course.findById(courseId);
+    if (!course) {
+      return res.status(404).json({ message: "Course not found!" });
+    }
+
+    const originalLessonCount = course.lessons.length;
+
+    course.lessons = course.lessons.filter(
+      (lesson) => !lessonIds.includes(lesson._id.toString())
+    );
+
+    if (course.lessons.length === originalLessonCount) {
+      return res.status(404).json({ message: "No matching lessons found to delete!" });
+    }
+
+    await course.save();
+
+    return res.status(200).json({
+      message: "Lessons deleted successfully!",
+      remainingLessons: course.lessons.length
+    });
+
+  } catch (error) {
+    console.error(error.message);
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+
+
 
 
 module.exports = {
@@ -578,4 +616,5 @@ module.exports = {
   getAllCompletedUsers,
   editCourse,
   viewCourseByAdmin,
+  deleteLesson
 };
