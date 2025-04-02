@@ -1,16 +1,86 @@
 import { Row, Col, Typography, Button, Image } from "antd";
 import { PlayCircleOutlined, ArrowRightOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
-
+import { useMediaQuery } from "react-responsive";
+import { motion } from "framer-motion";
 const { Title, Text } = Typography;
 
 const HeroSection = () => {
   const navigate = useNavigate();
+  const isMobile = useMediaQuery({ maxWidth: 992 });
+
+  // Animation variants
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.15,
+        delayChildren: 0.2,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.6, ease: "easeOut" },
+    },
+  };
+
+  const listItemVariants = {
+    hidden: { opacity: 0, x: -20 },
+    visible: {
+      opacity: 1,
+      x: 0,
+      transition: { duration: 0.5, ease: "easeOut" },
+    },
+  };
+
+  const buttonContainerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.2,
+        delayChildren: 0.8,
+      },
+    },
+  };
+
+  const buttonVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.5, type: "spring", stiffness: 100 },
+    },
+  };
+
+  const imageVariants = {
+    hidden: { opacity: 0, scale: 0.8, rotate: -5 },
+    visible: {
+      opacity: 1,
+      scale: 1,
+      rotate: 0,
+      transition: {
+        duration: 0.8,
+        ease: "easeOut",
+        delay: 0.3,
+      },
+    },
+  };
+
   return (
-    <section
+    <motion.section
+      initial={{ opacity: 0, y: -50 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.8, ease: "easeOut" }}
       style={{
-        background: "#0C0847",
-        padding: "80px 20px",
+        background: "#006d75",
+        padding: isMobile ? "30px" : "80px",
         color: "white",
         display: "flex",
         alignItems: "center",
@@ -24,142 +94,186 @@ const HeroSection = () => {
         justify="center"
         style={{ maxWidth: "1200px", width: "100%" }}
       >
-        {/* Left Text Section */}
         <Col xs={24} md={12} style={{ textAlign: "left" }}>
-          {/* Logo */}
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "flex-start",
-              marginBottom: "15px",
-            }}
-          ></div>
-
-          {/* Heading */}
-          <Title
-            level={1}
-            style={{
-              color: "#fff",
-              fontWeight: "bold",
-              fontSize: "clamp(28px, 5vw, 50px)",
-              lineHeight: "1.2",
-            }}
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
           >
-            Start your Natural{" "}
-            <span style={{ color: "#FFC107", textDecoration: "underline" }}>
-              Skincare
-            </span>{" "}
-            Business in any country
-          </Title>
-
-          <div style={{ marginBottom: "20px" }}>
-            {[
-              "Build the business of your dreams",
-              "Become an Organic Skincare Entrepreneur",
-              "Create unique organic cosmetics",
-              "Creepys Natural Care Academy (A Central Government affiliated Vocational Service)",
-              "International Accreditation Global Partners LAPT - London Academy of professional Training",
-              "GSAAA - Global Standarization and Accreditation Agency",
-            ].map((point, index) => (
-              <Text
-                key={index}
-                style={{
-                  fontSize: "clamp(14px, 2vw, 18px)",
-                  color: "#ddd",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                  marginBottom: "8px",
-                }}
-              >
-                <ArrowRightOutlined
-                  style={{ color: "#FFC107", fontSize: "18px" }}
-                />
-                {point}
-              </Text>
-            ))}
-          </div>
-          {/* Buttons */}
-          <div
-            style={{
-              marginTop: "25px",
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "15px",
-            }}
-          >
-            {/* Get Started Button */}
-            <Button
-              type="primary"
-              size="large"
+            <motion.div
+              variants={itemVariants}
               style={{
-                backgroundColor: "#FFC107",
-                borderColor: "#FFC107",
-                color: "#0C0847",
-                fontWeight: "bold",
-                padding: "12px 32px",
-                borderRadius: "30px",
-                fontSize: "clamp(16px, 2vw, 18px)",
-                transition: "all 0.3s ease-in-out",
-                flex: "1 1 auto",
-                minWidth: "160px",
-                cursor: "pointer",
+                display: "flex",
+                justifyContent: "flex-start",
+                marginBottom: "15px",
               }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = "#fff";
-                e.currentTarget.style.color = "#FFC107";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = "#FFC107";
-                e.currentTarget.style.color = "#0C0847";
-              }}
-              onClick={() => navigate("/login")} // Navigate to login page
-            >
-              Get Started
-            </Button>
+            ></motion.div>
 
-            {/* Watch Intro Button */}
-            <Button
-              size="large"
+            <motion.div
+              variants={itemVariants}
               style={{
                 color: "#fff",
                 fontWeight: "bold",
-                fontSize: "clamp(16px, 2vw, 18px)",
-                padding: "12px 32px",
-                borderRadius: "30px",
-                transition: "all 0.3s ease-in-out",
-                backgroundColor: "transparent",
-                border: "2px solid #FFC107",
-                display: "flex",
-                alignItems: "center",
-                gap: "10px",
-                flex: "1 1 auto",
-                minWidth: "160px",
-                cursor: "pointer",
+                fontSize: "clamp(28px, 5vw, 50px)",
+                lineHeight: "1.2",
               }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = "#FFC107";
-                e.currentTarget.style.color = "#0C0847";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = "transparent";
-                e.currentTarget.style.color = "#fff";
-              }}
-              onClick={() =>
-                window.open(
-                  "https://www.youtube.com/watch?v=WS578vPSxBM",
-                  "_blank"
-                )
-              }
             >
-              <PlayCircleOutlined
-                style={{
-                  fontSize: "clamp(20px, 2.5vw, 28px)",
-                }}
-              />
-              Watch Intro
-            </Button>
-          </div>
+              Start your Natural{" "}
+              <motion.span
+                style={{ color: "#FFB800" }}
+                initial={{ color: "#fff" }}
+                animate={{ color: "#FFB800" }}
+                transition={{ duration: 1.2, delay: 0.5 }}
+              >
+                Skincare
+              </motion.span>{" "}
+              Business in any country
+            </motion.div>
+
+            <motion.div
+              variants={containerVariants}
+              initial="hidden"
+              animate="visible"
+              style={{ marginBottom: "20px" }}
+            >
+              {[
+                "Build the business of your dreams",
+                "Become an Organic Skincare Entrepreneur",
+                "Create unique organic cosmetics",
+                "Creepys Natural Care Academy (A Central Government affiliated Vocational Service)",
+                "International Accreditation Global Partners LAPT - London Academy of professional Training",
+                "GSAAA - Global Standarization and Accreditation Agency",
+              ].map((point, index) => (
+                <motion.div
+                  key={index}
+                  variants={listItemVariants}
+                  custom={index}
+                  style={{
+                    fontSize: "clamp(14px, 2vw, 18px)",
+                    color: "#ddd",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    marginBottom: "8px",
+                  }}
+                >
+                  <motion.span
+                    initial={{ scale: 0, rotate: -180 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={{ delay: 0.8 + index * 0.1, duration: 0.4 }}
+                  >
+                    <ArrowRightOutlined
+                      style={{ color: "#FFB800", fontSize: "18px" }}
+                    />
+                  </motion.span>
+                  {point}
+                </motion.div>
+              ))}
+            </motion.div>
+            <motion.div
+              variants={buttonContainerVariants}
+              initial="hidden"
+              animate="visible"
+              style={{
+                marginTop: "25px",
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "15px",
+              }}
+            >
+              <motion.div
+                variants={buttonVariants}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <Button
+                  type="primary"
+                  size="large"
+                  style={{
+                    backgroundColor: "#FFB800",
+                    borderColor: "#FFC107",
+                    color: "#006d75",
+                    padding: "12px 32px",
+                    borderRadius: "30px",
+                    fontSize: "clamp(16px, 2vw, 18px)",
+                    transition: "all 0.3s ease-in-out",
+                    flex: "1 1 auto",
+                    minWidth: "160px",
+                    cursor: "pointer",
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = "#fff";
+                    e.currentTarget.style.color = "#FFB800";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = "#FFB800";
+                    e.currentTarget.style.color = "#006d75";
+                  }}
+                  onClick={() => navigate("/login")}
+                >
+                  Get Started
+                </Button>
+              </motion.div>
+
+              <motion.div
+                variants={buttonVariants}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <Button
+                  size="large"
+                  style={{
+                    color: "#fff",
+                    fontSize: "clamp(16px, 2vw, 18px)",
+                    padding: "12px 32px",
+                    borderRadius: "30px",
+                    transition: "all 0.3s ease-in-out",
+                    backgroundColor: "transparent",
+                    border: "2px solid #FFB800",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    flex: "1 1 auto",
+                    minWidth: "160px",
+                    cursor: "pointer",
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = "#FFB800";
+                    e.currentTarget.style.color = "#006d75";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = "transparent";
+                    e.currentTarget.style.color = "#fff";
+                  }}
+                  onClick={() =>
+                    window.open(
+                      "https://www.youtube.com/watch?v=WS578vPSxBM",
+                      "_blank"
+                    )
+                  }
+                >
+                  <motion.span
+                    animate={{
+                      rotate: [0, 15, -15, 0],
+                      scale: [1, 1.2, 1],
+                    }}
+                    transition={{
+                      duration: 1.5,
+                      delay: 1.5,
+                      ease: "easeInOut",
+                    }}
+                  >
+                    <PlayCircleOutlined
+                      style={{
+                        fontSize: "clamp(20px, 2.5vw, 28px)",
+                      }}
+                    />
+                  </motion.span>
+                  Watch Intro
+                </Button>
+              </motion.div>
+            </motion.div>
+          </motion.div>
         </Col>
 
         {/* Right Image Section */}
@@ -173,10 +287,18 @@ const HeroSection = () => {
             marginTop: "20px",
           }}
         >
-          <div
+          <motion.div
+            variants={imageVariants}
+            initial="hidden"
+            animate="visible"
+            whileHover={{
+              boxShadow: "0 0 15px rgba(255, 184, 0, 0.5)",
+              scale: 1.02,
+              transition: { duration: 0.3 },
+            }}
             style={{
-              width: "clamp(250px, 50vw, 400px)",
-              height: "clamp(250px, 50vw, 400px)",
+              width: "clamp(450px, 60vw, 600px)",
+              aspectRatio: "1 / 1",
               borderRadius: "50%",
               overflow: "hidden",
               display: "flex",
@@ -186,16 +308,16 @@ const HeroSection = () => {
             }}
           >
             <Image
-              src="https://creepysnaturalcare.com/wp-content/uploads/2019/11/abt.png"
+              src="https://tunepath.com/creepy-website-demo/assets/image/hero/hero-image.png"
               width={"100%"}
               height={"100%"}
               style={{ objectFit: "cover" }}
               preview={false}
             />
-          </div>
+          </motion.div>
         </Col>
       </Row>
-    </section>
+    </motion.section>
   );
 };
 

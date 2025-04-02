@@ -63,14 +63,14 @@ const TotalCategoriesTable = () => {
           <Title
             level={4}
             style={{
-              color: "#0c0847",
+              color: "#006d75",
               textAlign: "center",
               display: "flex",
               alignItems: "center",
               gap: "10px",
             }}
           >
-            <AppstoreOutlined style={{ color: "#0c0847" }} />
+            <AppstoreOutlined style={{ color: "#006d75" }} />
             Available Categories
           </Title>
         </Col>
@@ -106,7 +106,7 @@ const TotalCategoriesTable = () => {
       background-color: #ffffff;
     }
     .ant-table-thead > tr > th {
-      background: #0c0847 !important;
+      background: #006d75 !important;
       color: #fff !important;
       font-weight: bold !important;
     }

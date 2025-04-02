@@ -442,8 +442,8 @@ const User = () => {
               icon={<PlusOutlined />}
               onClick={handleAdd}
               style={{
-                backgroundColor: "#0c0847",
-                borderColor: "#0c0847",
+                backgroundColor: "#006d75",
+                borderColor: "#006d75",
               }}
             >
               Add User
@@ -523,8 +523,8 @@ const User = () => {
           okText="Send Reply"
           okButtonProps={{
             style: {
-              backgroundColor: "#0c0847",
-              borderColor: "#0c0847",
+              backgroundColor: "#006d75",
+              borderColor: "#006d75",
             },
           }}
         >

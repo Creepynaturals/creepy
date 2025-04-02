@@ -57,7 +57,7 @@ const PopularCourses = (courseId) => {
       style={{
         padding: "50px 5%",
         textAlign: "center",
-        background: "#F9F8FF",
+        background: "#F8FFFE",
       }}
     >
       <Title level={2}>Popular Courses</Title>
@@ -111,7 +111,7 @@ const PopularCourses = (courseId) => {
                     marginTop: "15px",
                   }}
                 >
-                  <Text strong style={{ fontSize: "18px", color: "#0c0847" }}>
+                  <Text strong style={{ fontSize: "18px", color: "#006d75" }}>
                     ₹{course.price}
                   </Text>
 
@@ -119,7 +119,7 @@ const PopularCourses = (courseId) => {
                     type="primary"
                     shape="circle"
                     icon={<ShoppingCartOutlined />}
-                    style={{backgroundColor: "#0c0847"}}
+                    style={{backgroundColor: "#006d75"}}
                     size="large"
                     onClick={() => handleAddToCart(course)} // Redirects if not logged in
                   />

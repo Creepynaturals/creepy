@@ -177,7 +177,7 @@ const LoginForm = () => {
                 block
                 loading={isLoading}
                 style={{
-                  backgroundColor: "#0a0a44",
+                  backgroundColor: "#006d75",
                   color: "white",
                   fontWeight: "bold",
                   height: "40px",
@@ -214,7 +214,7 @@ const LoginForm = () => {
               <span
                 onClick={() => navigate("/register")}
                 style={{
-                  color: "#0a0a44",
+                  color: "#006d75",
                   fontWeight: "bold",
                   cursor: "pointer",
                 }}

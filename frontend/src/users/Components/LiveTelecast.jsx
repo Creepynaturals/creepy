@@ -66,7 +66,7 @@ const LiveTelecast = () => {
 
   return (
     <section
-      style={{ padding: "50px 5%", textAlign: "center", background: "#F9F8FF" }}
+      style={{ padding: "50px 5%", textAlign: "center", background: "#F8FFFE" }}
     >
       <Title level={2}>Live Telecast</Title>
       <Text>Stay tuned for real-time updates!</Text>
@@ -82,7 +82,7 @@ const LiveTelecast = () => {
               hoverable
               style={{
                 width: "100%",
-                maxWidth: 600,
+                maxWidth: 950,
                 margin: "20px auto",
                 overflow: "hidden",
               }}
@@ -161,7 +161,7 @@ const LiveTelecast = () => {
               <Button
                 type="primary"
                 onClick={handleWatchVideo}
-                style={{ marginTop: "15px", backgroundColor: "#0c0847" }}
+                style={{ marginTop: "15px", backgroundColor: "#006d75",  borderRadius: "18px", }}
                 block
               >
                 Watch Now

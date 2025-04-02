@@ -95,7 +95,7 @@ const ReviewSection = ({ courseId }) => {
                       type="primary"
                       htmlType="submit"
                       loading={isPosting}
-                      style={{ backgroundColor: "#0c0847", width: "100%" }}
+                      style={{ backgroundColor: "#006d75", width: "100%" }}
                       disabled={reviewSubmitted}
                     >
                       Submit Review

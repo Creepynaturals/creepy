@@ -89,7 +89,7 @@ const Enquiry = () => {
         open={isModalVisible}
         onCancel={handleClose}
         footer={[
-          <Button key="close" type="primary"style={{backgroundColor: "#0c0847"}} onClick={handleClose}>
+          <Button key="close" type="primary"style={{backgroundColor: "#006d75"}} onClick={handleClose}>
             Close
           </Button>,
         ]}

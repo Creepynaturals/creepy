@@ -81,7 +81,7 @@ const CoursesTable = ({
             style={
               !isPurchased && !isOfflineUser
                 ? {
-                    backgroundColor: "#0c0847",
+                    backgroundColor: "#006d75",
                     borderColor: "#003a8c",
                     color: "#ffffff",
                   }

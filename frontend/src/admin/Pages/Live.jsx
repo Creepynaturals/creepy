@@ -139,7 +139,7 @@ const Live = () => {
           type="primary"
           htmlType="submit"
           loading={isUpdating}
-          style={{ backgroundColor: "#0c0847" }}
+          style={{ backgroundColor: "#006d75" }}
         >
           Update Live Video
         </Button>

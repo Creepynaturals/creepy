@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { FaChevronUp } from "react-icons/fa";
+import { ArrowUpOutlined } from "@ant-design/icons";
 
 const ScrollToTop = () => {
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -13,7 +13,7 @@ const ScrollToTop = () => {
       const progress = (scrollTop / docHeight) * 100;
 
       setScrollProgress(progress);
-      setIsVisible(scrollTop > 200); // Show when scrolled down 200px
+      setIsVisible(scrollTop > 200);
     };
 
     window.addEventListener("scroll", handleScroll);
@@ -25,11 +25,10 @@ const ScrollToTop = () => {
   };
 
   const getSize = () => {
-    if (window.innerWidth < 480) return 30; // Small screens (mobile)
-    if (window.innerWidth < 768) return 40; // Tablets
-    return 45; // Default for larger screens
+    if (window.innerWidth < 480) return 30;
+    if (window.innerWidth < 768) return 35;
+    return 35;
   };
-  
 
   return (
     isVisible && (
@@ -42,17 +41,18 @@ const ScrollToTop = () => {
           width: `${getSize()}px`,
           height: `${getSize()}px`,
           borderRadius: "50%",
-          background: `conic-gradient(#FFD700 ${scrollProgress}%, #222 ${scrollProgress}%)`, // Gold fill on scroll
+          background: `conic-gradient(#FFD700 ${scrollProgress}%, #222 ${scrollProgress}%)`,
+          color: "white",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           cursor: "pointer",
           boxShadow: "0px 4px 10px rgba(0,0,0,0.3)",
           transition: "all 0.3s ease-in-out",
-          border: "2px  #FFD700", // Gold outline
+          border: "2px  #FFD700",
         }}
       >
-        <FaChevronUp size={getSize() * 0.5} color="#fff" />
+        <ArrowUpOutlined size={getSize() * 0.5} />
       </div>
     )
   );

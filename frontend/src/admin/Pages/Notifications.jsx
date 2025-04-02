@@ -51,8 +51,8 @@ const AdminNotifications = () => {
           type="primary"
           onClick={() => handleView(record)}
           style={{
-            backgroundColor: "#0c0847",
-            borderColor: "#0c0847",
+            backgroundColor: "#006d75",
+            borderColor: "#006d75",
           }}
         >
           View
@@ -93,7 +93,7 @@ const AdminNotifications = () => {
         open={isModalOpen}
         onCancel={handleClose}
         footer={[
-          <Button key="close" style={{backgroundColor: "#0c0847"}} type="primary" onClick={handleClose}>
+          <Button key="close" style={{backgroundColor: "#006d75"}} type="primary" onClick={handleClose}>
             Close
           </Button>,
         ]}

@@ -187,7 +187,7 @@ const RegisterForm = () => {
                   block
                   disabled={isLoading}
                   style={{
-                    backgroundColor: "#0a0a44",
+                    backgroundColor: "#006d75",
                     color: "white",
                     fontWeight: "bold",
                     height: "40px",
@@ -203,7 +203,7 @@ const RegisterForm = () => {
                 <span
                   onClick={() => navigate("/login")}
                   style={{
-                    color: "#0a0a44",
+                    color: "#006d75",
                     fontWeight: "bold",
                     cursor: "pointer",
                   }}
@@ -231,7 +231,7 @@ const RegisterForm = () => {
             type="primary"
             loading={verifying}
             onClick={handleOtpVerification}
-            style={{ backgroundColor: "#0a0a44", color: "white" }}
+            style={{ backgroundColor: "#006d75", color: "white" }}
           >
             Verify OTP
           </Button>,

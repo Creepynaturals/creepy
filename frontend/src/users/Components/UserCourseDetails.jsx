@@ -584,7 +584,7 @@ const UserCourseDetails = () => {
             title="No Course Data Available"
             subTitle="Sorry, we couldn't find the course you're looking for."
             extra={
-              <Button type="primary"  style={{ backgroundColor: "#0c0847", borderColor: "#003a8c" }} onClick={() => navigate("/course")}>
+              <Button type="primary"  style={{ backgroundColor: "#006d75", borderColor: "#003a8c" }} onClick={() => navigate("/course")}>
                 Back to Courses
               </Button>
             }

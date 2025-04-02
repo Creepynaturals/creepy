@@ -80,17 +80,17 @@ const CouponStatusCards = () => {
           <CouponStatusCard
             title="Total Coupons"
             count={totalCoupons}
-            color="#0c0847"
+            color="#006d75"
           />
           <CouponStatusCard
             title="Active Coupons"
             count={activeCoupons}
-            color="#0c0847"
+            color="#006d75"
           />
           <CouponStatusCard
             title="Inactive Coupons"
             count={inactiveCoupons}
-            color="#0c0847"
+            color="#006d75"
           />
         </Row>
       </div>

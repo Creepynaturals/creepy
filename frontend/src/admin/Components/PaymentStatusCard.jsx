@@ -172,33 +172,33 @@ const PaymentStatusCards = () => {
             title="Total Payments"
             defaultFilter="monthly"
             data={totalPayments}
-            color="#0c0847"
-            stroke="#0c0847"
-            fill="#0c0847"      
+            color="#006d75"
+            stroke="#006d75"
+            fill="#006d75"      
           />
           <PaymentStatusCard
             title="Online Payments"
             defaultFilter="monthly"
             data={onlinePayments}
-            color="#0c0847"
-            stroke="#0c0847"
-            fill="#0c0847"
+            color="#006d75"
+            stroke="#006d75"
+            fill="#006d75"
           />
           <PaymentStatusCard
             title="Offline Payments"
             defaultFilter="monthly"
             data={offlinePayments}
-            color="#0c0847"
-            stroke="#0c0847"
-            fill="#0c0847"
+            color="#006d75"
+            stroke="#006d75"
+            fill="#006d75"
           />
           <PaymentStatusCard
             title="Completed Payments"
             defaultFilter="monthly"
             data={completedPayments}
-            color="#0c0847"
-            stroke="#0c0847"
-            fill="#0c0847"
+            color="#006d75"
+            stroke="#006d75"
+            fill="#006d75"
           />
         </Row>
       </div>

@@ -116,7 +116,7 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
 
   return (
     <AppBar  style={{ background: "#f0f0f0" }} blur>
-      <Toolbar style={{ background: "#0c0847" }}>
+      <Toolbar style={{ background: "#006d75" }}>
         <Button
           type="text"
           icon={<DoubleLeftOutlined style={{ fontSize: "18px", color: "white" }} />}
@@ -202,6 +202,7 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
                 <Menu.Item
                   key="logout"
                   icon={<LogoutOutlined />}
+                  style={{ color: "#f5222d"}}
                   onClick={handleLogout}
                 >
                   Log Out

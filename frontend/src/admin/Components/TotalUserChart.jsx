@@ -118,7 +118,7 @@ const TotalUsersChart = () => {
             <Line
               type="monotone"
               dataKey="online"
-              stroke="#0c0847"
+              stroke="#006d75"
               strokeWidth={2}
             />
             <Line

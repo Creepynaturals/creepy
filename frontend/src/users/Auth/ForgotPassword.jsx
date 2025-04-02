@@ -102,7 +102,7 @@ const ForgotPassword = () => {
 
       <Form.Item>
         <Button
-          style={{ backgroundColor: "#0a0a44" }}
+          style={{ backgroundColor: "#006d75" }}
           type="primary"
           htmlType="submit"
           block
@@ -148,7 +148,7 @@ const ForgotPassword = () => {
 
       <Form.Item>
         <Button
-          style={{ backgroundColor: "#0a0a44" }}
+          style={{ backgroundColor: "#006d75" }}
           type="primary"
           htmlType="submit"
           block
@@ -236,7 +236,7 @@ const ForgotPassword = () => {
 
       <Form.Item>
         <Button
-          style={{ backgroundColor: "#0a0a44" }}
+          style={{ backgroundColor: "#006d75" }}
           type="primary"
           htmlType="submit"
           block
@@ -339,7 +339,7 @@ const ForgotPassword = () => {
                 style={{
                   width: "80px",
                   height: "4px",
-                  backgroundColor: currentStep >= 0 ? "#0a0a44" : "#d9d9d9",
+                  backgroundColor: currentStep >= 0 ? "#006d75" : "#d9d9d9",
                   borderRadius: "2px",
                 }}
               />
@@ -347,7 +347,7 @@ const ForgotPassword = () => {
                 style={{
                   width: "80px",
                   height: "4px",
-                  backgroundColor: currentStep >= 1 ? "#0a0a44" : "#d9d9d9",
+                  backgroundColor: currentStep >= 1 ? "#006d75" : "#d9d9d9",
                   borderRadius: "2px",
                 }}
               />
@@ -355,7 +355,7 @@ const ForgotPassword = () => {
                 style={{
                   width: "80px",
                   height: "4px",
-                  backgroundColor: currentStep >= 2 ? "#0a0a44" : "#d9d9d9",
+                  backgroundColor: currentStep >= 2 ? "#006d75" : "#d9d9d9",
                   borderRadius: "2px",
                 }}
               />

@@ -92,7 +92,7 @@ const Sidebar = ({
       style={{
         height: "100%",
         minHeight: "100vh",
-        background: "#0c0847",
+        background: "#006d75",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
@@ -115,19 +115,19 @@ const Sidebar = ({
         mode="inline"
         selectedKeys={[selectedKey]}
         onClick={handleMenuClick}
-        style={{ background: "#0c0847", borderRight: "none" }}
+        style={{ background: "#006d75", borderRight: "none" }}
       >
         {menuItems.map((item) => (
           <Menu.Item
             key={item.key}
             icon={item.icon}
             style={{
-              color: selectedKey === item.key ? "blue" : "white",
+              color: selectedKey === item.key ? "#1F8887" : "white",
               backgroundColor:
                 selectedKey === item.key
-                  ? "lavender"
+                  ? "#F8FFFE"
                   : hoveredKey === item.key
-                  ? "lavender"
+                  ? "#00474f"
                   : "transparent",
               borderRadius: "8px",
               transition: "background-color 0.3s ease, color 0.3s ease",

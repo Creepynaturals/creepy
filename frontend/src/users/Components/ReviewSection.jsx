@@ -55,13 +55,13 @@ const ReviewsSection = () => {
   if (error) return <Empty description="No Reviews found" />;
 
   return (
-    <div style={{ width: "100%", padding: "20px 0", background: "#F9F8FF",  textAlign: "center"  }}>
+    <div style={{ width: "100%", padding: "20px 0", background: "#F8FFFE",  textAlign: "center"  }}>
       <Title level={2} style={{ marginBottom: "30px", color: "#333" }}>
         Testimonials
       </Title>
       <div
         style={{
-          maxWidth: "1200px",
+          maxWidth: "1400px",
           margin: "0 auto",
           padding: "0 50px",
           position: "relative",

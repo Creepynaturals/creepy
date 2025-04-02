@@ -82,14 +82,17 @@ const EditCourseModal = ({
       const formData = new FormData();
 
       formData.append("course_title", values.course_title);
+      // formData.append("type", values.type);
       formData.append("course_description", values.course_description);
       formData.append("price", values.price);
       formData.append("category", values.category);
 
       if (courseImage && courseImage.length > 0) {
-        formData.append("course_image", courseImage[0].originFileObj || courseImage[0]);
+        formData.append(
+          "course_image",
+          courseImage[0].originFileObj || courseImage[0]
+        );
       }
-      
 
       lessons.forEach((lesson, index) => {
         formData.append(
@@ -153,23 +156,23 @@ const EditCourseModal = ({
   };
 
   const handleDeleteLesson = async (lessonId) => {
-      Modal.confirm({
-        title: "Are you sure you want to delete this lesson?",
-        content: "This action cannot be undone.",
-        okText: "Yes, Delete",
-        okType: "danger",
-        cancelText: "Cancel",
-        async onOk() {
-          try {
-            await deleteLesson(lessonId).unwrap();
-            message.success("Lesson deleted successfully");
-            refetch();
-          } catch (error) {
-            message.error("Failed to delete lesson");
-          }
-        },
-      });
-    };
+    Modal.confirm({
+      title: "Are you sure you want to delete this lesson?",
+      content: "This action cannot be undone.",
+      okText: "Yes, Delete",
+      okType: "danger",
+      cancelText: "Cancel",
+      async onOk() {
+        try {
+          await deleteLesson(lessonId).unwrap();
+          message.success("Lesson deleted successfully");
+          refetch();
+        } catch (error) {
+          message.error("Failed to delete lesson");
+        }
+      },
+    });
+  };
 
   const handleImageChange = (info) => {
     console.log("Upload Info:", info);
@@ -261,8 +264,8 @@ const EditCourseModal = ({
           loading={isLoading}
           onClick={handleSubmit}
           style={{
-            backgroundColor: "#0c0847",
-            borderColor: "#0c0847",
+            backgroundColor: "#006d75",
+            borderColor: "#006d75",
           }}
         >
           Update Course
@@ -282,6 +285,17 @@ const EditCourseModal = ({
               >
                 <Input placeholder="Enter course title" />
               </Form.Item>
+
+              {/* <Form.Item
+                label="Type"
+                name="type"
+                rules={[{ required: true, message: "Please select a type" }]}
+              >
+                <Select placeholder="Select type">
+                  <Select.Option value="course">Course</Select.Option>
+                  <Select.Option value="workshop">Workshop</Select.Option>
+                </Select>
+              </Form.Item> */}
 
               <Form.Item
                 name="category"

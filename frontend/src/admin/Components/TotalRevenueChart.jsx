@@ -110,7 +110,7 @@ const TotalRevenueChart = () => {
             <XAxis dataKey="month" />
             <YAxis />
             <Tooltip />
-            <Bar dataKey="value" fill="#0c0847" />
+            <Bar dataKey="value" fill="#006d75" />
           </BarChart>
         </ResponsiveContainer>
       )}

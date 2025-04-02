@@ -55,7 +55,7 @@ const CourseCompletionChart = () => {
 
   return (
     <>
-      <Title level={3} style={{ color: "#003a8c", marginTop: "20px" }}>
+      <Title level={3} style={{ color: "#006d75", marginTop: "20px" }}>
         Total Hours Spent on Courses
       </Title>
       <ResponsiveContainer width="100%" height={300}>
@@ -65,8 +65,8 @@ const CourseCompletionChart = () => {
         >
           <defs>
             <linearGradient id="waveGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#003a8c" stopOpacity={0.8} />
-              <stop offset="95%" stopColor="#003a8c" stopOpacity={0} />
+              <stop offset="5%" stopColor="#006d75" stopOpacity={0.8} />
+              <stop offset="95%" stopColor="#006d75" stopOpacity={0} />
             </linearGradient>
           </defs>
           <CartesianGrid strokeDasharray="3 3" />

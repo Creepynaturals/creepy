@@ -1,6 +1,8 @@
 import { React, useEffect } from "react";
 import { Layout, Row, Col, Typography, Space } from "antd";
 import { Link, useLocation } from "react-router-dom";
+import { transform } from "framer-motion";
+import { scale } from "pdf-lib";
 
 const { Footer } = Layout;
 const { Title, Text } = Typography;
@@ -19,11 +21,7 @@ const CustomFooter = () => {
       <Row gutter={[24, 32]} justify="space-between">
         <Col xs={24} sm={24} md={12} lg={6} xl={6}>
           <div style={columnStyle}>
-            <img
-              src="/Creepy-logo.png"
-              alt="Creepys Logo"
-              style={logoStyle}
-            />
+            <img src="/Creepy-logo.png" alt="Creepys Logo" style={logoStyle} />
             <Title level={5} style={titleStyle}>
               Creepy's Natural Care
             </Title>
@@ -46,7 +44,7 @@ const CustomFooter = () => {
             <Title level={5} style={titleStyle}>
               Quick Links
             </Title>
-            <Space direction="vertical" size={6} style={{ width: "100%" }}>
+            <Space direction="vertical" size={12} style={{ width: "100%" }}>
               <Link to="/" style={isActive("/") ? activeLinkStyle : linkStyle}>
                 Home
               </Link>
@@ -94,7 +92,7 @@ const CustomFooter = () => {
                 title="Google Map"
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3886.9317220639055!2d80.19282811094023!3d13.040018013320898!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a5266dc9b400fb9%3A0x48dac2aaa40d16fe!2sCreepys%20Natural%20Care!5e0!3m2!1sen!2sin!4v1741245025896!5m2!1sen!2sin"
                 width="100%"
-                height="150"
+                height="250"
                 style={{ border: 0, borderRadius: "8px" }}
                 allowFullScreen
                 loading="lazy"
@@ -109,9 +107,7 @@ const CustomFooter = () => {
               Get in Touch With Us
             </Title>
             <Space direction="vertical" size={4} style={{ width: "100%" }}>
-              <Text strong style={textStyle}>
-                Creepys Natural Care
-              </Text>
+              <Text style={textStyle}>Creepys Natural Care</Text>
               <Text style={textStyle}>
                 933, Nutech Court Apartment, Flat C, 11th Sector, 69th Street,
                 KK Nagar, Chennai 600078
@@ -144,7 +140,7 @@ const CustomFooter = () => {
         justify="center"
         style={{
           marginTop: "32px",
-          borderTop: "1px solid #222",
+          borderTop: "1px solid #08979c",
           paddingTop: "16px",
         }}
       >
@@ -160,9 +156,9 @@ const CustomFooter = () => {
 };
 
 const footerStyle = {
-  background: "#0c0847",
-  color: "#fff",
-  padding: "40px 16px",
+  background: "#006d75",
+  color: "white",
+  padding: "40px 40px 20px",
   textAlign: "left",
 };
 
@@ -178,24 +174,26 @@ const mapContainerStyle = {
 };
 
 const logoStyle = {
-  width: "120px",
+  width: "140px",
   maxWidth: "100%",
   marginBottom: "15px",
+  padding: "10px",
+  borderRadius: "8px",
 };
 
 const titleStyle = {
-  color: "#fff",
+  color: "#FFB800",
   fontWeight: "bold",
   marginBottom: "14px",
 };
 
 const textStyle = {
-  color: "#ccc",
+  color: "white",
   fontSize: "14px",
 };
 
 const linkStyle = {
-  color: "#ccc",
+  color: "white",
   textDecoration: "none",
   fontSize: "14px",
   transition: "color 0.3s",
@@ -205,17 +203,17 @@ const linkStyle = {
 };
 
 const activeLinkStyle = {
-  color: "#1677ff",
+  color: "white",
   fontWeight: "bold",
   textDecoration: "none",
   fontSize: "14px",
   display: "inline-block",
-  borderBottom: "2px solid #1677ff",
+
   paddingBottom: "2px",
 };
 
 const emailLinkStyle = {
-  color: "#ccc",
+  color: "white",
   fontSize: "14px",
   textDecoration: "none",
   transition: "color 0.3s",

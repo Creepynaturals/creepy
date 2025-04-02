@@ -14,6 +14,7 @@ import {
   PhoneOutlined,
   EnvironmentOutlined,
 } from "@ant-design/icons";
+import { motion } from "framer-motion";
 import Header from "../../../../frontend/src/users/Global/Header";
 import CustomFooter from "../../../../frontend/src/users/Global/Footer";
 import { useSendEnquiryMutation } from "../../../../frontend/src/Slices/UserApi";
@@ -24,6 +25,27 @@ const { Option } = Select;
 const Contact = () => {
   const [sendEnquiry] = useSendEnquiryMutation();
   const [form] = Form.useForm();
+
+  // Animation variants
+  const fadeIn = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.6 },
+    },
+  };
+
+  const staggerContainer = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.2,
+        delayChildren: 0.3,
+      },
+    },
+  };
 
   const handleSubmit = async (values) => {
     try {
@@ -40,74 +62,108 @@ const Contact = () => {
     <>
       <Header />
 
-      <div
+      <motion.div
+        initial={{ opacity: 0, y: -30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8 }}
         style={{
-          backgroundColor: "#0B0B5C",
+          backgroundColor: "#006d75",
           padding: "50px 5%",
           textAlign: "center",
           color: "#fff",
         }}
       >
-        <Text
-          style={{
-            color: "#FFC107",
-            textTransform: "uppercase",
-            fontSize: "18px",
-            fontWeight: "bold",
-          }}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.3, duration: 0.5 }}
         >
-          Contact Us
-        </Text>
-        <Title level={1} style={{ color: "#fff", margin: "10px 0" }}>
-          Get In Touch
-        </Title>
-      </div>
+          <Text
+            style={{
+              color: "#FFC107",
+              textTransform: "uppercase",
+              fontSize: "18px",
+              fontWeight: "bold",
+            }}
+          >
+            Contact Us
+          </Text>
+          <Title level={1} style={{ color: "#fff", margin: "10px 0" }}>
+            Get In Touch
+          </Title>
+        </motion.div>
+      </motion.div>
 
-      <div style={{ padding: "20px 5%", maxWidth: "1200px", margin: "0 auto" }}>
+      <div style={{ padding: "20px 5%", maxWidth: "1400px", margin: "0 auto" }}>
         {/* Contact Information Section */}
         <Row gutter={[30, 30]} justify="center" align="top">
           <Col xs={24} sm={24} md={8} lg={6} style={{ textAlign: "center" }}>
-            <Title level={3} style={{ marginBottom: "8px" }}>
-              Our Offices
-            </Title>
-            <Text style={{ fontSize: "16px" }}>Schedule your visit with us.</Text>
+            <motion.div initial="hidden" animate="visible" variants={fadeIn}>
+              <Title
+                level={3}
+                style={{ marginBottom: "8px", color: "#FFB800" }}
+              >
+                Our Offices
+              </Title>
+              <Title level={3} style={{ fontSize: "16px" }}>
+                Schedule your visit with us.
+              </Title>
+            </motion.div>
           </Col>
           <Col xs={24} sm={24} md={16} lg={18}>
-            <Row gutter={[20, 20]}>
-              <Col xs={24} sm={12} lg={8}>
-                <Text strong>Address:</Text>
-                <p style={{ wordBreak: "break-word" }}>
-                  Creepy's Natural Care, 933, Nutech Court Apartment, Flat C,
-                  11th Sector, 69th Street, KK Nagar, Chennai 600078.
-                </p>
-              </Col>
-              <Col xs={24} sm={12} lg={8}>
-                <Text strong>Phone:</Text>
-                <p>
-                  <a href="tel:+919042783187" style={{ color: "#0B0B5C" }}>
-                    +91 9042783187
-                  </a>
-                </p>
-              </Col>
-              <Col xs={24} sm={12} lg={8}>
-                <Text strong>Email:</Text>
-                <p style={{ wordBreak: "break-word" }}>
-                  <a
-                    href="mailto:info@creepysnaturalcareacademy.com"
-                    style={{ color: "#0B0B5C" }}
-                  >
-                    info@creepysnaturalcareacademy.com
-                  </a>
-                  <br />
-                  <a
-                    href="mailto:admin@creepysnaturalcareacademy.com"
-                    style={{ color: "#0B0B5C" }}
-                  >
-                    admin@creepysnaturalcareacademy.com
-                  </a>
-                </p>
-              </Col>
-            </Row>
+            <motion.div
+              variants={staggerContainer}
+              initial="hidden"
+              animate="visible"
+            >
+              <Row gutter={[20, 20]}>
+                <Col xs={24} sm={12} lg={8}>
+                  <motion.div variants={fadeIn}>
+                    <Title level={3} style={{ color: "#FFB800" }}>
+                      <EnvironmentOutlined /> Address:
+                    </Title>
+                    <p style={{ wordBreak: "break-word" }}>
+                      Creepy's Natural Care, 933, Nutech Court Apartment, Flat
+                      C, 11th Sector, 69th Street, KK Nagar, Chennai 600078.
+                    </p>
+                  </motion.div>
+                </Col>
+                <Col xs={24} sm={12} lg={8}>
+                  <motion.div variants={fadeIn}>
+                    <Title level={3} style={{ color: "#FFB800" }}>
+                      <PhoneOutlined /> Phone:
+                    </Title>
+                    <p>
+                      <a href="tel:+919042783187" style={{ color: "black" }}>
+                        +91 9042783187
+                      </a>
+                    </p>
+                  </motion.div>
+                </Col>
+                <Col xs={24} sm={12} lg={8}>
+                  <motion.div variants={fadeIn}>
+                    <Title level={3} style={{ color: "#FFB800" }}>
+                      <MailOutlined /> Email:
+                    </Title>
+                    <p>
+                      <a
+                        href="mailto:info@creepysnaturalcareacademy.com"
+                        style={{ color: "black" }}
+                      >
+                        info@creepysnaturalcareacademy.com
+                      </a>
+                      <br />
+                      <a
+                        href="mailto:admin@creepysnaturalcareacademy.com"
+                        style={{ color: "black" }}
+                      >
+                        admin@creepysnaturalcareacademy.com
+                      </a>
+                    </p>
+                  </motion.div>
+                </Col>
+              </Row>
+            </motion.div>
           </Col>
         </Row>
 
@@ -118,111 +174,135 @@ const Contact = () => {
           align="top"
           style={{ marginTop: "40px" }}
         >
-          <Col xs={24} sm={24} md={8} lg={6} style={{ textAlign: "center" }}>
-            <Title level={3} style={{ marginBottom: "8px" }}>
-              Enquiries
-            </Title>
-            <Text style={{ fontSize: "16px" }}>
-              Fill in this form or <strong>send us an email</strong> with your
-              inquiry.
-            </Text>
+          <Col xs={24} sm={24} md={16} lg={16} style={{ textAlign: "center" }}>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.8, duration: 0.6 }}
+            >
+              <Title
+                level={3}
+                style={{ marginBottom: "8px", color: "#FFB800" }}
+              >
+                Enquiries
+              </Title>
+              <Text style={{ fontSize: "16px" }}>
+                Fill in this form or{" "}
+                <strong style={{ color: "#006d75" }}>send us an email</strong>{" "}
+                with your inquiry.
+              </Text>
+            </motion.div>
           </Col>
 
           <Col xs={24} sm={24} md={16} lg={16}>
-            <Form form={form} layout="vertical" onFinish={handleSubmit}>
-              <Row gutter={[16, 0]}>
-                <Col xs={24} sm={12}>
-                  <Form.Item
-                    label="Name"
-                    name="name"
-                    rules={[
-                      { required: true, message: "Please enter your name" },
-                    ]}
-                  >
-                    <Input placeholder="Your Full Name" />
-                  </Form.Item>
-                </Col>
-                <Col xs={24} sm={12}>
-                  <Form.Item
-                    label="Email"
-                    name="email"
-                    rules={[
-                      {
-                        required: true,
-                        type: "email",
-                        message: "Please enter a valid email",
-                      },
-                    ]}
-                  >
-                    <Input placeholder="Your Email Address" />
-                  </Form.Item>
-                </Col>
-              </Row>
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 1, duration: 0.6 }}
+              whileHover={{ boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.1)" }}
+              style={{ padding: "20px", borderRadius: "8px" }}
+            >
+              <Form form={form} layout="vertical" onFinish={handleSubmit}>
+                <Row gutter={[16, 0]}>
+                  <Col xs={24} sm={12}>
+                    <Form.Item
+                      label="Name"
+                      name="name"
+                      rules={[
+                        { required: true, message: "Please enter your name" },
+                      ]}
+                    >
+                      <Input placeholder="Your Full Name" />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} sm={12}>
+                    <Form.Item
+                      label="Email"
+                      name="email"
+                      rules={[
+                        {
+                          required: true,
+                          type: "email",
+                          message: "Please enter a valid email",
+                        },
+                      ]}
+                    >
+                      <Input placeholder="Your Email Address" />
+                    </Form.Item>
+                  </Col>
+                </Row>
 
-              <Row gutter={[16, 0]}>
-                <Col xs={24} sm={12}>
-                  <Form.Item
-                    label="Phone"
-                    name="phoneno"
-                    rules={[
-                      {
-                        required: true,
-                        message: "Please enter your phone number",
-                      },
-                      {
-                        pattern: /^[0-9]{10}$/,
-                        message: "Phone Number should be of 10 digits !!!",
-                      },
-                    ]}
-                  >
-                    <Input placeholder="Your Phone Number" />
-                  </Form.Item>
-                </Col>
-                <Col xs={24} sm={12}>
-                  <Form.Item
-                    label="Subject"
-                    name="subject"
-                    rules={[
-                      { required: true, message: "Please select a subject" },
-                    ]}
-                  >
-                    <Select placeholder="Choose a subject">
-                      <Option value="general">General Inquiry</Option>
-                      <Option value="support">Customer Support</Option>
-                    </Select>
-                  </Form.Item>
-                </Col>
-              </Row>
+                <Row gutter={[16, 0]}>
+                  <Col xs={24} sm={12}>
+                    <Form.Item
+                      label="Phone"
+                      name="phoneno"
+                      rules={[
+                        {
+                          required: true,
+                          message: "Please enter your phone number",
+                        },
+                        {
+                          pattern: /^[0-9]{10}$/,
+                          message: "Phone Number should be of 10 digits !!!",
+                        },
+                      ]}
+                    >
+                      <Input placeholder="Your Phone Number" />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} sm={12}>
+                    <Form.Item
+                      label="Subject"
+                      name="subject"
+                      rules={[
+                        { required: true, message: "Please select a subject" },
+                      ]}
+                    >
+                      <Select placeholder="Choose a subject">
+                        <Option value="general">General Inquiry</Option>
+                        <Option value="support">Customer Support</Option>
+                      </Select>
+                    </Form.Item>
+                  </Col>
+                </Row>
 
-              <Form.Item
-                label="Message"
-                name="message"
-                rules={[
-                  { required: true, message: "Please enter your message" },
-                ]}
-              >
-                <Input.TextArea rows={4} placeholder="Your Message" />
-              </Form.Item>
+                <Form.Item
+                  label="Message"
+                  name="message"
+                  rules={[
+                    { required: true, message: "Please enter your message" },
+                  ]}
+                >
+                  <Input.TextArea rows={4} placeholder="Your Message" />
+                </Form.Item>
 
-              <Row justify="center">
-                <Col xs={24} sm={16} md={12}>
-                  <Button
-                    type="primary"
-                    htmlType="submit"
-                    block
-                    style={{
-                      backgroundColor: "#0B0B5C",
-                      borderColor: "#0B0B5C",
-                      height: "auto",
-                      padding: "10px 15px",
-                      fontSize: "14px",
-                    }}
-                  >
-                    Submit
-                  </Button>
-                </Col>
-              </Row>
-            </Form>
+                <Row justify="center">
+                  <Col xs={24} sm={16} md={12}>
+                    <motion.div
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      <Button
+                        type="primary"
+                        htmlType="submit"
+                        block
+                        style={{
+                          backgroundColor: "#006d75",
+                          borderColor: "#006d75",
+                          height: "auto",
+                          padding: "10px 15px",
+                          fontSize: "14px",
+                          borderRadius: "18px",
+                        }}
+                      >
+                        Submit
+                      </Button>
+                    </motion.div>
+                  </Col>
+                </Row>
+              </Form>
+            </motion.div>
           </Col>
         </Row>
       </div>

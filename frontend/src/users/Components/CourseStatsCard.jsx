@@ -182,18 +182,18 @@ const CourseStatsCards = () => {
         defaultFilter="monthly"
         data={[{ date: new Date(), count: totalCourses }]}
         metric="count"
-        color="#0c0847"
-        stroke="#0c0847"
-        fill="#0c0847"
+        color="#006d75"
+        stroke="#006d75"
+        fill="#006d75"
       />
       <CourseCard
         title="Completed Courses"
         defaultFilter="monthly"
         data={[{ date: new Date(), count: completedCourses }]}
         metric="count"
-        color="#0c0847"
-        stroke="#0c0847"
-        fill="#0c0847"
+        color="#006d75"
+        stroke="#006d75"
+        fill="#006d75"
       />
       {isOnlineUser && (
         <CourseCard
@@ -201,9 +201,9 @@ const CourseStatsCards = () => {
           defaultFilter="monthly"
           data={[{ date: new Date(), count: certificatesEarned }]}
           metric="count"
-          color="#0c0847"
-          stroke="#0c0847"
-          fill="#0c0847"
+          color="#006d75"
+          stroke="#006d75"
+          fill="#006d75"
         />
       )}
       <CourseCard
@@ -211,9 +211,9 @@ const CourseStatsCards = () => {
         defaultFilter="monthly"
         data={[{ date: new Date(), hours_spent: totalHoursSpent / 60 }]} 
         metric="hours_spent"
-        color="#0c0847"
-        stroke="#0c0847"
-        fill="#0c0847"
+        color="#006d75"
+        stroke="#006d75"
+        fill="#006d75"
       />
     </Row>
   </div>

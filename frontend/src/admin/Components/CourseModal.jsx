@@ -104,6 +104,7 @@ const CourseModal = ({
 
       formData.append("course_title", values.name);
       formData.append("course_description", values.description);
+      // formData.append("type", values.type);
       formData.append("category", values.category);
       formData.append("price", values.price);
       formData.append("course_duration", values.duration);
@@ -120,11 +121,9 @@ const CourseModal = ({
           lesson.description || ""
         );
         formData.append(`lesson_videos`, lesson.video);
-        // When appending PDFs to FormData
         if (lesson.attachments && lesson.attachments.length > 0) {
           lesson.attachments.forEach((attachment, attachmentIndex) => {
             if (attachment.originFileObj) {
-              // Name the file with the lesson index included
               const renamedFile = new File(
                 [attachment.originFileObj],
                 `lesson_${index}_pdf_${attachmentIndex}_${attachment.originFileObj.name}`,
@@ -185,8 +184,8 @@ const CourseModal = ({
                 });
             }}
             style={{
-              backgroundColor: "#0c0847",
-              borderColor: "#0c0847",
+              backgroundColor: "#006d75",
+              borderColor: "#006d75",
             }}
           >
             Next
@@ -208,6 +207,16 @@ const CourseModal = ({
           >
             <Input.TextArea placeholder="Enter course description" />
           </Form.Item>
+          {/* <Form.Item
+            label="Type"
+            name="type"
+            rules={[{ required: true, message: "Please select a type" }]}
+          >
+            <Select placeholder="Select type">
+              <Select.Option value="course">Course</Select.Option>
+              <Select.Option value="workshop">Workshop</Select.Option>
+            </Select>
+          </Form.Item> */}
           <Form.Item
             label="Category"
             name="category"
@@ -271,8 +280,8 @@ const CourseModal = ({
             onClick={handleSubmit}
             loading={isLoading}
             style={{
-              backgroundColor: "#0c0847",
-              borderColor: "#0c0847",
+              backgroundColor: "#006d75",
+              borderColor: "#006d75",
             }}
           >
             Create Course

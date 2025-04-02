@@ -197,8 +197,8 @@ const Category = () => {
             icon={<PlusOutlined />}
             onClick={() => setIsAddModalVisible(true)}
             style={{
-              backgroundColor: "#0c0847",
-              borderColor: "#0c0847",
+              backgroundColor: "#006d75",
+              borderColor: "#006d75",
             }}
           >
             Add Category
@@ -258,7 +258,7 @@ const Category = () => {
           </Form.Item>
           <Button
             type="primary"
-            style={{ backgroundColor: "#0c0847" }}
+            style={{ backgroundColor: "#006d75" }}
             htmlType="submit"
             block
           >
@@ -338,8 +338,8 @@ const Category = () => {
             block
             loading={isLoading}
             style={{
-              backgroundColor: "#0c0847",
-              borderColor: "#0c0847",
+              backgroundColor: "#006d75",
+              borderColor: "#006d75",
             }}
           >
             Update Category

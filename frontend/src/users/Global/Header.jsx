@@ -58,12 +58,13 @@ const Header = () => {
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        padding: "0.8rem 2rem",
-        background: "#0c0847",
+        padding: isMobile ? "20px 2.5rem" : "20px 6.5rem",
+        background: "#ffffff",
         boxShadow: "0 2px 10px rgba(0, 0, 0, 0.1)",
         position: "sticky",
         top: 0,
         zIndex: 1000,
+        
       }}
     >
       <div
@@ -76,6 +77,7 @@ const Header = () => {
           style={{
             height: isMobile ? "40px" : "50px",
             transition: "height 0.3s ease",
+            transform: "scale(1.3)",
           }}
         />
       </div>
@@ -96,8 +98,9 @@ const Header = () => {
             <Menu.Item
               key={item.key}
               style={{
-                color: "white",
+                color: location.pathname === item.key ? "#FFB800" : "black",
                 fontWeight: location.pathname === item.key ? "bold" : "normal",
+                fontSize: "18px",
               }}
             >
               {item.label}
@@ -109,7 +112,7 @@ const Header = () => {
       {isMobile ? (
         <Button
           type="text"
-          icon={<MenuOutlined style={{ color: "white", fontSize: "1.5rem" }} />}
+          icon={<MenuOutlined style={{ color: "black", fontSize: "1.5rem" }} />}
           onClick={() => setMenuOpen(true)}
         />
       ) : (
@@ -117,7 +120,7 @@ const Header = () => {
           {user ? (
             <Dropdown overlay={profileMenu} trigger={["click"]}>
               <Avatar
-                style={{ cursor: "pointer", backgroundColor: "#ffcc00" }}
+                style={{ cursor: "pointer", backgroundColor: "#FFB800" }}
                 icon={<UserOutlined />}
                 src={user.profileImage}
               />
@@ -128,9 +131,10 @@ const Header = () => {
               onClick={() => navigate("/login")}
               icon={<UserOutlined />}
               style={{
-                background: "#ffcc00",
-                borderColor: "#ffcc00",
-                color: "#0c0847",
+                background: "#FFB800",
+                borderColor: "#FFB800",
+                color: "black",
+                padding: "20px",
               }}
             >
               Sign In
@@ -199,9 +203,9 @@ const Header = () => {
                 setMenuOpen(false);
               }}
               style={{
-                background: "#ffcc00",
-                borderColor: "#ffcc00",
-                color: "#0c0847",
+                background: "#FFB800",
+                borderColor: "#FFB800",
+                color: "black",
               }}
             >
               Sign In

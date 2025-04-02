@@ -120,8 +120,8 @@ const UsersCard = () => {
               <Area
                 type="monotone"
                 dataKey="value"
-                stroke="#0c0847"
-                fill="#0c0847"
+                stroke="#006d75"
+                fill="#006d75"
                 strokeWidth={2}
               />
             </AreaChart>

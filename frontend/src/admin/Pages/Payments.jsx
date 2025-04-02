@@ -209,8 +209,8 @@ const Payments = () => {
               icon={<PlusOutlined />}
               onClick={() => setModalVisible(true)}
               style={{
-                backgroundColor: "#0c0847",
-                borderColor: "#0c0847",
+                backgroundColor: "#006d75",
+                borderColor: "#006d75",
               }}
             >
               Add Payment
@@ -327,8 +327,8 @@ const Payments = () => {
                 type="primary"
                 onClick={handleAddPayment}
                 style={{
-                  backgroundColor: "#0c0847",
-                  borderColor: "#0c0847",
+                  backgroundColor: "#006d75",
+                  borderColor: "#006d75",
                 }}
               >
                 Submit Payment

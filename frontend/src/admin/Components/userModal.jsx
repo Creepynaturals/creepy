@@ -126,8 +126,8 @@ const UserModal = ({ isModalOpen, handleCancel, setIsModalOpen }) => {
             <Button
               type="primary"
               style={{
-                backgroundColor: "#0c0847",
-                borderColor: "#0c0847",
+                backgroundColor: "#006d75",
+                borderColor: "#006d75",
               }}
               htmlType="submit"
               loading={isLoading}
@@ -151,7 +151,7 @@ const UserModal = ({ isModalOpen, handleCancel, setIsModalOpen }) => {
             type="primary"
             loading={verifying}
             onClick={handleOtpVerification}
-            style={{ backgroundColor: "#0a0a44", color: "white" }}
+            style={{ backgroundColor: "#006d75", color: "white" }}
           >
             Verify OTP
           </Button>,

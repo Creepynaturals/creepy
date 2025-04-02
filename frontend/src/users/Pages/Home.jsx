@@ -66,180 +66,281 @@ const HomePage = () => {
     return () => window.removeEventListener("resize", updateButtonStyle);
   }, []);
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.2,
+        delayChildren: 0.3,
+      },
+    },
+  };
+  const fadeInUp = {
+    hidden: { opacity: 0, y: 60 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.8, ease: "easeOut" },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { y: 20, opacity: 0 },
+    visible: {
+      y: 0,
+      opacity: 1,
+      transition: { duration: 0.6 },
+    },
+  };
+
+  const titleVariants = {
+    hidden: { y: -20, opacity: 0 },
+    visible: {
+      y: 0,
+      opacity: 1,
+      transition: { duration: 0.8, ease: "easeOut" },
+    },
+  };
+
   return (
-    <div style={{ maxWidth: "100vw", overflowX: "hidden" }}>
+    <>
       <Header />
-      <div className="homepage">
-        <HeroSection />
 
-        <section>
-          <LogoCarousel />
-        </section>
+      <div style={{ maxWidth: "100vw", overflowX: "hidden" }}>
+        <div className="homepage">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1 }}
+          >
+            <HeroSection />
+          </motion.div>
 
-        <section
-          style={{
-            padding: "40px",
-            textAlign: "center",
-            background: "#F9F8FF",
-            marginTop: "10px"
-          }}
-        >
-          <Row gutter={[16, 16]} justify="center">
-            {stats.map((stat, index) => (
-              <Col
-                key={index}
-                xs={24}
-                sm={12}
-                md={6}
-                style={{ display: "flex", justifyContent: "center" }}
-              >
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.8, delay: index * 0.2 }}
-                  style={{
-                    width: "100%",
-                    display: "flex",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Card
-                    style={{
-                      width: "260px",
-                      height: "160px",
-                      textAlign: "center",
-                      borderRadius: "14px",
-                      background: "#F9F8FF",
-                      boxShadow: "0 6px 15px rgba(0,0,0,0.1)",
-                      display: "flex",
-                      flexDirection: "column",
-                      justifyContent: "center",
-                      alignItems: "center",
-                      transition: "transform 0.3s ease-in-out",
-                    }}
-                    hoverable
-                  >
-                    <h3
-                      style={{
-                        fontSize: "1.1rem",
-                        fontWeight: "700",
-                        marginBottom: "10px",
-                        color: "#0C0847",
-                        letterSpacing: "0.5px",
-                        textTransform: "uppercase",
-                      }}
-                    >
-                      {stat.title}
-                    </h3>
-                    <h2
-                      style={{
-                        color: "#0C0847",
-                        fontSize: "2rem",
-                        fontWeight: "800",
-                        fontFamily: "'Poppins', sans-serif",
-                        textShadow: "1px 1px 4px rgba(0, 0, 0, 0.1)",
-                      }}
-                    >
-                      <CountUp end={stat.value} duration={2} separator="," />{" "}
-                      {stat.suffix}
-                    </h2>
-                  </Card>
-                </motion.div>
-              </Col>
-            ))}
-          </Row>
-        </section>
+          <motion.section
+            variants={fadeInUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            style={{ marginTop: "10px" }}
+          >
+            <LogoCarousel />
+          </motion.section>
 
-        <section
-          style={{
-            padding: "50px 0",
-            textAlign: "center",
-            background: "#F9F8FF",
-          }}
-        >
-          <Title level={2}>Top Categories</Title>
-          <Text>
-            Pick your favorite course from our hand-picked categories.
-          </Text>
-
-          <Row gutter={[16, 16]} justify="center" style={{ marginTop: 30 }}>
-            {isLoading ? (
-              <Spin size="large" />
-            ) : (
-              categories?.map((category, index) => (
+          <motion.section
+            style={{
+              padding: "40px",
+              textAlign: "center",
+              background: "#F8FFFE",
+              marginTop: "10px",
+            }}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={containerVariants}
+          >
+            <Row gutter={[16, 16]} justify="center">
+              {stats.map((stat, index) => (
                 <Col
-                  key={category.id || index}
+                  key={index}
                   xs={24}
                   sm={12}
                   md={6}
                   style={{ display: "flex", justifyContent: "center" }}
                 >
-                  <Card
-                    hoverable
-                    cover={
-                      <img
-                        alt={category.name}
-                        src={category.image || `/icon-${index + 1}.png`}
-                        style={{
-                          maxWidth: "100%",
-                          height: "180px",
-                          objectFit: "contain",
-                          padding: "15px",
-                        }}
-                      />
-                    }
+                  <motion.div
+                    variants={itemVariants}
                     style={{
                       width: "100%",
-                      maxWidth: "250px",
-                      height: "300px",
-                      textAlign: "center",
-                      borderRadius: "12px",
-                      boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
+                      display: "flex",
+                      justifyContent: "center",
                     }}
                   >
-                    <Card.Meta title={category.name} />
-                  </Card>
+                    <Card
+                      style={{
+                        width: "360px",
+                        height: "190px",
+                        textAlign: "center",
+                        borderRadius: "14px",
+                        background: "#F8FFFE",
+                        boxShadow: "0 6px 15px rgba(0,0,0,0.1)",
+                        display: "flex",
+                        flexDirection: "column",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        transition: "transform 0.3s ease-in-out",
+                      }}
+                      hoverable
+                    >
+                      <h3
+                        style={{
+                          fontSize: "1.5rem",
+                          fontWeight: "700",
+                          marginBottom: "10px",
+                          color: "#006d75",
+                          letterSpacing: "0.5px",
+                          textTransform: "uppercase",
+                        }}
+                      >
+                        {stat.title}
+                      </h3>
+                      <h2
+                        style={{
+                          color: "#006d75",
+                          fontSize: "2rem",
+                          fontWeight: "800",
+                          fontFamily: "'Poppins', sans-serif",
+                          textShadow: "1px 1px 4px rgba(0, 0, 0, 0.1)",
+                        }}
+                      >
+                        <CountUp end={stat.value} duration={2} separator="," />{" "}
+                        {stat.suffix}
+                      </h2>
+                    </Card>
+                  </motion.div>
                 </Col>
-              ))
-            )}
-          </Row>
+              ))}
+            </Row>
+          </motion.section>
 
-          <div
+          <motion.section
             style={{
-              display: "flex",
-              justifyContent: "center",
-              marginTop: "40px",
+              padding: "50px 0",
+              textAlign: "center",
+              background: "#F8FFFE",
             }}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.1 }}
+            variants={containerVariants}
           >
-            <Button
-              type="default"
-              style={{
-                ...buttonStyle,
-                fontWeight: "bold",
-                border: "2px solid #03071E",
-                borderRadius: "6px",
-              }}
-              onClick={() => navigate("/courses")}
-            >
-              Explore All Courses
-            </Button>
-          </div>
-        </section>
+            <motion.div variants={titleVariants}>
+              <Title level={2}>Top Categories</Title>
+              <Text>
+                Pick your favorite course from our hand-picked categories.
+              </Text>
+            </motion.div>
 
-        <section style={{ marginTop: "10px" }}>
-          <LiveTelecast />
-        </section>
-        <section style={{ marginTop: "10px" }}>
-          <PopularCourses />
-        </section>
-        <section style={{ marginTop: "10px" }}>
-          <ReviewsSection />
-        </section>
+            <Row gutter={[16, 16]} justify="center" style={{ marginTop: 30 }}>
+              {isLoading ? (
+                <Spin size="large" />
+              ) : (
+                categories?.map((category, index) => (
+                  <Col
+                    key={category.id || index}
+                    xs={24}
+                    sm={12}
+                    md={6}
+                    style={{ display: "flex", justifyContent: "center" }}
+                  >
+                    <motion.div
+                      variants={itemVariants}
+                      style={{ width: "100%", maxWidth: "300px" }}
+                    >
+                      <Card
+                        hoverable
+                        cover={
+                          <img
+                            alt={category.name}
+                            src={category.image || `/icon-${index + 1}.png`}
+                            style={{
+                              maxWidth: "100%",
+                              height: "180px",
+                              objectFit: "contain",
+                              padding: "15px",
+                            }}
+                          />
+                        }
+                        style={{
+                          width: "100%",
+                          maxWidth: "300px",
+                          height: "300px",
+                          textAlign: "center",
+                          borderRadius: "12px",
+                          boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
+                          backgroundColor:"#F8FFFE",
+                          fontFamily: "Kumbh Sans"
+                        }}
+                      >
+                        <Card.Meta title={category.name} />
+                      </Card>
+                    </motion.div>
+                  </Col>
+                ))
+              )}
+            </Row>
+
+            <motion.div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                marginTop: "40px",
+              }}
+              variants={itemVariants}
+            >
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <Button
+                  type="default"
+                  style={{
+                    ...buttonStyle,
+                    fontWeight: "bold",
+                    border: "2px solid #006d75",
+                    color: "#006d75",
+                    borderRadius: "6px",
+                  }}
+                  onClick={() => navigate("/courses")}
+                >
+                  Explore All Courses
+                </Button>
+              </motion.div>
+            </motion.div>
+          </motion.section>
+
+          <motion.section
+            style={{ marginTop: "10px" }}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true, amount: 0.2 }}
+          >
+            <LiveTelecast />
+          </motion.section>
+
+          <motion.section
+            style={{ marginTop: "10px" }}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true, amount: 0.2 }}
+          >
+            <PopularCourses />
+          </motion.section>
+
+          <motion.section
+            style={{ marginTop: "10px" }}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true, amount: 0.2 }}
+          >
+            <ReviewsSection />
+          </motion.section>
+        </div>
+
+        <motion.section
+          style={{ marginTop: "10px" }}
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          transition={{ duration: 0.5 }}
+          viewport={{ once: true }}
+        >
+          <CustomFooter />
+        </motion.section>
       </div>
-      <section style={{ marginTop: "10px" }}>
-        <CustomFooter />
-      </section>
-    </div>
+    </>
   );
 };
 

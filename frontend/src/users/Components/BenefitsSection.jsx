@@ -40,25 +40,25 @@ const BenefitsSection = () => {
       {/* Title Section */}
       <Title
         level={2}
-        style={{ color: "#141414", fontWeight: "bold", marginBottom: "10px" }}
+        style={{ color: "#141414", fontWeight: "bold", marginBottom: "10px", fontSize:"48px" }}
       >
         The Best <span style={{ color: "#FFBE00" }}>Beneficial</span> Side of
         Sigma
       </Title>
-      <Text style={{ color: "#4F4F4F", fontSize: "16px", maxWidth: "600px" }}>
+      <Text style={{ color: "#4F4F4F", fontSize: "18px", maxWidth: "600px" }}>
         A curated collection of amazing courses, chosen based on popularity and
         ratings by students.
       </Text>
 
       {/* Features Section */}
       <Row
-        gutter={[24, 32]} // Proper spacing between cards
+        gutter={[24, 32]} 
         justify="center"
         style={{
           marginTop: "30px",
           width: "100%",
-          maxWidth: "1200px", // Ensures the section is centered
-          padding: "0 20px",
+          maxWidth: "1200px", 
+           padding: "0 20px",
           marginLeft: "auto",
           marginRight: "auto",
         }}
@@ -75,10 +75,10 @@ const BenefitsSection = () => {
               bordered={false}
               style={{
                 width: "100%",
-                maxWidth: "320px", // Same width for all
-                height: "100%", // Ensures all cards have the same height
+                maxWidth: "320px", 
+                height: "100%", 
                 textAlign: "center",
-                padding: "25px",
+                // padding: "25px",
                 borderRadius: "12px",
                 boxShadow: "0 6px 20px rgba(0, 0, 0, 0.08)",
                 display: "flex",
@@ -103,11 +103,11 @@ const BenefitsSection = () => {
               </div>
               <Title
                 level={4}
-                style={{ color: "#141414", marginBottom: "8px" }}
+                style={{ color: "#006d75", marginBottom: "8px", fontSize:"24px" }}
               >
                 {feature.title}
               </Title>
-              <Text style={{ color: "#4F4F4F", fontSize: "14px", flex: 1 }}>
+              <Text style={{ color: "#4F4F4F", fontSize: "18px", flex: 1 }}>
                 {feature.description}
               </Text>
             </Card>

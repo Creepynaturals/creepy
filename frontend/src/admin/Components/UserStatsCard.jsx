@@ -176,27 +176,27 @@ const UserStatusCards = () => {
           defaultFilter="monthly"
           data={users}
           userType="total"
-          color="#0c0847"
-          stroke="#0c0847"
-          fill="#0c0847"
+          color="#006d75"
+          stroke="#006d75"
+          fill="#006d75"
         />
         <StatusCard
           title="Online Users"
           defaultFilter="monthly"
           data={users}
           userType="online"
-          color="#0c0847"
-          stroke="#0c0847"
-          fill="#0c0847"
+          color="#006d75"
+          stroke="#006d75"
+          fill="#006d75"
         />
         <StatusCard
           title="Offline Users"
           defaultFilter="monthly"
           data={users}
           userType="offline"
-          color="#0c0847"
-          stroke="#0c0847"
-          fill="#0c0847"
+          color="#006d75"
+          stroke="#006d75"
+          fill="#006d75"
         />
         
       </Row>

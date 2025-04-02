@@ -106,8 +106,8 @@ const ProfileInfo = () => {
               type="primary"
               onClick={handleSave}
               style={{
-                backgroundColor: "#0c0847",
-                borderColor: "#0c0847",
+                backgroundColor: "#006d75",
+                borderColor: "#006d75",
               }}
             >
               Save
@@ -118,8 +118,8 @@ const ProfileInfo = () => {
             type="primary"
             onClick={handleEdit}
             style={{
-              backgroundColor: "#0c0847",
-              borderColor: "#0c0847",
+              backgroundColor: "#006d75",
+              borderColor: "#006d75",
             }}
           >
             Edit

@@ -119,7 +119,7 @@ const HighestRatedCoursesTable = () => {
           <Title
             level={4}
             style={{
-              color: "#0c0847",
+              color: "#006d75",
               textAlign: "center",
               display: "flex",
               alignItems: "center",
