@@ -8,6 +8,30 @@ const ReviewsSection = () => {
   const { data, isLoading, error } = useGetAllReviewsQuery();
   const reviews = data?.review || [];
   const carouselRef = useRef();
+  const [isVisible, setIsVisible] = useState(false);
+  const sectionRef = useRef(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.2 }
+    );
+
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
+    }
+
+    return () => {
+      if (sectionRef.current) {
+        observer.unobserve(sectionRef.current);
+      }
+    };
+  }, []);
 
   const carouselSettings = {
     dots: true,
@@ -55,8 +79,25 @@ const ReviewsSection = () => {
   if (error) return <Empty description="No Reviews found" />;
 
   return (
-    <div style={{ width: "100%", padding: "20px 0", background: "#F8FFFE",  textAlign: "center"  }}>
-      <Title level={2} style={{ marginBottom: "30px", color: "#333" }}>
+    <div
+      ref={sectionRef}
+      style={{
+        width: "100%",
+        padding: "20px 0",
+        background: "#F8FFFE",
+        textAlign: "center",
+      }}
+    >
+      <Title
+        level={2}
+        style={{
+          marginBottom: "30px",
+          color: "#333",
+          opacity: isVisible ? 1 : 0,
+          transform: isVisible ? "translateY(0)" : "translateY(-20px)",
+          transition: "opacity 0.8s ease, transform 0.8s ease",
+        }}
+      >
         Testimonials
       </Title>
       <div
@@ -92,14 +133,47 @@ const ReviewsSection = () => {
                 padding: 0 10px !important;
               }
             }
+            
+            /* Animation for review cards */
+            @keyframes dropIn {
+              0% {
+                opacity: 0;
+                transform: translateY(-100px);
+              }
+              70% {
+                transform: translateY(10px);
+              }
+              100% {
+                opacity: 1;
+                transform: translateY(0);
+              }
+            }
+            
+            .review-card-animated {
+              opacity: 0;
+              transform: translateY(-100px);
+            }
+            
+            .section-visible .review-card-animated {
+              animation: dropIn 1s forwards;
+            }
           `}
         </style>
 
-        <div className="carousel-container" style={{ padding: "0 10px" }}>
+        <div
+          className={`carousel-container ${isVisible ? "section-visible" : ""}`}
+          style={{ padding: "0 10px" }}
+        >
           <Carousel ref={carouselRef} {...carouselSettings}>
-            {reviews.map((review) => (
+            {reviews.map((review, index) => (
               <div key={review._id}>
-                <div style={{ padding: "10px" }}>
+                <div
+                  className="review-card-animated"
+                  style={{
+                    padding: "10px",
+                    animationDelay: `${0.1 + index * 0.1}s`,
+                  }}
+                >
                   <ReviewCard reviewData={review} />
                 </div>
               </div>
@@ -107,7 +181,6 @@ const ReviewsSection = () => {
           </Carousel>
         </div>
 
-       
         <div
           className="nav-button-container"
           style={{
@@ -116,6 +189,8 @@ const ReviewsSection = () => {
             top: "50%",
             transform: "translateY(-50%)",
             zIndex: 10,
+            opacity: isVisible ? 1 : 0,
+            transition: "opacity 0.5s ease 1s",
           }}
         >
           <Button
@@ -143,6 +218,8 @@ const ReviewsSection = () => {
             top: "50%",
             transform: "translateY(-50%)",
             zIndex: 10,
+            opacity: isVisible ? 1 : 0,
+            transition: "opacity 0.5s ease 1s",
           }}
         >
           <Button
