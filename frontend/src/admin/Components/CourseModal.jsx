@@ -207,7 +207,7 @@ const CourseModal = ({
           >
             <Input.TextArea placeholder="Enter course description" />
           </Form.Item>
-          {/* <Form.Item
+          <Form.Item
             label="Type"
             name="type"
             rules={[{ required: true, message: "Please select a type" }]}
@@ -216,7 +216,7 @@ const CourseModal = ({
               <Select.Option value="course">Course</Select.Option>
               <Select.Option value="workshop">Workshop</Select.Option>
             </Select>
-          </Form.Item> */}
+          </Form.Item>
           <Form.Item
             label="Category"
             name="category"
@@ -350,12 +350,12 @@ const CourseModal = ({
                             fileList={
                               lesson.video
                                 ? [
-                                    {
-                                      uid: index,
-                                      name: lesson.video.name,
-                                      status: "done",
-                                    },
-                                  ]
+                                  {
+                                    uid: index,
+                                    name: lesson.video.name,
+                                    status: "done",
+                                  },
+                                ]
                                 : []
                             }
                           >

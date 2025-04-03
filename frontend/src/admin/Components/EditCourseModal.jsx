@@ -211,16 +211,15 @@ const EditCourseModal = ({
     ]);
   };
 
-  const handleLessonChange = (index, field, value) => {
-    console.log(index, field, value, 'valuessss')
-    const updatedLessons = [...lessons];
-    console.log(updatedLessons, 'lessons--')
-    updatedLessons[index][field] = value;
-    setLessons(updatedLessons);
-    console.log(`Updated lesson ${index}, field ${field}:`, value);
+  const handleLessonChange = (index, key, value) => {
+    setLessons((prevLessons) => {
+      const updatedLessons = [...prevLessons];
+      updatedLessons[index] = { ...updatedLessons[index], [key]: value };
+      return updatedLessons;
+    });
   };
+  
 
-  console.log(lessons, 'lesss')
 
   const handleVideoUpload = (index, file) => {
     console.log(file, 'file');
