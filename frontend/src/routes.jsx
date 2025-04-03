@@ -1,4 +1,5 @@
-import { Routes, Route } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { Routes, Route, useLocation } from "react-router-dom";
 import ProtectedAdmin from "../../frontend/src/admin/Global/ProtectedAdmin";
 import LoginPage from "../../frontend/src/admin/Auth/Adminlogin";
 import AdminHome from "../../frontend/src/admin/Pages/Home";
@@ -14,8 +15,8 @@ import SettingsPage from "../../frontend/src/admin/Pages/Settings";
 import Enquiry from "../../frontend/src/admin/Pages/Enquries";
 import AdminNotifications from "../../frontend/src/admin/Pages/Notifications";
 
-
 import ProtectedRoute from "../../frontend/src/users/Auth/ProtectedRoutes";
+import Preloader from "../../frontend/src/users/Global/Preloader";
 import LoginForm from "../../frontend/src/users/Auth/Login";
 import RegisterForm from "../../frontend/src/users/Auth/Register";
 import Home from "../../frontend/src/users/Pages/Home";
@@ -35,9 +36,32 @@ import Certificate from "../../frontend/src/users/Pages/Certificate";
 import Notifications from "../../frontend/src/users/Pages/Notifications";
 
 const AppRoutes = () => {
-  return (
+  const [loading, setLoading] = useState(false);
+  const location = useLocation();
+
+  const preloaderRoutes = [
+    "/",
+    "/about",
+    "/gallery",
+    "/courses",
+    "/contact",
+    
+  ];
+
+  useEffect(() => {
+    if (preloaderRoutes.includes(location.pathname)) {
+      setLoading(true);
+      const timer = setTimeout(() => setLoading(false), 1000);
+      return () => clearTimeout(timer);
+    } else {
+      setLoading(false);
+    }
+  }, [location]);
+
+  return loading ? (
+    <Preloader />
+  ) : (
     <Routes>
-      {/* User Routes */}
       <Route path="/" element={<Home />} />
       <Route path="/about" element={<About />} />
       <Route path="/gallery" element={<Gallery />} />

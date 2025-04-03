@@ -16,6 +16,7 @@ const PopularCourses = (courseId) => {
   const navigate = useNavigate();
   const { data, isLoading, isError } = useGetUserCoursesQuery();
   const [addToCart] = useAddToCartMutation();
+  const [isVisible, setIsVisible] = useState(false);
 
   const { data: user } = useGetAllUserCoursesQuery();
   const userCourses =
@@ -25,6 +26,27 @@ const PopularCourses = (courseId) => {
         validUntil: course.validUntil,
       }))
     ) || [];
+
+  useEffect(() => {
+    const checkVisibility = () => {
+      const section = document.getElementById("popular-courses-section");
+      if (section) {
+        const rect = section.getBoundingClientRect();
+        if (rect.top <= window.innerHeight * 0.8) {
+          setIsVisible(true);
+        }
+      }
+    };
+    
+    // Check initially
+    checkVisibility();
+    
+    // Add event listener
+    window.addEventListener("scroll", checkVisibility);
+    
+    // Cleanup
+    return () => window.removeEventListener("scroll", checkVisibility);
+  }, []);
 
   const handleAddToCart = async (course) => {
     const storedUser = localStorage.getItem("userInfo");
@@ -52,16 +74,44 @@ const PopularCourses = (courseId) => {
     }
   };
 
+  const fadeInStyle = {
+    opacity: isVisible ? 1 : 0,
+    transition: "opacity 0.8s ease",
+  };
+
+  const slideUpStyle = {
+    opacity: isVisible ? 1 : 0,
+    transform: isVisible ? "translateY(0)" : "translateY(30px)",
+    transition: "opacity 0.6s ease, transform 0.6s ease",
+  };
+
   return (
     <section
+      id="popular-courses-section"
       style={{
         padding: "50px 5%",
         textAlign: "center",
         background: "#F8FFFE",
       }}
     >
-      <Title level={2}>Popular Courses</Title>
-      <Text>Explore a curated collection of top-rated courses.</Text>
+      <Title 
+        level={2} 
+        style={{
+          ...fadeInStyle,
+          transitionDelay: "0.2s"
+        }}
+      >
+        Popular Courses
+      </Title>
+      <Text
+        style={{
+          display: "block",
+          ...fadeInStyle,
+          transitionDelay: "0.4s"
+        }}
+      >
+        Explore a curated collection of top-rated courses.
+      </Text>
 
       {isLoading ? (
         <Spin size="large" style={{ marginTop: "30px" }} />
@@ -69,8 +119,17 @@ const PopularCourses = (courseId) => {
         <Empty description="No Courses Found" />
       ) : (
         <Row justify="center" gutter={[24, 24]} style={{ marginTop: 30 }}>
-          {data?.courses?.map((course) => (
-            <Col key={course._id} xs={24} sm={12} md={8}>
+          {data?.courses?.map((course, index) => (
+            <Col 
+              key={course._id} 
+              xs={24} 
+              sm={12} 
+              md={8}
+              style={{
+                ...slideUpStyle,
+                transitionDelay: `${0.2 + index * 0.1}s`
+              }}
+            >
               <Card
                 hoverable
                 style={{
@@ -119,7 +178,12 @@ const PopularCourses = (courseId) => {
                     type="primary"
                     shape="circle"
                     icon={<ShoppingCartOutlined />}
-                    style={{backgroundColor: "#006d75"}}
+                    style={{
+                      backgroundColor: "#006d75",
+                      transform: isVisible ? "scale(1)" : "scale(0)",
+                      transition: "transform 0.4s ease",
+                      transitionDelay: `${0.4 + index * 0.1}s`
+                    }}
                     size="large"
                     onClick={() => handleAddToCart(course)} // Redirects if not logged in
                   />

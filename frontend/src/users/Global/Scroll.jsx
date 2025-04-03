@@ -41,7 +41,7 @@ const ScrollToTop = () => {
           width: `${getSize()}px`,
           height: `${getSize()}px`,
           borderRadius: "50%",
-          background: `conic-gradient(#FFD700 ${scrollProgress}%, #222 ${scrollProgress}%)`,
+          background: `conic-gradient(#FFB800 ${scrollProgress}%, #222 ${scrollProgress}%)`,
           color: "white",
           display: "flex",
           alignItems: "center",
