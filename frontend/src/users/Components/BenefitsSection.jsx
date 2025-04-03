@@ -119,6 +119,7 @@ const BenefitsSection = () => {
             }}
           >
             <Card
+            className="card"
               bordered={false}
               style={{
                 width: "100%",
@@ -126,14 +127,13 @@ const BenefitsSection = () => {
                 height: "100%", 
                 textAlign: "center",
                 borderRadius: "12px",
-                boxShadow: "0 6px 20px rgba(0, 0, 0, 0.08)",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
                 ...slideInStyle,
                 transitionDelay: `${0.6 + index * 0.2}s`
               }}
-              hoverable
+              
             >
               <div
                 style={{

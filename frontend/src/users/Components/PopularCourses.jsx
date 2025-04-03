@@ -131,6 +131,7 @@ const PopularCourses = (courseId) => {
               }}
             >
               <Card
+              className="card"
                 hoverable
                 style={{
                   width: "100%",

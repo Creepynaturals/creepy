@@ -157,6 +157,7 @@ const HomePage = () => {
                     }}
                   >
                     <Card
+                    className="card"
                       style={{
                         width: "360px",
                         height: "190px",
@@ -239,6 +240,7 @@ const HomePage = () => {
                     >
                       <Card
                         hoverable
+                        className="card"
                         cover={
                           <img
                             alt={category.name}
@@ -258,8 +260,8 @@ const HomePage = () => {
                           textAlign: "center",
                           borderRadius: "12px",
                           boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
-                          backgroundColor:"#F8FFFE",
-                          fontFamily: "Kumbh Sans"
+                          backgroundColor: "#F8FFFE",
+                          fontFamily: "Kumbh Sans",
                         }}
                       >
                         <Card.Meta title={category.name} />

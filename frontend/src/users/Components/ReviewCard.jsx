@@ -11,6 +11,7 @@ const ReviewCard = ({ reviewData }) => {
   
   return (
     <Card
+    className="card"
       style={{
         width: "100%",
         height: "250px", // Fixed height for all cards

@@ -297,7 +297,7 @@ const Course = (courseId) => {
                   <Col xs={24} sm={12} md={8} lg={6} key={course._id}>
                     <motion.div variants={cardVariants} custom={index}>
                       <Card
-                        className="course-card"
+                        className="card"
                         cover={
                           <Image
                             className="course-card-img"

@@ -92,7 +92,7 @@ const Gallery = () => {
               }}
             >
               <Card
-                hoverable
+                className="card"
                 cover={
                   <img
                     alt="Gallery"
