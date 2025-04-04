@@ -40,3 +40,23 @@
 .card:hover::before {
     opacity: 1;
 }
+
+.logo {
+  width: 40vw;
+  height: 40vh;
+  object-fit: contain;
+}
+
+@media (max-width: 768px) {
+  .logo {
+    width: 70vw;
+    height: 30vh;
+  }
+}
+
+@media (max-width: 480px) {
+  .logo {
+    width: 80vw;
+    height: 25vh;
+  }
+}

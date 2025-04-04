@@ -237,7 +237,7 @@ const LogoCarousel = () => {
                     flexDirection: "column",
                     justifyContent: "space-between",
                     alignItems: "center",
-                    animationDelay: `${0.2 + index * 0.15}s`,
+                    animationDelay: `${0.1 + index * 0.15}s`,
                   }}
                   bodyStyle={{
                     padding: "16px",

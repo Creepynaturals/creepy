@@ -4,8 +4,8 @@ import Header from "../../../../frontend/src/users/Global/Header";
 import CustomFooter from "../../../../frontend/src/users/Global/Footer";
 
 const images = [
-  "https://tunepath.com/creepy-website-demo/my/gallery-3.jpg",
-  "https://tunepath.com/creepy-website-demo/my/gallery-4.jpg",
+  "/pic-1.jpg",
+  "/pic-2.jpg",
   "https://tunepath.com/creepy-website-demo/my/gallery-5.jpg",
   "https://tunepath.com/creepy-website-demo/my/gallery-7.jpg",
   "https://tunepath.com/creepy-website-demo/my/gallery-5.jpg",
