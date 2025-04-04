@@ -8,6 +8,8 @@ const Preloader = () => {
   );
 };
 
+
+
 const styles = {
   backdrop: {
     position: "fixed",
