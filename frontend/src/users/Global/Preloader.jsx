@@ -3,7 +3,7 @@ import React from "react";
 const Preloader = () => {
   return (
     <div style={styles.backdrop}>
-      <img src="/Render.gif" alt="Loading..." style={styles.logo} />
+      <img className="logo" src="/Render.gif" alt="Loading..." style={styles.logo} />
     </div>
   );
 };
@@ -22,12 +22,10 @@ const styles = {
     WebkitBackdropFilter: "blur(8px)",
     zIndex: 1000,
     overflow: "hidden",
+    backgroundColor: "black"
   },
-  logo: {
-    width: "100vw",
-    height: "100vh",
-    objectFit: "cover",
-  },
+ 
+  
 };
 
 export default Preloader;

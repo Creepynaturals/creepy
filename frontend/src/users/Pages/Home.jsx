@@ -40,7 +40,7 @@ const HomePage = () => {
   console.log("Overall Rating Average:", averageRating.toFixed(2));
 
   const stats = [
-    { title: "Students Rating", value: averageRating, suffix: "/5" },
+    { title: "Students Rating", value: averageRating, suffix: "/ 5" },
     { title: "Total Students", value: "250", suffix: "+" },
     { title: "Successfull Students", value: 200, suffix: "+" },
     { title: "Courses & Categories", value: 10, suffix: "+" },
@@ -187,10 +187,8 @@ const HomePage = () => {
                       </h3>
                       <h2
                         style={{
-                          color: "#006d75",
+                          color: "#FFB800",
                           fontSize: "2rem",
-                          fontWeight: "800",
-                          fontFamily: "'Poppins', sans-serif",
                           textShadow: "1px 1px 4px rgba(0, 0, 0, 0.1)",
                         }}
                       >
