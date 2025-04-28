@@ -57,7 +57,7 @@ app._router.stack.forEach((r) => {
 
 const server = http.createServer(app);
 const io = initializeSocket(server, corsOptions);
-app.set("io", io);    
+app.set("io", io);
 
 
 (async () => {
