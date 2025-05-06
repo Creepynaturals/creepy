@@ -34,7 +34,7 @@ import MainLayoutUser from "../../frontend/src/users/Global/Layout";
 import UserCourseDetails from "../../frontend/src/users/Components/UserCourseDetails";
 import Certificate from "../../frontend/src/users/Pages/Certificate";
 import Notifications from "../../frontend/src/users/Pages/Notifications";
-import Questionnare from "./users/Components/questionnare";
+import Questionnare from "../../frontend/src/users/Components/Questionnare";
 import CourseDescription from "../../frontend/src/users/Pages/CourseDescription";
 
 const AppRoutes = () => {
