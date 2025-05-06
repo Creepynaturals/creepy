@@ -35,19 +35,13 @@ import UserCourseDetails from "../../frontend/src/users/Components/UserCourseDet
 import Certificate from "../../frontend/src/users/Pages/Certificate";
 import Notifications from "../../frontend/src/users/Pages/Notifications";
 import Questionnare from "./users/Components/questionnare";
+import CourseDescription from "../../frontend/src/users/Pages/CourseDescription";
 
 const AppRoutes = () => {
   const [loading, setLoading] = useState(false);
   const location = useLocation();
 
-  const preloaderRoutes = [
-    "/",
-    "/about",
-    "/gallery",
-    "/courses",
-    "/contact",
-    
-  ];
+  const preloaderRoutes = ["/", "/about", "/gallery", "/courses", "/contact"];
 
   useEffect(() => {
     if (preloaderRoutes.includes(location.pathname)) {
@@ -67,6 +61,7 @@ const AppRoutes = () => {
       <Route path="/about" element={<About />} />
       <Route path="/gallery" element={<Gallery />} />
       <Route path="/courses" element={<Course />} />
+      <Route path="/course-details/:id" element={<CourseDescription />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/login" element={<LoginForm />} />
       <Route path="/register" element={<RegisterForm />} />

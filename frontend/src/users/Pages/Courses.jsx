@@ -11,8 +11,14 @@ import {
   Image,
   Select,
   Input,
+  Space,
 } from "antd";
-import { SearchOutlined, CloseCircleOutlined } from "@ant-design/icons";
+import {
+  SearchOutlined,
+  CloseCircleOutlined,
+  EyeOutlined,
+  ShoppingCartOutlined,
+} from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import Header from "../../../../frontend/src/users/Global/Header";
@@ -88,6 +94,10 @@ const Course = (courseId) => {
     } catch (error) {
       message.error(error?.data?.message);
     }
+  };
+
+  const handleViewCourseDetails = (courseId) => {
+    navigate(`/course-details/${courseId}`);
   };
 
   const headerVariants = {
@@ -201,7 +211,7 @@ const Course = (courseId) => {
             </Typography.Title>
           </motion.div>
 
-          <div 
+          <div
             style={{
               display: "flex",
               alignItems: "center",
@@ -304,6 +314,7 @@ const Course = (courseId) => {
                             alt={course.course_title}
                             src={course.course_image}
                             style={{ height: "180px", objectFit: "cover" }}
+                            preview={false}
                           />
                         }
                         style={{
@@ -314,6 +325,7 @@ const Course = (courseId) => {
                           height: "100%",
                           display: "flex",
                           flexDirection: "column",
+                          marginTop: 15,
                         }}
                         bodyStyle={{
                           display: "flex",
@@ -354,21 +366,39 @@ const Course = (courseId) => {
                             {course.lessons?.length}
                           </Typography.Text>
                         </div>
-                        <Button
-                          type="primary"
-                          style={{
-                            marginTop: "15px",
-                            backgroundColor: "#006d75",
-                            color: "white",
-                            border: "none",
-                            fontWeight: "bold",
-                            borderRadius: "18px",
-                          }}
-                          block
-                          onClick={() => handleAddToCart(course)}
+                        <Space
+                          direction="vertical"
+                          style={{ width: "100%", marginTop: "15px" }}
                         >
-                          Add to Cart
-                        </Button>
+                          <Button
+                            type="primary"
+                            icon={<EyeOutlined />}
+                            style={{
+                              backgroundColor: "#006d75",
+                              color: "white",
+                              border: "none",
+                              borderRadius: "18px",
+                            }}
+                            block
+                            onClick={() => handleViewCourseDetails(course._id)}
+                          >
+                            View Course Details
+                          </Button>
+                          <Button
+                            type="primary"
+                            icon={<ShoppingCartOutlined />}
+                            style={{
+                              backgroundColor: "#006d75",
+                              color: "white",
+                              border: "none",
+                              borderRadius: "18px",
+                            }}
+                            block
+                            onClick={() => handleAddToCart(course)}
+                          >
+                            Add to Cart
+                          </Button>
+                        </Space>
                       </Card>
                     </motion.div>
                   </Col>
