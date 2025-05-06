@@ -300,6 +300,20 @@ const CourseDetails = () => {
             <Title level={4} className="section-title">
               Course Details
             </Title>
+            {course.course_pdf && (
+              <div style={{ marginTop: 20 }}>
+                <a
+                  href={course.course_pdf}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: "#1890ff" }}
+                >
+                  Download Course PDF
+                </a>
+              </div>
+            )}
+
+
             <p className="course-detail">
               <ClockCircleOutlined className="icon" /> Duration:{" "}
               {course.course_duration} mins

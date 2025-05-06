@@ -111,6 +111,7 @@ const addCourse = async (req, res) => {
       }
 
       console.log(req.files, 'filee')
+      const coursePdfFile = req.files.course_pdf?.[0];
 
       if (!req.files.course_image || req.files.course_image.length === 0) {
         return res.status(400).json({ message: "Course image is required" });
@@ -122,7 +123,17 @@ const addCourse = async (req, res) => {
           .json({ message: "At least one lesson video must be uploaded" });
       }
 
-      console.log(req.body, "body");
+      if (!coursePdfFile) {
+        return res.status(400).json({ message: "Course PDF is required" });
+      }
+
+      if (coursePdfFile.mimetype !== "application/pdf") {
+        return res.status(400).json({ message: "Course PDF must be a PDF file" });
+      }
+      if (coursePdfFile.size > 5 * 1024 * 1024) {
+        return res.status(400).json({ message: "Course PDF exceeds 5MB" });
+      }
+
       const {
         course_title,
         course_description,
@@ -174,7 +185,6 @@ const addCourse = async (req, res) => {
         };
       });
 
-      console.log(lessons, "lessons");
 
       const newCourse = new Course({
         course_title,
@@ -184,6 +194,7 @@ const addCourse = async (req, res) => {
         course_duration,
         lessons,
         course_image: req.files.course_image[0].location,
+        course_pdf: coursePdfFile.location,
       });
 
       await newCourse.save();
@@ -516,8 +527,10 @@ const getAllUserCoursesStatus = async (req, res) => {
 
     const courseStatusMap = {};
     progressList.forEach((progress) => {
+      console.log(progressList,'list')
       courseStatusMap[progress.course.toString()] = progress.status;
     });
+    console.log(courseStatusMap,'mqap')
 
     return res.status(200).json(courseStatusMap);
   } catch (error) {
@@ -564,7 +577,7 @@ const viewCourseByAdmin = async (req, res) => {
 
 const deleteLesson = async (req, res) => {
   try {
-    const { courseId, lessonIds } = req.body; 
+    const { courseId, lessonIds } = req.body;
 
     if (!courseId || !Array.isArray(lessonIds) || lessonIds.length === 0) {
       return res.status(400).json({ message: "Course ID and lesson IDs are required!" });
@@ -597,6 +610,8 @@ const deleteLesson = async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
+
+
 
 
 

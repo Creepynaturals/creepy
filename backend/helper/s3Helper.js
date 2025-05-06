@@ -35,7 +35,9 @@ const upload = multer({
   { name: "coverImage", maxCount: 10 },
   { name: "lesson_videos", maxCount: 10 },
   { name: "lesson_pdfs", maxCount: 50 },
+  { name: "course_pdf", maxCount: 1 },
 ]);
+
 
 module.exports = { upload };
 

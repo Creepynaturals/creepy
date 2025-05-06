@@ -34,6 +34,7 @@ import MainLayoutUser from "../../frontend/src/users/Global/Layout";
 import UserCourseDetails from "../../frontend/src/users/Components/UserCourseDetails";
 import Certificate from "../../frontend/src/users/Pages/Certificate";
 import Notifications from "../../frontend/src/users/Pages/Notifications";
+import Questionnare from "./users/Components/questionnare";
 
 const AppRoutes = () => {
   const [loading, setLoading] = useState(false);
@@ -96,6 +97,10 @@ const AppRoutes = () => {
         <Route
           path="/course/:id"
           element={<ProtectedRoute element={<UserCourseDetails />} />}
+        />
+         <Route
+          path="/course/questionnaire/:id"
+          element={<ProtectedRoute element={<Questionnare />} />}
         />
         <Route
           path="/notifications"

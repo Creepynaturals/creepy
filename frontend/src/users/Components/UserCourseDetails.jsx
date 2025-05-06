@@ -60,6 +60,7 @@ const UserCourseDetails = () => {
   const [courseStatus, setCourseStatus] = useState("");
 
   const { data: status } = useGetCourseStatusQuery(courseId);
+  console.log(status,'status-course')
 
   const lessons = course?.lessons || [];
   const currentLesson = lessons[currentLessonIndex];
@@ -111,6 +112,14 @@ const UserCourseDetails = () => {
       setCourseStatus(status.status);
     }
   }, [status?.status]);
+
+  useEffect(()=>{
+    if(course && courseStatus === 'Completed'){
+      navigate(`/course/questionnaire/${course._id}`,{
+        state: { courseName: course.course_title }
+      });
+    }
+  })
 
   useEffect(() => {
     const video = videoRef.current;
@@ -572,7 +581,7 @@ const UserCourseDetails = () => {
             </Button>
           </Card>
 
-          <ReviewSection courseId={course._id} />
+          {/* <ReviewSection courseId={course._id} /> */}
         </div>
       ) : (
         <div

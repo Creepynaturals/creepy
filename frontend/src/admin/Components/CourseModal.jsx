@@ -27,6 +27,7 @@ const CourseModal = ({
 }) => {
   const [form] = Form.useForm();
   const [courseImage, setCourseImage] = useState(null);
+  const [coursePdf, setCoursePdf] = useState(null)
   const [lessons, setLessons] = useState([]);
   const [addCourse, { isLoading }] = useAddCourseMutation();
 
@@ -42,6 +43,21 @@ const CourseModal = ({
     setCourseImage(file);
     console.log("Course image set:", file);
   };
+
+  const handleCoursePdfUpload = ({ file }) => {
+    if (file.type !== "application/pdf") {
+      message.error("Only PDF files are allowed");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      message.error("PDF file size should not exceed 5MB");
+      return;
+    }
+
+    setCoursePdf(file);
+  };
+
 
   const addLesson = () => {
     const newLesson = {
@@ -77,6 +93,7 @@ const CourseModal = ({
     form.resetFields();
     setLessons([]);
     setCourseImage(null);
+    setCoursePdf(null)
   };
 
   const handleSubmit = async () => {
@@ -86,6 +103,11 @@ const CourseModal = ({
 
       if (!courseImage) {
         message.error("Please upload a course image");
+        return;
+      }
+
+      if (!coursePdf) {
+        message.error('Please upload a course pdf')
         return;
       }
 
@@ -109,6 +131,7 @@ const CourseModal = ({
       formData.append("price", values.price);
       formData.append("course_duration", values.duration);
       formData.append("course_image", courseImage);
+      formData.append("course_pdf", coursePdf)
 
       lessons.forEach((lesson, index) => {
         formData.append(
@@ -260,6 +283,24 @@ const CourseModal = ({
               }
             >
               <Button icon={<UploadOutlined />}>Upload Image</Button>
+            </Upload>
+          </Form.Item>
+          <Form.Item
+            label="Upload Course Pdf"
+            required
+            tooltip="Course pdf is required"
+          >
+            <Upload
+              beforeUpload={() => false}
+              onChange={handleCoursePdfUpload}
+              maxCount={1}
+              fileList={
+                coursePdf
+                  ? [{ uid: "1", name: coursePdf.name, status: "done" }]
+                  : []
+              }
+            >
+              <Button icon={<UploadOutlined />}>Upload Pdf</Button>
             </Upload>
           </Form.Item>
         </Form>
