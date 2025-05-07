@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useLayoutEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import {
   Card,
   Tag,
@@ -24,9 +24,9 @@ import {
   useGetCourseByIdQuery,
   useMarkLessonAsCompletedMutation,
   useGetCourseStatusQuery,
+  useGetReviewQuery
 } from "../../../../frontend/src/Slices/UserApi"; // Import mutation
 import { useSelector } from "react-redux";
-import ReviewSection from "../../../../frontend/src/users/Components/ReviewModal";
 
 const { Title, Text } = Typography;
 const { Panel } = Collapse;
@@ -35,6 +35,9 @@ const UserCourseDetails = () => {
   const { id: courseId } = useParams();
   const navigate = useNavigate();
   const videoRef = useRef(null);
+  const location = useLocation();
+  const showReview = location.state?.showReview || false;
+  console.log(showReview,'review')
 
   const { data: userData } = useGetAllUserCoursesQuery();
   const user_id = userData?.purchases?.length
@@ -46,6 +49,7 @@ const UserCourseDetails = () => {
   console.log(user_id);
 
   const { data, isLoading } = useGetCourseByIdQuery(courseId);
+  const { data:reviewData } = useGetReviewQuery();
 
   console.log(data, "daaa");
   const [markLessonCompleted] = useMarkLessonAsCompletedMutation();
@@ -60,7 +64,7 @@ const UserCourseDetails = () => {
   const [courseStatus, setCourseStatus] = useState("");
 
   const { data: status } = useGetCourseStatusQuery(courseId);
-  console.log(status,'status-course')
+  
 
   const lessons = course?.lessons || [];
   const currentLesson = lessons[currentLessonIndex];
@@ -113,13 +117,13 @@ const UserCourseDetails = () => {
     }
   }, [status?.status]);
 
-  useEffect(()=>{
-    if(course && courseStatus === 'Completed'){
-      navigate(`/course/questionnaire/${course._id}`,{
+  useEffect(() => {
+    if (course && courseStatus === 'Completed' && !reviewData) {
+      navigate(`/course/questionnaire/${course._id}`, {
         state: { courseName: course.course_title }
       });
     }
-  })
+  }, [courseStatus, course])
 
   useEffect(() => {
     const video = videoRef.current;
@@ -191,7 +195,7 @@ const UserCourseDetails = () => {
   console.log(course, "course");
 
   if (isLoading) return <Spin size="large" />;
-  
+
 
   const handlePrevious = () => {
     if (currentLessonIndex > 0) {
@@ -284,6 +288,7 @@ const UserCourseDetails = () => {
       expired: now > expiryDate,
     };
   };
+
 
   return (
     <>
@@ -593,7 +598,7 @@ const UserCourseDetails = () => {
             title="No Course Data Available"
             subTitle="Sorry, we couldn't find the course you're looking for."
             extra={
-              <Button type="primary"  style={{ backgroundColor: "#006d75", borderColor: "#003a8c" }} onClick={() => navigate("/course")}>
+              <Button type="primary" style={{ backgroundColor: "#006d75", borderColor: "#003a8c" }} onClick={() => navigate("/course")}>
                 Back to Courses
               </Button>
             }
@@ -601,6 +606,7 @@ const UserCourseDetails = () => {
         </div>
       )}
     </>
+
   );
 };
 

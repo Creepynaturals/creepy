@@ -37,6 +37,7 @@ const {
   getPurchasedCourses,
   viewCourses,
   getAllUserCoursesStatus,
+  updateQA
 } = require("../controllers/courseController");
 const { getCoupon } = require("../controllers/couponController");
 
@@ -86,6 +87,7 @@ userroute.post("/enquiry", sendMessage);
 //PUT Routes
 userroute.put("/profile", authenticateUser, updateProfile);
 userroute.put("/remove/:courseId", authenticateUser, removeFromCart);
+userroute.put('/update-qa',authenticateUser,updateQA)
 
 
 module.exports = userroute;

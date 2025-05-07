@@ -94,7 +94,7 @@ const AppRoutes = () => {
           element={<ProtectedRoute element={<UserCourseDetails />} />}
         />
          <Route
-          path="/course/questionnaire/:id"
+          path="/course/questionnaire/:courseId"
           element={<ProtectedRoute element={<Questionnare />} />}
         />
         <Route

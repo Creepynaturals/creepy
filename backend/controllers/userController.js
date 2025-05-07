@@ -806,6 +806,8 @@ const getNotifications = async (req, res) => {
   }
 };
 
+
+
 module.exports = {
   userRegister,
   userLogin,

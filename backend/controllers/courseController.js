@@ -448,7 +448,7 @@ const markLessonAsCompleted = async (req, res) => {
 const checkCourseStatus = async (req, res) => {
   try {
     const { courseId } = req.params;
-    const userId = req.user?._id; // Ensure userId exists
+    const userId = req.user?._id; 
     console.log(courseId, userId, "asdasd");
     if (!courseId || !mongoose.Types.ObjectId.isValid(courseId)) {
       return res.status(400).json({ message: "Invalid course ID" });
@@ -466,7 +466,7 @@ const checkCourseStatus = async (req, res) => {
       return res.status(200).json({ status: "Not Started" });
     }
 
-    return res.status(200).json({ status: progress.status });
+    return res.status(200).json({ status: progress.status, qaSubmit:progress.qaSubmit });
   } catch (error) {
     console.error("Error checking course status:", error);
     return res
@@ -527,10 +527,10 @@ const getAllUserCoursesStatus = async (req, res) => {
 
     const courseStatusMap = {};
     progressList.forEach((progress) => {
-      console.log(progressList,'list')
+      console.log(progressList, 'list')
       courseStatusMap[progress.course.toString()] = progress.status;
     });
-    console.log(courseStatusMap,'mqap')
+    console.log(courseStatusMap, 'mqap')
 
     return res.status(200).json(courseStatusMap);
   } catch (error) {
@@ -611,8 +611,33 @@ const deleteLesson = async (req, res) => {
   }
 };
 
+const updateQA = async (req, res) => {
+  try {
+    const { courseId } = req.body;
 
+    const userId = req.user._id;
 
+    if (!userId || !courseId) {
+      return res.status(400).json({ message: "missing rwquired fields!!" })
+    }
+
+    const result = await CourseProgress.updateOne(
+      { user: userId, course: courseId },
+      { qaSubmit: true }
+    );
+
+    console.log(result,'result')
+
+    if (result.matchedCount === 0) {
+      return res.status(404).json({ message: "Progress not found!" });
+    }
+
+    return res.status(200).json({ message: "QA submitted successfully!" });
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({ message: error.message });
+  }
+};
 
 
 
@@ -631,5 +656,6 @@ module.exports = {
   getAllCompletedUsers,
   editCourse,
   viewCourseByAdmin,
-  deleteLesson
+  deleteLesson,
+  updateQA
 };

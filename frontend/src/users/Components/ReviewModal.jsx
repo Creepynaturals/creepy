@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
-  Card,
+  Modal,
   Form,
   Input,
   Rate,
@@ -10,7 +10,9 @@ import {
   Spin,
   Row,
   Col,
+  Card
 } from "antd";
+import { useNavigate } from "react-router-dom";
 import {
   usePostReviewMutation,
   useGetReviewQuery,
@@ -18,12 +20,21 @@ import {
 
 const { Title, Text } = Typography;
 
-const ReviewSection = ({ courseId }) => {
+const ReviewModal = ({ courseId, isVisible = false, onClose }) => {
+  const navigate = useNavigate();
   const [form] = Form.useForm();
+  const [isModalVisible, setIsModalVisible] = useState(isVisible);
   const { data, isLoading: isFetching, refetch } = useGetReviewQuery(courseId);
   const existingReview = data?.review;
   const [postReview, { isLoading: isPosting }] = usePostReviewMutation();
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
+
+  useEffect(() => {
+    setIsModalVisible(isVisible);
+    if (isVisible) {
+      refetch();
+    }
+  }, [isVisible, refetch]);
 
   useEffect(() => {
     if (existingReview) {
@@ -35,11 +46,26 @@ const ReviewSection = ({ courseId }) => {
     }
   }, [existingReview, form]);
 
+  const showModal = () => {
+    setIsModalVisible(true);
+    refetch(); 
+  };
+
+  const handleCancel = () => {
+    setIsModalVisible(false);
+    if (onClose) onClose();
+  };
+
   const handleSubmit = async (values) => {
     try {
       await postReview({ reviewData: values, courseId }).unwrap();
       message.success("Review submitted successfully!");
       setReviewSubmitted(true);
+      setIsModalVisible(false);
+      
+      if (onClose) onClose();
+      navigate(`/course/${courseId}`);
+      
       refetch();
     } catch (error) {
       message.error(error?.data?.message || "Failed to submit review!");
@@ -47,68 +73,91 @@ const ReviewSection = ({ courseId }) => {
   };
 
   return (
-    <Card className="review-section-card" style={{ marginTop: "20px" }}>
-      <Title level={3}>Leave a Review</Title>
-
-      {isFetching ? (
-        <Spin />
-      ) : (
-        <>
-          {reviewSubmitted ? (
-            <Card style={{ background: "#f5f5f5", padding: "10px" }}>
-              <Text strong>Your Review:</Text>
-              <Rate disabled value={existingReview?.rating} />
-              <p>{existingReview?.review}</p>
-              <Text type="secondary">You have already submitted a review.</Text>
-            </Card>
-          ) : (
-            <Form form={form} layout="vertical" onFinish={handleSubmit}>
-              {/* Rating Field */}
-              <Form.Item
-                name="rating"
-                label="Rating"
-                rules={[
-                  { required: true, message: "Please provide a rating!" },
-                ]}
-              >
-                <Rate disabled={reviewSubmitted} />
-              </Form.Item>
-
-              {/* Review Field */}
-              <Form.Item
-                name="review"
-                label="Your Review"
-                rules={[{ required: true, message: "Please write a review!" }]}
-              >
-                <Input.TextArea
-                  rows={4}
-                  placeholder="Share your thoughts..."
-                  disabled={reviewSubmitted}
-                />
-              </Form.Item>
-
-              {/* Submit Button */}
-              <Form.Item>
-                <Row justify="center">
-                  <Col xs={16} sm={12} md={8} lg={6}>
-                    <Button
-                      type="primary"
-                      htmlType="submit"
-                      loading={isPosting}
-                      style={{ backgroundColor: "#006d75", width: "100%" }}
-                      disabled={reviewSubmitted}
-                    >
-                      Submit Review
-                    </Button>
-                  </Col>
-                </Row>
-              </Form.Item>
-            </Form>
-          )}
-        </>
+    <>
+      {!isVisible && (
+        <Button 
+          type="primary" 
+          onClick={showModal}
+          style={{ backgroundColor: "#006d75" }}
+        >
+          {reviewSubmitted ? "View Your Review" : "Write a Review"}
+        </Button>
       )}
-    </Card>
+
+      <Modal
+        title={<Title level={3}>Course Review</Title>}
+        open={isModalVisible}
+        onCancel={handleCancel}
+        footer={null}
+        width={600}
+        maskClosable={false}
+      >
+        {isFetching ? (
+          <div style={{ textAlign: "center", padding: "20px" }}>
+            <Spin size="large" />
+          </div>
+        ) : (
+          <>
+            {reviewSubmitted ? (
+              <Card style={{ background: "#f5f5f5", padding: "10px" }}>
+                <Text strong>Your Review:</Text>
+                <Rate disabled value={existingReview?.rating} />
+                <p>{existingReview?.review}</p>
+                <Text type="secondary">You have already submitted a review.</Text>
+                <div style={{ marginTop: "16px", textAlign: "right" }}>
+                  <Button onClick={handleCancel}>Close</Button>
+                </div>
+              </Card>
+            ) : (
+              <Form form={form} layout="vertical" onFinish={handleSubmit}>
+                {/* Rating Field */}
+                <Form.Item
+                  name="rating"
+                  label="Rating"
+                  rules={[
+                    { required: true, message: "Please provide a rating!" },
+                  ]}
+                >
+                  <Rate />
+                </Form.Item>
+
+                {/* Review Field */}
+                <Form.Item
+                  name="review"
+                  label="Your Review"
+                  rules={[{ required: true, message: "Please write a review!" }]}
+                >
+                  <Input.TextArea
+                    rows={4}
+                    placeholder="Share your thoughts..."
+                  />
+                </Form.Item>
+
+                {/* Submit Button */}
+                <Form.Item>
+                  <Row justify="end" gutter={16}>
+                    <Col>
+                      <Button onClick={handleCancel}>Cancel</Button>
+                    </Col>
+                    <Col>
+                      <Button
+                        type="primary"
+                        htmlType="submit"
+                        loading={isPosting}
+                        style={{ backgroundColor: "#006d75" }}
+                      >
+                        Submit Review
+                      </Button>
+                    </Col>
+                  </Row>
+                </Form.Item>
+              </Form>
+            )}
+          </>
+        )}
+      </Modal>
+    </>
   );
 };
 
-export default ReviewSection;
+export default ReviewModal;

@@ -12,6 +12,10 @@ const courseProgressSchema = new mongoose.Schema(
             ref: "Course",
             required: true,
         },
+        qaSubmit:{
+            type:Boolean,
+            default:false
+        },
         completedLessons: [
             {
                 lessonId: {

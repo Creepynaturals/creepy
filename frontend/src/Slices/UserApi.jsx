@@ -211,6 +211,13 @@ export const userApi = createApi({
         body: data,
       }),
     }),
+    updateQa: builder.mutation({
+      query: (data) => ({
+        url: '/update-qa',
+        method: 'PUT',
+        body: data,
+      }),
+    })
   }),
 });
 
@@ -248,4 +255,5 @@ export const {
   useGetUserNotificationsQuery,
   useForgotPasswordMutation,
   useVerifyOtpResetPasswordMutation,
+  useUpdateQaMutation
 } = userApi;
