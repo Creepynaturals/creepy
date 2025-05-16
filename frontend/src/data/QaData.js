@@ -592,7 +592,7 @@ export const courseQuestionnaires = {
     ],
   },
   "Lipcare & Kajal Formulation Session": {
-    title: "Lipcare & Kajal Formulation",
+    title: "Lipcare & Kajal Formulation Session",
     questions: [
       {
         id: "q1",
@@ -710,7 +710,7 @@ export const courseQuestionnaires = {
     ],
   },
   "Facial Kit Formulation Session": {
-    title: "Facial Kit Formulation",
+    title: "Facial Kit Formulation Session",
     questions: [
       {
         id: "q1",
