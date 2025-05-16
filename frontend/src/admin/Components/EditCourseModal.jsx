@@ -18,7 +18,10 @@ import {
   UploadOutlined,
   DeleteOutlined,
 } from "@ant-design/icons";
-import { useUpdateCourseMutation, useDeleteLessonMutation } from "../../../../frontend/src/Slices/AdminApi";
+import {
+  useUpdateCourseMutation,
+  useDeleteLessonMutation,
+} from "../../../../frontend/src/Slices/AdminApi";
 
 const { Panel } = Collapse;
 const { TextArea } = Input;
@@ -33,6 +36,7 @@ const EditCourseModal = ({
 }) => {
   const [form] = Form.useForm();
   const [courseImage, setCourseImage] = useState([]);
+  const [coursePdf, setCoursePdf] = useState([]);
   const [lessons, setLessons] = useState([]);
   const [videoFiles, setVideoFiles] = useState({});
   const [pdfFiles, setPdfFiles] = useState({});
@@ -60,6 +64,17 @@ const EditCourseModal = ({
         ]);
       }
 
+      if (courseData.course_pdf) {
+        setCoursePdf([
+          {
+            uid: "-2",
+            name: "course_pdf",
+            status: "done",
+            url: courseData.course_pdf,
+          },
+        ]);
+      }
+
       setLessons(courseData.lessons || []);
     }
   }, [courseData, form]);
@@ -83,7 +98,6 @@ const EditCourseModal = ({
       const formData = new FormData();
 
       formData.append("course_title", values.course_title);
-      // formData.append("type", values.type);
       formData.append("course_description", values.course_description);
       formData.append("price", values.price);
       formData.append("category", values.category);
@@ -95,6 +109,12 @@ const EditCourseModal = ({
         );
       }
 
+      if (coursePdf && coursePdf.length > 0) {
+        formData.append(
+          "course_pdf",
+          coursePdf[0].originFileObj || coursePdf[0]
+        );
+      }
 
       lessons.forEach((lesson, index) => {
         formData.append(
@@ -171,7 +191,7 @@ const EditCourseModal = ({
           refetch();
           await deleteLesson({
             courseId: courseData._id,
-            lessonIds: [lessonId]
+            lessonIds: [lessonId],
           }).unwrap();
 
           message.success("Lesson deleted successfully");
@@ -197,6 +217,31 @@ const EditCourseModal = ({
     setCourseImage(info.fileList.map((file) => file.originFileObj || file));
   };
 
+  const handlePdfChange = (info) => {
+    console.log("PDF Upload Info:", info);
+
+    if (info.file.status === "removed") {
+      setCoursePdf([]);
+      console.log("PDF removed");
+      return;
+    }
+
+    const file = info.fileList[0];
+    if (file) {
+      if (file.type !== "application/pdf") {
+        message.error("Only PDF files are allowed");
+        return;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        message.error("PDF file size should not exceed 5MB");
+        return;
+      }
+    }
+
+    setCoursePdf(info.fileList);
+  };
+
   const handleAddLesson = () => {
     setLessons([
       ...lessons,
@@ -218,11 +263,9 @@ const EditCourseModal = ({
       return updatedLessons;
     });
   };
-  
-
 
   const handleVideoUpload = (index, file) => {
-    console.log(file, 'file');
+    console.log(file, "file");
 
     const renamedFile = new File(
       [file.originFileObj || file],
@@ -241,8 +284,6 @@ const EditCourseModal = ({
 
     console.log(`Video uploaded for lesson ${index}:`, renamedFile);
   };
-
-
 
   const handlePdfUpload = (index, fileList) => {
     const files = fileList.fileList || fileList;
@@ -304,17 +345,6 @@ const EditCourseModal = ({
                 <Input placeholder="Enter course title" />
               </Form.Item>
 
-              {/* <Form.Item
-                label="Type"
-                name="type"
-                rules={[{ required: true, message: "Please select a type" }]}
-              >
-                <Select placeholder="Select type">
-                  <Select.Option value="course">Course</Select.Option>
-                  <Select.Option value="workshop">Workshop</Select.Option>
-                </Select>
-              </Form.Item> */}
-
               <Form.Item
                 name="category"
                 label="Category"
@@ -366,6 +396,18 @@ const EditCourseModal = ({
                       <div style={{ marginTop: 8 }}>Upload</div>
                     </div>
                   )}
+                </Upload>
+              </Form.Item>
+
+              <Form.Item label="Course PDF" name="course_pdf">
+                <Upload
+                  maxCount={1}
+                  beforeUpload={() => false}
+                  onChange={handlePdfChange}
+                  fileList={coursePdf}
+                  accept=".pdf"
+                >
+                  <Button icon={<UploadOutlined />}>Upload PDF</Button>
                 </Upload>
               </Form.Item>
             </Panel>
@@ -435,20 +477,29 @@ const EditCourseModal = ({
 
                         <Upload
                           beforeUpload={() => false}
-                          onChange={({ file }) => handleVideoUpload(index, file)}
+                          onChange={({ file }) =>
+                            handleVideoUpload(index, file)
+                          }
                           maxCount={1}
                           fileList={
                             lesson.video
-                              ? [{ uid: index, name: lesson.video.name, status: "done" }]
+                              ? [
+                                  {
+                                    uid: index,
+                                    name: lesson.video.name,
+                                    status: "done",
+                                  },
+                                ]
                               : []
                           }
                         >
                           <Button icon={<UploadOutlined />}>
-                            {lesson.video_url && !lesson.video ? "Replace Video" : "Upload Video"}
+                            {lesson.video_url && !lesson.video
+                              ? "Replace Video"
+                              : "Upload Video"}
                           </Button>
                         </Upload>
                       </Form.Item>
-
 
                       <Form.Item label="PDF Attachments">
                         {lesson.attachments &&
