@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Typography, Image } from "antd";
+import { Typography, Image, Space, Button } from "antd";
 import { CheckOutlined } from "@ant-design/icons";
 import Header from "../../../../frontend/src/users/Global/Header";
 import CustomFooter from "../../../../frontend/src/users/Global/Footer";
@@ -172,11 +172,7 @@ const About = () => {
               <Typography.Paragraph
                 style={{ fontSize: "16px", color: "#555", lineHeight: "1.6" }}
               >
-                Creepys Natural Care, is one of the leading herbal cosmetics
-                products like hair care & skin care in Chennai, Tamil Nadu. We
-                have hands-on experience in herbal products manufacturing. With
-                this short period of time, we step into hundreds of attainments
-                and gratification to our treasured customers.
+                Welcome to Creepy’s Natural Care, a premier destination for hands-on herbal cosmetics formulation training. we offer hands-on training in natural cosmetic formulation — teaching people how to create safe, effective, and handmade skincare, haircare, and soap products from scratch.
               </Typography.Paragraph>
             </motion.div>
 
@@ -198,8 +194,8 @@ const About = () => {
                   <CheckOutlined
                     style={{ color: "#FFC107", marginRight: "8px" }}
                   />
-                  We don't teach you to be a recipe follower, we train you to be
-                  an innovator.
+                  Based in Chennai, Tamil Nadu, our training center is dedicated to those who are passionate about natural wellness, DIY beauty, and building their own herbal product lines. Whether you're a beginner exploring the world of cosmetic formulation or an entrepreneur ready to launch your own brand, our courses are designed to support every step of your journey.
+
                 </Typography.Paragraph>
               </motion.div>
 
@@ -215,7 +211,7 @@ const About = () => {
                   <CheckOutlined
                     style={{ color: "#FFC107", marginRight: "8px" }}
                   />
-                  Life is full of beauty, one just has to notice it.
+                  Our sessions are 100% practical, providing all the raw materials, recipes, and formulation sheets needed to learn by doing. We keep our batch sizes small, ensuring that every student receives individual attention, detailed explanations, and the confidence to formulate independently.
                 </Typography.Paragraph>
               </motion.div>
 
@@ -231,8 +227,7 @@ const About = () => {
                   <CheckOutlined
                     style={{ color: "#FFC107", marginRight: "8px" }}
                   />
-                  Creepys Natural Care Academy (A Central Government of
-                  Vocational Service)
+                  Beyond just training, we also guide our students in the essentials of starting their own beauty business — covering product pricing, licensing, GST registration, brand setup, vendor contacts, and even loan application support.
                 </Typography.Paragraph>
               </motion.div>
 
@@ -248,8 +243,46 @@ const About = () => {
                   <CheckOutlined
                     style={{ color: "#FFC107", marginRight: "8px" }}
                   />
-                  International Accreditation Global Partners LAPT - London
-                  Academy of professional Training
+                  The academy is affiliated with prestigious national and international accreditation bodies, including the Central Government Vocational Service, NSDI (National Skill Development India), LAPT (London Academy of Professional Training), and GSAAA (Global Standardization and Accreditation Agency), ensuring globally recognized certification for our students.
+                </Typography.Paragraph>
+              </motion.div>
+
+              <motion.div variants={checkItemVariants}>
+                <Typography.Paragraph
+                  style={{
+                    fontSize: "16px",
+                    color: "#333",
+                    display: "flex",
+                    alignItems: "center",
+                  }}
+                >
+                  <CheckOutlined
+                    style={{ color: "#FFC107", marginRight: "8px" }}
+                  />
+                  Mission:
+                  ➢ To provide accessible, organic, and high-quality personal care products.
+                  ➢ To educate and empower people through workshops, training sessions, and
+                  community projects.
+                  ➢ To maintain ethical and sustainable practices in every aspect of the business
+                </Typography.Paragraph>
+              </motion.div>
+
+              <motion.div variants={checkItemVariants}>
+                <Typography.Paragraph
+                  style={{
+                    fontSize: "16px",
+                    color: "#333",
+                    display: "flex",
+                    alignItems: "center",
+                  }}
+                >
+                  <CheckOutlined
+                    style={{ color: "#FFC107", marginRight: "8px" }}
+                  />
+                  Vision:
+                  ➢ To be a global leader in natural and organic personal care, inspiring
+                  individuals to prioritize their health and the environment by making
+                  conscious choices.
                 </Typography.Paragraph>
               </motion.div>
 
@@ -279,7 +312,8 @@ const About = () => {
               flex: "1",
               minWidth: "300px",
               display: "flex",
-              justifyContent: "center",
+              flexDirection: "column", // Stack image and buttons vertically
+              alignItems: "center",
               padding: "20px",
             }}
           >
@@ -293,7 +327,29 @@ const About = () => {
                 height: "auto",
               }}
             />
+
+            {/* Buttons below the image */}
+            <Space size="middle" style={{ marginTop: "20px" }}>
+              <Button
+                type="primary"
+                href="/Creepys Policies and Procedures.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View Policies
+              </Button>
+              <Button
+                type="default"
+                href="/Creepys Institutional & founder Profile.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View Founder Profile
+              </Button>
+
+            </Space>
           </motion.div>
+
         </div>
       </div>
 
@@ -331,7 +387,7 @@ const About = () => {
         >
           <ReviewsSection />
         </motion.section>
-        
+
         <CustomFooter />
       </motion.div>
     </>

@@ -65,8 +65,8 @@ export const courseQuestionnaires = {
 
         ]
     },
-    "Skin Glow Oils ": {
-        title: "Skin Glow Oils ",
+    "Skin Glow Oils": {
+        title: "Skin Glow Oils",
         questions: [
             {
                 id: "q1",

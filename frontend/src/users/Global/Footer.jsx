@@ -1,6 +1,16 @@
 import { React, useEffect } from "react";
 import { Layout, Row, Col, Typography, Space } from "antd";
 import { Link, useLocation } from "react-router-dom";
+import {
+  InstagramOutlined,
+  FacebookOutlined,
+  YoutubeOutlined,
+  InstagramFilled,
+  FacebookFilled,
+  YoutubeFilled,
+  XFilled,
+  XOutlined,
+} from "@ant-design/icons";
 import { transform } from "framer-motion";
 import { scale } from "pdf-lib";
 
@@ -25,20 +35,12 @@ const CustomFooter = () => {
             <Title level={5} style={titleStyle}>
               Creepy's Natural Care
             </Title>
-            <Space direction="vertical" size={4} style={{ width: "100%" }}>
-              <Text style={textStyle}>
-                Creepy's Natural Care, Indian Overseas Bank, <br />
-                Current A/C: 149202000001118, <br />
-                IFSC: IOBA0001492, <br />
-                KK Nagar Branch, Chennai.
-              </Text>
-              <Text style={textStyle}>Google Pay: 9042783187</Text>
-              <Text style={textStyle}>Paytm: 9042783187</Text>
-              <Text style={textStyle}>PhonePe: 9042783187</Text>
-            </Space>
+          </div>
+          <div>
+            
           </div>
         </Col>
-
+       
         <Col xs={24} sm={12} md={6} lg={4} xl={4}>
           <div style={columnStyle}>
             <Title level={5} style={titleStyle}>
@@ -106,6 +108,40 @@ const CustomFooter = () => {
             <Title level={5} style={titleStyle}>
               Get in Touch With Us
             </Title>
+             <Space size="middle" style={{ marginTop: 16 }}>
+            <a
+              href="https://www.instagram.com/creepysnaturalcare/#"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "#E1306C", fontSize: "20px" }}
+            >
+              <InstagramFilled />
+            </a>
+            <a
+              href="https://www.facebook.com/creepysnaturalcare/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "#4267B2", fontSize: "20px" }}
+            >
+              <FacebookFilled />
+            </a>
+            <a
+              href="https://www.youtube.com/@creepysnaturalcare8561"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "#FF0000", fontSize: "20px" }}
+            >
+              <YoutubeFilled />
+            </a>
+            <a
+              href="https://x.com/kavithaakn"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "#FF0000", fontSize: "20px" }}
+            >
+              <XOutlined />
+            </a>
+          </Space>
             <Space direction="vertical" size={4} style={{ width: "100%" }}>
               <Text style={textStyle}>Creepys Natural Care</Text>
               <Text style={textStyle}>
