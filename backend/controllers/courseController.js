@@ -37,7 +37,7 @@ const viewCourses = async (req, res) => {
       return res.status(400).json({ message: "User not found!" });
     }
 
-    const course = await Course.findById(courseId).populate('category');
+    const course = await Course.findById(courseId).populate("category");
     if (!course) {
       return res.status(404).json({ message: "Course not found!" });
     }
@@ -109,8 +109,6 @@ const addCourse = async (req, res) => {
           .status(500)
           .json({ message: "Error uploading files: " + err.message });
       }
-
-      console.log(req.files, 'filee')
       const coursePdfFile = req.files.course_pdf?.[0];
 
       if (!req.files.course_image || req.files.course_image.length === 0) {
@@ -128,7 +126,9 @@ const addCourse = async (req, res) => {
       }
 
       if (coursePdfFile.mimetype !== "application/pdf") {
-        return res.status(400).json({ message: "Course PDF must be a PDF file" });
+        return res
+          .status(400)
+          .json({ message: "Course PDF must be a PDF file" });
       }
       if (coursePdfFile.size > 5 * 1024 * 1024) {
         return res.status(400).json({ message: "Course PDF exceeds 5MB" });
@@ -142,7 +142,6 @@ const addCourse = async (req, res) => {
         category,
       } = req.body;
 
-      console.log(category, "category");
 
       const existingCourse = await Course.findOne({ course_title });
       if (existingCourse) {
@@ -150,7 +149,10 @@ const addCourse = async (req, res) => {
       }
 
       const lessons = req.files.lesson_videos.map((file, index) => {
-        const lessonTitle = req.body[`lessons[${index}][title]`] || `Lesson ${index + 1}`;
+        const lessonTitle =
+          req.body[`lessons[${index}][title]`] || `Lesson ${index + 1}`;
+
+          
         let lessonDuration = req.body[`lessons[${index}][duration]`] || "0";
 
         if (lessonDuration.includes(":")) {
@@ -185,7 +187,6 @@ const addCourse = async (req, res) => {
         };
       });
 
-
       const newCourse = new Course({
         course_title,
         category,
@@ -198,6 +199,8 @@ const addCourse = async (req, res) => {
       });
 
       await newCourse.save();
+
+      console.log(lessons)
 
       const userNotification = new Notification({
         recipientType: "User",
@@ -241,11 +244,14 @@ const editCourse = async (req, res) => {
     upload(req, res, async (err) => {
       if (err) {
         console.error("Upload Error:", err);
-        return res.status(500).json({ message: "Error uploading files: " + err.message });
+        return res
+          .status(500)
+          .json({ message: "Error uploading files: " + err.message });
       }
 
       const { courseId } = req.params;
-      const { course_title, course_description, price, category, lessons } = req.body;
+      const { course_title, course_description, price, category, lessons } =
+        req.body;
 
       console.log("Received body:", req.body);
       console.log("Files received:", req.files);
@@ -256,17 +262,24 @@ const editCourse = async (req, res) => {
       course.course_title = course_title || course.course_title;
       course.category = category || course.category;
       course.price = price || course.price;
-      course.course_description = course_description || course.course_description;
+      course.course_description =
+        course_description || course.course_description;
 
       if (req.files?.course_image?.length > 0) {
         course.course_image = req.files.course_image[0].location;
       }
 
-      const parsedLessons = Array.isArray(lessons) ? lessons : JSON.parse(lessons);
+      if (req.files?.course_pdf?.length > 0) {
+        course.course_pdf = req.files.course_pdf[0].location;
+      }
+
+      const parsedLessons = Array.isArray(lessons)
+        ? lessons
+        : JSON.parse(lessons);
       console.log("Parsed lessons count:", parsedLessons.length);
 
       const videoFiles = req.files?.lesson_videos || [];
-      console.log(videoFiles, 'files')
+      console.log(videoFiles, "files");
       const pdfFiles = req.files?.lesson_pdfs || [];
 
       console.log("Video files count:", videoFiles.length);
@@ -295,11 +308,14 @@ const editCourse = async (req, res) => {
       console.log("PDF Map:", pdfMap);
 
       parsedLessons.forEach((lesson, index) => {
-        let existingLesson = lesson._id && course.lessons.find(l => l._id.toString() === lesson._id);
+        let existingLesson =
+          lesson._id &&
+          course.lessons.find((l) => l._id.toString() === lesson._id);
 
         if (existingLesson) {
           existingLesson.title = lesson.title || existingLesson.title;
-          existingLesson.description = lesson.description || existingLesson.description;
+          existingLesson.description =
+            lesson.description || existingLesson.description;
           existingLesson.duration = lesson.duration || existingLesson.duration;
 
           if (videoMap[index]) {
@@ -448,7 +464,7 @@ const markLessonAsCompleted = async (req, res) => {
 const checkCourseStatus = async (req, res) => {
   try {
     const { courseId } = req.params;
-    const userId = req.user?._id; 
+    const userId = req.user?._id;
     console.log(courseId, userId, "asdasd");
     if (!courseId || !mongoose.Types.ObjectId.isValid(courseId)) {
       return res.status(400).json({ message: "Invalid course ID" });
@@ -466,7 +482,9 @@ const checkCourseStatus = async (req, res) => {
       return res.status(200).json({ status: "Not Started" });
     }
 
-    return res.status(200).json({ status: progress.status, qaSubmit:progress.qaSubmit });
+    return res
+      .status(200)
+      .json({ status: progress.status, qaSubmit: progress.qaSubmit });
   } catch (error) {
     console.error("Error checking course status:", error);
     return res
@@ -527,10 +545,10 @@ const getAllUserCoursesStatus = async (req, res) => {
 
     const courseStatusMap = {};
     progressList.forEach((progress) => {
-      console.log(progressList, 'list')
+      console.log(progressList, "list");
       courseStatusMap[progress.course.toString()] = progress.status;
     });
-    console.log(courseStatusMap, 'mqap')
+    console.log(courseStatusMap, "mqap");
 
     return res.status(200).json(courseStatusMap);
   } catch (error) {
@@ -580,7 +598,9 @@ const deleteLesson = async (req, res) => {
     const { courseId, lessonIds } = req.body;
 
     if (!courseId || !Array.isArray(lessonIds) || lessonIds.length === 0) {
-      return res.status(400).json({ message: "Course ID and lesson IDs are required!" });
+      return res
+        .status(400)
+        .json({ message: "Course ID and lesson IDs are required!" });
     }
 
     const course = await Course.findById(courseId);
@@ -595,16 +615,17 @@ const deleteLesson = async (req, res) => {
     );
 
     if (course.lessons.length === originalLessonCount) {
-      return res.status(404).json({ message: "No matching lessons found to delete!" });
+      return res
+        .status(404)
+        .json({ message: "No matching lessons found to delete!" });
     }
 
     await course.save();
 
     return res.status(200).json({
       message: "Lessons deleted successfully!",
-      remainingLessons: course.lessons.length
+      remainingLessons: course.lessons.length,
     });
-
   } catch (error) {
     console.error(error.message);
     return res.status(500).json({ message: error.message });
@@ -618,7 +639,7 @@ const updateQA = async (req, res) => {
     const userId = req.user._id;
 
     if (!userId || !courseId) {
-      return res.status(400).json({ message: "missing rwquired fields!!" })
+      return res.status(400).json({ message: "missing rwquired fields!!" });
     }
 
     const result = await CourseProgress.updateOne(
@@ -626,7 +647,7 @@ const updateQA = async (req, res) => {
       { qaSubmit: true }
     );
 
-    console.log(result,'result')
+    console.log(result, "result");
 
     if (result.matchedCount === 0) {
       return res.status(404).json({ message: "Progress not found!" });
@@ -638,9 +659,6 @@ const updateQA = async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
-
-
-
 
 module.exports = {
   getAllcourses,
@@ -657,5 +675,5 @@ module.exports = {
   editCourse,
   viewCourseByAdmin,
   deleteLesson,
-  updateQA
+  updateQA,
 };

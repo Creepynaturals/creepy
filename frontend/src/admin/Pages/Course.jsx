@@ -209,7 +209,7 @@ const AdminCourse = () => {
           dataSource={courses}
           rowKey="_id"
           loading={isDeleting}
-          pagination={{ pageSize: 5 }}
+          pagination={{ pageSize: 8}}
           scroll={{ x: "max-content" }}
           responsive
         />

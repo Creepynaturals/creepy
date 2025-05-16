@@ -2,21 +2,20 @@ import { useState, useEffect } from "react";
 import { Typography, Row, Col, Card, Button, Spin, message, Empty } from "antd";
 import { ShoppingCartOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
-// import { useGetAllCoursesQuery } from "../../Slices/AdminApi";
 import {
   useAddToCartMutation,
   useGetUserCoursesQuery,
   useGetAllUserCoursesQuery,
 } from "../../../../frontend/src/Slices/UserApi";
-import Cart from "../../../../frontend/src/users/Pages/Cart";
 
 const { Title, Text } = Typography;
 
-const PopularCourses = (courseId) => {
+const PopularCourses = () => {
   const navigate = useNavigate();
   const { data, isLoading, isError } = useGetUserCoursesQuery();
   const [addToCart] = useAddToCartMutation();
   const [isVisible, setIsVisible] = useState(false);
+  const [visibleCourses, setVisibleCourses] = useState(6);
 
   const { data: user } = useGetAllUserCoursesQuery();
   const userCourses =
@@ -74,6 +73,10 @@ const PopularCourses = (courseId) => {
     }
   };
 
+  const handleShowMore = () => {
+    setVisibleCourses(prev => Math.min(prev + 6, data?.courses?.length || 0));
+  };
+
   const fadeInStyle = {
     opacity: isVisible ? 1 : 0,
     transition: "opacity 0.8s ease",
@@ -118,81 +121,116 @@ const PopularCourses = (courseId) => {
       ) : isError ? (
         <Empty description="No Courses Found" />
       ) : (
-        <Row justify="center" gutter={[24, 24]} style={{ marginTop: 30 }}>
-          {data?.courses?.map((course, index) => (
-            <Col 
-              key={course._id} 
-              xs={24} 
-              sm={12} 
-              md={8}
-              style={{
-                ...slideUpStyle,
-                transitionDelay: `${0.2 + index * 0.1}s`
-              }}
-            >
-              <Card
-              className="card"
-                hoverable
+        <>
+          <Row justify="center" gutter={[24, 24]} style={{ marginTop: 30 }}>
+            {data?.courses?.slice(0, visibleCourses).map((course, index) => (
+              <Col 
+                key={course._id} 
+                xs={24} 
+                sm={12} 
+                md={8}
                 style={{
-                  width: "100%",
-                  borderRadius: "12px",
-                  overflow: "hidden",
-                  boxShadow: "0 4px 10px rgba(0, 0, 0, 0.1)",
+                  ...slideUpStyle,
+                  transitionDelay: `${0.2 + (index % 6) * 0.1}s`
                 }}
-                cover={
-                  <img
-                    alt={course.course_title || "Course"}
-                    src={course.course_image}
-                    style={{
-                      height: "200px",
-                      objectFit: "cover",
-                      borderTopLeftRadius: "12px",
-                      borderTopRightRadius: "12px",
-                    }}
-                  />
-                }
               >
-                <Title level={4} style={{ marginBottom: "10px" }}>
-                  {course.course_title || "Untitled Course"}
-                </Title>
-
-                <Text
-                  style={{ display: "block", color: "#666", fontSize: "14px" }}
-                >
-                  {course.lessons.length} Lessons • {course.course_duration}{" "}
-                  mins
-                </Text>
-
-                <div
+                <Card
+                  className="card"
+                  hoverable
                   style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    marginTop: "15px",
+                    width: "100%",
+                    borderRadius: "12px",
+                    overflow: "hidden",
+                    boxShadow: "0 4px 10px rgba(0, 0, 0, 0.1)",
                   }}
+                  cover={
+                    <img
+                      alt={course.course_title || "Course"}
+                      src={course.course_image}
+                      style={{
+                        height: "200px",
+                        objectFit: "cover",
+                        borderTopLeftRadius: "12px",
+                        borderTopRightRadius: "12px",
+                      }}
+                    />
+                  }
                 >
-                  <Text strong style={{ fontSize: "18px", color: "#006d75" }}>
-                    ₹{course.price}
+                  <Title level={4} style={{ marginBottom: "10px" }}>
+                    {course.course_title || "Untitled Course"}
+                  </Title>
+
+                  <Text
+                    style={{ display: "block", color: "#666", fontSize: "14px" }}
+                  >
+                    {course.lessons.length} Lessons • {course.course_duration}{" "}
+                    mins
                   </Text>
 
-                  <Button
-                    type="primary"
-                    shape="circle"
-                    icon={<ShoppingCartOutlined />}
+                  <div
                     style={{
-                      backgroundColor: "#006d75",
-                      transform: isVisible ? "scale(1)" : "scale(0)",
-                      transition: "transform 0.4s ease",
-                      transitionDelay: `${0.4 + index * 0.1}s`
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginTop: "15px",
                     }}
-                    size="large"
-                    onClick={() => handleAddToCart(course)} // Redirects if not logged in
-                  />
-                </div>
-              </Card>
-            </Col>
-          ))}
-        </Row>
+                  >
+                    <Text strong style={{ fontSize: "18px", color: "#006d75" }}>
+                      ₹{course.price}
+                    </Text>
+
+                    <Button
+                      type="primary"
+                      shape="circle"
+                      icon={<ShoppingCartOutlined />}
+                      style={{
+                        backgroundColor: "#006d75",
+                        transform: isVisible ? "scale(1)" : "scale(0)",
+                        transition: "transform 0.4s ease",
+                        transitionDelay: `${0.4 + (index % 6) * 0.1}s`
+                      }}
+                      size="large"
+                      onClick={() => handleAddToCart(course)}
+                    />
+                  </div>
+                </Card>
+              </Col>
+            ))}
+          </Row>
+          
+          {data?.courses?.length > visibleCourses && (
+            <div 
+              style={{
+                marginTop: "40px",
+                ...fadeInStyle,
+                transitionDelay: "0.6s"
+              }}
+            >
+              <a
+                onClick={handleShowMore}
+                style={{
+                  color: "#006d75",
+                  fontSize: "16px",
+                  fontWeight: "500",
+                  textDecoration: "none",
+                  cursor: "pointer",
+                  padding: "10px 20px",
+                  border: "none",
+                  borderBottom: "2px solid #006d75",
+                  transition: "all 0.3s ease"
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.opacity = "0.8";
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.opacity = "1";
+                }}
+              >
+                Show More
+              </a>
+            </div>
+          )}
+        </>
       )}
     </section>
   );
