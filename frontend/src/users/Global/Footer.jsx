@@ -74,6 +74,12 @@ const CustomFooter = () => {
                 Gallery
               </Link>
               <Link
+                to="/blog"
+                style={isActive("/blog") ? activeLinkStyle : linkStyle}
+              >
+                Blog
+              </Link>
+              <Link
                 to="/contact"
                 style={isActive("/contact") ? activeLinkStyle : linkStyle}
               >
@@ -244,7 +250,7 @@ const linkStyle = {
 };
 
 const activeLinkStyle = {
-  color: "white",
+  color: "#FFB800",
   fontWeight: "bold",
   textDecoration: "none",
   fontSize: "14px",
