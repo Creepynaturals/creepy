@@ -45,6 +45,7 @@ const Header = () => {
     { key: "/about", label: "About Us" },
     { key: "/courses", label: "Courses" },
     { key: "/gallery", label: "Gallery" },
+    { key: "/blog", label: "Blog" },
     { key: "/contact", label: "Contact Us" },
   ];
 
@@ -64,7 +65,6 @@ const Header = () => {
         position: "sticky",
         top: 0,
         zIndex: 1000,
-        
       }}
     >
       <div

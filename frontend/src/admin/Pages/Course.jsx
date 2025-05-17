@@ -184,7 +184,7 @@ const AdminCourse = () => {
         style={{ marginBottom: "24px" }}
       >
         <Title level={2} style={{ margin: 0 }}>
-          Course Details
+          
         </Title>
         <Button
           type="primary"

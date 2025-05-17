@@ -199,25 +199,37 @@ export const userApi = createApi({
     }),
     forgotPassword: builder.mutation({
       query: (data) => ({
-        url: '/forgot-password',
-        method: 'POST',
+        url: "/forgot-password",
+        method: "POST",
         body: data,
       }),
     }),
     verifyOtpResetPassword: builder.mutation({
       query: (data) => ({
-        url: '/verify-otp-reset-password',
-        method: 'POST',
+        url: "/verify-otp-reset-password",
+        method: "POST",
         body: data,
       }),
     }),
     updateQa: builder.mutation({
       query: (data) => ({
-        url: '/update-qa',
-        method: 'PUT',
+        url: "/update-qa",
+        method: "PUT",
         body: data,
       }),
-    })
+    }),
+    getAllUserBlogs: builder.query({
+      query: () => ({
+        url: `/blogs`,
+        method: "GET",
+      }),
+    }),
+    getBlogById: builder.query({
+      query: (id) => ({
+        url: `/blog/${id}`,
+        method: "GET",
+      }),
+    }),
   }),
 });
 
@@ -255,5 +267,7 @@ export const {
   useGetUserNotificationsQuery,
   useForgotPasswordMutation,
   useVerifyOtpResetPasswordMutation,
-  useUpdateQaMutation
+  useUpdateQaMutation,
+  useGetAllUserBlogsQuery,
+  useGetBlogByIdQuery,
 } = userApi;

@@ -11,6 +11,7 @@ import {
   CreditCardOutlined,
   YoutubeOutlined,
   QuestionOutlined,
+  FormOutlined
 } from "@ant-design/icons";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
@@ -37,11 +38,11 @@ const Sidebar = ({
     try {
       await logoutAdmin().unwrap();
       dispatch(adminlogout());
-      message.success("Logged out successfully"); // Show success message
-      navigate("/admin/login"); // Redirect to login page
+      message.success("Logged out successfully"); 
+      navigate("/admin/login"); 
     } catch (error) {
       console.error("Logout failed:", error);
-      message.error("Logout failed. Please try again."); // Show error message
+      message.error("Logout failed. Please try again."); 
     }
   };
 
@@ -79,6 +80,11 @@ const Sidebar = ({
       key: "/admin/website",
       icon: <YoutubeOutlined />,
       label: "Website Content",
+    },
+    {
+      key: "/admin/blog",
+      icon: <FormOutlined />,
+      label: "Blog",
     },
     {
       key: "/admin/enquiry", // Add the new Settings tab

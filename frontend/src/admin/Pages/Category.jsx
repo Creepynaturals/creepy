@@ -189,7 +189,6 @@ const Category = () => {
     <div style={{ padding: "16px", maxWidth: "1200px", margin: "auto" }}>
       <Row justify="space-between" align="middle" gutter={[16, 16]}>
         <Col xs={24} sm={12}>
-          <Title level={2}>Course Categories</Title>
         </Col>
         <Col xs={24} sm={12} style={{ textAlign: "right" }}>
           <Button

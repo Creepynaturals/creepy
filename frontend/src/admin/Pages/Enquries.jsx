@@ -70,13 +70,12 @@ const Enquiry = () => {
 
   return (
     <div style={{ padding: 20 }}>
-      <Title level={3}>Enquiries</Title>
       <Table
         columns={columns}
         dataSource={enquiries}
         loading={isLoading}
         rowKey="_id"
-        pagination={{ pageSize: 5 }}
+        pagination={{ pageSize: 9 }}
         scroll={{ x: "max-content" }} 
       />
 

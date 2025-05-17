@@ -37,7 +37,7 @@ const {
   getPurchasedCourses,
   viewCourses,
   getAllUserCoursesStatus,
-  updateQA
+  updateQA,
 } = require("../controllers/courseController");
 const { getCoupon } = require("../controllers/couponController");
 
@@ -48,6 +48,7 @@ const {
 } = require("../controllers/cartController");
 
 const authenticateUser = require("../middlewares/userMiddleware");
+const { getAllBlogs, getBlogById } = require("../controllers/blogController");
 
 userroute.get("/courses", listCourses);
 userroute.get("/all-users", getUsers);
@@ -64,15 +65,17 @@ userroute.get("/reviews", getAllReviews);
 userroute.get("/secure-stream", getLiveLink);
 userroute.get("/live", authenticateUser, liveSession);
 userroute.get("/user-coupon", authenticateUser, getCoupon);
-userroute.get('/certificates',authenticateUser,getCertificate);
-userroute.get('/notifications',authenticateUser,getNotifications)
 userroute.get("/certificates", authenticateUser, getCertificate);
+userroute.get("/notifications", authenticateUser, getNotifications);
+userroute.get("/certificates", authenticateUser, getCertificate);
+userroute.get("/blogs", authenticateUser, getAllBlogs);
+userroute.get("/blog/:id", authenticateUser, getBlogById);
 
 // POST Routes
 userroute.post("/register", userRegister);
 userroute.post("/login", userLogin);
 userroute.post("/forgot-password", forgotPassword);
-userroute.post('/verify-otp-reset-password', verifyOTPAndResetPassword);
+userroute.post("/verify-otp-reset-password", verifyOTPAndResetPassword);
 userroute.post("/verify-otp", verifyOtp);
 userroute.post("/google-login", googleLogin);
 userroute.post("/logout", authenticateUser, userLogout);
@@ -87,7 +90,6 @@ userroute.post("/enquiry", sendMessage);
 //PUT Routes
 userroute.put("/profile", authenticateUser, updateProfile);
 userroute.put("/remove/:courseId", authenticateUser, removeFromCart);
-userroute.put('/update-qa',authenticateUser,updateQA)
-
+userroute.put("/update-qa", authenticateUser, updateQA);
 
 module.exports = userroute;

@@ -162,11 +162,11 @@ export const adminApi = createApi({
       }),
     }),
     deleteLesson: builder.mutation({
-      query:(body) =>({
-        url: '/lesson',
+      query: (body) => ({
+        url: "/lesson",
         method: "PUT",
-        body
-      })
+        body,
+      }),
     }),
     getCoupons: builder.query({
       query: () => "/coupon",
@@ -256,7 +256,38 @@ export const adminApi = createApi({
     getAdminNotifications: builder.query({
       query: () => "/notifications",
     }),
-    
+    createBlog: builder.mutation({
+      query: (data) => ({
+        url: "/create-blog",
+        method: "POST",
+        body: data,
+      }),
+    }),
+    updateBlog: builder.mutation({
+      query: ({ id, data }) => ({
+        url: `/update-blog/${id}`,
+        method: "PUT", 
+        body: data,
+      }),
+    }),
+    getSingleBlog: builder.query({
+      query: ({ id }) => ({
+        url: `/blog/${id}`,
+        method: "GET",
+      }),
+    }),
+    getAllBlogs: builder.query({
+      query: () => ({
+        url: `/blogs`,
+        method: "GET",
+      }),
+    }),
+    deleteBlogs: builder.mutation({
+      query: ({ id }) => ({
+        url: `/delete-blog/${id}`,
+        method: "DELETE",
+      }),
+    }),
   }),
 });
 
@@ -297,4 +328,9 @@ export const {
   useUpdateCourseMutation,
   useGetAccessGrantedLessonsQuery,
   useGetAdminNotificationsQuery,
+  useCreateBlogMutation,
+  useGetAllBlogsQuery,
+  useGetSingleBlogQuery,
+  useUpdateBlogMutation,
+  useDeleteBlogsMutation,
 } = adminApi;

@@ -24,12 +24,33 @@ const upload = multer({
     acl: "public-read",
     contentType: multerS3.AUTO_CONTENT_TYPE,
     key: (req, file, cb) => {
-      const folder =
-        file.fieldname === "course_image" ? "lms-images" : "lms-videos";
+      let folder = "uploads";
+
+      if (file.fieldname === "image") {
+        folder = "blog-images";
+      } else if (file.fieldname === "video") {
+        folder = "blog-videos";
+      } else if (file.fieldname === "course_image") {
+        folder = "lms-images";
+      } else if (file.fieldname === "profileImage") {
+        folder = "profile-images";
+      } else if (file.fieldname === "coverImage") {
+        folder = "cover-images";
+      } else if (file.fieldname === "lesson_videos") {
+        folder = "lms-videos";
+      } else if (
+        file.fieldname === "lesson_pdfs" ||
+        file.fieldname === "course_pdf"
+      ) {
+        folder = "lms-pdfs";
+      }
+
       cb(null, `${folder}/${Date.now()}_${file.originalname}`);
     },
   }),
 }).fields([
+  { name: "image", maxCount: 1 },
+  { name: "video", maxCount: 1 },
   { name: "course_image", maxCount: 1 },
   { name: "profileImage", maxCount: 1 },
   { name: "coverImage", maxCount: 10 },
@@ -37,7 +58,6 @@ const upload = multer({
   { name: "lesson_pdfs", maxCount: 50 },
   { name: "course_pdf", maxCount: 1 },
 ]);
-
 
 module.exports = { upload };
 

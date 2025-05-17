@@ -18,7 +18,6 @@ const Gallery = () => {
   const [displayedImages, setDisplayedImages] = useState(images);
   const [loaded, setLoaded] = useState(false);
 
-  // Set loaded to true after component mounts
   useEffect(() => {
     setLoaded(true);
   }, []);
@@ -26,7 +25,6 @@ const Gallery = () => {
   return (
     <>
       <Header />
-      {/* Hero Section with Animation */}
       <div
         style={{
           backgroundColor: "#006d75",
@@ -67,7 +65,6 @@ const Gallery = () => {
         </Typography.Title>
       </div>
 
-      {/* Image Grid Section with Staggered Animation */}
       <div
         style={{
           padding: "40px 10%",

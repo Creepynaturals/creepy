@@ -1,5 +1,5 @@
-const express = require('express')
-const { 
+const express = require("express");
+const {
   adminLogin,
   adminLogout,
   getAllusers,
@@ -16,64 +16,99 @@ const {
   liveUpload,
   getLiveSession,
   getGrantedLessons,
-  getNotifications
-} = require('../controllers/adminController')
-const { addCategory,editCategory,deleteCategory,viewCategory,getAllCategory } = require('../controllers/categoryController')
-const { addCourse,deleteCourse,viewCourses,getAllcourses, getAllCompletedUsers, editCourse, viewCourseByAdmin,deleteLesson } = require('../controllers/courseController')
-const { addCoupon,editCoupon,deleteCoupon,getCoupon,viewCoupon } = require('../controllers/couponController')
-const { getAllpayments,offlineBookings,downloadPayments } = require('../controllers/paymentController')
+  getNotifications,
+} = require("../controllers/adminController");
+const {
+  addCategory,
+  editCategory,
+  deleteCategory,
+  viewCategory,
+  getAllCategory,
+} = require("../controllers/categoryController");
+const {
+  addCourse,
+  deleteCourse,
+  viewCourses,
+  getAllcourses,
+  getAllCompletedUsers,
+  editCourse,
+  viewCourseByAdmin,
+  deleteLesson,
+} = require("../controllers/courseController");
+const {
+  addCoupon,
+  editCoupon,
+  deleteCoupon,
+  getCoupon,
+  viewCoupon,
+} = require("../controllers/couponController");
+const {
+  getAllpayments,
+  offlineBookings,
+  downloadPayments,
+} = require("../controllers/paymentController");
 
 const authenticateAdmin = require("../middlewares/adminMiddleware");
+const {
+  createBlog,
+  getAllBlogs,
+  getBlogById,
+  updateBlog,
+  deleteBlog,
+} = require("../controllers/blogController");
 
 const adminroute = express.Router();
 
-adminroute.get('/users',authenticateAdmin,getAllusers)
-adminroute.get('/all-categories',authenticateAdmin,getAllCategory)
-adminroute.get('/category/:categoryId',authenticateAdmin,viewCategory)
-adminroute.get('/all-course',authenticateAdmin,getAllcourses)
-adminroute.get('/course/:courseId',authenticateAdmin,viewCourseByAdmin)
-adminroute.get('/payments',authenticateAdmin,getAllpayments)
-adminroute.get("/profile",authenticateAdmin,getProfile)
-adminroute.get('/coupon',authenticateAdmin,getCoupon)
-adminroute.get('/coupon/:couponId',authenticateAdmin,viewCoupon)
-adminroute.get('/reviews',authenticateAdmin,getAllReviews)
-adminroute.get('/download',authenticateAdmin,downloadPayments)
-adminroute.get('/completed-users',authenticateAdmin,getAllCompletedUsers)
-adminroute.get('/get-live-video', authenticateAdmin, getLiveSession)
-adminroute.get('/get-enquiry', authenticateAdmin, getAllEnquiries )
-adminroute.get('/granted-lessons',authenticateAdmin,getGrantedLessons)
-adminroute.get('/notifications',authenticateAdmin,getNotifications)
-
+adminroute.get("/users", authenticateAdmin, getAllusers);
+adminroute.get("/all-categories", authenticateAdmin, getAllCategory);
+adminroute.get("/category/:categoryId", authenticateAdmin, viewCategory);
+adminroute.get("/all-course", authenticateAdmin, getAllcourses);
+adminroute.get("/course/:courseId", authenticateAdmin, viewCourseByAdmin);
+adminroute.get("/payments", authenticateAdmin, getAllpayments);
+adminroute.get("/profile", authenticateAdmin, getProfile);
+adminroute.get("/coupon", authenticateAdmin, getCoupon);
+adminroute.get("/coupon/:couponId", authenticateAdmin, viewCoupon);
+adminroute.get("/reviews", authenticateAdmin, getAllReviews);
+adminroute.get("/download", authenticateAdmin, downloadPayments);
+adminroute.get("/completed-users", authenticateAdmin, getAllCompletedUsers);
+adminroute.get("/get-live-video", authenticateAdmin, getLiveSession);
+adminroute.get("/get-enquiry", authenticateAdmin, getAllEnquiries);
+adminroute.get("/granted-lessons", authenticateAdmin, getGrantedLessons);
+adminroute.get("/notifications", authenticateAdmin, getNotifications);
+adminroute.get("/blogs", authenticateAdmin, getAllBlogs);
+adminroute.get("/blog/:id", authenticateAdmin, getBlogById);
 
 adminroute.post("/login", adminLogin);
 adminroute.post("/logout", adminLogout);
 adminroute.post("/add-category", authenticateAdmin, addCategory);
 adminroute.post("/course", authenticateAdmin, addCourse);
 adminroute.post("/coupon", authenticateAdmin, addCoupon);
-adminroute.post('/upload-live',authenticateAdmin,liveUpload)
+adminroute.post("/upload-live", authenticateAdmin, liveUpload);
 
-adminroute.post('/login',adminLogin)
-adminroute.post('/logout',adminLogout)
-adminroute.post('/add-category',authenticateAdmin,addCategory)
-adminroute.post('/course',authenticateAdmin,addCourse)
-adminroute.post('/coupon',authenticateAdmin,addCoupon)
-adminroute.post('/offline',authenticateAdmin,offlineBookings)
-adminroute.post('/access',authenticateAdmin,grantAccess)
-adminroute.post('/switch-online',authenticateAdmin,switchToOnline)
-adminroute.post('/offline-users',authenticateAdmin,addOfflineUser)
+adminroute.post("/login", adminLogin);
+adminroute.post("/logout", adminLogout);
+adminroute.post("/add-category", authenticateAdmin, addCategory);
+adminroute.post("/course", authenticateAdmin, addCourse);
+adminroute.post("/coupon", authenticateAdmin, addCoupon);
+adminroute.post("/offline", authenticateAdmin, offlineBookings);
+adminroute.post("/access", authenticateAdmin, grantAccess);
+adminroute.post("/switch-online", authenticateAdmin, switchToOnline);
+adminroute.post("/offline-users", authenticateAdmin, addOfflineUser);
+adminroute.post("/create-blog", authenticateAdmin, createBlog);
+adminroute.post("/certificate", authenticateAdmin, uploadCertificate);
 
 adminroute.put("/edit-coupon/:id", authenticateAdmin, editCoupon);
 adminroute.put("/edit-profile", authenticateAdmin, updateProfile);
-adminroute.put('/lesson',authenticateAdmin,deleteLesson)
-adminroute.put('/edit-category/:categoryId',authenticateAdmin,editCategory)
+adminroute.put("/lesson", authenticateAdmin, deleteLesson);
+adminroute.put("/edit-category/:categoryId", authenticateAdmin, editCategory);
 adminroute.put("/users/:userId", authenticateAdmin, manageUsers);
-adminroute.put('/reply-review/:reviewId',authenticateAdmin,replyReview)
-adminroute.put('/update-course/:courseId',authenticateAdmin,editCourse)
-adminroute.post('/certificate',authenticateAdmin,uploadCertificate)
-
+adminroute.put("/reply-review/:reviewId", authenticateAdmin, replyReview);
+adminroute.put("/update-course/:courseId", authenticateAdmin, editCourse);
+adminroute.put("/update-blog/:id", authenticateAdmin, updateBlog);
 
 adminroute.delete("/delete/:categoryId", authenticateAdmin, deleteCategory);
 adminroute.delete("/course/:courseId", authenticateAdmin, deleteCourse);
 adminroute.delete("/coupon/:couponId", authenticateAdmin, deleteCoupon);
+adminroute.delete("/delete-blog/:id", authenticateAdmin, deleteBlog);
 
 module.exports = adminroute;

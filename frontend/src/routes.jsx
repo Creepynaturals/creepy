@@ -14,6 +14,7 @@ import Live from "../../frontend/src/admin/Pages/Live";
 import SettingsPage from "../../frontend/src/admin/Pages/Settings";
 import Enquiry from "../../frontend/src/admin/Pages/Enquries";
 import AdminNotifications from "../../frontend/src/admin/Pages/Notifications";
+import AdminBlog from "../../frontend/src/admin/Pages/AdminBlog";
 
 import ProtectedRoute from "../../frontend/src/users/Auth/ProtectedRoutes";
 import Preloader from "../../frontend/src/users/Global/Preloader";
@@ -36,12 +37,21 @@ import Certificate from "../../frontend/src/users/Pages/Certificate";
 import Notifications from "../../frontend/src/users/Pages/Notifications";
 import Questionnare from "../../frontend/src/users/Components/Questionnare";
 import CourseDescription from "../../frontend/src/users/Pages/CourseDescription";
+import Blog from "../../frontend/src/users/Pages/Blog";
+import BlogDetail from "../../frontend/src/users/Pages/BlogDetail";
 
 const AppRoutes = () => {
   const [loading, setLoading] = useState(false);
   const location = useLocation();
 
-  const preloaderRoutes = ["/", "/about", "/gallery", "/courses", "/contact"];
+  const preloaderRoutes = [
+    "/",
+    "/about",
+    "/gallery",
+    "/courses",
+    "/contact",
+    "/blog",
+  ];
 
   useEffect(() => {
     if (preloaderRoutes.includes(location.pathname)) {
@@ -60,6 +70,8 @@ const AppRoutes = () => {
       <Route path="/" element={<Home />} />
       <Route path="/about" element={<About />} />
       <Route path="/gallery" element={<Gallery />} />
+      <Route path="/blog" element={<Blog />} />
+      <Route path="/blog/:id" element={<BlogDetail />} />
       <Route path="/courses" element={<Course />} />
       <Route path="/course-details/:id" element={<CourseDescription />} />
       <Route path="/contact" element={<Contact />} />
@@ -93,7 +105,7 @@ const AppRoutes = () => {
           path="/course/:id"
           element={<ProtectedRoute element={<UserCourseDetails />} />}
         />
-         <Route
+        <Route
           path="/course/questionnaire/:courseId"
           element={<ProtectedRoute element={<Questionnare />} />}
         />
@@ -134,6 +146,10 @@ const AppRoutes = () => {
         <Route
           path="/admin/website"
           element={<ProtectedAdmin element={<Live />} />}
+        />
+        <Route
+          path="/admin/blog"
+          element={<ProtectedAdmin element={<AdminBlog />} />}
         />
         <Route
           path="/admin/course/:id"
