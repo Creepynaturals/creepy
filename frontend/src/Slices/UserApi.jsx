@@ -230,6 +230,12 @@ export const userApi = createApi({
         method: "GET",
       }),
     }),
+    getAllUserGallery: builder.query({
+      query: () => ({
+        url: `/gallery`,
+        method: "GET",
+      }),
+    }),
   }),
 });
 
@@ -270,4 +276,5 @@ export const {
   useUpdateQaMutation,
   useGetAllUserBlogsQuery,
   useGetBlogByIdQuery,
+  useGetAllUserGalleryQuery,
 } = userApi;

@@ -1,24 +1,20 @@
 import React, { useState, useEffect } from "react";
-import { Typography, Card, Row, Col, Button } from "antd";
+import { Typography, Card, Row, Col, Button, Spin, Empty } from "antd";
 import Header from "../../../../frontend/src/users/Global/Header";
 import CustomFooter from "../../../../frontend/src/users/Global/Footer";
-
-const images = [
-  "/pic-1.jpg",
-  "/pic-2.jpg",
-  "https://tunepath.com/creepy-website-demo/my/gallery-5.jpg",
-  "https://tunepath.com/creepy-website-demo/my/gallery-7.jpg",
-  "https://tunepath.com/creepy-website-demo/my/gallery-5.jpg",
-  "https://tunepath.com/creepy-website-demo/my/gallery-2.jpg",
-  "https://tunepath.com/creepy-website-demo/my/gallery-1.jpg",
-  "https://tunepath.com/creepy-website-demo/my/gallery-6.jpg",
-];
+import { useGetAllUserGalleryQuery } from "../../../../frontend/src/Slices/UserApi"; 
 
 const Gallery = () => {
-  const [displayedImages, setDisplayedImages] = useState(images);
   const [loaded, setLoaded] = useState(false);
 
+  // Using the API hook to fetch gallery images
+  const { data: galleryData, isLoading, error } = useGetAllUserGalleryQuery();
+
+  // Extract images from the API response
+  const images = galleryData?.data || [];
+
   useEffect(() => {
+    // Set loaded to true after component mounts
     setLoaded(true);
   }, []);
 
@@ -70,55 +66,87 @@ const Gallery = () => {
           padding: "40px 10%",
           textAlign: "center",
           backgroundColor: "#f5f5f5",
+          minHeight: "400px", // Ensure minimum height even when loading or empty
         }}
       >
-        <Row gutter={[16, 16]}>
-          {displayedImages.map((img, index) => (
-            <Col
-              key={index}
-              xs={24}
-              sm={12}
-              md={8}
-              lg={6}
-              style={{
-                opacity: loaded ? 1 : 0,
-                transform: `translateY(${loaded ? 0 : 50}px)`,
-                transition: `opacity 0.8s ease-out ${
-                  index * 0.1
-                }s, transform 0.8s ease-out ${index * 0.1}s`,
-              }}
-            >
-              <Card
-                className="card"
-                cover={
-                  <img
-                    alt="Gallery"
-                    src={img}
-                    style={{
-                      width: "100%",
-                      height: "250px",
-                      objectFit: "cover",
-                      transition: "transform 0.3s ease-in-out",
-                    }}
-                    onMouseOver={(e) =>
-                      (e.currentTarget.style.transform = "scale(1.05)")
-                    }
-                    onMouseOut={(e) =>
-                      (e.currentTarget.style.transform = "scale(1)")
-                    }
-                  />
-                }
-                bordered={false}
-                bodyStyle={{ padding: 0 }}
+        {isLoading ? (
+          // Show loading spinner while fetching data
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              height: "300px",
+            }}
+          >
+            <Spin size="large" tip="Loading gallery..." />
+          </div>
+        ) : error ? (
+          // Show error message if API call fails
+          <div style={{ textAlign: "center", padding: "50px" }}>
+            <Typography.Title level={4} style={{ color: "#ff4d4f" }}>
+              Could not load gallery images
+            </Typography.Title>
+            <Typography.Text type="secondary">
+              Please try again later
+            </Typography.Text>
+          </div>
+        ) : images.length === 0 ? (
+          // Show empty state if no images are available
+          <Empty
+            description="No gallery images found"
+            style={{ margin: "50px auto" }}
+          />
+        ) : (
+          // Display gallery images
+          <Row gutter={[16, 16]}>
+            {images.map((item, index) => (
+              <Col
+                key={item._id || index}
+                xs={24}
+                sm={12}
+                md={8}
+                lg={6}
                 style={{
-                  boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
-                  borderRadius: "10px",
-                  overflow: "hidden",
+                  opacity: loaded ? 1 : 0,
+                  transform: `translateY(${loaded ? 0 : 50}px)`,
+                  transition: `opacity 0.8s ease-out ${
+                    index * 0.1
+                  }s, transform 0.8s ease-out ${index * 0.1}s`,
                 }}
-              />
-            </Col>
-          ))}
-        </Row>
+              >
+                <Card
+                  className="card"
+                  cover={
+                    <img
+                      alt={`Gallery image ${index + 1}`}
+                      src={item.url} // Use the URL from API response
+                      style={{
+                        width: "100%",
+                        height: "250px",
+                        objectFit: "cover",
+                        transition: "transform 0.3s ease-in-out",
+                      }}
+                      onMouseOver={(e) =>
+                        (e.currentTarget.style.transform = "scale(1.05)")
+                      }
+                      onMouseOut={(e) =>
+                        (e.currentTarget.style.transform = "scale(1)")
+                      }
+                    />
+                  }
+                  bordered={false}
+                  bodyStyle={{ padding: 0 }}
+                  style={{
+                    boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
+                    borderRadius: "10px",
+                    overflow: "hidden",
+                  }}
+                />
+              </Col>
+            ))}
+          </Row>
+        )}
 
         <div
           style={{

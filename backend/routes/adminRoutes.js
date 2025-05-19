@@ -56,6 +56,11 @@ const {
   updateBlog,
   deleteBlog,
 } = require("../controllers/blogController");
+const {
+  getGalleryImages,
+  uploadGalleryImage,
+  deleteGalleryImage,
+} = require("../controllers/galleryController");
 
 const adminroute = express.Router();
 
@@ -77,6 +82,7 @@ adminroute.get("/granted-lessons", authenticateAdmin, getGrantedLessons);
 adminroute.get("/notifications", authenticateAdmin, getNotifications);
 adminroute.get("/blogs", authenticateAdmin, getAllBlogs);
 adminroute.get("/blog/:id", authenticateAdmin, getBlogById);
+adminroute.get("/gallery", authenticateAdmin, getGalleryImages);
 
 adminroute.post("/login", adminLogin);
 adminroute.post("/logout", adminLogout);
@@ -84,6 +90,7 @@ adminroute.post("/add-category", authenticateAdmin, addCategory);
 adminroute.post("/course", authenticateAdmin, addCourse);
 adminroute.post("/coupon", authenticateAdmin, addCoupon);
 adminroute.post("/upload-live", authenticateAdmin, liveUpload);
+adminroute.post("/gallery", authenticateAdmin, uploadGalleryImage);
 
 adminroute.post("/login", adminLogin);
 adminroute.post("/logout", adminLogout);
@@ -110,5 +117,6 @@ adminroute.delete("/delete/:categoryId", authenticateAdmin, deleteCategory);
 adminroute.delete("/course/:courseId", authenticateAdmin, deleteCourse);
 adminroute.delete("/coupon/:couponId", authenticateAdmin, deleteCoupon);
 adminroute.delete("/delete-blog/:id", authenticateAdmin, deleteBlog);
+adminroute.delete("/gallery/:id", authenticateAdmin, deleteGalleryImage);
 
 module.exports = adminroute;

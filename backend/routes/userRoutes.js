@@ -49,6 +49,7 @@ const {
 
 const authenticateUser = require("../middlewares/userMiddleware");
 const { getAllBlogs, getBlogById } = require("../controllers/blogController");
+const { getGalleryImages } = require("../controllers/galleryController");
 
 userroute.get("/courses", listCourses);
 userroute.get("/all-users", getUsers);
@@ -68,8 +69,10 @@ userroute.get("/user-coupon", authenticateUser, getCoupon);
 userroute.get("/certificates", authenticateUser, getCertificate);
 userroute.get("/notifications", authenticateUser, getNotifications);
 userroute.get("/certificates", authenticateUser, getCertificate);
-userroute.get("/blogs", authenticateUser, getAllBlogs);
-userroute.get("/blog/:id", authenticateUser, getBlogById);
+userroute.get("/blogs", getAllBlogs);
+userroute.get("/blog/:id", getBlogById);
+userroute.get("/gallery",  getGalleryImages);
+
 
 // POST Routes
 userroute.post("/register", userRegister);

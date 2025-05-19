@@ -266,7 +266,7 @@ export const adminApi = createApi({
     updateBlog: builder.mutation({
       query: ({ id, data }) => ({
         url: `/update-blog/${id}`,
-        method: "PUT", 
+        method: "PUT",
         body: data,
       }),
     }),
@@ -287,6 +287,25 @@ export const adminApi = createApi({
         url: `/delete-blog/${id}`,
         method: "DELETE",
       }),
+    }),
+    getGalleryImages: builder.query({
+      query: () => "/gallery",
+      providesTags: ["Gallery"],
+    }),
+    uploadGalleryImage: builder.mutation({
+      query: (formData) => ({
+        url: "/gallery",
+        method: "POST",
+        body: formData,
+      }),
+      invalidatesTags: ["Gallery"],
+    }),
+    deleteGalleryImage: builder.mutation({
+      query: (id) => ({
+        url: `/gallery/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Gallery"],
     }),
   }),
 });
@@ -333,4 +352,7 @@ export const {
   useGetSingleBlogQuery,
   useUpdateBlogMutation,
   useDeleteBlogsMutation,
+  useGetGalleryImagesQuery,
+  useDeleteGalleryImageMutation,
+  useUploadGalleryImageMutation,
 } = adminApi;

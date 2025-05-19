@@ -4,7 +4,7 @@ import {
   useUpdateLiveSessionMutation,
   useGetLiveVideoQuery,
 } from "../../../../frontend/src/Slices/AdminApi";
-
+import GallerySection from "../Components/GallerySection";
 const { Title, Text } = Typography;
 
 const Live = () => {
@@ -57,94 +57,101 @@ const Live = () => {
   };
 
   return (
-    <Card style={{ maxWidth: 600, margin: "auto", marginTop: 50 }}>
-      <Title level={3}>Live Video Management</Title>
+    <>
+      <Card style={{ maxWidth: 1200, margin: "auto", marginTop: 50 }}>
+        <Title level={3}>Live Video Management</Title>
 
-      {isFetching ? (
-        <Spin />
-      ) : (
-        liveVideoUrl && (
-          <div style={{ marginBottom: 20 }}>
-            <Text strong>Current Live Video URL:</Text>
-            <Text type="secondary" style={{ display: "block" }}>
-              {liveVideoUrl}
-            </Text>
+        {isFetching ? (
+          <Spin />
+        ) : (
+          liveVideoUrl && (
+            <div style={{ marginBottom: 20 }}>
+              <Text strong>Current Live Video URL:</Text>
+              <Text type="secondary" style={{ display: "block" }}>
+                {liveVideoUrl}
+              </Text>
 
-            <div
-              style={{
-                marginTop: 20,
-                position: "relative",
-                width: "100%",
-                aspectRatio: "16 / 9",
-                borderRadius: "8px",
-                overflow: "hidden",
-                background: "#000",
-              }}
-            >
-              {getEmbedUrl(liveVideoUrl) ? (
-                getEmbedUrl(liveVideoUrl) === "external" ? (
-                  <p>
-                    <a
-                      href={liveVideoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
+              <div
+                style={{
+                  marginTop: 20,
+                  position: "relative",
+                  width: "100%",
+                  aspectRatio: "16 / 9",
+                  borderRadius: "8px",
+                  overflow: "hidden",
+                  background: "#000",
+                }}
+              >
+                {getEmbedUrl(liveVideoUrl) ? (
+                  getEmbedUrl(liveVideoUrl) === "external" ? (
+                    <p>
+                      <a
+                        href={liveVideoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Click here to watch the live video
+                      </a>
+                    </p>
+                  ) : liveVideoUrl.includes("youtube") ||
+                    liveVideoUrl.includes("youtu.be") ? (
+                    <iframe
+                      src={getEmbedUrl(liveVideoUrl)}
+                      title="Live Video"
+                      frameBorder="0"
+                      allowFullScreen
+                      style={{ width: "100%", height: "100%" }}
+                    ></iframe>
+                  ) : (
+                    <video
+                      width="100%"
+                      height="100%"
+                      controls
+                      style={{ borderRadius: "8px" }}
                     >
-                      Click here to watch the live video
-                    </a>
-                  </p>
-                ) : liveVideoUrl.includes("youtube") ||
-                  liveVideoUrl.includes("youtu.be") ? (
-                  <iframe
-                    src={getEmbedUrl(liveVideoUrl)}
-                    title="Live Video"
-                    frameBorder="0"
-                    allowFullScreen
-                    style={{ width: "100%", height: "100%" }}
-                  ></iframe>
+                      <source
+                        src={getEmbedUrl(liveVideoUrl)}
+                        type="video/mp4"
+                      />
+                      Your browser does not support the video tag.
+                    </video>
+                  )
                 ) : (
-                  <video
-                    width="100%"
-                    height="100%"
-                    controls
-                    style={{ borderRadius: "8px" }}
-                  >
-                    <source src={getEmbedUrl(liveVideoUrl)} type="video/mp4" />
-                    Your browser does not support the video tag.
-                  </video>
-                )
-              ) : (
-                <Text type="danger">Invalid video URL</Text>
-              )}
+                  <Text type="danger">Invalid video URL</Text>
+                )}
+              </div>
             </div>
-          </div>
-        )
-      )}
+          )
+        )}
 
-      <Form
-        form={form}
-        onFinish={onFinish}
-        layout="vertical"
-        style={{ marginTop: 20 }}
-      >
-        <Form.Item
-          label="Live Video URL"
-          name="live_video_url"
-          rules={[
-            { required: true, message: "Please enter the live video URL" },
-          ]}
+        <Form
+          form={form}
+          onFinish={onFinish}
+          layout="vertical"
+          style={{ marginTop: 20 }}
         >
-          <Input placeholder="Enter live video URL" />
-        </Form.Item>
-        <Button
-          type="primary"
-          htmlType="submit"
-          loading={isUpdating}
-          style={{ backgroundColor: "#006d75" }}
-        >
-          Update Live Video
-        </Button>
-      </Form>
-    </Card>
+          <Form.Item
+            label="Live Video URL"
+            name="live_video_url"
+            rules={[
+              { required: true, message: "Please enter the live video URL" },
+            ]}
+          >
+            <Input placeholder="Enter live video URL" />
+          </Form.Item>
+          <Button
+            type="primary"
+            htmlType="submit"
+            loading={isUpdating}
+            style={{ backgroundColor: "#006d75" }}
+          >
+            Update Live Video
+          </Button>
+        </Form>
+      </Card>
+
+      <GallerySection />
+    </>
   );
 };
 
