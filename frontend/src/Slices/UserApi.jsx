@@ -242,6 +242,9 @@ export const userApi = createApi({
         method: "GET",
       }),
     }),
+    getUserHeroSection: builder.query({
+      query: () => "/home",
+    }),
   }),
 });
 
@@ -284,4 +287,5 @@ export const {
   useGetBlogByIdQuery,
   useGetAllUserGalleryQuery,
   useGetCompanyDetailsUserQuery,
+  useGetUserHeroSectionQuery,
 } = userApi;

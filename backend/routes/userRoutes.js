@@ -47,11 +47,14 @@ const {
   getCart,
 } = require("../controllers/cartController");
 
-const { getCompanyDetails } = require("../controllers/companyDetailsController");
+const {
+  getCompanyDetails,
+} = require("../controllers/companyDetailsController");
 
 const authenticateUser = require("../middlewares/userMiddleware");
 const { getAllBlogs, getBlogById } = require("../controllers/blogController");
 const { getGalleryImages } = require("../controllers/galleryController");
+const { getHeroSection } = require("../controllers/heroSectionController");
 
 userroute.get("/courses", listCourses);
 userroute.get("/all-users", getUsers);
@@ -75,6 +78,7 @@ userroute.get("/blogs", getAllBlogs);
 userroute.get("/blog/:id", getBlogById);
 userroute.get("/gallery", getGalleryImages);
 userroute.get("/company-details", getCompanyDetails);
+userroute.get("/home", getHeroSection);
 
 // POST Routes
 userroute.post("/register", userRegister);

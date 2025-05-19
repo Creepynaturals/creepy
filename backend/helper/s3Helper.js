@@ -27,7 +27,11 @@ const upload = multer({
       let folder = "uploads";
 
       if (file.fieldname === "image") {
-        folder = "blog-images";
+        if (req.baseUrl.includes("hero-section")) {
+          folder = "hero-images";
+        } else {
+          folder = "blog-images";
+        }
       } else if (file.fieldname === "video") {
         folder = "blog-videos";
       } else if (file.fieldname === "course_image") {

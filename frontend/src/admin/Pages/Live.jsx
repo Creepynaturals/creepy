@@ -5,6 +5,7 @@ import {
   useGetLiveVideoQuery,
 } from "../../../../frontend/src/Slices/AdminApi";
 import GallerySection from "../../../../frontend/src/admin/Components/GallerySection";
+import AdminHeroSection from "../../../../frontend/src/admin/Components/AdminHeroSection";
 const { Title, Text } = Typography;
 
 const Live = () => {
@@ -58,6 +59,7 @@ const Live = () => {
 
   return (
     <>
+      <AdminHeroSection />
       <Card style={{ maxWidth: 1200, margin: "auto", marginTop: 50 }}>
         <Title level={3}>Live Video Management</Title>
 

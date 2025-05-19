@@ -319,6 +319,16 @@ export const adminApi = createApi({
       }),
       invalidatesTags: ["CompanyDetails"],
     }),
+    getHeroSection: builder.query({
+      query: () => "/home",
+    }),
+    updateHeroSection: builder.mutation({
+      query: (formData) => ({
+        url: "/update-home",
+        method: "PUT",
+        body: formData,
+      }),
+    }),
   }),
 });
 
@@ -369,4 +379,6 @@ export const {
   useUploadGalleryImageMutation,
   useGetCompanyDetailsQuery,
   useUpdateCompanyDetailsMutation,
+  useGetHeroSectionQuery,
+  useUpdateHeroSectionMutation,
 } = adminApi;
