@@ -15,6 +15,7 @@ import {
   Col,
   Image,
   Descriptions,
+  Grid,
 } from "antd";
 import {
   PlusOutlined,
@@ -22,20 +23,23 @@ import {
   UploadOutlined,
   SaveOutlined,
   EditOutlined,
+  CloseOutlined,
 } from "@ant-design/icons";
 import {
   useGetHeroSectionQuery,
   useUpdateHeroSectionMutation,
 } from "../../../../frontend/src/Slices/AdminApi";
 
-const { Title, Text } = Typography;
+const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
+const { useBreakpoint } = Grid;
 
 const AdminHeroSection = () => {
   const [form] = Form.useForm();
   const [imagePreview, setImagePreview] = useState(null);
   const [fileList, setFileList] = useState([]);
   const [isEditMode, setIsEditMode] = useState(false);
+  const screens = useBreakpoint();
 
   const { data, isLoading, refetch } = useGetHeroSectionQuery();
   const [updateHeroSection, { isLoading: isUpdating }] =
@@ -81,10 +85,6 @@ const AdminHeroSection = () => {
         });
 
         formData.append("pointsJson", JSON.stringify(filteredPoints));
-
-        console.log("Sending points:", filteredPoints);
-      } else {
-        console.log("No valid points found, not updating points");
       }
 
       if (fileList.length > 0 && fileList[0].originFileObj) {
@@ -92,7 +92,6 @@ const AdminHeroSection = () => {
       }
 
       const response = await updateHeroSection(formData).unwrap();
-      console.log("Update response:", response);
       message.success("Hero section updated successfully");
       setIsEditMode(false);
       refetch(); // Refresh data
@@ -163,7 +162,13 @@ const AdminHeroSection = () => {
   if (isLoading) {
     return (
       <div
-        style={{ display: "flex", justifyContent: "center", padding: "50px" }}
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          padding: "50px",
+          minHeight: "300px",
+        }}
       >
         <Spin size="large" />
       </div>
@@ -172,10 +177,34 @@ const AdminHeroSection = () => {
 
   const heroData = data?.data || {};
 
+  // Responsive settings for Descriptions component
+  const getDescriptionColumns = () => {
+    if (screens.xs) return 1;
+    return 2;
+  };
+
+  // Responsive card padding
+  const getCardPadding = () => {
+    if (screens.xs) return { padding: "12px" };
+    if (screens.sm) return { padding: "16px" };
+    return { padding: "24px" };
+  };
+
   return (
     <Card
-      title={<Title level={3}>Manage Home Section</Title>}
-      style={{ margin: "20px" }}
+      title={
+        <Title
+          level={screens.xs ? 4 : 3}
+          style={{ margin: 0, wordBreak: "break-word" }}
+        >
+          Manage Home Section
+        </Title>
+      }
+      style={{
+        margin: screens.xs ? "10px" : "20px",
+        overflow: "hidden"
+      }}
+      bodyStyle={getCardPadding()}
       extra={
         !isEditMode && (
           <Button
@@ -183,8 +212,9 @@ const AdminHeroSection = () => {
             icon={<EditOutlined />}
             onClick={handleEditClick}
             style={{ backgroundColor: "#006d75", borderColor: "#006d75" }}
+            size={screens.xs ? "middle" : "default"}
           >
-            Edit
+            {screens.xs ? "" : "Edit"}
           </Button>
         )
       }
@@ -201,7 +231,7 @@ const AdminHeroSection = () => {
             introVideoUrl: "",
           }}
         >
-          <Row gutter={24}>
+          <Row gutter={[16, 16]}>
             <Col xs={24} md={12}>
               <Form.Item
                 label="Title"
@@ -245,24 +275,30 @@ const AdminHeroSection = () => {
             </Col>
 
             <Col xs={24} md={12}>
-              <Space style={{ marginBottom: "20px" }} align="start">
-                <div>
-                  <Title level={5}>Current Hero Image:</Title>
+              <div>
+                <Title level={5}>Current Hero Image:</Title>
+                <div style={{ textAlign: screens.xs ? "center" : "left" }}>
                   {imagePreview ? (
                     <Image
                       src={imagePreview}
                       alt="Hero Preview"
-                      style={{ maxWidth: "100%", maxHeight: "200px" }}
+                      style={{
+                        maxWidth: "100%",
+                        maxHeight: "200px",
+                        objectFit: "contain"
+                      }}
                     />
                   ) : (
                     <Text type="secondary">No image set</Text>
                   )}
                 </div>
-              </Space>
+              </div>
             </Col>
           </Row>
 
-          <Divider orientation="left">Feature Points</Divider>
+          <Divider orientation="left" orientationMargin={screens.xs ? 0 : 20}>
+            Feature Points
+          </Divider>
 
           <Form.List name="points">
             {(fields, { add, remove }) => (
@@ -270,7 +306,11 @@ const AdminHeroSection = () => {
                 {fields.map(({ key, name, ...restField }) => (
                   <Space
                     key={key}
-                    style={{ display: "flex", marginBottom: 8 }}
+                    style={{
+                      display: "flex",
+                      marginBottom: 8,
+                      width: "100%"
+                    }}
                     align="baseline"
                   >
                     <Form.Item
@@ -282,12 +322,15 @@ const AdminHeroSection = () => {
                           message: "Please enter point content",
                         },
                       ]}
-                      style={{ width: "100%", minWidth: "300px" }}
+                      style={{ width: "100%" }}
                     >
                       <Input placeholder="Enter feature point" />
                     </Form.Item>
                     {fields.length > 1 && (
-                      <MinusCircleOutlined onClick={() => remove(name)} />
+                      <MinusCircleOutlined
+                        onClick={() => remove(name)}
+                        style={{ fontSize: "16px" }}
+                      />
                     )}
                   </Space>
                 ))}
@@ -306,42 +349,86 @@ const AdminHeroSection = () => {
           </Form.List>
 
           <Form.Item>
-            <Space>
+            <Space
+              wrap={screens.xs}
+              style={{
+                width: screens.xs ? "100%" : "auto",
+                justifyContent: screens.xs ? "center" : "flex-start"
+              }}
+            >
               <Button
                 type="primary"
                 htmlType="submit"
                 loading={isUpdating}
                 icon={<SaveOutlined />}
-                style={{ backgroundColor: "#006d75", borderColor: "#006d75" }}
+                style={{
+                  backgroundColor: "#006d75",
+                  borderColor: "#006d75",
+                  width: screens.xs ? "100%" : "auto",
+                  marginBottom: screens.xs ? "8px" : 0
+                }}
               >
                 Save Changes
               </Button>
-              <Button onClick={handleCancelClick}>Cancel</Button>
+              <Button
+                onClick={handleCancelClick}
+                icon={<CloseOutlined />}
+                style={{
+                  width: screens.xs ? "100%" : "auto"
+                }}
+              >
+                Cancel
+              </Button>
             </Space>
           </Form.Item>
         </Form>
       ) : (
         <div className="hero-section-details">
-          <Descriptions bordered column={{ xs: 1, sm: 2, md: 2 }}>
+          <Descriptions
+            bordered
+            column={getDescriptionColumns()}
+            size={screens.xs ? "small" : "default"}
+            layout={screens.xs ? "vertical" : "horizontal"}
+            style={{
+              overflowX: "auto",
+              wordBreak: "break-word"
+            }}
+          >
             <Descriptions.Item label="Title">
               {heroData.title || "N/A"}
             </Descriptions.Item>
             <Descriptions.Item label="Highlighted Word">
               {heroData.highlightedWord || "N/A"}
             </Descriptions.Item>
-            <Descriptions.Item label="Video URL" span={2}>
-              {heroData.introVideoUrl || "N/A"}
+            <Descriptions.Item label="Video URL" span={getDescriptionColumns()}>
+              <Paragraph
+                ellipsis={{ rows: 2, expandable: true, symbol: 'more' }}
+                style={{ margin: 0 }}
+              >
+                {heroData.introVideoUrl || "N/A"}
+              </Paragraph>
             </Descriptions.Item>
           </Descriptions>
 
-          <Divider orientation="left">Feature Points</Divider>
+          <Divider
+            orientation="left"
+            orientationMargin={screens.xs ? 0 : 20}
+            style={{ marginTop: "24px" }}
+          >
+            Feature Points
+          </Divider>
+
           {heroData.points && heroData.points.length > 0 ? (
             <List
               bordered
               dataSource={heroData.points}
+              size={screens.xs ? "small" : "default"}
               renderItem={(item, index) => (
-                <List.Item>
-                  <Typography.Text mark>[{index + 1}]</Typography.Text> {item}
+                <List.Item style={{ wordBreak: "break-word" }}>
+                  <Space>
+                    <Typography.Text mark>[{index + 1}]</Typography.Text>
+                    <div style={{ whiteSpace: "normal" }}>{item}</div>
+                  </Space>
                 </List.Item>
               )}
             />
@@ -349,13 +436,24 @@ const AdminHeroSection = () => {
             <Text type="secondary">No feature points available</Text>
           )}
 
-          <Divider orientation="left">Hero Image</Divider>
+          <Divider
+            orientation="left"
+            orientationMargin={screens.xs ? 0 : 20}
+            style={{ marginTop: "24px" }}
+          >
+            Hero Image
+          </Divider>
+
           <div style={{ textAlign: "center" }}>
             {heroData.heroImage ? (
               <Image
                 src={heroData.heroImage}
                 alt="Hero Image"
-                style={{ maxWidth: "100%", maxHeight: "300px" }}
+                style={{
+                  maxWidth: "100%",
+                  maxHeight: "300px",
+                  objectFit: "contain"
+                }}
               />
             ) : (
               <Text type="secondary">No image available</Text>
