@@ -7,6 +7,8 @@ import {
   message,
   Typography,
   Card,
+  Row,
+  Col,
 } from "antd";
 import {
   useGetGalleryImagesQuery,
@@ -59,11 +61,22 @@ const GallerySection = () => {
     try {
       await deleteImage(id).unwrap();
       message.success("Image deleted successfully");
-      refetch(); 
+      refetch();
     } catch (err) {
       console.error("Delete error:", err);
       message.error(err.data?.message || "Delete failed");
     }
+  };
+
+  // Define responsive breakpoints for the grid
+  const getResponsiveColumns = () => {
+    return {
+      xs: 24, // Extra small screens (phones) - 1 card per row
+      sm: 12, // Small screens (tablets) - 2 cards per row
+      md: 8, // Medium screens - 3 cards per row
+      lg: 6, // Large screens - 4 cards per row
+      xl: 6, // Extra large screens - 4 cards per row
+    };
   };
 
   return (
@@ -73,8 +86,8 @@ const GallerySection = () => {
       <Upload
         customRequest={handleUpload}
         showUploadList={false}
-        multiple={false} 
-        accept="image/*" 
+        multiple={false}
+        accept="image/*"
         beforeUpload={(file) => {
           const isImage = file.type.startsWith("image/");
           if (!isImage) {
@@ -90,41 +103,68 @@ const GallerySection = () => {
         <Button icon={<UploadOutlined />}>Upload Image</Button>
       </Upload>
 
-      <List
-      style={{marginTop: 10}}
-        grid={{ gutter: 16, column: 4 }}
-        loading={isLoading}
-        dataSource={data?.data || []} 
-        renderItem={(item) => (
-          <List.Item>
-            <Card
-              cover={
-                <Image
-                  src={item.url}
-                  style={{  objectFit: "cover" }}
-                  preview={{ mask: null }} 
-                />
-              }
-              actions={[
-                <Popconfirm
-                  title="Are you sure you want to delete this image?"
-                  onConfirm={() => handleDelete(item._id)}
-                  okText="Yes"
-                  cancelText="No"
-                  placement="top"
-                >
-                  <Button
-                    type="text"
-                    danger
-                    icon={<DeleteOutlined />}
-                    style={{ border: "none" }}
-                  />
-                </Popconfirm>,
-              ]}
-            />
-          </List.Item>
+      <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+        {isLoading ? (
+          <Col span={24}>
+            <Card loading={true} />
+          </Col>
+        ) : (
+          (data?.data || []).map((item) => (
+            <Col key={item._id} {...getResponsiveColumns()}>
+              <Card
+                style={{
+                  height: "100%",
+                  display: "flex",
+                  flexDirection: "column",
+                }}
+                bodyStyle={{
+                  flex: 1,
+                  padding: 0,
+                  display: "flex",
+                  flexDirection: "column",
+                }}
+                cover={
+                  <div
+                    style={{
+                      height: 200,
+                      overflow: "hidden",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <Image
+                      src={item.url}
+                      style={{
+                        objectFit: "cover",
+                        width: "100%",
+                        height: "100%",
+                      }}
+                      preview={{ mask: null }}
+                    />
+                  </div>
+                }
+                actions={[
+                  <Popconfirm
+                    title="Are you sure you want to delete this image?"
+                    onConfirm={() => handleDelete(item._id)}
+                    okText="Yes"
+                    cancelText="No"
+                    placement="top"
+                  >
+                    <Button
+                      type="text"
+                      danger
+                      icon={<DeleteOutlined />}
+                      style={{ border: "none" }}
+                    />
+                  </Popconfirm>,
+                ]}
+              />
+            </Col>
+          ))
         )}
-      />
+      </Row>
     </Card>
   );
 };

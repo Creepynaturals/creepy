@@ -6,15 +6,11 @@ import { useGetAllUserGalleryQuery } from "../../../../frontend/src/Slices/UserA
 
 const Gallery = () => {
   const [loaded, setLoaded] = useState(false);
-
-  // Using the API hook to fetch gallery images
   const { data: galleryData, isLoading, error } = useGetAllUserGalleryQuery();
 
-  // Extract images from the API response
   const images = galleryData?.data || [];
 
   useEffect(() => {
-    // Set loaded to true after component mounts
     setLoaded(true);
   }, []);
 
@@ -66,11 +62,10 @@ const Gallery = () => {
           padding: "40px 10%",
           textAlign: "center",
           backgroundColor: "#f5f5f5",
-          minHeight: "400px", // Ensure minimum height even when loading or empty
+          minHeight: "400px", 
         }}
       >
         {isLoading ? (
-          // Show loading spinner while fetching data
           <div
             style={{
               display: "flex",
@@ -82,7 +77,6 @@ const Gallery = () => {
             <Spin size="large" tip="Loading gallery..." />
           </div>
         ) : error ? (
-          // Show error message if API call fails
           <div style={{ textAlign: "center", padding: "50px" }}>
             <Typography.Title level={4} style={{ color: "#ff4d4f" }}>
               Could not load gallery images
@@ -92,13 +86,11 @@ const Gallery = () => {
             </Typography.Text>
           </div>
         ) : images.length === 0 ? (
-          // Show empty state if no images are available
           <Empty
             description="No gallery images found"
             style={{ margin: "50px auto" }}
           />
         ) : (
-          // Display gallery images
           <Row gutter={[16, 16]}>
             {images.map((item, index) => (
               <Col

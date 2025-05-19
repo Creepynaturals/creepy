@@ -55,16 +55,13 @@ const BlogDetail = () => {
     }
   }, [id]);
 
-  // Function to format video URL
   const getFormattedVideoUrl = (url) => {
     if (!url) return "";
     
-    // If URL already has protocol, return as is
     if (url.match(/^https?:\/\//)) {
       return url;
     }
     
-    // Add https:// if missing
     return `https://${url}`;
   };
 
@@ -283,7 +280,6 @@ const BlogDetail = () => {
                   alt={blog.title}
                   style={{
                     width: "100%",
-                    maxHeight: "500px",
                     objectFit: "cover",
                   }}
                   preview={false}
