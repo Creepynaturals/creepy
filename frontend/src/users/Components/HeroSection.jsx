@@ -9,7 +9,6 @@ const HeroSection = () => {
   const navigate = useNavigate();
   const isMobile = useMediaQuery({ maxWidth: 992 });
 
-  // Animation variants
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {

@@ -34,7 +34,6 @@ const HomePage = () => {
   console.log(user);
   const { data: cat, isLoading } = useGetAllUserCategoryQuery();
 
-  // Extract top-level categories (categories without parentCategory)
   const categories =
     cat?.categories?.filter((cat) => !cat.parentCategory) || [];
   console.log("Overall Rating Average:", averageRating.toFixed(2));
