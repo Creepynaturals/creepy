@@ -13,7 +13,7 @@ import {
 } from "@ant-design/icons";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { useLogoutUserMutation } from "../../../../frontend/src/Slices/UserApi";
+import { useLogoutUserMutation, useGetCompanyDetailsUserQuery } from "../../../../frontend/src/Slices/UserApi";
 import { Userlogout } from "../../../../frontend/src/Slices/UserSlice";
 import { useSelector } from "react-redux";
 const { Sider } = Layout;
@@ -31,7 +31,7 @@ const Sidebar = ({
   const selectedKey = location.pathname;
   const userInfo = useSelector((state) => state.userAuth.userInfo);
   const isOnlineUser = userInfo?.user_type === "online";
-  console.log(userInfo);
+  const { data: companyDetails, isLoading } = useGetCompanyDetailsUserQuery();
 
   const dispatch = useDispatch();
   const [logoutUser] = useLogoutUserMutation();
@@ -100,15 +100,31 @@ const Sidebar = ({
     >
       <div
         style={{
-          height: "50px",
           margin: "16px",
           display: "flex",
+          flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
           color: "white",
         }}
       >
-        {userInfo?.username ? `Welcome, ${userInfo.username}!` : "Welcome!"}
+        {!isLoading && companyDetails && (
+          <img 
+            src={companyDetails.logo_url} 
+            alt={`${companyDetails.company_name} Logo`}
+            style={{
+              width: collapsed ? "40px" : "80px",
+              marginBottom: "10px",
+              transition: "width 0.3s",
+              borderRadius: "5px",
+            }}
+          />
+        )}
+        {!collapsed && (
+          <div style={{ textAlign: "center" }}>
+            {userInfo?.username ? `Welcome, ${userInfo.username}!` : "Welcome!"}
+          </div>
+        )}
       </div>
 
       <Menu

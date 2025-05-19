@@ -15,7 +15,7 @@ import {
 } from "@ant-design/icons";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { useLogoutadminMutation } from "../../../../frontend/src/Slices/AdminApi";
+import { useLogoutadminMutation, useGetCompanyDetailsQuery } from "../../../../frontend/src/Slices/AdminApi";
 import { adminlogout } from "../../../../frontend/src/Slices/AdminSlice";
 const { Sider } = Layout;
 
@@ -33,6 +33,7 @@ const Sidebar = ({
 
   const dispatch = useDispatch();
   const [logoutAdmin] = useLogoutadminMutation();
+   const { data: companyDetails = {} } = useGetCompanyDetailsQuery();
 
   const handleLogout = async () => {
     try {
@@ -87,12 +88,12 @@ const Sidebar = ({
       label: "Blog",
     },
     {
-      key: "/admin/enquiry", // Add the new Settings tab
+      key: "/admin/enquiry", 
       icon: <QuestionOutlined />,
       label: "Enquiries",
     },
     {
-      key: "/admin/settings", // Add the new Settings tab
+      key: "/admin/settings", 
       icon: <SettingOutlined />,
       label: "Settings",
     },
@@ -118,14 +119,26 @@ const Sidebar = ({
           
         }}
       >
-        <img
-          src="/Creepy-logo.png"
-          alt="Brand Logo"
-          style={{
-            height: isMobile ? "40px" : "50px",
-            transition: "height 0.3s ease",
-          }}
-        />
+       {companyDetails.logo_url ? (
+          <img
+            src={companyDetails.logo_url}
+            alt="Company Logo"
+            style={{
+              height: isMobile ? "40px" : "50px",
+              maxWidth: "100%",
+              transition: "height 0.3s ease",
+            }}
+          />
+        ) : (
+          <img
+            src="/Creepy-logo.png"
+            alt="Brand Logo"
+            style={{
+              height: isMobile ? "40px" : "50px",
+              transition: "height 0.3s ease",
+            }}
+          />
+        )}
       </div>
 
       <Menu

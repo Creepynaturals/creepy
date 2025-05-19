@@ -9,6 +9,7 @@ import {
   LogoutOutlined,
 } from "@ant-design/icons";
 import { useMediaQuery } from "react-responsive";
+import { useGetCompanyDetailsUserQuery } from "../../../../frontend/src/Slices/UserApi";
 
 const Header = () => {
   const navigate = useNavigate();
@@ -16,6 +17,7 @@ const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const isMobile = useMediaQuery({ maxWidth: 992 });
   const [user, setUser] = useState(null);
+  const { data: companyDetails, isLoading } = useGetCompanyDetailsUserQuery();
 
   useEffect(() => {
     const storedUser = localStorage.getItem("userInfo");
@@ -72,8 +74,8 @@ const Header = () => {
         style={{ cursor: "pointer", display: "flex", alignItems: "center" }}
       >
         <img
-          src="/Creepy-logo.png"
-          alt="Brand Logo"
+          src={!isLoading && companyDetails ? companyDetails.logo_url : "/Creepy-logo.png"}
+          alt={!isLoading && companyDetails ? `${companyDetails.company_name} Logo` : "Brand Logo"}
           style={{
             height: isMobile ? "40px" : "50px",
             transition: "height 0.3s ease",

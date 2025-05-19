@@ -61,6 +61,10 @@ const {
   uploadGalleryImage,
   deleteGalleryImage,
 } = require("../controllers/galleryController");
+const {
+  getCompanyDetails,
+  updateCompanyDetails,
+} = require("../controllers/companyDetailsController");
 
 const adminroute = express.Router();
 
@@ -83,6 +87,7 @@ adminroute.get("/notifications", authenticateAdmin, getNotifications);
 adminroute.get("/blogs", authenticateAdmin, getAllBlogs);
 adminroute.get("/blog/:id", authenticateAdmin, getBlogById);
 adminroute.get("/gallery", authenticateAdmin, getGalleryImages);
+adminroute.get("/company-details", authenticateAdmin, getCompanyDetails);
 
 adminroute.post("/login", adminLogin);
 adminroute.post("/logout", adminLogout);
@@ -91,6 +96,7 @@ adminroute.post("/course", authenticateAdmin, addCourse);
 adminroute.post("/coupon", authenticateAdmin, addCoupon);
 adminroute.post("/upload-live", authenticateAdmin, liveUpload);
 adminroute.post("/gallery", authenticateAdmin, uploadGalleryImage);
+adminroute.post("/company-details", authenticateAdmin, updateCompanyDetails);
 
 adminroute.post("/login", adminLogin);
 adminroute.post("/logout", adminLogout);

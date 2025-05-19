@@ -36,6 +36,8 @@ const upload = multer({
         folder = "profile-images";
       } else if (file.fieldname === "coverImage") {
         folder = "cover-images";
+      } else if (file.fieldname === "logo") {
+        folder = "company-logos";
       } else if (file.fieldname === "lesson_videos") {
         folder = "lms-videos";
       } else if (
@@ -57,6 +59,7 @@ const upload = multer({
   { name: "lesson_videos", maxCount: 10 },
   { name: "lesson_pdfs", maxCount: 50 },
   { name: "course_pdf", maxCount: 1 },
+  { name: "logo", maxCount: 1 },
 ]);
 
 module.exports = { upload };

@@ -2,23 +2,19 @@ import { React, useEffect } from "react";
 import { Layout, Row, Col, Typography, Space } from "antd";
 import { Link, useLocation } from "react-router-dom";
 import {
-  InstagramOutlined,
-  FacebookOutlined,
-  YoutubeOutlined,
   InstagramFilled,
   FacebookFilled,
   YoutubeFilled,
-  XFilled,
   XOutlined,
 } from "@ant-design/icons";
-import { transform } from "framer-motion";
-import { scale } from "pdf-lib";
+import { useGetCompanyDetailsUserQuery } from "../../../../frontend/src/Slices/UserApi";
 
 const { Footer } = Layout;
 const { Title, Text } = Typography;
 
 const CustomFooter = () => {
   const location = useLocation();
+  const { data: companyDetails, isLoading } = useGetCompanyDetailsUserQuery();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -31,16 +27,22 @@ const CustomFooter = () => {
       <Row gutter={[24, 32]} justify="space-between">
         <Col xs={24} sm={24} md={12} lg={6} xl={6}>
           <div style={columnStyle}>
-            <img src="/Creepy-logo.png" alt="Creepys Logo" style={logoStyle} />
-            <Title level={5} style={titleStyle}>
-              Creepy's Natural Care
-            </Title>
-            <Text style={textStyle}>
-              A certified training center offering hands-on classes in natural
-              cosmetic formulation, including soap making, skincare, and hair
-              care. Based in Chennai and focused on empowering individuals
-              through herbal beauty education.
-            </Text>
+            {!isLoading && companyDetails && (
+              <>
+                <img 
+                  src={companyDetails.logo_url || "/Creepy-logo.png"} 
+                  alt={`${companyDetails.company_name} Logo`} 
+                  style={logoStyle} 
+                />
+                <Title level={5} style={titleStyle}>
+                  {companyDetails.company_name || "Creepy's Natural Care"}
+                </Title>
+                <Text style={textStyle}>
+                  {companyDetails.description || 
+                    "A certified training center offering hands-on classes in natural cosmetic formulation, including soap making, skincare, and hair care. Based in Chennai and focused on empowering individuals through herbal beauty education."}
+                </Text>
+              </>
+            )}
           </div>
 
           <div></div>
@@ -153,32 +155,32 @@ const CustomFooter = () => {
                 <XOutlined />
               </a>
             </Space>
-            <Space direction="vertical" size={4} style={{ width: "100%" }}>
-              <Text style={textStyle}>Creepys Natural Care</Text>
-              <Text style={textStyle}>
-                933, Nutech Court Apartment, Flat C, 11th Sector, 69th Street,
-                KK Nagar, Chennai 600078
-              </Text>
-              <Text style={textStyle}>
-                Opposite street to Naturals beauty salon. Next street to Green
-                Bean Super Market.
-              </Text>
-              <Text style={textStyle}>+91 9042783187</Text>
-              <Space direction="vertical" size={2} style={{ width: "100%" }}>
-                <a
-                  href="mailto:info@creepysnaturalcareacademy.com"
-                  style={emailLinkStyle}
-                >
-                  info@creepysnaturalcareacademy.com
-                </a>
-                <a
-                  href="mailto:admin@creepysnaturalcareacademy.com"
-                  style={emailLinkStyle}
-                >
-                  admin@creepysnaturalcareacademy.com
-                </a>
+            {!isLoading && companyDetails && (
+              <Space direction="vertical" size={4} style={{ width: "100%" }}>
+                <Text style={textStyle}>{companyDetails.company_name || "Creepy's Natural Care"}</Text>
+                <Text style={textStyle}>
+                  {companyDetails.address || 
+                    "933, Nutech Court Apartment, Flat C, 11th Sector, 69th Street, KK Nagar, Chennai 600078"}
+                </Text>
+                <Text style={textStyle}>
+                  {companyDetails.mobile_number || "+91 9042783187"}
+                </Text>
+                <Space direction="vertical" size={2} style={{ width: "100%" }}>
+                  <a
+                    href={`mailto:${companyDetails.primary_email || "info@creepysnaturalcareacademy.com"}`}
+                    style={emailLinkStyle}
+                  >
+                    {companyDetails.primary_email || "info@creepysnaturalcareacademy.com"}
+                  </a>
+                  <a
+                    href={`mailto:${companyDetails.secondary_email || "admin@creepysnaturalcareacademy.com"}`}
+                    style={emailLinkStyle}
+                  >
+                    {companyDetails.secondary_email || "admin@creepysnaturalcareacademy.com"}
+                  </a>
+                </Space>
               </Space>
-            </Space>
+            )}
           </div>
         </Col>
       </Row>
@@ -193,7 +195,7 @@ const CustomFooter = () => {
       >
         <Col xs={24}>
           <Text style={{ ...textStyle, textAlign: "center", display: "block" }}>
-            © {new Date().getFullYear()} Creepys Natural Care. All Rights
+            © {new Date().getFullYear()} {!isLoading && companyDetails ? companyDetails.company_name : "Creepy's Natural Care"}. All Rights
             Reserved.
           </Text>
         </Col>
@@ -255,7 +257,6 @@ const activeLinkStyle = {
   textDecoration: "none",
   fontSize: "14px",
   display: "inline-block",
-
   paddingBottom: "2px",
 };
 

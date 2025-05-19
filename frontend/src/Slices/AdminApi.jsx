@@ -307,6 +307,18 @@ export const adminApi = createApi({
       }),
       invalidatesTags: ["Gallery"],
     }),
+    getCompanyDetails: builder.query({
+      query: () => "/company-details",
+      providesTags: ["CompanyDetails"],
+    }),
+    updateCompanyDetails: builder.mutation({
+      query: (body) => ({
+        url: "/company-details",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["CompanyDetails"],
+    }),
   }),
 });
 
@@ -355,4 +367,6 @@ export const {
   useGetGalleryImagesQuery,
   useDeleteGalleryImageMutation,
   useUploadGalleryImageMutation,
+  useGetCompanyDetailsQuery,
+  useUpdateCompanyDetailsMutation,
 } = adminApi;

@@ -8,6 +8,7 @@ import {
   Typography,
   Select,
   message,
+  Spin,
 } from "antd";
 import {
   MailOutlined,
@@ -17,16 +18,19 @@ import {
 import { motion } from "framer-motion";
 import Header from "../../../../frontend/src/users/Global/Header";
 import CustomFooter from "../../../../frontend/src/users/Global/Footer";
-import { useSendEnquiryMutation } from "../../../../frontend/src/Slices/UserApi";
+import { 
+  useSendEnquiryMutation,
+  useGetCompanyDetailsUserQuery
+} from "../../../../frontend/src/Slices/UserApi";
 
 const { Title, Text } = Typography;
 const { Option } = Select;
 
 const Contact = () => {
   const [sendEnquiry] = useSendEnquiryMutation();
+  const { data: companyDetails, isLoading } = useGetCompanyDetailsUserQuery();
   const [form] = Form.useForm();
 
-  // Animation variants
   const fadeIn = {
     hidden: { opacity: 0, y: 20 },
     visible: {
@@ -111,59 +115,67 @@ const Contact = () => {
             </motion.div>
           </Col>
           <Col xs={24} sm={24} md={16} lg={18}>
-            <motion.div
-              variants={staggerContainer}
-              initial="hidden"
-              animate="visible"
-            >
-              <Row gutter={[20, 20]}>
-                <Col xs={24} sm={12} lg={8}>
-                  <motion.div variants={fadeIn}>
-                    <Title level={3} style={{ color: "#FFB800" }}>
-                      <EnvironmentOutlined /> Address:
-                    </Title>
-                    <p style={{ wordBreak: "break-word" }}>
-                      Creepy's Natural Care, 933, Nutech Court Apartment, Flat
-                      C, 11th Sector, 69th Street, KK Nagar, Chennai 600078.
-                    </p>
-                  </motion.div>
-                </Col>
-                <Col xs={24} sm={12} lg={8}>
-                  <motion.div variants={fadeIn}>
-                    <Title level={3} style={{ color: "#FFB800" }}>
-                      <PhoneOutlined /> Phone:
-                    </Title>
-                    <p>
-                      <a href="tel:+919042783187" style={{ color: "black" }}>
-                        +91 9042783187
-                      </a>
-                    </p>
-                  </motion.div>
-                </Col>
-                <Col xs={24} sm={12} lg={8}>
-                  <motion.div variants={fadeIn}>
-                    <Title level={3} style={{ color: "#FFB800" }}>
-                      <MailOutlined /> Email:
-                    </Title>
-                    <p>
-                      <a
-                        href="mailto:info@creepysnaturalcareacademy.com"
-                        style={{ color: "black" }}
-                      >
-                        info@creepysnaturalcareacademy.com
-                      </a>
-                      <br />
-                      <a
-                        href="mailto:admin@creepysnaturalcareacademy.com"
-                        style={{ color: "black" }}
-                      >
-                        admin@creepysnaturalcareacademy.com
-                      </a>
-                    </p>
-                  </motion.div>
-                </Col>
-              </Row>
-            </motion.div>
+            {isLoading ? (
+              <div style={{ textAlign: "center", padding: "40px 0" }}>
+                <Spin size="large" />
+                <p style={{ marginTop: 16 }}>Loading company details...</p>
+              </div>
+            ) : (
+              <motion.div
+                variants={staggerContainer}
+                initial="hidden"
+                animate="visible"
+              >
+                <Row gutter={[20, 20]}>
+                  <Col xs={24} sm={12} lg={8}>
+                    <motion.div variants={fadeIn}>
+                      <Title level={3} style={{ color: "#FFB800" }}>
+                        <EnvironmentOutlined /> Address:
+                      </Title>
+                      <p style={{ wordBreak: "break-word" }}>
+                        {companyDetails?.company_name}, {companyDetails?.address}
+                      </p>
+                    </motion.div>
+                  </Col>
+                  <Col xs={24} sm={12} lg={8}>
+                    <motion.div variants={fadeIn}>
+                      <Title level={3} style={{ color: "#FFB800" }}>
+                        <PhoneOutlined /> Phone:
+                      </Title>
+                      <p>
+                        <a href={`tel:${companyDetails?.mobile_number}`} style={{ color: "black" }}>
+                          {companyDetails?.mobile_number}
+                        </a>
+                      </p>
+                    </motion.div>
+                  </Col>
+                  <Col xs={24} sm={12} lg={8}>
+                    <motion.div variants={fadeIn}>
+                      <Title level={3} style={{ color: "#FFB800" }}>
+                        <MailOutlined /> Email:
+                      </Title>
+                      <p>
+                        <a
+                          href={`mailto:${companyDetails?.primary_email}`}
+                          style={{ color: "black" }}
+                        >
+                          {companyDetails?.primary_email}
+                        </a>
+                        <br />
+                        {companyDetails?.secondary_email && (
+                          <a
+                            href={`mailto:${companyDetails?.secondary_email}`}
+                            style={{ color: "black" }}
+                          >
+                            {companyDetails?.secondary_email}
+                          </a>
+                        )}
+                      </p>
+                    </motion.div>
+                  </Col>
+                </Row>
+              </motion.div>
+            )}
           </Col>
         </Row>
 

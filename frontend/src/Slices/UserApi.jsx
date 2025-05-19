@@ -236,6 +236,12 @@ export const userApi = createApi({
         method: "GET",
       }),
     }),
+    getCompanyDetailsUser: builder.query({
+      query: () => ({
+        url: `/company-details`,
+        method: "GET",
+      }),
+    }),
   }),
 });
 
@@ -277,4 +283,5 @@ export const {
   useGetAllUserBlogsQuery,
   useGetBlogByIdQuery,
   useGetAllUserGalleryQuery,
+  useGetCompanyDetailsUserQuery,
 } = userApi;
