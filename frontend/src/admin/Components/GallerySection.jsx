@@ -68,20 +68,19 @@ const GallerySection = () => {
     }
   };
 
-  // Define responsive breakpoints for the grid
   const getResponsiveColumns = () => {
     return {
-      xs: 24, // Extra small screens (phones) - 1 card per row
-      sm: 12, // Small screens (tablets) - 2 cards per row
-      md: 8, // Medium screens - 3 cards per row
-      lg: 6, // Large screens - 4 cards per row
-      xl: 6, // Extra large screens - 4 cards per row
+      xs: 24, 
+      sm: 12, 
+      md: 8, 
+      lg: 6, 
+      xl: 6, 
     };
   };
 
   return (
     <Card style={{ marginTop: 50 }}>
-      <Title level={3}>Gallery Management</Title>
+      <Title level={3}>Gallery Content</Title>
 
       <Upload
         customRequest={handleUpload}

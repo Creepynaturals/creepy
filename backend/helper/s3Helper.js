@@ -49,6 +49,13 @@ const upload = multer({
         file.fieldname === "course_pdf"
       ) {
         folder = "lms-pdfs";
+      } else if (file.fieldname === "credentialsImage") {
+        folder = "about-images";
+      } else if (
+        file.fieldname === "policyPdf" ||
+        file.fieldname === "founderProfilePdf"
+      ) {
+        folder = "about-pdfs";
       }
 
       cb(null, `${folder}/${Date.now()}_${file.originalname}`);
@@ -64,6 +71,9 @@ const upload = multer({
   { name: "lesson_pdfs", maxCount: 50 },
   { name: "course_pdf", maxCount: 1 },
   { name: "logo", maxCount: 1 },
+  { name: "credentialsImage", maxCount: 1 },
+  { name: "policyPdf", maxCount: 1 },
+  { name: "founderProfilePdf", maxCount: 1 },
 ]);
 
 module.exports = { upload };

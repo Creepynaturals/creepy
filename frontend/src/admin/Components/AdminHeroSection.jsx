@@ -183,7 +183,6 @@ const AdminHeroSection = () => {
     return 2;
   };
 
-  // Responsive card padding
   const getCardPadding = () => {
     if (screens.xs) return { padding: "12px" };
     if (screens.sm) return { padding: "16px" };
@@ -197,12 +196,12 @@ const AdminHeroSection = () => {
           level={screens.xs ? 4 : 3}
           style={{ margin: 0, wordBreak: "break-word" }}
         >
-          Manage Home Section
+          Home Page Content
         </Title>
       }
       style={{
         margin: screens.xs ? "10px" : "20px",
-        overflow: "hidden"
+        overflow: "hidden",
       }}
       bodyStyle={getCardPadding()}
       extra={
@@ -285,7 +284,7 @@ const AdminHeroSection = () => {
                       style={{
                         maxWidth: "100%",
                         maxHeight: "200px",
-                        objectFit: "contain"
+                        objectFit: "contain",
                       }}
                     />
                   ) : (
@@ -309,7 +308,7 @@ const AdminHeroSection = () => {
                     style={{
                       display: "flex",
                       marginBottom: 8,
-                      width: "100%"
+                      width: "100%",
                     }}
                     align="baseline"
                   >
@@ -353,7 +352,7 @@ const AdminHeroSection = () => {
               wrap={screens.xs}
               style={{
                 width: screens.xs ? "100%" : "auto",
-                justifyContent: screens.xs ? "center" : "flex-start"
+                justifyContent: screens.xs ? "center" : "flex-start",
               }}
             >
               <Button
@@ -365,7 +364,7 @@ const AdminHeroSection = () => {
                   backgroundColor: "#006d75",
                   borderColor: "#006d75",
                   width: screens.xs ? "100%" : "auto",
-                  marginBottom: screens.xs ? "8px" : 0
+                  marginBottom: screens.xs ? "8px" : 0,
                 }}
               >
                 Save Changes
@@ -374,7 +373,7 @@ const AdminHeroSection = () => {
                 onClick={handleCancelClick}
                 icon={<CloseOutlined />}
                 style={{
-                  width: screens.xs ? "100%" : "auto"
+                  width: screens.xs ? "100%" : "auto",
                 }}
               >
                 Cancel
@@ -391,7 +390,7 @@ const AdminHeroSection = () => {
             layout={screens.xs ? "vertical" : "horizontal"}
             style={{
               overflowX: "auto",
-              wordBreak: "break-word"
+              wordBreak: "break-word",
             }}
           >
             <Descriptions.Item label="Title">
@@ -402,7 +401,7 @@ const AdminHeroSection = () => {
             </Descriptions.Item>
             <Descriptions.Item label="Video URL" span={getDescriptionColumns()}>
               <Paragraph
-                ellipsis={{ rows: 2, expandable: true, symbol: 'more' }}
+                ellipsis={{ rows: 2, expandable: true, symbol: "more" }}
                 style={{ margin: 0 }}
               >
                 {heroData.introVideoUrl || "N/A"}
@@ -452,7 +451,7 @@ const AdminHeroSection = () => {
                 style={{
                   maxWidth: "100%",
                   maxHeight: "300px",
-                  objectFit: "contain"
+                  objectFit: "contain",
                 }}
               />
             ) : (

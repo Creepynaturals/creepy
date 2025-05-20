@@ -329,6 +329,16 @@ export const adminApi = createApi({
         body: formData,
       }),
     }),
+    getAboutContentAdmin: builder.query({
+      query: () => "/about",
+    }),
+    updateAboutContent: builder.mutation({
+      query: (data) => ({
+        url: "/update-about",
+        method: "PUT",
+        body: data,
+      }),
+    }),
   }),
 });
 
@@ -381,4 +391,6 @@ export const {
   useUpdateCompanyDetailsMutation,
   useGetHeroSectionQuery,
   useUpdateHeroSectionMutation,
+  useGetAboutContentAdminQuery,
+  useUpdateAboutContentMutation,
 } = adminApi;

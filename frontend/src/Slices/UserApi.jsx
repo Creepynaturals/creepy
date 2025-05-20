@@ -245,6 +245,9 @@ export const userApi = createApi({
     getUserHeroSection: builder.query({
       query: () => "/home",
     }),
+    getUserAboutContent: builder.query({
+      query: () => "/about",
+    }),
   }),
 });
 
@@ -288,4 +291,5 @@ export const {
   useGetAllUserGalleryQuery,
   useGetCompanyDetailsUserQuery,
   useGetUserHeroSectionQuery,
+  useGetUserAboutContentQuery,
 } = userApi;

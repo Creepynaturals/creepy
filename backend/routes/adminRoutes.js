@@ -67,8 +67,12 @@ const {
 } = require("../controllers/companyDetailsController");
 const {
   getHeroSection,
-  updateHeroSection
+  updateHeroSection,
 } = require("../controllers/heroSectionController");
+const {
+  getAboutContent,
+  updateAboutContent,
+} = require("../controllers/aboutController");
 
 const adminroute = express.Router();
 
@@ -93,6 +97,7 @@ adminroute.get("/blog/:id", authenticateAdmin, getBlogById);
 adminroute.get("/gallery", authenticateAdmin, getGalleryImages);
 adminroute.get("/company-details", authenticateAdmin, getCompanyDetails);
 adminroute.get("/home", authenticateAdmin, getHeroSection);
+adminroute.get("/about", authenticateAdmin, getAboutContent);
 
 adminroute.post("/login", adminLogin);
 adminroute.post("/logout", adminLogout);
@@ -124,6 +129,7 @@ adminroute.put("/reply-review/:reviewId", authenticateAdmin, replyReview);
 adminroute.put("/update-course/:courseId", authenticateAdmin, editCourse);
 adminroute.put("/update-blog/:id", authenticateAdmin, updateBlog);
 adminroute.put("/update-home", authenticateAdmin, updateHeroSection);
+adminroute.put("/update-about", authenticateAdmin, updateAboutContent);
 
 adminroute.delete("/delete/:categoryId", authenticateAdmin, deleteCategory);
 adminroute.delete("/course/:courseId", authenticateAdmin, deleteCourse);
