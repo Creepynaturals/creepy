@@ -98,6 +98,7 @@ const adminLogout = async (req, res) => {
 const getAllusers = async (req, res) => {
   try {
     const users = await User.find({});
+    console.log(req.role, 'roles')
     if (!users) {
       return res.status(400).json({ message: "users not found" });
     }
@@ -232,15 +233,15 @@ const grantAccess = async (req, res) => {
 
     if (accessRecord) {
       accessRecord.accessType = accessType;
-    
+
       const existingLessonIds = new Set(accessRecord.grantedLessons.map(lesson => lesson.lessonId.toString()));
-    
+
       grantedLessons.forEach((lesson) => {
         if (!existingLessonIds.has(lesson.lessonId.toString())) {
           accessRecord.grantedLessons.push(lesson);
         }
       });
-    
+
     } else {
       accessRecord = new CourseAccess({
         user: userId,
@@ -249,7 +250,7 @@ const grantAccess = async (req, res) => {
         grantedLessons,
       });
     }
-    
+
 
     await accessRecord.save();
 
@@ -547,9 +548,8 @@ const manageUsers = async (req, res) => {
     );
 
     return res.status(200).json({
-      message: `User ${
-        updatedUser.is_blocked ? "blocked" : "unblocked"
-      } successfully`,
+      message: `User ${updatedUser.is_blocked ? "blocked" : "unblocked"
+        } successfully`,
       user: updatedUser,
     });
   } catch (error) {
@@ -660,12 +660,12 @@ const getAllEnquiries = async (req, res) => {
 
 const getNotifications = async (req, res) => {
   try {
-   
+
 
     const notifications = await Notification.find({ recipientType: "Admin" })
-      .populate("recipient", "username email") 
-      .sort({ createdAt: -1 }) 
-      
+      .populate("recipient", "username email")
+      .sort({ createdAt: -1 })
+
 
     const totalNotifications = await Notification.countDocuments({
       recipientType: "Admin",
@@ -684,6 +684,33 @@ const getNotifications = async (req, res) => {
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
+
+const addReview = async (req, res) => {
+  try {
+    const { review, rating, userEmail } = req.body;
+
+    const userExists = await User.findOne({ email: userEmail })
+    if (req.role === 'admin') {
+
+      const newReview = new Review({
+        user: userExists._id,
+        course: null,
+        rating: rating,
+        review: review
+      })
+
+      await newReview.save();
+
+      return res.status(200).json({message:"new review addedd successfully"})
+    }
+
+
+  }
+  catch (error) {
+    console.log(error.message)
+    return res.status(500).json({ message: error.message })
+  }
+}
 
 module.exports = {
   adminLogin,
@@ -705,4 +732,5 @@ module.exports = {
   getAllEnquiries,
   getGrantedLessons,
   getNotifications,
+  addReview
 };

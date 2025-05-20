@@ -643,7 +643,7 @@ const getReview = async (req, res) => {
 
 const getAllReviews = async (req, res) => {
   try {
-    const review = await Review.find({}).populate("user").populate("course");
+    const review = await Review.find({reviewedByAdmin:true}).populate("user").populate("course");
 
     return res.status(200).json({ review });
   } catch (error) {

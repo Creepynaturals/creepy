@@ -10,7 +10,7 @@ const reviewSchema = new mongoose.Schema({
     course: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Course",
-        required: true,
+        // required: true,
         index: true,
     },
     rating: {
@@ -27,6 +27,10 @@ const reviewSchema = new mongoose.Schema({
     adminReply: {
         type: String,
         default: null
+    },
+    reviewedByAdmin:{
+      type:Boolean,
+      default:false
     },
 }, { timestamps: true });
 
