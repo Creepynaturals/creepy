@@ -687,30 +687,33 @@ const getNotifications = async (req, res) => {
 
 const addReview = async (req, res) => {
   try {
-    const { review, rating, userEmail } = req.body;
+    const { review, rating, userEmail, userName, courseId } = req.body;
 
-    const userExists = await User.findOne({ email: userEmail })
+    let newReviewData = {
+      rating,
+      review,
+      course: null
+    };
+
     if (req.role === 'admin') {
+      if (userName) {
+        newReviewData.userName = userName;
+        newReviewData.reviewedByAdmin = true;
+      } else {
+        return res.status(400).json({ message: "Either userEmail or userName is required." });
+      }
 
-      const newReview = new Review({
-        user: userExists._id,
-        course: null,
-        rating: rating,
-        review: review
-      })
-
+      const newReview = new Review(newReviewData);
       await newReview.save();
 
-      return res.status(200).json({message:"new review addedd successfully"})
+      return res.status(200).json({ message: "Review added successfully by admin." });
     }
-
-
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({ message: error.message });
   }
-  catch (error) {
-    console.log(error.message)
-    return res.status(500).json({ message: error.message })
-  }
-}
+};
+
 
 module.exports = {
   adminLogin,

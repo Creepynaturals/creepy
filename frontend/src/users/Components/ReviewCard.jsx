@@ -5,9 +5,8 @@ const { Text } = Typography;
 const ReviewCard = ({ reviewData }) => {
   if (!reviewData) return null;
 
-  const { user, rating, review } = reviewData;
-  const userName = user?.username || "Anonymous";
-  const userEmail = user?.email || "N/A";
+  const { userName, rating, review } = reviewData;
+  console.log(reviewData,'review-data')
   
   return (
     <Card
@@ -31,10 +30,6 @@ const ReviewCard = ({ reviewData }) => {
       <div>
         <Text strong style={{ fontSize: "1rem" }}>
           {userName}
-        </Text>
-        <br />
-        <Text type="secondary" style={{ fontSize: "0.9rem" }}>
-          {userEmail}
         </Text>
         <br />
         <br />

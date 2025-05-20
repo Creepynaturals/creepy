@@ -17,6 +17,7 @@ const {
   getLiveSession,
   getGrantedLessons,
   getNotifications,
+  addReview
 } = require("../controllers/adminController");
 const {
   addCategory,
@@ -119,6 +120,7 @@ adminroute.post("/switch-online", authenticateAdmin, switchToOnline);
 adminroute.post("/offline-users", authenticateAdmin, addOfflineUser);
 adminroute.post("/create-blog", authenticateAdmin, createBlog);
 adminroute.post("/certificate", authenticateAdmin, uploadCertificate);
+adminroute.post('/add-review',authenticateAdmin,addReview)
 
 adminroute.put("/edit-coupon/:id", authenticateAdmin, editCoupon);
 adminroute.put("/edit-profile", authenticateAdmin, updateProfile);

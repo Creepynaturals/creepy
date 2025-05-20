@@ -339,6 +339,13 @@ export const adminApi = createApi({
         body: data,
       }),
     }),
+    addReviewByAdmin: builder.mutation({
+      query: (body) => ({
+        url: "/add-review",
+        method: "POST",
+        body
+      }),
+    }),
   }),
 });
 
@@ -393,4 +400,5 @@ export const {
   useUpdateHeroSectionMutation,
   useGetAboutContentAdminQuery,
   useUpdateAboutContentMutation,
+  useAddReviewByAdminMutation
 } = adminApi;
