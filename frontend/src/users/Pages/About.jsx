@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Typography, Image, Space, Button } from "antd";
+import { Typography, Image, Space, Button, Spin } from "antd";
 import { CheckOutlined } from "@ant-design/icons";
 import Header from "../../../../frontend/src/users/Global/Header";
 import CustomFooter from "../../../../frontend/src/users/Global/Footer";
@@ -7,9 +7,15 @@ import ReviewsSection from "../../../../frontend/src/users/Components/ReviewSect
 import LogoCarousel from "../../../../frontend/src/users/Components/LogoCarousal";
 import BenefitsSection from "../../../../frontend/src/users/Components/BenefitsSection";
 import { motion } from "framer-motion";
+import { useGetUserAboutContentQuery } from "../../../../frontend/src/Slices/UserApi";
 
 const About = () => {
   const [isLoaded, setIsLoaded] = useState(false);
+  const {
+    data: aboutContent,
+    isLoading,
+    error,
+  } = useGetUserAboutContentQuery();
 
   useEffect(() => {
     setIsLoaded(true);
@@ -79,6 +85,35 @@ const About = () => {
       },
     },
   };
+
+  if (isLoading) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          height: "100vh",
+        }}
+      >
+        <Spin size="large" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div style={{ textAlign: "center", padding: "50px" }}>
+        <Typography.Title level={3}>Error loading content</Typography.Title>
+        <Typography.Paragraph>
+          Please refresh the page or try again later.
+        </Typography.Paragraph>
+      </div>
+    );
+  }
+
+  const about = aboutContent?.data || {};
+
   return (
     <>
       <Header />
@@ -111,7 +146,7 @@ const About = () => {
                 letterSpacing: "1px",
               }}
             >
-              About Us
+              {about.subtitle || "About Us"}
             </Typography.Text>
           </motion.div>
           <motion.div
@@ -123,7 +158,7 @@ const About = () => {
               level={1}
               style={{ color: "#fff", margin: 0, fontSize: "32px" }}
             >
-              Creepys Natural Care
+              {about.title || "Creepys Natural Care"}
             </Typography.Title>
           </motion.div>
         </motion.div>
@@ -160,13 +195,13 @@ const About = () => {
                   fontWeight: "bold",
                 }}
               >
-                About Us
+                {about.subtitle || "About Us"}
               </Typography.Text>
             </motion.div>
 
             <motion.div variants={itemVariants}>
               <Typography.Title level={2} style={{ margin: "10px 0" }}>
-                Hi! I'm Kavitha Anand
+                Hi! I'm {about.founderName || "Kavitha Anand"}
               </Typography.Title>
             </motion.div>
 
@@ -174,11 +209,8 @@ const About = () => {
               <Typography.Paragraph
                 style={{ fontSize: "16px", color: "#555", lineHeight: "1.6" }}
               >
-                Welcome to Creepy's Natural Care, a premier destination for
-                hands-on herbal cosmetics formulation training. we offer
-                hands-on training in natural cosmetic formulation — teaching
-                people how to create safe, effective, and handmade skincare,
-                haircare, and soap products from scratch.
+                {about.mainDescription ||
+                  "Welcome to Creepy's Natural Care, a premier destination for hands-on herbal cosmetics formulation training. we offer hands-on training in natural cosmetic formulation — teaching people how to create safe, effective, and handmade skincare, haircare, and soap products from scratch."}
               </Typography.Paragraph>
             </motion.div>
 
@@ -188,81 +220,24 @@ const About = () => {
               animate={isLoaded ? "visible" : "hidden"}
               transition={{ delayChildren: 1.2, staggerChildren: 0.2 }}
             >
-              <motion.div variants={checkItemVariants}>
-                <Typography.Paragraph
-                  style={{
-                    fontSize: "16px",
-                    color: "#333",
-                    display: "flex",
-                    alignItems: "center",
-                  }}
-                >
-                  <CheckOutlined
-                    style={{ color: "#FFC107", marginRight: "8px" }}
-                  />
-                  Based in Chennai, Tamil Nadu, our training center is dedicated
-                  to those who are passionate about natural wellness, DIY
-                  beauty, and building their own herbal product lines. Whether
-                  you're a beginner exploring the world of cosmetic formulation
-                  or an entrepreneur ready to launch your own brand, our courses
-                  are designed to support every step of your journey.
-                </Typography.Paragraph>
-              </motion.div>
-
-              <motion.div variants={checkItemVariants}>
-                <Typography.Paragraph
-                  style={{
-                    fontSize: "16px",
-                    color: "#333",
-                    display: "flex",
-                    alignItems: "center",
-                  }}
-                >
-                  <CheckOutlined
-                    style={{ color: "#FFC107", marginRight: "8px" }}
-                  />
-                  Our sessions are 100% practical, providing all the raw
-                  materials, recipes, and formulation sheets needed to learn by
-                  doing.
-                </Typography.Paragraph>
-              </motion.div>
-
-              <motion.div variants={checkItemVariants}>
-                <Typography.Paragraph
-                  style={{
-                    fontSize: "16px",
-                    color: "#333",
-                    display: "flex",
-                    alignItems: "center",
-                  }}
-                >
-                  <CheckOutlined
-                    style={{ color: "#FFC107", marginRight: "8px" }}
-                  />
-                  We keep our batch sizes small, ensuring that every student
-                  receives individual attention, detailed explanations, and the
-                  confidence to formulate independently.
-                </Typography.Paragraph>
-              </motion.div>
-
-              <motion.div variants={checkItemVariants}>
-                <Typography.Paragraph
-                  style={{
-                    fontSize: "16px",
-                    color: "#333",
-                    display: "flex",
-                    alignItems: "center",
-                  }}
-                >
-                  <CheckOutlined
-                    style={{ color: "#FFC107", marginRight: "8px" }}
-                  />
-                  Beyond just training, we also guide our students in the
-                  essentials of starting their own beauty business — covering
-                  product pricing, licensing, GST registration, brand setup,
-                  vendor contacts, and even loan application support.
-                </Typography.Paragraph>
-              </motion.div>
+              {about.checkpoints &&
+                about.checkpoints.map((checkpoint, index) => (
+                  <motion.div key={index} variants={checkItemVariants}>
+                    <Typography.Paragraph
+                      style={{
+                        fontSize: "16px",
+                        color: "#333",
+                        display: "flex",
+                        alignItems: "center",
+                      }}
+                    >
+                      <CheckOutlined
+                        style={{ color: "#FFC107", marginRight: "8px" }}
+                      />
+                      {checkpoint.text}
+                    </Typography.Paragraph>
+                  </motion.div>
+                ))}
             </motion.div>
           </motion.div>
 
@@ -280,8 +255,8 @@ const About = () => {
             }}
           >
             <Image
-              src="/about-us-01.png"
-              alt="Kavitha Anand"
+              src={about.founderImage || "/about-us-01.png"}
+              alt={about.founderName || "Kavitha Anand"}
               style={{
                 width: "100%",
                 maxWidth: "450px",
@@ -293,7 +268,9 @@ const About = () => {
             <Space size="middle" style={{ marginTop: "20px" }}>
               <Button
                 type="default"
-                href="/Creepys Policies and Procedures.pdf"
+                href={
+                  about.policyPdfUrl || "/Creepys Policies and Procedures.pdf"
+                }
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -301,7 +278,10 @@ const About = () => {
               </Button>
               <Button
                 type="default"
-                href="/Creepys Institutional & founder Profile.pdf"
+                href={
+                  about.founderProfilePdfUrl ||
+                  "/Creepys Institutional & founder Profile.pdf"
+                }
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -337,7 +317,7 @@ const About = () => {
             }}
           >
             <Image
-              src="/about-us-01.png"
+              src={about.credentialsImage || "/about-us-01.png"}
               alt="Creepys Training"
               style={{
                 width: "100%",
@@ -369,13 +349,13 @@ const About = () => {
                   fontWeight: "bold",
                 }}
               >
-                Our Credentials
+                {about.credentialsSubtitle || "Our Credentials"}
               </Typography.Text>
             </motion.div>
 
             <motion.div variants={itemVariants}>
               <Typography.Title level={2} style={{ margin: "10px 0" }}>
-                Certifications & Vision
+                {about.credentialsTitle || "Certifications & Vision"}
               </Typography.Title>
             </motion.div>
 
@@ -383,9 +363,8 @@ const About = () => {
               <Typography.Paragraph
                 style={{ fontSize: "16px", color: "#555", lineHeight: "1.6" }}
               >
-                At Creepy's Natural Care, we maintain the highest standards of
-                excellence through rigorous certifications and a clear vision
-                for the future of natural beauty and wellness education.
+                {about.credentialsDescription ||
+                  "At Creepy's Natural Care, we maintain the highest standards of excellence through rigorous certifications and a clear vision for the future of natural beauty and wellness education."}
               </Typography.Paragraph>
             </motion.div>
 
@@ -395,81 +374,24 @@ const About = () => {
               animate={isLoaded ? "visible" : "hidden"}
               transition={{ delayChildren: 0.5, staggerChildren: 0.1 }}
             >
-              <motion.div variants={checkItemVariants}>
-                <Typography.Paragraph
-                  style={{
-                    fontSize: "16px",
-                    color: "#333",
-                    display: "flex",
-                    alignItems: "center",
-                  }}
-                >
-                  <CheckOutlined
-                    style={{ color: "#FFC107", marginRight: "8px" }}
-                  />
-                  The academy is affiliated with prestigious national and
-                  international accreditation bodies, including the Central
-                  Government Vocational Service and NSDI (National Skill
-                  Development India).
-                </Typography.Paragraph>
-              </motion.div>
-
-              <motion.div variants={checkItemVariants}>
-                <Typography.Paragraph
-                  style={{
-                    fontSize: "16px",
-                    color: "#333",
-                    display: "flex",
-                    alignItems: "center",
-                  }}
-                >
-                  <CheckOutlined
-                    style={{ color: "#FFC107", marginRight: "8px" }}
-                  />
-                  We're also certified by LAPT (London Academy of Professional
-                  Training) and GSAAA (Global Standardization and Accreditation
-                  Agency), ensuring globally recognized certification for our
-                  students.
-                </Typography.Paragraph>
-              </motion.div>
-
-              <motion.div variants={checkItemVariants}>
-                <Typography.Paragraph
-                  style={{
-                    fontSize: "16px",
-                    color: "#333",
-                    display: "flex",
-                    alignItems: "center",
-                  }}
-                >
-                  <CheckOutlined
-                    style={{ color: "#FFC107", marginRight: "8px" }}
-                  />
-                  Mission: To provide accessible, organic, and high-quality
-                  personal care products. To educate and empower people through
-                  workshops, training sessions, and community projects and To
-                  maintain ethical and sustainable practices in every aspect of
-                  the business.
-                </Typography.Paragraph>
-              </motion.div>
-
-              <motion.div variants={checkItemVariants}>
-                <Typography.Paragraph
-                  style={{
-                    fontSize: "16px",
-                    color: "#333",
-                    display: "flex",
-                    alignItems: "center",
-                  }}
-                >
-                  <CheckOutlined
-                    style={{ color: "#FFC107", marginRight: "8px" }}
-                  />
-                  Vision: To be a global leader in natural and organic personal
-                  care, inspiring individuals to prioritize their health and the
-                  environment by making conscious choices.
-                </Typography.Paragraph>
-              </motion.div>
+              {about.credentialsCheckpoints &&
+                about.credentialsCheckpoints.map((checkpoint, index) => (
+                  <motion.div key={index} variants={checkItemVariants}>
+                    <Typography.Paragraph
+                      style={{
+                        fontSize: "16px",
+                        color: "#333",
+                        display: "flex",
+                        alignItems: "center",
+                      }}
+                    >
+                      <CheckOutlined
+                        style={{ color: "#FFC107", marginRight: "8px" }}
+                      />
+                      {checkpoint.text}
+                    </Typography.Paragraph>
+                  </motion.div>
+                ))}
             </motion.div>
           </motion.div>
         </div>

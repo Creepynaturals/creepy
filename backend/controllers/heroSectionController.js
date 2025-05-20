@@ -34,15 +34,12 @@ const updateHeroSection = async (req, res) => {
           error: err
         });
       }
-
-      console.log("Request body:", req.body);
       
       let points = [];
       
       const pointsKeys = Object.keys(req.body).filter(key => key.match(/^points\[\d+\]$/));
       
       if (pointsKeys.length > 0) {
-        console.log("Found numbered points keys:", pointsKeys);
         
         points = pointsKeys
           .sort((a, b) => {
@@ -54,7 +51,6 @@ const updateHeroSection = async (req, res) => {
           .filter(point => point && point.trim() !== ''); 
       } 
       else if (req.body.points) {
-        console.log("Found points as possible JSON:", req.body.points);
         
         if (typeof req.body.points === 'string') {
           try {
@@ -75,8 +71,6 @@ const updateHeroSection = async (req, res) => {
         }
       }
       
-      console.log("Final processed points:", points);
-
       let updateData = {};
       
       if (req.body.title !== undefined) {
