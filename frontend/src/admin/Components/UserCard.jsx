@@ -1,8 +1,8 @@
-import { Card, Col, Statistic, Typography, Select } from "antd";
+import { Card, Col, Typography, Select } from "antd";
 import { AreaChart, Area, XAxis, ResponsiveContainer } from "recharts";
 import { useState } from "react";
 import moment from "moment";
-import { useGetAllUsersQuery } from "../../../../frontend/src/Slices/AdminApi"; // Adjust as needed
+import { useGetAllUsersQuery } from "../../../../frontend/src/Slices/AdminApi";
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -31,45 +31,72 @@ const UsersCard = () => {
 
   const totalUsers = filteredUsers.length;
 
-  const groupedData = {};
-  filteredUsers.forEach((user) => {
-    let key;
+  const generateChartData = () => {
+    let chartData = [];
+    let labels = [];
+
     if (filter === "weekly") {
-      key = moment(user.createdAt).format("ddd"); // Mon, Tue, etc.
+      labels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      const startOfWeek = moment().startOf("week");
+
+      labels.forEach((dayLabel, index) => {
+        const day = startOfWeek.clone().add(index, "days");
+        const count = filteredUsers.filter((user) =>
+          moment(user.createdAt).isSame(day, "day")
+        ).length;
+
+        chartData.push({
+          label: dayLabel,
+          value: count,
+        });
+      });
     } else if (filter === "monthly") {
-      key = `Week ${Math.ceil(moment(user.createdAt).date() / 7)}`;
+      labels = ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5"];
+
+      labels.forEach((weekLabel, index) => {
+        const weekNum = index + 1;
+        const count = filteredUsers.filter((user) => {
+          const userWeek = Math.ceil(moment(user.createdAt).date() / 7);
+          return userWeek === weekNum;
+        }).length;
+
+        chartData.push({
+          label: weekLabel,
+          value: count,
+        });
+      });
     } else if (filter === "yearly") {
-      key = moment(user.createdAt).format("MMM"); // Jan, Feb, etc.
+      labels = [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+      ];
+
+      labels.forEach((month, index) => {
+        const count = filteredUsers.filter(
+          (user) => moment(user.createdAt).month() === index
+        ).length;
+
+        chartData.push({
+          label: month,
+          value: count,
+        });
+      });
     }
-    groupedData[key] = (groupedData[key] || 0) + 1;
-  });
 
-  let labels = [];
-  if (filter === "weekly") {
-    labels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-  } else if (filter === "monthly") {
-    labels = ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5"];
-  } else if (filter === "yearly") {
-    labels = [
-      "Jan",
-      "Feb",
-      "Mar",
-      "Apr",
-      "May",
-      "Jun",
-      "Jul",
-      "Aug",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Dec",
-    ];
-  }
+    return chartData;
+  };
 
-  const chartData = labels.map((label) => ({
-    label,
-    value: groupedData[label] || 0, // Ensure missing values default to 0
-  }));
+  const chartData = generateChartData();
 
   return (
     <Col xs={24} sm={12} md={8} lg={6}>
@@ -84,7 +111,6 @@ const UsersCard = () => {
           justifyContent: "space-between",
         }}
       >
-        {/* Header */}
         <div className="d-flex justify-between">
           <div>
             <Title level={5} className="mb-1 text-nowrap">
@@ -113,10 +139,20 @@ const UsersCard = () => {
           </Title>
         </div>
 
-        <div style={{ width: "100%", height: "80px", marginTop: "12px" }}>
+        <div style={{ width: "100%", height: "120px", marginTop: "12px" }}>
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={chartData}>
-              <XAxis dataKey="label" axisLine={false} tickLine={false} />
+            <AreaChart
+              data={chartData}
+              margin={{ top: 10, right: 30, left: 30, bottom: 20 }} // Increased margins
+            >
+              <XAxis
+                dataKey="label"
+                axisLine={false}
+                tickLine={false}
+                interval={0}
+                tick={{ fontSize: 11, textAnchor: "middle" }}
+                height={30}
+              />
               <Area
                 type="monotone"
                 dataKey="value"

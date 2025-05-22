@@ -48,7 +48,13 @@ const Payments = () => {
     const selectedCourse = courses?.courses?.find(
       (course) => course._id === courseId
     );
-    setSelectedPrice(selectedCourse ? selectedCourse.price : "");
+    if (selectedCourse) {
+      setSelectedPrice(selectedCourse.price);
+      form.setFieldsValue({ price: selectedCourse.price });
+    } else {
+      setSelectedPrice("");
+      form.setFieldsValue({ price: "" });
+    }
   };
 
   const handleAddPayment = async () => {
@@ -308,13 +314,7 @@ const Payments = () => {
                 label="Amount (INR)"
                 rules={[{ required: true, message: "Price is required" }]}
               >
-                <Input
-                  type="number"
-                  prefix="₹"
-                  value={selectedPrice}
-                  placeholder="Price"
-                  readOnly
-                />{" "}
+                <Input type="number" prefix="₹" placeholder="Price" readOnly />
               </Form.Item>
             </Col>
           </Row>

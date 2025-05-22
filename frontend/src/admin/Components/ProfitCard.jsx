@@ -29,7 +29,8 @@ const ProfitCard = () => {
   const filteredPayments =
     paymentsData?.payments?.filter(
       (payment) =>
-        payment.isPaid && moment(payment.createdAt).isSameOrAfter(getStartDate()) // Use `createdAt` instead of `payment.date`
+        payment.isPaid &&
+        moment(payment.createdAt).isSameOrAfter(getStartDate()) // Use `createdAt` instead of `payment.date`
     ) || [];
 
   // Calculate total profit
@@ -59,7 +60,20 @@ const ProfitCard = () => {
   } else if (filter === "monthly") {
     labels = ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5"];
   } else if (filter === "yearly") {
-    labels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    labels = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ];
   }
 
   // Convert grouped data into an array for the chart
@@ -107,15 +121,26 @@ const ProfitCard = () => {
 
         {/* Statistic */}
         <div>
-          <Title level={3} className="mb-1">₹{totalProfit.toLocaleString()}</Title>
+          <Title level={3} className="mb-1">
+            ₹{totalProfit.toLocaleString()}
+          </Title>
         </div>
 
         {/* Bar Chart */}
         <div style={{ width: "100%", height: "80px", marginTop: "12px" }}>
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData}>
-              <XAxis dataKey="label" axisLine={false} tickLine={false} />
-              <Bar dataKey="value" fill="#006d75" radius={[6, 6, 0, 0]} />  
+            <BarChart
+              data={chartData}
+            >
+              <XAxis
+                dataKey="label"
+                interval={0}
+                axisLine={false}
+                tickLine={false}
+                height={30}
+                tick={{ fontSize: 11, textAnchor: "middle" }}
+              />
+              <Bar dataKey="value" fill="#006d75" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

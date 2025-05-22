@@ -26,21 +26,12 @@ const CourseCard = ({
   const getLabels = () => {
     if (filter === "weekly")
       return ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-    if (filter === "monthly") return ["Week 1", "Week 2", "Week 3", "Week 4"];
+    if (filter === "monthly")
+      return ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5"];
     if (filter === "yearly")
       return [
-        "Jan",
-        "Feb",
-        "Mar",
-        "Apr",
-        "May",
-        "Jun",
-        "Jul",
-        "Aug",
-        "Sep",
-        "Oct",
-        "Nov",
-        "Dec",
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
       ];
     return [];
   };
@@ -95,7 +86,6 @@ const CourseCard = ({
           style={{
             display: "flex",
             justifyContent: "space-between",
-           
           }}
         >
           <div>
@@ -121,9 +111,25 @@ const CourseCard = ({
         </Title>
 
         <ResponsiveContainer width="100%" height={100}>
-          <AreaChart data={chartData}>
-            <XAxis dataKey="label" />
-            <Area type="monotone" dataKey="value" stroke={stroke} fill={fill} />
+          <AreaChart
+            data={chartData}
+            margin={{ top: 10, right: 30, left: 30, bottom: 20 }}
+          >
+            <XAxis
+              dataKey="label"
+              interval={0}
+              axisLine={false}
+              tickLine={false}
+              tick={{ fontSize: 11, textAnchor: "middle" }}
+              height={30}
+            />
+            <Area
+              type="monotone"
+              dataKey="value"
+              stroke={stroke}
+              fill={fill}
+              strokeWidth={2}
+            />
           </AreaChart>
         </ResponsiveContainer>
       </Card>
@@ -138,85 +144,80 @@ const CourseStatsCards = () => {
   const userInfo = useSelector((state) => state.userAuth.userInfo);
   const isOnlineUser = userInfo?.user_type === "online";
 
+  const purchases = coursesData?.purchases || [];
   const certificates = users?.user?.certificates || [];
 
-  console.log(certificates, "certificates");
-  console.log(courseStatus, "status");
-  const purchases = coursesData?.purchases || [];
+  // 📊 Total Courses Purchased (by purchase date)
+  const totalCoursesData = purchases.map((purchase) => ({
+    date: purchase.createdAt,
+    count: 1,
+  }));
 
-  const courses = Array.isArray(coursesData?.courses)
-    ? coursesData.courses
-    : [];
-  console.log(courses, "Courses Data");
-  console.log(courseStatus, "Course Status Data");
+  // 📊 Completed Courses (by certificate issued date)
+  const completedCoursesData = certificates.map((cert) => ({
+    date: cert.issuedOn,
+    count: 1,
+  }));
 
-  const completedCourseIds = Object.keys(courseStatus || {}).filter(
-    (courseId) => courseStatus[courseId] === "Completed"
-  );
+  // 📊 Certificates Earned (same as completed courses)
+  const certificatesData = certificates.map((cert) => ({
+    date: cert.issuedOn,
+    count: 1,
+  }));
 
-  console.log(completedCourseIds, "Completed Course IDs");
-
-  const totalCourses = purchases.length;
-
-  const completedCourses = completedCourseIds.length;
-
-  // const length = courseStatus ? Object.keys(courseStatus).length : 0;
-  // console.log(length);
-
-  console.log(completedCourses, "Filtered Completed Courses");
-
-  const certificatesEarned = certificates.length;
-
-  const totalHoursSpent = purchases.reduce(
-    (sum, p) =>
-      sum +
-      p.courses.reduce((acc, c) => acc + (c?.course?.course_duration || 0), 0),
-    0
+  // 📊 Hours Spent (by course purchase date)
+  const hoursSpentData = purchases.flatMap((purchase) =>
+    purchase.courses.map((c) => ({
+      date: purchase.createdAt,
+      hours_spent: c?.course?.course_duration
+        ? c.course.course_duration / 60
+        : 0,
+    }))
   );
 
   return (
     <div className="w-full px-4">
-    <Row gutter={[16, 16]} justify="center">
-      <CourseCard
-        title="Total Courses"
-        defaultFilter="monthly"
-        data={[{ date: new Date(), count: totalCourses }]}
-        metric="count"
-        color="#006d75"
-        stroke="#006d75"
-        fill="#006d75"
-      />
-      <CourseCard
-        title="Completed Courses"
-        defaultFilter="monthly"
-        data={[{ date: new Date(), count: completedCourses }]}
-        metric="count"
-        color="#006d75"
-        stroke="#006d75"
-        fill="#006d75"
-      />
-      {isOnlineUser && (
+      <Row gutter={[16, 16]} justify="center">
         <CourseCard
-          title="Certificates Earned"
+          title="Total Courses"
           defaultFilter="monthly"
-          data={[{ date: new Date(), count: certificatesEarned }]}
+          data={totalCoursesData}
           metric="count"
           color="#006d75"
           stroke="#006d75"
           fill="#006d75"
         />
-      )}
-      <CourseCard
-        title="Total Hours Spent"
-        defaultFilter="monthly"
-        data={[{ date: new Date(), hours_spent: totalHoursSpent / 60 }]} 
-        metric="hours_spent"
-        color="#006d75"
-        stroke="#006d75"
-        fill="#006d75"
-      />
-    </Row>
-  </div>
+        <CourseCard
+          title="Completed Courses"
+          defaultFilter="monthly"
+          data={completedCoursesData}
+          metric="count"
+          color="#006d75"
+          stroke="#006d75"
+          fill="#006d75"
+        />
+        {isOnlineUser && (
+          <CourseCard
+            title="Certificates Earned"
+            defaultFilter="monthly"
+            data={certificatesData}
+            metric="count"
+            color="#006d75"
+            stroke="#006d75"
+            fill="#006d75"
+          />
+        )}
+        <CourseCard
+          title="Total Hours Spent"
+          defaultFilter="monthly"
+          data={hoursSpentData}
+          metric="hours_spent"
+          color="#006d75"
+          stroke="#006d75"
+          fill="#006d75"
+        />
+      </Row>
+    </div>
   );
 };
 

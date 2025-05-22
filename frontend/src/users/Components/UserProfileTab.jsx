@@ -154,7 +154,6 @@ const UserProfile = () => {
 
   const handleProfileUpdate = async (profileData) => {
     try {
-      // You'll need to ensure your RTK query mutation can handle FormData
       const response = await updateProfile(profileData).unwrap();
 
       message.success(response.message || "Profile updated successfully");
@@ -198,7 +197,6 @@ const UserProfile = () => {
   return (
     <>
       <Row gutter={[32, 32]} align="middle" justify="center">
-        {/* Left Side - Profile Image & Actions */}
         <Col xs={24} sm={8} style={{ textAlign: "center" }}>
           <Avatar
             size={120}
@@ -220,17 +218,38 @@ const UserProfile = () => {
                 name="profileImage"
                 showUploadList={false}
                 beforeUpload={(file) => {
-                  handleUpload({ file }); // Call our function when file is selected
-                  return false; // Prevent automatic upload
+                  const isImage = file.type.startsWith('image/');
+                  if (!isImage) {
+                    message.error('You can only upload image files!');
+                    return false;
+                  }
+                  
+                  const isLt5M = file.size / 1024 / 1024 < 5;
+                  if (!isLt5M) {
+                    message.error('Image must be smaller than 5MB!');
+                    return false;
+                  }
+                  
+                  handleUpload({ file });
+                  return false; 
                 }}
+                accept="image/*" 
               >
                 <Button icon={<UploadOutlined />}>Upload</Button>
               </Upload>
+              {profileImage && (
+                <Button
+                  danger
+                  icon={<DeleteOutlined />}
+                  onClick={handleRemove}
+                >
+                  Remove
+                </Button>
+              )}
             </div>
           )}
         </Col>
 
-        {/* Right Side - Form Fields */}
         <Col xs={24} sm={16}>
           <Row gutter={[16, 16]} justify="center">
             {Object.entries(formData).map(([key, value]) => {
@@ -282,7 +301,6 @@ const UserProfile = () => {
           </Row>
         </Col>
 
-        {/* Action Buttons */}
         <Col xs={24} style={{ textAlign: "center", marginTop: "20px" }}>
           {isEditing ? (
             <>
