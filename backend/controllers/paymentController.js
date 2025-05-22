@@ -89,6 +89,7 @@ const verifyPayment = async (req, res) => {
     }
 
     const paymentDetails = await fetchPaymentDetails(razorpay_payment_id);
+    console.log(paymentDetails,'details')
 
     const validUntil = new Date();
     validUntil.setDate(validUntil.getDate() + 30);

@@ -22,7 +22,7 @@ const UserPayments = () => {
       responsive: ["xs", "sm", "md", "lg"],
     },
     {
-      title: "Payment Method",
+      title: "Booking Type",
       dataIndex: "method",
       align: "center",
       key: "method",
