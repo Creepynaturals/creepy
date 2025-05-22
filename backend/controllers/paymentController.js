@@ -141,6 +141,52 @@ const verifyPayment = async (req, res) => {
   }
 };
 
+const paymentStatus = async (req, res) => {
+  console.log('trigger')
+  try {
+    const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+    const signature = req.headers["x-razorpay-signature"];
+    const body = req.body.toString();
+
+    const expectedSignature = crypto
+      .createHmac("sha256", secret)
+      .update(body)
+      .digest("hex");
+
+    if (expectedSignature !== signature) {
+      return res.status(400).json({ error: "Invalid signature" });
+    }
+
+    const event = JSON.parse(rawBody);
+    console.log(event,'event')
+
+    if (event.event === "payment.failed") {
+      console.log('event')
+      const payment = event.payload.payment.entity;
+      const orderId = payment.order_id;
+
+      const purchase = await Purchase.findOne({
+        "payment.razorpayOrderId": orderId,
+      });
+
+      if (purchase) {
+        purchase.payment.status = "Failed";
+        purchase.payment.razorpayPaymentId = payment.id;
+        purchase.payment.failureReason = payment.error_description;
+        await purchase.save();
+      }
+    }
+
+  
+
+    res.status(200).json({ success: true });
+  }
+  catch (error) {
+    console.log(error.message)
+    return res.status(500).json({ message: error.message })
+  }
+}
+
 const getAllpayments = async (req, res) => {
   try {
     const payments = await Purchase.find({}).populate("user");
@@ -306,4 +352,5 @@ module.exports = {
   getPaymentHistory,
   offlineBookings,
   downloadPayments,
+  paymentStatus
 };

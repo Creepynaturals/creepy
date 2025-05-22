@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useState,useEffect } from "react";
 import { Dropdown, Badge, Button, Menu, Card } from "antd";
-import { BellOutlined } from "@ant-design/icons";
+import { BellOutlined, DeleteOutlined } from "@ant-design/icons";
 import styled from "styled-components";
 import { useNavigate } from "react-router-dom";
+import { useMarkNotificationAsReadMutation } from "../../../../frontend/src/Slices/AdminApi";
 
 const NotificationContainer = styled(Card)`
   width: 100%;
@@ -16,27 +17,69 @@ const NotificationContainer = styled(Card)`
   }
 `;
 
-const AdminNotificationsBox = ({ notifications }) => {
+const AdminNotificationsBox = ({ notifications: initialNotifications }) => {
+  const [notifications, setNotifications] = useState([]);
+  const [markAsRead] = useMarkNotificationAsReadMutation();
   const navigate = useNavigate();
 
-  const latestNotifications = notifications.slice(0, 5);
+  useEffect(()=>{
+    if(initialNotifications){
+      setNotifications(initialNotifications)
+    }
+  },[initialNotifications])
+
+  const latestNotifications = notifications.slice(0, 6);
+
+  const handleClearAll = () => {
+    setNotifications([]);
+  };
+
+  const handleViewMore = () => {
+    navigate("/admin/notifications");
+    document.body.click(); 
+  };
+
+  
+  const handleMarkAsRead = async (id) => {
+  try {
+    await markAsRead(id).unwrap();
+
+    setNotifications((prev) => prev.filter((n) => n._id !== id));
+  } catch (err) {
+    console.error("Failed to mark as read", err);
+  }
+};
 
   const menu = (
-    <NotificationContainer title="Notifications">
+    <NotificationContainer title="Notifications" bordered={false}>
       {notifications.length > 0 ? (
         <>
           <Menu>
             {latestNotifications.map((n) => (
-              <Menu.Item key={n.id}>{n.message}</Menu.Item>
+              <Menu.Item key={n._id}>
+                <div>
+                  <div>{n.message}</div>
+                  {!n.isRead && (
+                    <Button
+                      type="link"
+                      size="small"
+                      onClick={() => handleMarkAsRead(n._id)}
+                    >
+                      Mark as Read
+                    </Button>
+                  )}
+                </div>
+              </Menu.Item>
             ))}
           </Menu>
-          {notifications.length > 5 && (
-            <div style={{ textAlign: "center", padding: "8px" }}>
-              <Button type="link" onClick={() => navigate("/admin/notifications")}>
+
+          <div style={{ textAlign: "center", padding: "8px" }}>
+            {notifications.length > 6 && (
+              <Button type="link" onClick={handleViewMore}>
                 View More
               </Button>
-            </div>
-          )}
+            )}
+          </div>
         </>
       ) : (
         <p style={{ textAlign: "center", color: "#999", margin: 0 }}>No Notifications</p>
@@ -45,8 +88,13 @@ const AdminNotificationsBox = ({ notifications }) => {
   );
 
   return (
-    <Dropdown overlay={menu} placement="bottomRight" trigger={["click"]}>
-      <Badge count={notifications.length} offset={[5, 0]}>
+    <Dropdown
+      overlay={menu}
+      placement="bottomRight"
+      trigger={["click"]}
+      arrow
+    >
+      <Badge count={notifications.filter(n => !n.isRead).length} offset={[5, 0]}>
         <Button
           type="text"
           shape="circle"

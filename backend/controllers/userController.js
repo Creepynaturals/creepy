@@ -20,6 +20,7 @@ const path = require("path");
 const { S3Client, PutObjectCommand } = require("@aws-sdk/client-s3");
 const os = require("os");
 const Enquiry = require("../models/enquireyModel");
+const UnverifiedUsers = require('../models/unverifiedUserModel')
 const nodemailer = require("nodemailer");
 
 const CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
@@ -139,77 +140,41 @@ const userRegister = async (req, res) => {
       return res.status(400).json({ message: "All fields are required!" });
     }
 
-    if (username.length < 3) {
-      return res
-        .status(400)
-        .json({ message: "Username must be at least 3 characters long!" });
-    }
-
-    if (!/^[0-9]{10}$/.test(mobile)) {
-      return res
-        .status(400)
-        .json({ message: "Enter a valid 10-digit mobile number!" });
-    }
-
-    if (password.length < 6) {
-      return res
-        .status(400)
-        .json({ message: "Password must be at least 6 characters long!" });
-    }
-
-    if (password !== confirmPassword) {
-      return res.status(400).json({ message: "Passwords do not match!" });
-    }
 
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({ message: "Email already in use!" });
     }
-    const hashedPassword = await bcrypt.hash(password, 10);
 
-    const newUser = new User({
+    const existingPending = await UnverifiedUsers.findOne({ email });
+    if (existingPending) {
+      await UnverifiedUsers.deleteOne({ email }); 
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const otp = `${Math.floor(1000 + Math.random() * 9000)}`;
+    const hashedOtp = await bcrypt.hash(otp, 10);
+
+    const newPending = new UnverifiedUsers({
       username,
       email,
       mobile,
       password: hashedPassword,
+      otp: hashedOtp,
+      expiresAt: Date.now() + 3600000,
     });
 
-    await newUser.save();
+    await newPending.save();
+    await sendOTP(email, otp);
 
-    await sendOTPVerificationEmail(
-      { id: newUser._id, email: newUser.email },
-      res
-    );
-
-    const token = generateUserToken(res, newUser._id);
-    console.log(token, "token");
-
-    const userData = await User.findById(newUser._id)
-      .select("-password")
-      .lean();
-
-    const adminNotification = new Notification({
-      recipientType: "Admin",
-      message: `New user registered, ${userData.username} (${userData.email})`,
-      type: "new_user",
-    });
-
-    await adminNotification.save();
-
-    sendNotificationToAdmins({
-      message: `New course purchased by ${userData.name}`,
-      type: "new_user",
-    });
-
-    return res.status(201).json({
-      message: "User registered successfully!",
-      user: userData,
-      token,
+    return res.status(200).json({
+      message: "OTP sent to your email. Please verify to complete registration.",
     });
   } catch (error) {
     res.status(500).json({ message: "Server Error", error: error.message });
   }
 };
+
 
 const userLogin = async (req, res) => {
   try {
@@ -410,59 +375,63 @@ const sendOTPVerificationEmail = async ({ id, email }, res) => {
 const verifyOtp = async (req, res) => {
   try {
     const { email, otp } = req.body;
-    console.log(req.body);
 
     if (!email || !otp) {
-      res.status(400).json({ message: "Email and OTP are required" });
-      return;
+      return res.status(400).json({ message: "Email and OTP are required" });
     }
 
-    const user = await User.findOne({ email });
-    if (!user) {
-      res.status(404).json({ message: "User record not found" });
-      return;
+    const unverifiedUser = await UnverifiedUsers.findOne({ email });
+    if (!unverifiedUser) {
+      return res.status(404).json({ message: "Pending registration not found" });
     }
 
-    const userId = new mongoose.Types.ObjectId(user._id); // Get the user's ObjectId
-    console.log(userId);
-    const OtpVerifyRecord = await Otp.findOne({ _id: userId });
-
-    if (!OtpVerifyRecord) {
-      res.status(404).json({
-        message: "OTP record doesn't exist or has already been verified",
-      });
-      return;
+    if (unverifiedUser.expiresAt < Date.now()) {
+      await UnverifiedUsers.deleteOne({ email });
+      return res.status(400).json({ message: "OTP expired, please register again" });
     }
 
-    const { expiresAt, otp: hashedOtp } = OtpVerifyRecord;
-
-    if (expiresAt.getTime() < Date.now()) {
-      await Otp.deleteMany({ userId });
-      res
-        .status(400)
-        .json({ message: "Code has expired, please request again" });
-      return;
+    const isOtpValid = await bcrypt.compare(otp, unverifiedUser.otp);
+    if (!isOtpValid) {
+      return res.status(400).json({ message: "Invalid OTP" });
     }
 
-    const validOtp = await bcrypt.compare(otp, hashedOtp);
-
-    if (!validOtp) {
-      res.status(400).json({
-        message: "The provided code is invalid. Please check your inbox",
-      });
-      return;
-    }
-    await User.updateOne({ _id: userId }, { $set: { is_verified: true } });
-    await Otp.deleteMany({ userId });
-
-    res.status(200).json({ user, status: "verified" });
-  } catch (error) {
-    res.status(500).json({
-      status: "Failed",
-      message: error ? error.message : "An unknown error occurred",
+    const { username, mobile, password } = unverifiedUser;
+    const newUser = new User({
+      username,
+      email,
+      mobile,
+      password,
+      is_verified: true,
     });
+
+    await newUser.save();
+    await UnverifiedUsers.deleteOne({ email });
+
+    const token = generateUserToken(res, newUser._id);
+    const userData = await User.findById(newUser._id).select("-password").lean();
+
+    const adminNotification = new Notification({
+      recipientType: "Admin",
+      message: `New user registered, ${userData.username} (${userData.email})`,
+      type: "new_user",
+    });
+    await adminNotification.save();
+
+    sendNotificationToAdmins({
+      message: `New user registered: ${userData.username}`,
+      type: "new_user",
+    });
+
+    return res.status(201).json({
+      message: "User verified and registered successfully!",
+      user: userData,
+      token,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Server Error", error: error.message });
   }
 };
+
 
 const userLogout = async (req, res) => {
   try {
@@ -806,6 +775,27 @@ const getNotifications = async (req, res) => {
   }
 };
 
+const markRead = async(req,res) =>{
+   try {
+    const { id } = req.params;
+
+    const notification = await Notification.findByIdAndUpdate(
+      id,
+      { isRead: true },
+      { new: true }
+    );
+
+    if (!notification) {
+      return res.status(404).json({ message: "Notification not found" });
+    }
+
+    res.json({ success: true, notification });
+  } catch (error) {
+    console.log(error.message)
+    return res.status(500).json({message:error.message})
+  }
+}
+
 
 
 module.exports = {
@@ -827,4 +817,5 @@ module.exports = {
   googleLogin,
   forgotPassword,
   verifyOTPAndResetPassword,
+  markRead
 };

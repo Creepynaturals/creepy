@@ -248,6 +248,12 @@ export const userApi = createApi({
     getUserAboutContent: builder.query({
       query: () => "/about",
     }),
+    markNotificationAsRead: builder.mutation({
+      query: (id) => ({
+        url: `markread/${id}`,
+        method: "PATCH",
+      }),
+    }),
   }),
 });
 
@@ -292,4 +298,5 @@ export const {
   useGetCompanyDetailsUserQuery,
   useGetUserHeroSectionQuery,
   useGetUserAboutContentQuery,
+  useMarkNotificationAsReadMutation
 } = userApi;

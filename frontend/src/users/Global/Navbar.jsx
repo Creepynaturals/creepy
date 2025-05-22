@@ -21,6 +21,7 @@ import NotificationBox from "../../../../frontend/src/users/Components/Notificat
 import {
   useLogoutUserMutation,
   useGetCartQuery,
+  useGetUserNotificationsQuery
 } from "../../../../frontend/src/Slices/UserApi";
 import { Userlogout } from "../../../../frontend/src/Slices/UserSlice";
 import socket from "../../../../frontend/src/utils/socket";
@@ -86,6 +87,7 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
     );
   };
 
+  const { data: savedNotifications = {}, refetch: refetchNotifications, } = useGetUserNotificationsQuery();
   const [notifications, setNotifications] = useState([]);
 
   const navigate = useNavigate();
@@ -100,6 +102,12 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
   useEffect(() => {
     refetch();
   }, []);
+
+  useEffect(() => {
+    if (savedNotifications?.notifications) {
+      setNotifications(savedNotifications.notifications);
+    }
+  }, [savedNotifications]);
 
   useEffect(() => {
     socket.emit("user_connected");

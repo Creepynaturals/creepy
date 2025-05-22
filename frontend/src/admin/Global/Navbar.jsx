@@ -8,7 +8,9 @@ import {
   CreditCardOutlined,
   LogoutOutlined,
   BellOutlined,
+  MenuOutlined,
   DoubleLeftOutlined,
+  DoubleRightOutlined,
   HomeOutlined,
   YoutubeOutlined,
   BookOutlined,
@@ -17,10 +19,11 @@ import {
   AppstoreOutlined,
 } from "@ant-design/icons";
 import styled from "styled-components";
-import { useLogoutadminMutation } from "../../../../frontend/src/Slices/AdminApi";
+import { useLogoutadminMutation, useGetAdminNotificationsQuery } from "../../../../frontend/src/Slices/AdminApi";
 import { adminlogout } from "../../../../frontend/src/Slices/AdminSlice";
 import socket from "../../../../frontend/src/utils/socket";
 import AdminNotificationsBox from "../../../../frontend/src/admin/Components/AdminNotificationsBox";
+
 
 const { Header } = Layout;
 
@@ -54,7 +57,7 @@ const Toolbar = styled.div`
   padding: 12px 24px;
 `;
 
-const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
+const Navbar = ({ collapsed, isSidebarCollapsed, setCollapsed, setDrawerVisible }) => {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
 
   useEffect(() => {
@@ -63,19 +66,39 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
+  const getToggleIcon = () => {
+    if (isMobile) {
+      return <MenuOutlined style={{ fontSize: "18px", color: "white" }} />;
+    }
+
+    return collapsed ? (
+      <DoubleRightOutlined style={{ fontSize: "18px", color: "white" }} />
+    ) : (
+      <DoubleLeftOutlined style={{ fontSize: "18px", color: "white" }} />
+    );
+  };
+
   const toggleSidebar = () => {
     if (isMobile) {
-      setDrawerVisible(true);
+      setDrawerVisible(true); // This causes the Drawer to open
     } else {
-      setCollapsed(!collapsed);
+      setCollapsed(!collapsed); // This collapses/expands the sidebar
     }
   };
 
+  const { data: savedNotifications = {}, refetch } = useGetAdminNotificationsQuery();
   const [notifications, setNotifications] = useState([]);
 
   const admin = useSelector((state) => state.adminAuth?.adminInfo);
 
   useEffect(() => {
+    if (savedNotifications?.notifications) {
+      setNotifications(savedNotifications.notifications);
+    }
+  }, [savedNotifications]);
+
+  useEffect(() => {
+
     socket.emit("admin_connected");
 
     socket.on("new_course_purchase", (notification) => {
@@ -115,11 +138,13 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
   };
 
   return (
-    <AppBar  style={{ background: "#f0f0f0" }} blur>
+    <AppBar style={{ background: "#f0f0f0" }} blur>
       <Toolbar style={{ background: "#006d75" }}>
         <Button
           type="text"
-          icon={<DoubleLeftOutlined style={{ fontSize: "18px", color: "white" }} />}
+          icon={
+            getToggleIcon()
+          }
           onClick={toggleSidebar}
         />
         <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
@@ -202,7 +227,7 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
                 <Menu.Item
                   key="logout"
                   icon={<LogoutOutlined />}
-                  style={{ color: "#f5222d"}}
+                  style={{ color: "#f5222d" }}
                   onClick={handleLogout}
                 >
                   Log Out
