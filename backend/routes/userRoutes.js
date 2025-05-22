@@ -100,7 +100,7 @@ userroute.post("/confirm-payment", authenticateUser, createPayment);
 userroute.post("/verify", authenticateUser, verifyPayment);
 userroute.post("/initial-status", authenticateUser, updateCoursesToNotStarted);
 userroute.post("/enquiry", sendMessage);
-userroute.post('/razorpay-webhook',paymentStatus)
+userroute.post('/razorpay-webhook',express.raw({ type: 'application/json' }),paymentStatus)
 
 //PUT Routes
 userroute.put("/profile", authenticateUser, updateProfile);
