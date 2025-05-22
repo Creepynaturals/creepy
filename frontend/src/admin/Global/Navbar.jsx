@@ -17,7 +17,7 @@ import {
   AppstoreOutlined,
 } from "@ant-design/icons";
 import styled from "styled-components";
-import { useLogoutadminMutation } from "../../../../frontend/src/Slices/AdminApi";
+import { useLogoutadminMutation, useGetAdminNotificationsQuery } from "../../../../frontend/src/Slices/AdminApi";
 import { adminlogout } from "../../../../frontend/src/Slices/AdminSlice";
 import socket from "../../../../frontend/src/utils/socket";
 import AdminNotificationsBox from "../../../../frontend/src/admin/Components/AdminNotificationsBox";
@@ -71,11 +71,19 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
     }
   };
 
+  const { data: savedNotifications = {}, refetch } = useGetAdminNotificationsQuery();
   const [notifications, setNotifications] = useState([]);
 
   const admin = useSelector((state) => state.adminAuth?.adminInfo);
 
   useEffect(() => {
+    if (savedNotifications?.notifications) {
+      setNotifications(savedNotifications.notifications);
+    }
+  }, [savedNotifications]);
+
+  useEffect(() => {
+
     socket.emit("admin_connected");
 
     socket.on("new_course_purchase", (notification) => {
@@ -115,7 +123,7 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
   };
 
   return (
-    <AppBar  style={{ background: "#f0f0f0" }} blur>
+    <AppBar style={{ background: "#f0f0f0" }} blur>
       <Toolbar style={{ background: "#006d75" }}>
         <Button
           type="text"
@@ -202,7 +210,7 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
                 <Menu.Item
                   key="logout"
                   icon={<LogoutOutlined />}
-                  style={{ color: "#f5222d"}}
+                  style={{ color: "#f5222d" }}
                   onClick={handleLogout}
                 >
                   Log Out

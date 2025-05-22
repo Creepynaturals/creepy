@@ -45,7 +45,7 @@ const RegisterForm = () => {
       setOtpModalVisible(true); 
     } catch (error) {
       console.error("Registration Error:", error);
-      message.error("Registration failed! Please try again.");
+      message.error(error?.data?.message || "Registration failed");
     }
   };
 
