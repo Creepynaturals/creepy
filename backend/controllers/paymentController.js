@@ -158,6 +158,7 @@ const paymentStatus = async (req, res) => {
     }
 
     const event = req.body;
+    console.log(event,'event')
 
     if (event.event === "payment.failed") {
       console.log('event')
