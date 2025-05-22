@@ -19,6 +19,7 @@ const {
   googleLogin,
   verifyOTPAndResetPassword,
   forgotPassword,
+  markRead
 } = require("../controllers/userController");
 
 const { getAllCategory } = require("../controllers/categoryController");
@@ -27,6 +28,7 @@ const {
   getPaymentHistory,
   createPayment,
   verifyPayment,
+  paymentStatus
 } = require("../controllers/paymentController");
 
 const {
@@ -56,6 +58,7 @@ const { getAllBlogs, getBlogById } = require("../controllers/blogController");
 const { getGalleryImages } = require("../controllers/galleryController");
 const { getHeroSection } = require("../controllers/heroSectionController");
 const { getAboutContent } = require("../controllers/aboutController");
+const authenticateAdmin = require("../middlewares/adminMiddleware");
 
 userroute.get("/courses", listCourses);
 userroute.get("/all-users", getUsers);
@@ -97,10 +100,13 @@ userroute.post("/confirm-payment", authenticateUser, createPayment);
 userroute.post("/verify", authenticateUser, verifyPayment);
 userroute.post("/initial-status", authenticateUser, updateCoursesToNotStarted);
 userroute.post("/enquiry", sendMessage);
+userroute.post('/razorpay-webhook',paymentStatus)
 
 //PUT Routes
 userroute.put("/profile", authenticateUser, updateProfile);
 userroute.put("/remove/:courseId", authenticateUser, removeFromCart);
 userroute.put("/update-qa", authenticateUser, updateQA);
+
+userroute.patch('/markread/:id',authenticateUser,markRead)
 
 module.exports = userroute;

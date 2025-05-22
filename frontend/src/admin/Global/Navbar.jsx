@@ -19,7 +19,7 @@ import {
   AppstoreOutlined,
 } from "@ant-design/icons";
 import styled from "styled-components";
-import { useLogoutadminMutation } from "../../../../frontend/src/Slices/AdminApi";
+import { useLogoutadminMutation, useGetAdminNotificationsQuery } from "../../../../frontend/src/Slices/AdminApi";
 import { adminlogout } from "../../../../frontend/src/Slices/AdminSlice";
 import socket from "../../../../frontend/src/utils/socket";
 import AdminNotificationsBox from "../../../../frontend/src/admin/Components/AdminNotificationsBox";
@@ -86,11 +86,19 @@ const Navbar = ({ collapsed, isSidebarCollapsed, setCollapsed, setDrawerVisible 
     }
   };
 
+  const { data: savedNotifications = {}, refetch } = useGetAdminNotificationsQuery();
   const [notifications, setNotifications] = useState([]);
 
   const admin = useSelector((state) => state.adminAuth?.adminInfo);
 
   useEffect(() => {
+    if (savedNotifications?.notifications) {
+      setNotifications(savedNotifications.notifications);
+    }
+  }, [savedNotifications]);
+
+  useEffect(() => {
+
     socket.emit("admin_connected");
 
     socket.on("new_course_purchase", (notification) => {

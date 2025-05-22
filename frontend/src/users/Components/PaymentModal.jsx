@@ -1,5 +1,5 @@
-import React from "react";
-import { Modal, Button, Typography, Row, Col, Image, message } from "antd";
+import React, { useState} from "react";
+import { Modal, Button, Typography, Row, Col, Image, message, Spin } from "antd";
 import {
   useCreatePaymentMutation,
   useVerifyPaymentMutation,
@@ -7,6 +7,7 @@ import {
 
 const PaymentModal = ({ isModalOpen, closeModal, cart, discountedTotal }) => {
   if (!cart || !cart.courses || cart.courses.length === 0) return null;
+  const [loading, setLoading] = useState(false);
 
   const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
   const [createPayment] = useCreatePaymentMutation();
@@ -21,6 +22,7 @@ const PaymentModal = ({ isModalOpen, closeModal, cart, discountedTotal }) => {
     .filter(Boolean);
 
   const handlePayment = async () => {
+    setLoading(true);
     try {
       const response = await createPayment({
         amount: totalAmount,
@@ -33,6 +35,7 @@ const PaymentModal = ({ isModalOpen, closeModal, cart, discountedTotal }) => {
 
       if (!razorpayOrderId || !purchaseId) {
         message.error("Failed to initiate payment.");
+        setLoading(false);
         return;
       }
 
@@ -77,6 +80,8 @@ const PaymentModal = ({ isModalOpen, closeModal, cart, discountedTotal }) => {
     } catch (error) {
       console.error("Payment initiation failed:", error);
       message.error("Payment initiation failed. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -86,41 +91,49 @@ const PaymentModal = ({ isModalOpen, closeModal, cart, discountedTotal }) => {
       open={isModalOpen}
       onCancel={closeModal}
       footer={[
-        <Button key="cancel" onClick={closeModal}>
+        <Button key="cancel" onClick={closeModal} disabled={loading}>
           Cancel
         </Button>,
-        <Button key="pay" type="primary" style={{backgroundColor: "#006d75"}} onClick={handlePayment}>
+        <Button
+          key="pay"
+          type="primary"
+          style={{ backgroundColor: "#006d75" }}
+          onClick={handlePayment}
+          loading={loading}
+        >
           Confirm to Pay ₹{discountedTotal}
         </Button>,
       ]}
     >
-      {cart.courses.map(
-        (item) =>
-          item.course && (
-            <Row key={item._id} gutter={[16, 16]} style={{ marginBottom: 10 }}>
-              <Col span={6}>
-                <Image
-                  src={item.course.course_image}
-                  alt={item.course.course_title}
-                  width={80}
-                  height={80}
-                  style={{ borderRadius: "8px", objectFit: "cover" }}
-                />
-              </Col>
-              <Col span={18}>
-                <Typography.Title level={5}>
-                  {item.course.course_title}
-                </Typography.Title>
-                <Typography.Paragraph>
-                  <strong>Price:</strong> ₹{item.course.price}
-                </Typography.Paragraph>
-                <Typography.Paragraph>
-                  <strong>Duration:</strong> {item.course.course_duration} hours
-                </Typography.Paragraph>
-              </Col>
-            </Row>
-          )
-      )}
+      <Spin spinning={loading}>
+        {cart.courses.map(
+          (item) =>
+            item.course && (
+              <Row key={item._id} gutter={[16, 16]} style={{ marginBottom: 10 }}>
+                <Col span={6}>
+                  <Image
+                    src={item.course.course_image}
+                    alt={item.course.course_title}
+                    width={80}
+                    height={80}
+                    style={{ borderRadius: "8px", objectFit: "cover" }}
+                  />
+                </Col>
+                <Col span={18}>
+                  <Typography.Title level={5}>
+                    {item.course.course_title}
+                  </Typography.Title>
+                  <Typography.Paragraph>
+                    <strong>Price:</strong> ₹{item.course.price}
+                  </Typography.Paragraph>
+                  <Typography.Paragraph>
+                    <strong>Duration:</strong> {item.course.course_duration} hours
+                  </Typography.Paragraph>
+                </Col>
+              </Row>
+            )
+        )}
+      </Spin>
     </Modal>
   );
 };

@@ -97,8 +97,7 @@ const adminLogout = async (req, res) => {
 
 const getAllusers = async (req, res) => {
   try {
-    const users = await User.find({});
-    console.log(req.role, 'roles')
+    const users = await User.find({}).sort({ createdAt: -1 });
     if (!users) {
       return res.status(400).json({ message: "users not found" });
     }
@@ -660,8 +659,6 @@ const getAllEnquiries = async (req, res) => {
 
 const getNotifications = async (req, res) => {
   try {
-
-
     const notifications = await Notification.find({ recipientType: "Admin" })
       .populate("recipient", "username email")
       .sort({ createdAt: -1 })
@@ -714,6 +711,27 @@ const addReview = async (req, res) => {
   }
 };
 
+const markRead = async(req,res) =>{
+   try {
+    const { id } = req.params;
+
+    const notification = await Notification.findByIdAndUpdate(
+      id,
+      { isRead: true },
+      { new: true }
+    );
+
+    if (!notification) {
+      return res.status(404).json({ message: "Notification not found" });
+    }
+
+    res.json({ success: true, notification });
+  } catch (error) {
+    console.log(error.message)
+    return res.status(500).json({message:error.message})
+  }
+}
+
 
 module.exports = {
   adminLogin,
@@ -735,5 +753,6 @@ module.exports = {
   getAllEnquiries,
   getGrantedLessons,
   getNotifications,
-  addReview
+  addReview,
+  markRead
 };

@@ -17,7 +17,8 @@ const {
   getLiveSession,
   getGrantedLessons,
   getNotifications,
-  addReview
+  addReview,
+  markRead
 } = require("../controllers/adminController");
 const {
   addCategory,
@@ -105,15 +106,6 @@ adminroute.post("/logout", adminLogout);
 adminroute.post("/add-category", authenticateAdmin, addCategory);
 adminroute.post("/course", authenticateAdmin, addCourse);
 adminroute.post("/coupon", authenticateAdmin, addCoupon);
-adminroute.post("/upload-live", authenticateAdmin, liveUpload);
-adminroute.post("/gallery", authenticateAdmin, uploadGalleryImage);
-adminroute.post("/company-details", authenticateAdmin, updateCompanyDetails);
-
-adminroute.post("/login", adminLogin);
-adminroute.post("/logout", adminLogout);
-adminroute.post("/add-category", authenticateAdmin, addCategory);
-adminroute.post("/course", authenticateAdmin, addCourse);
-adminroute.post("/coupon", authenticateAdmin, addCoupon);
 adminroute.post("/offline", authenticateAdmin, offlineBookings);
 adminroute.post("/access", authenticateAdmin, grantAccess);
 adminroute.post("/switch-online", authenticateAdmin, switchToOnline);
@@ -121,6 +113,9 @@ adminroute.post("/offline-users", authenticateAdmin, addOfflineUser);
 adminroute.post("/create-blog", authenticateAdmin, createBlog);
 adminroute.post("/certificate", authenticateAdmin, uploadCertificate);
 adminroute.post('/add-review',authenticateAdmin,addReview)
+adminroute.post("/upload-live", authenticateAdmin, liveUpload);
+adminroute.post("/gallery", authenticateAdmin, uploadGalleryImage);
+adminroute.post("/company-details", authenticateAdmin, updateCompanyDetails);
 
 adminroute.put("/edit-coupon/:id", authenticateAdmin, editCoupon);
 adminroute.put("/edit-profile", authenticateAdmin, updateProfile);
@@ -138,5 +133,7 @@ adminroute.delete("/course/:courseId", authenticateAdmin, deleteCourse);
 adminroute.delete("/coupon/:couponId", authenticateAdmin, deleteCoupon);
 adminroute.delete("/delete-blog/:id", authenticateAdmin, deleteBlog);
 adminroute.delete("/gallery/:id", authenticateAdmin, deleteGalleryImage);
+
+adminroute.patch('/markread/:id',authenticateAdmin,markRead)
 
 module.exports = adminroute;

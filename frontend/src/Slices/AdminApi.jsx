@@ -346,6 +346,12 @@ export const adminApi = createApi({
         body
       }),
     }),
+    markNotificationAsRead: builder.mutation({
+      query: (id) => ({
+        url: `markread/${id}`,
+        method: "PATCH",
+      }),
+    }),
   }),
 });
 
@@ -400,5 +406,6 @@ export const {
   useUpdateHeroSectionMutation,
   useGetAboutContentAdminQuery,
   useUpdateAboutContentMutation,
-  useAddReviewByAdminMutation
+  useAddReviewByAdminMutation,
+  useMarkNotificationAsReadMutation
 } = adminApi;
