@@ -157,7 +157,7 @@ const paymentStatus = async (req, res) => {
       return res.status(400).json({ error: "Invalid signature" });
     }
 
-    const event = req.body;
+    const event = JSON.parse(rawBody);
     console.log(event,'event')
 
     if (event.event === "payment.failed") {
