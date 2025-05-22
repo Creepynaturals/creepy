@@ -457,7 +457,7 @@ const User = () => {
         onChange={setActiveTab}
         style={{ marginTop: 16 }}
       >
-        <TabPane tab="Users" key="all" />
+        <TabPane tab="All Users" key="all" />
         <TabPane tab="Online" key="online" />
         <TabPane tab="Offline" key="offline" />
         <TabPane tab="Course Completed" key="completed" />

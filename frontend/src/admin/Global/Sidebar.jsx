@@ -64,7 +64,7 @@ const Sidebar = ({
 
   const menuItems = [
     { key: "/admin", icon: <DashboardOutlined />, label: "Dashboard" },
-    { key: "/admin/user", icon: <UserOutlined />, label: "Users" },
+    { key: "/admin/user", icon: <UserOutlined />, label: "Users Management" },
     { key: "/admin/course", icon: <BookOutlined />, label: "Course" },
     { key: "/admin/category", icon: <AppstoreOutlined />, label: "Category" },
     {
