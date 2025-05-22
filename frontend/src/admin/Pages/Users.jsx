@@ -267,16 +267,22 @@ const User = () => {
 
   const columns = [
     {
-      title: "User",
-      key: "user",
+      title: "Profile",
+      key: "profileImage",
       align: "center",
-
+      width: 100,
       render: (_, record) => (
-        <Space>
+        <div style={{ display: "flex", justifyContent: "center" }}>
           {record.profileImage ? (
             <Image
               src={record.profileImage}
-              style={{ width: 50, height: 50, borderRadius: "50%" }}
+              style={{
+                width: 50,
+                height: 50,
+                borderRadius: "50%",
+                objectFit: "cover",
+              }}
+              preview={false}
             />
           ) : (
             <Avatar
@@ -292,11 +298,14 @@ const User = () => {
               }}
             />
           )}
-          <span>{record.username}</span>
-        </Space>
+        </div>
       ),
     },
-
+    {
+      title: "Username",
+      dataIndex: "username",
+      key: "username",
+    },
     {
       title: "Email",
       dataIndex: "email",
@@ -316,7 +325,6 @@ const User = () => {
             dataIndex: "rating",
             key: "rating",
             align: "center",
-
             render: (rating) => <Rate disabled value={rating} />,
           },
           {
@@ -329,7 +337,6 @@ const User = () => {
             title: "Actions",
             key: "actions",
             align: "center",
-
             render: (_, record) => (
               <Button
                 icon={<MessageOutlined />}
@@ -347,7 +354,6 @@ const User = () => {
             dataIndex: "status",
             key: "status",
             align: "center",
-
             render: (status) => (
               <span style={{ color: status === "Completed" ? "green" : "red" }}>
                 {status}
@@ -365,14 +371,12 @@ const User = () => {
             dataIndex: "completionDate",
             key: "completionDate",
             align: "center",
-
             render: (date) => new Date(date).toLocaleDateString(),
           },
           {
             title: "Actions",
             key: "actions",
             align: "center",
-
             render: (_, record) => (
               <Button onClick={() => generateCertificate(record)}>
                 Generate & Save Certificate
@@ -391,7 +395,6 @@ const User = () => {
             title: "Actions",
             key: "actions",
             align: "center",
-
             render: (_, record) => (
               <Space>
                 <Button
@@ -409,7 +412,6 @@ const User = () => {
 
                 {record.user_type === "offline" && (
                   <Button
-                    // type="primary"
                     onClick={() => handleGrantAccess(record)}
                     icon={<CheckCircleOutlined />}
                   >

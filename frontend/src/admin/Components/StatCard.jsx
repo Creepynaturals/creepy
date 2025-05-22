@@ -2,9 +2,7 @@ import React from "react";
 import { Card, Col, Row, Badge, Typography, Tag } from "antd";
 import { Pie } from "@ant-design/plots";
 
-import {
-  useGetAllUsersQuery,
-} from "../../../../frontend/src/Slices/AdminApi";
+import { useGetAllUsersQuery } from "../../../../frontend/src/Slices/AdminApi";
 import ProfitCard from "../../../../frontend/src/admin/Components/ProfitCard";
 import SalesCard from "../../../../frontend/src/admin/Components/SalesCard";
 import UsersCard from "../../../../frontend/src/admin/Components/UserCard";
@@ -19,8 +17,6 @@ const StatCard = () => {
     usersData?.users?.filter((user) => user.user_type === "online").length || 0;
   const offlineUsers = totalUsers - onlineUsers;
 
-
-
   const pieData = [
     { type: "Online Users", value: onlineUsers },
     { type: "Offline Users", value: offlineUsers },
@@ -30,7 +26,7 @@ const StatCard = () => {
     "Online Users": "#d3adf7",
     "Offline Users": "#595959",
   };
-  
+
   const config = {
     data: pieData,
     angleField: "value",
@@ -43,9 +39,48 @@ const StatCard = () => {
       style: { fontSize: 14, fill: "#fff" },
     },
     interactions: [{ type: "element-active" }],
+    tooltip: ({ type, value }) => {
+      return { type, value };
+    },
+    interaction: {
+      tooltip: {
+        render: (e, { items }) => {
+          return (
+            <React.Fragment>
+              {items.map((item) => {
+                const { type, value, color } = item;
+                return (
+                  <div
+                    key={type}
+                    style={{
+                      margin: 0,
+                      display: "flex",
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <div>
+                      <span
+                        style={{
+                          display: "inline-block",
+                          width: 6,
+                          height: 6,
+                          borderRadius: "50%",
+                          backgroundColor: color,
+                          marginRight: 6,
+                        }}
+                      ></span>
+                      <span>{type}</span>
+                    </div>
+                    <b>{value}</b>
+                  </div>
+                );
+              })}
+            </React.Fragment>
+          );
+        },
+      },
+    },
   };
-  
-
 
   return (
     <Row gutter={[16, 16]} justify="center">

@@ -1,8 +1,8 @@
-import { Card, Col, Statistic, Typography, Select } from "antd";
+import { Card, Col, Typography, Select } from "antd";
 import { AreaChart, Area, XAxis, ResponsiveContainer } from "recharts";
 import { useState } from "react";
 import moment from "moment";
-import { useGetAllPaymentsQuery } from "../../../../frontend/src/Slices/AdminApi"; // Adjust as needed
+import { useGetAllPaymentsQuery } from "../../../../frontend/src/Slices/AdminApi";
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -11,7 +11,6 @@ const SalesCard = () => {
   const { data: paymentsData } = useGetAllPaymentsQuery();
   const [filter, setFilter] = useState("monthly");
 
-  // Get the start date based on the selected filter
   const getStartDate = () => {
     switch (filter) {
       case "weekly":
@@ -25,7 +24,6 @@ const SalesCard = () => {
     }
   };
 
-  // Filter out paid purchases within the selected range
   const filteredSales =
     paymentsData?.payments?.filter(
       (payment) =>
@@ -33,50 +31,74 @@ const SalesCard = () => {
         moment(payment.paymentDate).isSameOrAfter(getStartDate())
     ) || [];
 
-  // Total count of purchases
   const totalSales = filteredSales.length;
 
-  // Grouping sales based on selected filter
-  const groupedData = {};
-  filteredSales.forEach((payment) => {
-    let key;
+  const generateChartData = () => {
+    let chartData = [];
+    let labels = [];
+
     if (filter === "weekly") {
-      key = moment(payment.paymentDate).format("ddd"); // Mon, Tue, etc.
+      labels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      const startOfWeek = moment().startOf("week");
+
+      labels.forEach((dayLabel, index) => {
+        const day = startOfWeek.clone().add(index, "days");
+        const count = filteredSales.filter((payment) =>
+          moment(payment.paymentDate).isSame(day, "day")
+        ).length;
+
+        chartData.push({
+          label: dayLabel,
+          value: count,
+        });
+      });
     } else if (filter === "monthly") {
-      key = `Week ${Math.ceil(moment(payment.paymentDate).date() / 7)}`;
+      labels = ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5"];
+
+      labels.forEach((weekLabel, index) => {
+        const weekNum = index + 1;
+        const count = filteredSales.filter((payment) => {
+          const paymentWeek = Math.ceil(moment(payment.paymentDate).date() / 7);
+          return paymentWeek === weekNum;
+        }).length;
+
+        chartData.push({
+          label: weekLabel,
+          value: count,
+        });
+      });
     } else if (filter === "yearly") {
-      key = moment(payment.paymentDate).format("MMM"); // Jan, Feb, etc.
+      labels = [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+      ];
+
+      labels.forEach((month, index) => {
+        const count = filteredSales.filter(
+          (payment) => moment(payment.paymentDate).month() === index
+        ).length;
+
+        chartData.push({
+          label: month,
+          value: count,
+        });
+      });
     }
-    groupedData[key] = (groupedData[key] || 0) + 1;
-  });
 
-  // Labels for x-axis
-  let labels = [];
-  if (filter === "weekly") {
-    labels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-  } else if (filter === "monthly") {
-    labels = ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5"];
-  } else if (filter === "yearly") {
-    labels = [
-      "Jan",
-      "Feb",
-      "Mar",
-      "Apr",
-      "May",
-      "Jun",
-      "Jul",
-      "Aug",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Dec",
-    ];
-  }
+    return chartData;
+  };
 
-  const chartData = labels.map((label) => ({
-    label,
-    value: groupedData[label] || 0, 
-  }));
+  const chartData = generateChartData();
 
   return (
     <Col xs={24} sm={12} md={8} lg={6}>
@@ -119,10 +141,20 @@ const SalesCard = () => {
           </Title>
         </div>
 
-        <div style={{ width: "100%", height: "80px", marginTop: "12px" }}>
+        <div style={{ width: "100%", height: "120px", marginTop: "12px" }}>
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={chartData}>
-              <XAxis dataKey="label" axisLine={false} tickLine={false} />
+            <AreaChart
+              data={chartData}
+              margin={{ top: 10, right: 30, left: 30, bottom: 20 }} // Increased margins
+            >
+              <XAxis
+                dataKey="label"
+                axisLine={false}
+                tickLine={false}
+                interval={0}
+                tick={{ fontSize: 11, textAnchor: "middle" }}
+                height={30}
+              />
               <Area
                 type="monotone"
                 dataKey="value"

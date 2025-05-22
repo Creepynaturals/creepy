@@ -146,8 +146,18 @@ const StatusCard = ({
 
         <div style={{ width: "100%", height: "100px", marginTop: "12px" }}>
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={chartData}>
-              <XAxis dataKey="label" axisLine={false} tickLine={false} />
+            <AreaChart
+              data={chartData}
+              margin={{ top: 10, right: 30, left: 30, bottom: 20 }}
+            >
+              <XAxis
+                dataKey="label"
+                interval={0}
+                axisLine={false}
+                tickLine={false}
+                tick={{ fontSize: 11, textAnchor: "middle" }}
+                height={30}
+              />
               <Area
                 type="monotone"
                 dataKey="value"
@@ -170,8 +180,7 @@ const UserStatusCards = () => {
   return (
     <div style={{ width: "100%", padding: "0 16px" }}>
       <Row gutter={[16, 16]} justify="center">
-
-      <StatusCard
+        <StatusCard
           title="Total Users"
           defaultFilter="monthly"
           data={users}
@@ -198,7 +207,6 @@ const UserStatusCards = () => {
           stroke="#006d75"
           fill="#006d75"
         />
-        
       </Row>
     </div>
   );

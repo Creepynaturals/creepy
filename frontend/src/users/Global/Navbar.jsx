@@ -6,6 +6,8 @@ import {
   UserOutlined,
   SettingOutlined,
   CreditCardOutlined,
+  DoubleLeftOutlined,
+  DoubleRightOutlined,
   LogoutOutlined,
   BellOutlined,
   ShoppingCartOutlined,
@@ -73,6 +75,18 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
     }
   };
 
+  const getToggleIcon = () => {
+    if (isMobile) {
+      return <MenuOutlined style={{ fontSize: "18px", color: "white" }} />;
+    }
+
+    return collapsed ? (
+      <DoubleRightOutlined style={{ fontSize: "18px", color: "white" }} />
+    ) : (
+      <DoubleLeftOutlined style={{ fontSize: "18px", color: "white" }} />
+    );
+  };
+
   const { data: savedNotifications = {}, refetch: refetchNotifications, } = useGetUserNotificationsQuery();
   const [notifications, setNotifications] = useState([]);
 
@@ -124,11 +138,7 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
   return (
     <AppBar style={{ background: "#f0f0f0" }} blur>
       <Toolbar style={{ background: "#006d75" }}>
-        <Button
-          type="text"
-          icon={<MenuOutlined style={{ fontSize: "18px", color: "white" }} />}
-          onClick={toggleSidebar}
-        />
+        <Button type="text" icon={getToggleIcon()} onClick={toggleSidebar} />
 
         <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
           {user && !isOfflineUser && (
@@ -218,7 +228,7 @@ const Navbar = ({ collapsed, setCollapsed, setDrawerVisible }) => {
                 cursor: "pointer",
                 boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
               }}
-              src={user?.profileImage || undefined} // Ensure undefined if no image
+              src={user?.profileImage || undefined} 
             >
               {!user?.profileImage && user?.username
                 ? user.username.charAt(0).toUpperCase()
