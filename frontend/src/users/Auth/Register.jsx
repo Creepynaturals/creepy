@@ -42,7 +42,7 @@ const RegisterForm = () => {
       const response = await register(values).unwrap();
       console.log(response, "response")
       setUserEmail(values.email);
-      setOtpModalVisible(true); 
+      setOtpModalVisible(true);
     } catch (error) {
       console.error("Registration Error:", error);
       message.error(error?.data?.message || "Registration failed");
@@ -52,7 +52,7 @@ const RegisterForm = () => {
   const handleOtpVerification = async () => {
     try {
       const response = await verifyOtp({ email: userEmail, otp }).unwrap();
-      const { username, email, mobile, profileImage,  user_type  } = response.user;
+      const { username, email, mobile, profileImage, user_type } = response.user;
       const userData = { username, email, mobile, profileImage, user_type };
 
       dispatch(setUserCredentials(userData));
@@ -113,6 +113,17 @@ const RegisterForm = () => {
                 rules={[
                   { required: true, message: "Please enter your email!" },
                   { type: "email", message: "Enter a valid email!" },
+                  {
+                    validator: (_, value) => {
+                      if (!value) return Promise.resolve();
+
+                      const emailRegex = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
+
+                      return emailRegex.test(value)
+                        ? Promise.resolve()
+                        : Promise.reject(new Error("Please enter a properly formatted email address."));
+                    },
+                  },
                 ]}
               >
                 <Input
@@ -122,6 +133,7 @@ const RegisterForm = () => {
                 />
               </Form.Item>
 
+
               <Form.Item
                 name="mobile"
                 rules={[
@@ -130,14 +142,35 @@ const RegisterForm = () => {
                     message: "Please enter your mobile number!",
                   },
                   {
-                    pattern: /^[0-9]{10}$/,
-                    message: "Enter a valid 10-digit mobile number!",
+                    validator: (_, value) => {
+                      if (!value) return Promise.resolve();
+
+                      const mobileRegex = /^[6-9][0-9]{9}$/;
+                      return mobileRegex.test(value)
+                        ? Promise.resolve()
+                        : Promise.reject(
+                          new Error("Enter a valid 10-digit mobile number starting with 6-9.")
+                        );
+                    },
                   },
                 ]}
               >
                 <Input
                   prefix={<PhoneOutlined />}
                   placeholder="Mobile Number"
+                  maxLength={10}
+                  inputMode="numeric"
+                  onKeyPress={(e) => {
+                    if (!/^[0-9]$/.test(e.key)) {
+                      e.preventDefault();
+                    }
+                  }}
+                  onPaste={(e) => {
+                    const paste = e.clipboardData.getData("text");
+                    if (!/^[0-9]+$/.test(paste)) {
+                      e.preventDefault();
+                    }
+                  }}
                   style={{ height: "40px" }}
                 />
               </Form.Item>
