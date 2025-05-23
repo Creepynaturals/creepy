@@ -164,26 +164,30 @@ const paymentStatus = async (req, res) => {
     console.log(event, 'event')
 
     if (event.event === "payment.failed") {
-      console.log('event');
       const payment = event.payload.payment.entity;
-      console.log(payment, 'payment-la');
-
       const orderId = payment.order_id;
-      console.log(orderId, 'id');
+      const failureReason = payment.error_description;
 
-      const updatedPurchase = await Purchase.findOneAndUpdate(
+      const updateResult = await Purchase.updateOne(
         { "payment.razorpayOrderId": orderId },
         {
           $set: {
             "payment.status": "Failed",
             "payment.razorpayPaymentId": payment.id,
-            "payment.failureReason": payment.error_description
-          }
-        },
-        { new: true }
+            "payment.failureReason": failureReason,
+          },
+        }
       );
 
-      console.log(updatedPurchase, 'purchase updated');
+      console.log("📝 Update Result:", updateResult);
+
+      if (updateResult.matchedCount === 0) {
+        console.log("⚠️ No matching purchase found for order:", orderId);
+      } else if (updateResult.modifiedCount === 0) {
+        console.log("🔄 Document matched but not modified.");
+      } else {
+        console.log("✅ Purchase status updated successfully.");
+      }
     }
 
 
