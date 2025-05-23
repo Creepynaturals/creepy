@@ -89,7 +89,7 @@ const verifyPayment = async (req, res) => {
     }
 
     const paymentDetails = await fetchPaymentDetails(razorpay_payment_id);
-    console.log(paymentDetails,'details')
+    console.log(paymentDetails, 'details')
 
     const validUntil = new Date();
     validUntil.setDate(validUntil.getDate() + 30);
@@ -146,12 +146,14 @@ const paymentStatus = async (req, res) => {
   console.log('trigger')
   try {
     const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+    console.log(secret, 'secret')
     const signature = req.headers["x-razorpay-signature"];
-    const body = req.body.toString();
+    const rawBody = req.body.toString();
+    console.log(rawBody, 'rawww')
 
     const expectedSignature = crypto
       .createHmac("sha256", secret)
-      .update(body)
+      .update(rawBody)
       .digest("hex");
 
     if (expectedSignature !== signature) {
@@ -159,7 +161,7 @@ const paymentStatus = async (req, res) => {
     }
 
     const event = JSON.parse(rawBody);
-    console.log(event,'event')
+    console.log(event, 'event')
 
     if (event.event === "payment.failed") {
       console.log('event')
@@ -178,7 +180,7 @@ const paymentStatus = async (req, res) => {
       }
     }
 
-  
+
 
     res.status(200).json({ success: true });
   }
