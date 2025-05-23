@@ -178,9 +178,11 @@ const paymentStatus = async (req, res) => {
 
     if (event.event === "payment.failed") {
       const payment = event.payload.payment.entity;
+      console.log(payment,'payment')
       const orderId = payment.order_id;
+      console.log(orderId,'id')
       const failureReason = payment.error_description;
-
+ 
       const updateResult = await Purchase.updateOne(
         { "payment.razorpayOrderId": orderId },
         {
@@ -191,6 +193,7 @@ const paymentStatus = async (req, res) => {
           },
         }
       );
+
 
       console.log("📝 Update Result:", updateResult);
 
