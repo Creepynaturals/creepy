@@ -148,7 +148,7 @@ const paymentStatus = async (req, res) => {
     const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
     console.log(secret, 'secret')
     const signature = req.headers["x-razorpay-signature"];
-    const rawBody = req.body.toString();
+     const rawBody = req.body.toString("utf8");
     console.log(rawBody, 'rawww')
 
     const expectedSignature = crypto
