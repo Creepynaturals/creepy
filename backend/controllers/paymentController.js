@@ -33,13 +33,28 @@ const createPayment = async (req, res) => {
       "payment.status": "Pending",
     });
 
-    if (existing) {
-      return res.status(200).json({
-        message: "Reusing existing purchase",
-        purchase: existing,
-      });
-    }
 
+        if (existing) {
+            // from their side (even if no webhook was sent to you).
+            if (existing.createdAt < fifteenMinutesAgo) {
+                console.log(`Found stale pending purchase (orderId: ${existing.payment.razorpayOrderId}), creating new one.`);
+                // We'll proceed to create a new order below.
+                // You might also want to mark the old one as "Abandoned" or "Expired" here.
+                await Purchase.updateOne(
+                    { _id: existing._id },
+                    { $set: { "payment.status": "Abandoned", "payment.failureReason": "Payment attempt abandoned or expired" } }
+                );
+            } else {
+                // Option B: Reuse the existing recent pending order.
+                // This is ideal to prevent multiple Razorpay orders for the same purchase intent.
+                // Send the existing Razorpay Order ID back to the client so they can try to pay for it again.
+                return res.status(200).json({
+                    message: "Reusing existing purchase (still pending)",
+                    purchase: existing,
+                    razorpayOrderId: existing.payment.razorpayOrderId, // Send this back for client to retry
+                });
+            }
+        }
     const options = {
       amount: amount * 100,
       currency: "INR",
