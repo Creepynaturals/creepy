@@ -8,6 +8,7 @@ const userroute = require('./routes/userRoutes')
 const adminroute = require('./routes/adminRoutes')
 const http = require('http')
 const { initializeSocket } = require('./connections/socketConnection')
+const { paymentSttus } = require('./controllers/paymentController')
 
 
 const app = express();
@@ -15,6 +16,12 @@ const app = express();
 dotenv.config();
 
 const port = process.env.PORT || 5001;
+
+app.post(
+  '/api/users/razorpay-webhook',
+  express.raw({ type: 'application/json' }),
+  paymentStatus
+);
 
 const allowedOrigins = [
     'https://creepy-jet.vercel.app', // Production frontend
