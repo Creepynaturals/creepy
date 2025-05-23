@@ -164,26 +164,26 @@ const paymentStatus = async (req, res) => {
     console.log(event, 'event')
 
     if (event.event === "payment.failed") {
-      console.log('event')
+      console.log('event');
       const payment = event.payload.payment.entity;
-      console.log(payment, 'payment-la')
+      console.log(payment, 'payment-la');
+
       const orderId = payment.order_id;
-      console.log(orderId, 'id')
+      console.log(orderId, 'id');
 
-      const purchase = await Purchase.findOne({
-        "payment.razorpayOrderId": orderId,
-      });
+      const updatedPurchase = await Purchase.findOneAndUpdate(
+        { "payment.razorpayOrderId": orderId },
+        {
+          $set: {
+            "payment.status": "Failed",
+            "payment.razorpayPaymentId": payment.id,
+            "payment.failureReason": payment.error_description
+          }
+        },
+        { new: true }
+      );
 
-      console.log(purchase, 'purchase')
-
-      if (purchase) {
-        purchase.payment.status = "Failed";
-        purchase.payment.razorpayPaymentId = payment.id;
-        purchase.payment.failureReason = payment.error_description; // <- requires schema update!
-        purchase.markModified("payment");
-        await purchase.save();
-        console.log("Purchase updated:", purchase);
-      }
+      console.log(updatedPurchase, 'purchase updated');
     }
 
 
