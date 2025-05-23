@@ -27,6 +27,19 @@ const createPayment = async (req, res) => {
       return res.status(400).json({ message: "courseId must be an array" });
     }
 
+      const existing = await Purchase.findOne({
+      user: userId,
+      "courses.course": { $all: courseId },
+      "payment.status": "Pending",
+    });
+
+    if (existing) {
+      return res.status(200).json({
+        message: "Reusing existing purchase",
+        purchase: existing,
+      });
+    }
+
     const options = {
       amount: amount * 100,
       currency: "INR",
@@ -182,11 +195,11 @@ const paymentStatus = async (req, res) => {
       console.log("📝 Update Result:", updateResult);
 
       if (updateResult.matchedCount === 0) {
-        console.log("⚠️ No matching purchase found for order:", orderId);
+        console.log("No matching purchase found for order:", orderId);
       } else if (updateResult.modifiedCount === 0) {
-        console.log("🔄 Document matched but not modified.");
+        console.log("Document matched but not modified.");
       } else {
-        console.log("✅ Purchase status updated successfully.");
+        console.log("Purchase status updated successfully.");
       }
     }
 
