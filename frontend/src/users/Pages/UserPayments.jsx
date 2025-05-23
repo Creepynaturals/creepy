@@ -23,11 +23,17 @@ const UserPayments = () => {
     },
     {
       title: "Booking Type",
-      dataIndex: "method",
+      dataIndex: "bookingDetails",
       align: "center",
-      key: "method",
+      key: "bookingDetails",
+      render: ({ bookingType, method }) => (
+        <span>
+          {bookingType} <span style={{ color: "#888" }}>({method || 'NA'})</span>
+        </span>
+      ),
       responsive: ["xs", "sm", "md", "lg"],
     },
+
     {
       title: "Amount (INR)",
       dataIndex: "amount",
