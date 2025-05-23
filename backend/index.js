@@ -8,7 +8,7 @@ const userroute = require('./routes/userRoutes')
 const adminroute = require('./routes/adminRoutes')
 const http = require('http')
 const { initializeSocket } = require('./connections/socketConnection')
-const { paymentSttus } = require('./controllers/paymentController')
+const { paymentStatus } = require('./controllers/paymentController')
 
 
 const app = express();
