@@ -45,6 +45,9 @@ const purchaseSchema = new mongoose.Schema(
         enum: ["Pending", "Completed", "Failed", "Unpaid"],
         default: "Pending",
       },
+      failureReason:{
+        type:String
+      },
     },
     offline_payment: {
       transactionId: {

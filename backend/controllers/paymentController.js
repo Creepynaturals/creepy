@@ -148,7 +148,7 @@ const paymentStatus = async (req, res) => {
     const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
     console.log(secret, 'secret')
     const signature = req.headers["x-razorpay-signature"];
-     const rawBody = req.body.toString("utf8");
+    const rawBody = req.body.toString("utf8");
     console.log(rawBody, 'rawww')
 
     const expectedSignature = crypto
@@ -166,21 +166,23 @@ const paymentStatus = async (req, res) => {
     if (event.event === "payment.failed") {
       console.log('event')
       const payment = event.payload.payment.entity;
-      console.log(payment,'payment-la')
+      console.log(payment, 'payment-la')
       const orderId = payment.order_id;
-      console.log(orderId,'id')
+      console.log(orderId, 'id')
 
       const purchase = await Purchase.findOne({
         "payment.razorpayOrderId": orderId,
       });
 
-      console.log(purchase,'purchase')
+      console.log(purchase, 'purchase')
 
       if (purchase) {
         purchase.payment.status = "Failed";
         purchase.payment.razorpayPaymentId = payment.id;
-        purchase.payment.failureReason = payment.error_description;
+        purchase.payment.failureReason = payment.error_description; // <- requires schema update!
+        purchase.markModified("payment");
         await purchase.save();
+        console.log("Purchase updated:", purchase);
       }
     }
 
