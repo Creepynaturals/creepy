@@ -27,34 +27,6 @@ const createPayment = async (req, res) => {
       return res.status(400).json({ message: "courseId must be an array" });
     }
 
-      const existing = await Purchase.findOne({
-      user: userId,
-      "courses.course": { $all: courseId },
-      "payment.status": "Pending",
-    });
-
-
-        if (existing) {
-            // from their side (even if no webhook was sent to you).
-            if (existing.createdAt < fifteenMinutesAgo) {
-                console.log(`Found stale pending purchase (orderId: ${existing.payment.razorpayOrderId}), creating new one.`);
-                // We'll proceed to create a new order below.
-                // You might also want to mark the old one as "Abandoned" or "Expired" here.
-                await Purchase.updateOne(
-                    { _id: existing._id },
-                    { $set: { "payment.status": "Abandoned", "payment.failureReason": "Payment attempt abandoned or expired" } }
-                );
-            } else {
-                // Option B: Reuse the existing recent pending order.
-                // This is ideal to prevent multiple Razorpay orders for the same purchase intent.
-                // Send the existing Razorpay Order ID back to the client so they can try to pay for it again.
-                return res.status(200).json({
-                    message: "Reusing existing purchase (still pending)",
-                    purchase: existing,
-                    razorpayOrderId: existing.payment.razorpayOrderId, // Send this back for client to retry
-                });
-            }
-        }
     const options = {
       amount: amount * 100,
       currency: "INR",
@@ -62,6 +34,7 @@ const createPayment = async (req, res) => {
     };
 
     const order = await razorpay.orders.create(options);
+    console.log(order,'order-id')
     const coursesArray = courseId.map((id) => ({ course: id }));
 
     const purchase = new Purchase({
@@ -86,6 +59,67 @@ const createPayment = async (req, res) => {
     res.status(500).json({ error: "Internal Server Error" });
   }
 };
+
+const paymentStatus = async (req, res) => {
+  console.log('trigger')
+  try {
+    const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+    console.log(secret, 'secret')
+    const signature = req.headers["x-razorpay-signature"];
+    const rawBody = req.body.toString("utf8");
+    console.log(rawBody, 'rawww')
+
+    const expectedSignature = crypto
+      .createHmac("sha256", secret)
+      .update(rawBody)
+      .digest("hex");
+
+    if (expectedSignature !== signature) {
+      return res.status(400).json({ error: "Invalid signature" });
+    }
+
+    const event = JSON.parse(rawBody);
+    console.log(event, 'event')
+
+    if (event.event === "payment.failed") {
+      const payment = event.payload.payment.entity;
+      console.log(payment,'payment')
+      const orderId = payment.order_id;
+      console.log(orderId,'id')
+      const failureReason = payment.error_description;
+ 
+      const updateResult = await Purchase.updateOne(
+        { "payment.razorpayOrderId": orderId },
+        {
+          $set: {
+            "payment.status": "Failed",
+            "payment.razorpayPaymentId": payment.id,
+            "payment.failureReason": failureReason,
+          },
+        }
+      );
+
+
+      console.log("📝 Update Result:", updateResult);
+
+      if (updateResult.matchedCount === 0) {
+        console.log("No matching purchase found for order:", orderId);
+      } else if (updateResult.modifiedCount === 0) {
+        console.log("Document matched but not modified.");
+      } else {
+        console.log("Purchase status updated successfully.");
+      }
+    }
+
+
+
+    res.status(200).json({ success: true });
+  }
+  catch (error) {
+    console.log(error.message)
+    return res.status(500).json({ message: error.message })
+  }
+}
 
 const verifyPayment = async (req, res) => {
   try {
@@ -170,66 +204,7 @@ const verifyPayment = async (req, res) => {
   }
 };
 
-const paymentStatus = async (req, res) => {
-  console.log('trigger')
-  try {
-    const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
-    console.log(secret, 'secret')
-    const signature = req.headers["x-razorpay-signature"];
-    const rawBody = req.body.toString("utf8");
-    console.log(rawBody, 'rawww')
 
-    const expectedSignature = crypto
-      .createHmac("sha256", secret)
-      .update(rawBody)
-      .digest("hex");
-
-    if (expectedSignature !== signature) {
-      return res.status(400).json({ error: "Invalid signature" });
-    }
-
-    const event = JSON.parse(rawBody);
-    console.log(event, 'event')
-
-    if (event.event === "payment.failed") {
-      const payment = event.payload.payment.entity;
-      console.log(payment,'payment')
-      const orderId = payment.order_id;
-      console.log(orderId,'id')
-      const failureReason = payment.error_description;
- 
-      const updateResult = await Purchase.updateOne(
-        { "payment.razorpayOrderId": orderId },
-        {
-          $set: {
-            "payment.status": "Failed",
-            "payment.razorpayPaymentId": payment.id,
-            "payment.failureReason": failureReason,
-          },
-        }
-      );
-
-
-      console.log("📝 Update Result:", updateResult);
-
-      if (updateResult.matchedCount === 0) {
-        console.log("No matching purchase found for order:", orderId);
-      } else if (updateResult.modifiedCount === 0) {
-        console.log("Document matched but not modified.");
-      } else {
-        console.log("Purchase status updated successfully.");
-      }
-    }
-
-
-
-    res.status(200).json({ success: true });
-  }
-  catch (error) {
-    console.log(error.message)
-    return res.status(500).json({ message: error.message })
-  }
-}
 
 const getAllpayments = async (req, res) => {
   try {
