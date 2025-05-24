@@ -16,24 +16,31 @@ const UserPayments = () => {
       dataIndex: "status",
       align: "center",
       key: "status",
-      render: (status) => (
-        <Tag color={status === "Completed" ? "green" : "red"}>{status}</Tag>
-      ),
+      render: (status) => {
+        let color = "red";
+        if (status === "Completed") color = "green";
+        else if (status === "Pending") color = "orange";
+        else if (status === "Abandoned") color = "red";
+        
+        return <Tag color={color}>{status}</Tag>;
+      },
       responsive: ["xs", "sm", "md", "lg"],
     },
     {
-      title: "Booking Type",
+      title: "Payment Mode",
       dataIndex: "bookingDetails",
       align: "center",
       key: "bookingDetails",
       render: ({ bookingType, method }) => (
-        <span>
-          {bookingType} <span style={{ color: "#888" }}>({method || 'NA'})</span>
-        </span>
+        <div>
+          <div style={{ fontWeight: "bold" }}>{bookingType}</div>
+          <div style={{ color: "#888", fontSize: "12px" }}>
+            {method || 'N/A'}
+          </div>
+        </div>
       ),
       responsive: ["xs", "sm", "md", "lg"],
     },
-
     {
       title: "Amount (INR)",
       dataIndex: "amount",
@@ -72,29 +79,39 @@ const UserPayments = () => {
       dataIndex: "paymentDate",
       align: "center",
       key: "paymentDate",
-      render: (date) => new Date(date).toLocaleDateString(),
+      render: (date) => date,
     },
   ];
 
-  const tableData = data?.payments?.map((payment) => ({
-    key: payment._id,
-    status:
-      payment.bookingType === "Offline"
-        ? payment.offline_payment?.status || "Pending"
-        : payment.payment?.status || "Pending",
-    method:
-      payment.bookingType === "Offline"
-        ? payment.offline_payment?.method || "Cash"
-        : payment.payment?.method || "Online",
-    amount: payment.amount,
-    currency: payment.currency || "INR",
-    courses: payment.courses.map((c) => ({
-      key: c?.course?._id,
-      image: c?.course?.course_image,
-      title: c?.course?.course_title,
-    })),
-    paymentDate: moment(payment.paymentDate).format("DD MMM YYYY, h:mm A"),
-  }));
+  const tableData = data?.payments?.map((payment) => {
+    // Get the correct status and method based on booking type
+    let status, method;
+    
+    if (payment.bookingType === "Online") {
+      status = payment.payment?.status || "Pending";
+      method = payment.payment?.method || "Online";
+    } else {
+      status = payment.offline_payment?.status || "Pending";
+      method = payment.offline_payment?.method || "Cash";
+    }
+
+    return {
+      key: payment._id,
+      status: status,
+      bookingDetails: {
+        bookingType: payment.bookingType,
+        method: method
+      },
+      amount: payment.amount,
+      currency: payment.currency || "INR",
+      courses: payment.courses.map((c) => ({
+        key: c?.course?._id,
+        image: c?.course?.course_image,
+        title: c?.course?.course_title,
+      })),
+      paymentDate: moment(payment.paymentDate).format("DD MMM YYYY, h:mm A"),
+    };
+  });
 
   return (
     <div className="p-4 max-w-5xl mx-auto">
