@@ -61,14 +61,13 @@ const createPayment = async (req, res) => {
 };
 
 const paymentStatus = async (req, res) => {
-  console.log('trigger')
+  console.log('Webhook triggered');
   try {
     const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
-    console.log(secret, 'secret')
     const signature = req.headers["x-razorpay-signature"];
     const rawBody = req.body.toString("utf8");
-    console.log(rawBody, 'rawww')
 
+    // Verify signature
     const expectedSignature = crypto
       .createHmac("sha256", secret)
       .update(rawBody)
@@ -79,47 +78,94 @@ const paymentStatus = async (req, res) => {
     }
 
     const event = JSON.parse(rawBody);
-    console.log(event, 'event')
+    console.log('Webhook event:', event.event, 'at', new Date().toISOString());
+
+    // Add timestamp validation to ignore old events (older than 10 minutes)
+    const eventTime = event.created_at * 1000; // Convert to milliseconds
+    const currentTime = Date.now();
+    const timeDifference = currentTime - eventTime;
+    const maxAllowedDelay = 10 * 60 * 1000; // 10 minutes
+
+    if (timeDifference > maxAllowedDelay) {
+      console.log(`Ignoring old webhook event. Event time: ${new Date(eventTime).toISOString()}, Current time: ${new Date(currentTime).toISOString()}`);
+      return res.status(200).json({ success: true, message: "Old event ignored" });
+    }
 
     if (event.event === "payment.failed") {
       const payment = event.payload.payment.entity;
-      console.log(payment,'payment')
       const orderId = payment.order_id;
-      console.log(orderId,'id')
       const failureReason = payment.error_description;
- 
+
+      console.log(`Processing payment failure for order: ${orderId}`);
+
+      const existingPurchase = await Purchase.findOne({ 
+        "payment.razorpayOrderId": orderId 
+      });
+
+      if (!existingPurchase) {
+        console.log(`No purchase found for order: ${orderId}`);
+        return res.status(200).json({ success: true, message: "Purchase not found" });
+      }
+
+      if (existingPurchase.payment.status === "Failed") {
+        console.log(`Payment failure already processed for order: ${orderId}`);
+        return res.status(200).json({ success: true, message: "Already processed" });
+      }
+
       const updateResult = await Purchase.updateOne(
-        { "payment.razorpayOrderId": orderId },
+        { 
+          "payment.razorpayOrderId": orderId,
+          "payment.status": { $ne: "Failed" } // Only update if not already failed
+        },
         {
           $set: {
             "payment.status": "Failed",
             "payment.razorpayPaymentId": payment.id,
             "payment.failureReason": failureReason,
+            "payment.updatedAt": new Date()
           },
         }
       );
 
-
-      console.log("📝 Update Result:", updateResult);
+      console.log("Update Result:", updateResult);
 
       if (updateResult.matchedCount === 0) {
-        console.log("No matching purchase found for order:", orderId);
-      } else if (updateResult.modifiedCount === 0) {
-        console.log("Document matched but not modified.");
+        console.log("No matching purchase found or already processed");
       } else {
-        console.log("Purchase status updated successfully.");
+        console.log("Purchase status updated successfully to Failed");
       }
     }
 
+    else if (event.event === "payment.captured") {
+      const payment = event.payload.payment.entity;
+      const orderId = payment.order_id;
 
+      console.log(`Processing payment success for order: ${orderId}`);
+
+      const updateResult = await Purchase.updateOne(
+        { 
+          "payment.razorpayOrderId": orderId,
+          "payment.status": "Pending"
+        },
+        {
+          $set: {
+            "payment.status": "Completed",
+            "payment.razorpayPaymentId": payment.id,
+            "payment.updatedAt": new Date()
+          },
+        }
+      );
+
+      console.log("Payment success update result:", updateResult);
+    }
 
     res.status(200).json({ success: true });
   }
   catch (error) {
-    console.log(error.message)
-    return res.status(500).json({ message: error.message })
+    console.error('Webhook error:', error.message);
+    return res.status(500).json({ message: error.message });
   }
-}
+};
 
 const verifyPayment = async (req, res) => {
   try {
