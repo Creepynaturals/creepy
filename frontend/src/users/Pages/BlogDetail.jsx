@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useParams } from "react-router-dom";
+import { useParams,useNavigate } from "react-router-dom";
 import {
   Typography,
   Card,
@@ -13,7 +13,7 @@ import {
 import { motion } from "framer-motion";
 import Header from "../../../../frontend/src/users/Global/Header";
 import CustomFooter from "../../../../frontend/src/users/Global/Footer";
-import { useGetBlogByIdQuery } from "../../../../frontend/src/Slices/UserApi";
+import { useGetBlogByIdQuery, useGetUserCoursesQuery } from "../../../../frontend/src/Slices/UserApi";
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -44,8 +44,16 @@ const itemVariants = {
 const BlogDetail = () => {
   const { id } = useParams();
   const { data: blog, isLoading, isError, error } = useGetBlogByIdQuery(id);
+  console.log(blog, 'data-blog')
   const [loaded, setLoaded] = useState(false);
   const videoRef = useRef(null);
+  const { data } = useGetUserCoursesQuery();
+  const courses = data?.courses || []
+  const navigate = useNavigate();
+
+  const getCourseById = (courseId) => {
+    return courses.find((course) => course._id === courseId);
+  };
 
   useEffect(() => {
     if (id) {
@@ -57,11 +65,11 @@ const BlogDetail = () => {
 
   const getFormattedVideoUrl = (url) => {
     if (!url) return "";
-    
+
     if (url.match(/^https?:\/\//)) {
       return url;
     }
-    
+
     return `https://${url}`;
   };
 
@@ -161,7 +169,7 @@ const BlogDetail = () => {
             zIndex: 0,
           }}
         />
-        
+
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -182,7 +190,7 @@ const BlogDetail = () => {
               Featured Article
             </Text>
           </motion.div>
-          
+
           <motion.div variants={itemVariants}>
             <Title
               level={1}
@@ -195,7 +203,7 @@ const BlogDetail = () => {
               {blog?.title}
             </Title>
           </motion.div>
-          
+
           <motion.div variants={itemVariants}>
             <Text
               style={{
@@ -349,11 +357,17 @@ const BlogDetail = () => {
                     {section.subtitle && (
                       <Title
                         level={3}
+                        onClick={() => {
+                          if (blog.course) {
+                            navigate(`/course-details/${blog.course}`);
+                          }
+                        }}
                         style={{
                           color: "#006d75",
                           marginBottom: "16px",
                           position: "relative",
                           paddingLeft: "16px",
+                          cursor:"pointer"
                         }}
                       >
                         <span

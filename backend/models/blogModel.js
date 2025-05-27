@@ -11,6 +11,12 @@ const blogSchema = new mongoose.Schema(
     description: { type: String, required: true },
     imageUrl: { type: String },
     videoUrl: { type: String },
+    course: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Course",
+      required: false,
+      index: true,
+    },
     sections: [subSectionSchema],
   },
   { timestamps: true }

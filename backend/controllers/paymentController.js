@@ -67,7 +67,6 @@ const paymentStatus = async (req, res) => {
     const signature = req.headers["x-razorpay-signature"];
     const rawBody = req.body.toString("utf8");
 
-    // Verify signature
     const expectedSignature = crypto
       .createHmac("sha256", secret)
       .update(rawBody)
@@ -80,11 +79,10 @@ const paymentStatus = async (req, res) => {
     const event = JSON.parse(rawBody);
     console.log('Webhook event:', event.event, 'at', new Date().toISOString());
 
-    // Add timestamp validation to ignore old events (older than 10 minutes)
-    const eventTime = event.created_at * 1000; // Convert to milliseconds
+    const eventTime = event.created_at * 1000; 
     const currentTime = Date.now();
     const timeDifference = currentTime - eventTime;
-    const maxAllowedDelay = 10 * 60 * 1000; // 10 minutes
+    const maxAllowedDelay = 10 * 60 * 1000;
 
     if (timeDifference > maxAllowedDelay) {
       console.log(`Ignoring old webhook event. Event time: ${new Date(eventTime).toISOString()}, Current time: ${new Date(currentTime).toISOString()}`);
@@ -115,7 +113,7 @@ const paymentStatus = async (req, res) => {
       const updateResult = await Purchase.updateOne(
         { 
           "payment.razorpayOrderId": orderId,
-          "payment.status": { $ne: "Failed" } // Only update if not already failed
+          "payment.status": { $ne: "Failed" }
         },
         {
           $set: {

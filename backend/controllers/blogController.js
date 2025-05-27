@@ -1,4 +1,5 @@
 const Blog = require("../models/blogModel");
+const Course = require('../models/courseModel')
 const { upload } = require("../helper/s3Helper");
 
 const createBlog = (req, res) => {
@@ -9,7 +10,11 @@ const createBlog = (req, res) => {
         .json({ message: "File upload failed", error: err.message });
 
     try {
-      const { title, description, sections } = req.body;
+      const { title, description, sections, course } = req.body;
+      const existingCourse = await Course.findById(course)
+      if (!existingCourse) {
+        return res.status(404).json({ message: "course not found!!" })
+      }
 
       const image = req.files?.image?.[0]?.location || "";
       const video = req.files?.video?.[0]?.location || "";
@@ -20,6 +25,7 @@ const createBlog = (req, res) => {
       const newBlog = new Blog({
         title,
         description,
+        course: course,
         imageUrl: image,
         videoUrl: video,
         sections: parsedSections || [],
@@ -68,10 +74,14 @@ const updateBlog = (req, res) => {
         .json({ message: "File upload failed", error: err.message });
 
     try {
-      const { title, description, sections, deleteExistingVideo } = req.body;
+      const { title, description, sections, deleteExistingVideo, course } = req.body;
       const blogId = req.params.id;
 
       const existingBlog = await Blog.findById(blogId);
+      const existingCourse = await Course.findById(course)
+      if (!course) {
+        return res.status(404).json({ message: "course not found" })
+      }
 
       if (!existingBlog) {
         return res.status(404).json({ message: "Blog not found" });
@@ -80,9 +90,11 @@ const updateBlog = (req, res) => {
       const updateData = {
         title: title || existingBlog.title,
         description: description || existingBlog.description,
+        course: course || existingBlog.course
       };
 
-      if (req.files?.image?.[0]?.location) {
+      if (req.files?.image?.[0]
+        ?.location) {
         updateData.imageUrl = req.files.image[0].location;
       }
 

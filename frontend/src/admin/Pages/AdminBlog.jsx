@@ -14,6 +14,7 @@ import {
   Popconfirm,
   Spin,
   Empty,
+  Select
 } from "antd";
 import {
   PlusOutlined,
@@ -31,6 +32,7 @@ import {
   useGetSingleBlogQuery,
   useUpdateBlogMutation,
   useDeleteBlogsMutation,
+  useGetAllCoursesQuery
 } from "../../../../frontend/src/Slices/AdminApi";
 import { Link } from "react-router-dom";
 
@@ -64,6 +66,10 @@ const AdminBlog = () => {
   const [createBlog] = useCreateBlogMutation();
   const [updateBlog] = useUpdateBlogMutation();
   const [deleteBlog] = useDeleteBlogsMutation();
+  const { data } = useGetAllCoursesQuery();
+  const courses = data?.courses || [];
+  console.log(courses, 'courses')
+
 
   const {
     data: blogDetails,
@@ -131,12 +137,14 @@ const AdminBlog = () => {
     try {
       setIsLoading(true);
       const values = await form.validateFields();
+      console.log(values,'values')
 
       // Validate required image (keep your existing image validation logic)
 
       const formData = new FormData();
       formData.append("title", values.title);
       formData.append("description", values.description);
+      formData.append('course',values.course)
       formData.append("sections", JSON.stringify(sections));
 
       if (imageFile) {
@@ -152,7 +160,7 @@ const AdminBlog = () => {
         formData.append("deleteExistingVideo", deleteExistingVideo);
 
         if (deleteExistingVideo && !videoFile) {
-          formData.append("video", ""); 
+          formData.append("video", "");
         }
       }
 
@@ -181,8 +189,7 @@ const AdminBlog = () => {
     } catch (err) {
       console.error("Error saving blog:", err);
       message.error(
-        `Failed to save blog: ${
-          err.data?.message || err.message || "Unknown error"
+        `Failed to save blog: ${err.data?.message || err.message || "Unknown error"
         }`
       );
     } finally {
@@ -216,7 +223,7 @@ const AdminBlog = () => {
   const handleDeleteExistingVideo = () => {
     setDeleteExistingVideo(true);
     setExistingVideo(null);
-    setVideoFile(null); 
+    setVideoFile(null);
   };
 
   return (
@@ -333,6 +340,20 @@ const AdminBlog = () => {
           </Form.Item>
 
           <Form.Item
+            name="course"
+            label="Associated Course"
+            rules={[{ required: true, message: "Please select a course" }]}
+          >
+            <Select placeholder="Select a course">
+              {courses.map((course) => (
+                <Select.Option key={course._id} value={course._id}>
+                  {course.course_title}
+                </Select.Option>
+              ))}
+            </Select>
+          </Form.Item>
+
+          <Form.Item
             name="description"
             label="Description"
             rules={[
@@ -386,7 +407,7 @@ const AdminBlog = () => {
                 name="image"
                 beforeUpload={(file) => {
                   setImageFile(file);
-                  return false; 
+                  return false;
                 }}
                 onRemove={() => setImageFile(null)}
                 fileList={imageFile ? [imageFile] : []}
@@ -457,7 +478,7 @@ const AdminBlog = () => {
                 name="video"
                 beforeUpload={(file) => {
                   setVideoFile(file);
-                  setDeleteExistingVideo(false); 
+                  setDeleteExistingVideo(false);
                   return false;
                 }}
                 onRemove={() => {

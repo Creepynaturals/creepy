@@ -1,6 +1,6 @@
-import React, { useState,useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { Dropdown, Badge, Button, Menu, Card } from "antd";
-import { BellOutlined, DeleteOutlined } from "@ant-design/icons";
+import { BellOutlined, EyeOutlined } from "@ant-design/icons";
 import styled from "styled-components";
 import { useNavigate } from "react-router-dom";
 import { useMarkNotificationAsReadMutation } from "../../../../frontend/src/Slices/AdminApi";
@@ -22,11 +22,11 @@ const AdminNotificationsBox = ({ notifications: initialNotifications }) => {
   const [markAsRead] = useMarkNotificationAsReadMutation();
   const navigate = useNavigate();
 
-  useEffect(()=>{
-    if(initialNotifications){
+  useEffect(() => {
+    if (initialNotifications) {
       setNotifications(initialNotifications)
     }
-  },[initialNotifications])
+  }, [initialNotifications])
 
   const latestNotifications = notifications.slice(0, 6);
 
@@ -36,19 +36,19 @@ const AdminNotificationsBox = ({ notifications: initialNotifications }) => {
 
   const handleViewMore = () => {
     navigate("/admin/notifications");
-    document.body.click(); 
+    document.body.click();
   };
 
-  
-  const handleMarkAsRead = async (id) => {
-  try {
-    await markAsRead(id).unwrap();
 
-    setNotifications((prev) => prev.filter((n) => n._id !== id));
-  } catch (err) {
-    console.error("Failed to mark as read", err);
-  }
-};
+  const handleMarkAsRead = async (id) => {
+    try {
+      await markAsRead(id).unwrap();
+
+      setNotifications((prev) => prev.filter((n) => n._id !== id));
+    } catch (err) {
+      console.error("Failed to mark as read", err);
+    }
+  };
 
   const menu = (
     <NotificationContainer title="Notifications" bordered={false}>
@@ -57,29 +57,50 @@ const AdminNotificationsBox = ({ notifications: initialNotifications }) => {
           <Menu>
             {latestNotifications.map((n) => (
               <Menu.Item key={n._id}>
-                <div>
-                  <div>{n.message}</div>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "flex-start",
+                    width: "100%",
+                    gap: 8,
+                  }}
+                >
+                  <div
+                    style={{
+                      flex: 1,
+                      wordBreak: "break-word",
+                      whiteSpace: "normal",
+                      lineHeight: 1.4,
+                      cursor: "pointer",
+                    }}
+                    onClick={() => {
+                      navigate("/notifications");
+                      document.body.click();
+                    }}
+                  >
+                    {n.message}
+                  </div>
+
                   {!n.isRead && (
-                    <Button
-                      type="link"
-                      size="small"
-                      onClick={() => handleMarkAsRead(n._id)}
-                    >
-                      Mark as Read
-                    </Button>
+                    <EyeOutlined
+                      style={{
+                        color: "#52c41a",
+                        fontSize: "16px",
+                        marginTop: 4,
+                        cursor: "pointer",
+                        flexShrink: 0,
+                      }}
+                      onClick={(e) => {
+                        e.stopPropagation(); // prevent navigation
+                        handleMarkAsRead(n._id);
+                      }}
+                    />
                   )}
                 </div>
               </Menu.Item>
             ))}
           </Menu>
-
-          <div style={{ textAlign: "center", padding: "8px" }}>
-            {notifications.length > 6 && (
-              <Button type="link" onClick={handleViewMore}>
-                View More
-              </Button>
-            )}
-          </div>
         </>
       ) : (
         <p style={{ textAlign: "center", color: "#999", margin: 0 }}>No Notifications</p>

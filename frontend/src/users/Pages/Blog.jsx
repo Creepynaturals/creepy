@@ -9,7 +9,9 @@ const { Title, Text, Paragraph } = Typography;
 
 const Blog = () => {
   const { data: blogs, isLoading, isError } = useGetAllUserBlogsQuery();
+  console.log(blogs, 'blogs')
   const [loaded, setLoaded] = useState(false);
+
 
   useEffect(() => {
     setLoaded(true);
@@ -112,9 +114,8 @@ const Blog = () => {
               style={{
                 opacity: loaded ? 1 : 0,
                 transform: `translateY(${loaded ? 0 : 50}px)`,
-                transition: `opacity 0.8s ease-out ${
-                  index * 0.1
-                }s, transform 0.8s ease-out ${index * 0.1}s`,
+                transition: `opacity 0.8s ease-out ${index * 0.1
+                  }s, transform 0.8s ease-out ${index * 0.1}s`,
               }}
             >
               <Card
@@ -195,7 +196,7 @@ const Blog = () => {
           ))}
         </Row>
 
-       
+
       </div>
 
       <CustomFooter />
