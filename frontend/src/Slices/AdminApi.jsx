@@ -343,7 +343,7 @@ export const adminApi = createApi({
       query: (body) => ({
         url: "/add-review",
         method: "POST",
-        body
+        body,
       }),
     }),
     markNotificationAsRead: builder.mutation({
@@ -351,6 +351,35 @@ export const adminApi = createApi({
         url: `markread/${id}`,
         method: "PATCH",
       }),
+    }),
+    getAlumni: builder.query({
+      query: () => "/alumni",
+      providesTags: ["Alumni"],
+    }),
+    addAlumni: builder.mutation({
+      query: (body) => ({
+        url: "/alumni",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Alumni"],
+    }),
+    editAlumni: builder.mutation({
+      query: (formData) => ({
+        url: "/alumni",
+        method: "PUT",
+        body: formData,
+      }),
+      invalidatesTags: ["Alumni"],
+    }),
+
+    deleteAlumni: builder.mutation({
+      query: (id) => ({
+        url: "/alumni",
+        method: "DELETE",
+        body: { alumniId: id },
+      }),
+      invalidatesTags: ["Alumni"],
     }),
   }),
 });
@@ -407,5 +436,9 @@ export const {
   useGetAboutContentAdminQuery,
   useUpdateAboutContentMutation,
   useAddReviewByAdminMutation,
-  useMarkNotificationAsReadMutation
+  useMarkNotificationAsReadMutation,
+  useGetAlumniQuery,
+  useAddAlumniMutation,
+  useEditAlumniMutation,
+  useDeleteAlumniMutation,
 } = adminApi;
