@@ -372,7 +372,6 @@ export const adminApi = createApi({
       }),
       invalidatesTags: ["Alumni"],
     }),
-
     deleteAlumni: builder.mutation({
       query: (id) => ({
         url: "/alumni",
