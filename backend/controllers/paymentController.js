@@ -31,6 +31,7 @@ const createPayment = async (req, res) => {
       amount: amount * 100,
       currency: "INR",
       receipt: `receipt_${Date.now()}`,
+      
     };
 
     const order = await razorpay.orders.create(options);

@@ -19,7 +19,8 @@ const {
   googleLogin,
   verifyOTPAndResetPassword,
   forgotPassword,
-  markRead
+  markRead,
+  getAllAlumni
 } = require("../controllers/userController");
 
 const { getAllCategory } = require("../controllers/categoryController");
@@ -78,12 +79,13 @@ userroute.get("/user-coupon", authenticateUser, getCoupon);
 userroute.get("/certificates", authenticateUser, getCertificate);
 userroute.get("/notifications", authenticateUser, getNotifications);
 userroute.get("/certificates", authenticateUser, getCertificate);
-userroute.get("/blogs", getAllBlogs);
+userroute.get("/blogs",getAllBlogs);
 userroute.get("/blog/:id", getBlogById);
 userroute.get("/gallery", getGalleryImages);
 userroute.get("/company-details", getCompanyDetails);
 userroute.get("/home", getHeroSection);
 userroute.get("/about", getAboutContent);
+userroute.get('/alumni',getAllAlumni)
 
 // POST Routes
 userroute.post("/register", userRegister);

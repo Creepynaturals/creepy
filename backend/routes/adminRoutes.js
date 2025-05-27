@@ -18,7 +18,11 @@ const {
   getGrantedLessons,
   getNotifications,
   addReview,
-  markRead
+  markRead,
+  getAlumni,
+  addAlumni,
+  editAlumni,
+  deleteAlumni
 } = require("../controllers/adminController");
 const {
   addCategory,
@@ -100,6 +104,7 @@ adminroute.get("/gallery", authenticateAdmin, getGalleryImages);
 adminroute.get("/company-details", authenticateAdmin, getCompanyDetails);
 adminroute.get("/home", authenticateAdmin, getHeroSection);
 adminroute.get("/about", authenticateAdmin, getAboutContent);
+adminroute.get('/alumni',authenticateAdmin,getAlumni)
 
 adminroute.post("/login", adminLogin);
 adminroute.post("/logout", adminLogout);
@@ -116,6 +121,7 @@ adminroute.post('/add-review',authenticateAdmin,addReview)
 adminroute.post("/upload-live", authenticateAdmin, liveUpload);
 adminroute.post("/gallery", authenticateAdmin, uploadGalleryImage);
 adminroute.post("/company-details", authenticateAdmin, updateCompanyDetails);
+adminroute.post('/alumni',authenticateAdmin,addAlumni)
 
 adminroute.put("/edit-coupon/:id", authenticateAdmin, editCoupon);
 adminroute.put("/edit-profile", authenticateAdmin, updateProfile);
@@ -127,12 +133,14 @@ adminroute.put("/update-course/:courseId", authenticateAdmin, editCourse);
 adminroute.put("/update-blog/:id", authenticateAdmin, updateBlog);
 adminroute.put("/update-home", authenticateAdmin, updateHeroSection);
 adminroute.put("/update-about", authenticateAdmin, updateAboutContent);
+adminroute.put('/alumni',authenticateAdmin,editAlumni)
 
 adminroute.delete("/delete/:categoryId", authenticateAdmin, deleteCategory);
 adminroute.delete("/course/:courseId", authenticateAdmin, deleteCourse);
 adminroute.delete("/coupon/:couponId", authenticateAdmin, deleteCoupon);
 adminroute.delete("/delete-blog/:id", authenticateAdmin, deleteBlog);
 adminroute.delete("/gallery/:id", authenticateAdmin, deleteGalleryImage);
+adminroute.delete('/alumni',authenticateAdmin,deleteAlumni)
 
 adminroute.patch('/markread/:id',authenticateAdmin,markRead)
 

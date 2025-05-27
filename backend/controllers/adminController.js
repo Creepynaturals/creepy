@@ -13,6 +13,7 @@ const CourseAccess = require("../models/accessModel");
 const Enquiry = require("../models/enquireyModel");
 const Course = require("../models/courseModel");
 const Notification = require("../models/notificationModel");
+const Alumni = require('../models/alumniModel')
 
 const adminLogin = async (req, res) => {
   try {
@@ -711,8 +712,8 @@ const addReview = async (req, res) => {
   }
 };
 
-const markRead = async(req,res) =>{
-   try {
+const markRead = async (req, res) => {
+  try {
     const { id } = req.params;
 
     const notification = await Notification.findByIdAndUpdate(
@@ -728,10 +729,100 @@ const markRead = async(req,res) =>{
     res.json({ success: true, notification });
   } catch (error) {
     console.log(error.message)
-    return res.status(500).json({message:error.message})
+    return res.status(500).json({ message: error.message })
   }
 }
 
+const addAlumni = async (req, res) => {
+  upload(req, res, async (err) => {
+    if (err)
+      return res
+        .status(400)
+        .json({ message: "File upload failed", error: err.message });
+
+    try {
+      const { name, description } = req.body;
+
+      const image = req.files?.image?.[0]?.location || "";
+
+      const newAlumni = new Alumni({
+        name,
+        description,
+        image
+      });
+
+      await newAlumni.save();
+      res.status(201).json(newAlumni);
+    } catch (error) {
+      res
+        .status(500)
+        .json({ message: "Error creating blog", error: error.message });
+    }
+  });
+}
+
+const getAlumni = async (req, res) => {
+  try {
+    const allAlumni = await Alumni.find({})
+    return res.status(200).json({ allAlumni })
+  }
+  catch (error) {
+    console.log(error.message)
+    return res.status(500).json({ message: error.message })
+  }
+}
+
+const editAlumni = async (req, res) => {
+  upload(req, res, async (err) => {
+    if (err)
+      return res
+        .status(400)
+        .json({ message: "File upload failed", error: err.message });
+
+    try {
+      const { name, description } = req.body;
+      const { alumniId } = req.body;
+      if (!alumniId) {
+        return res.status(400).json({ message: 'alumni Id is missing' })
+      }
+
+      const alumni = await Alumni.findById(alumniId)
+
+      if (req.files?.image?.[0]
+        ?.location) {
+        alumni.image = req.files.image[0].location;
+      }
+
+      alumni.name = name || alumni.name
+      alumni.description = description || alumni.description
+
+      await alumni.save();
+
+      return res.status(200).json({ message: "alumni updated successfully", alumni })
+
+    } catch (error) {
+      res
+        .status(500)
+        .json({ message: "Error creating blog", error: error.message });
+    }
+  });
+}
+
+const deleteAlumni = async (req, res) => {
+  try {
+    const { alumniId } = req.body;
+    if (!alumniId) {
+      return res.status(400).json({ message: "missing required fields" })
+    }
+
+    await Alumni.deleteOne({_id:alumniId})
+    return res.status(200).json({ message: "Alumni deleted successfully" });
+  }
+  catch (error) {
+    console.log(error.message)
+    return res.status(500).json({ message: error.message })
+  }
+}
 
 module.exports = {
   adminLogin,
@@ -754,5 +845,9 @@ module.exports = {
   getGrantedLessons,
   getNotifications,
   addReview,
-  markRead
+  markRead,
+  addAlumni,
+  getAlumni,
+  editAlumni,
+  deleteAlumni
 };

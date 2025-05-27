@@ -22,6 +22,7 @@ const os = require("os");
 const Enquiry = require("../models/enquireyModel");
 const UnverifiedUsers = require('../models/unverifiedUserModel')
 const nodemailer = require("nodemailer");
+const Alumni = require("../models/alumniModel");
 
 const CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
@@ -796,6 +797,17 @@ const markRead = async(req,res) =>{
   }
 }
 
+const getAllAlumni = async(req,res) =>{
+  try{
+   const alumni = await Alumni.find({})
+   return res.status(200).json({alumni})
+  }
+  catch(error){
+    console.log(error.message)
+    return res.status(500).json({message:error.message})
+  }
+}
+
 
 
 module.exports = {
@@ -817,5 +829,6 @@ module.exports = {
   googleLogin,
   forgotPassword,
   verifyOTPAndResetPassword,
-  markRead
+  markRead,
+  getAllAlumni
 };
