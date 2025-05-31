@@ -71,7 +71,17 @@ const CourseDetails = () => {
   };
 
   return (
+    
     <div className="course-details-container" style={{ padding: "20px" }}>
+      {/* Back Button */}
+        <Button
+          type="default"
+          className="back-button"
+          style={{ marginBottom: "20px" }}
+          onClick={() => navigate("/admin/course")}
+        >
+          Back
+        </Button>
       <Row gutter={[20, 20]} style={{ width: "100%" }}>
         <Col xs={24} md={16}>
           <Card
@@ -324,16 +334,6 @@ const CourseDetails = () => {
             </p>
           </Panel>
         </Collapse>
-
-        {/* Back Button */}
-        <Button
-          type="default"
-          className="back-button"
-          style={{ marginTop: "20px" }}
-          onClick={() => navigate("/admin/course")}
-        >
-          Back
-        </Button>
       </Card>
     </div>
   );
