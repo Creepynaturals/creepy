@@ -18,7 +18,7 @@ const UserModal = ({ isModalOpen, handleCancel, setIsModalOpen }) => {
   const onFinish = async (values) => {
     try {
       const response = await addUser(values).unwrap();
-      message.success("User added successfully! OTP sent to email.");
+      message.success("User added successfully!");
       setUserData(response);
       setOtpModalVisible(true);
       setIsModalOpen(false);
@@ -40,9 +40,12 @@ const UserModal = ({ isModalOpen, handleCancel, setIsModalOpen }) => {
         otp,
       }).unwrap();
       setOtpModalVisible(false);
+      setOtp("")
     } catch (error) {
       console.error("OTP Verification Failed:", error);
       message.error(error.data?.message || "Invalid OTP! Please try again.");
+      setOtp("")
+
     }
   };
 
