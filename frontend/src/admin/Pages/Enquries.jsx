@@ -20,6 +20,18 @@ const Enquiry = () => {
     setSelectedEnquiry(null);
   };
 
+  // Function to format date to IST (date only)
+  const formatDateToIST = (dateString) => {
+    if (!dateString) return 'N/A';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    });
+  };
+
   const columns = [
     {
       title: "Name",
@@ -31,8 +43,7 @@ const Enquiry = () => {
       title: "Email",
       dataIndex: "email",
       key: "email",
-      align: "center",
-
+      align: "left",
       responsive: ["md"],
     },
     {
@@ -56,10 +67,9 @@ const Enquiry = () => {
       align: "center",
     },
     {
-      title: "Action",
+      title: "Preview",
       key: "action",
       align: "center",
-
       render: (_, record) => (
         <Button type="link" onClick={() => showEnquiryDetails(record)}>
           <EyeOutlined style={{ fontSize: "18px", color: "#1890ff" }} />
@@ -88,30 +98,46 @@ const Enquiry = () => {
         open={isModalVisible}
         onCancel={handleClose}
         footer={[
-          <Button key="close" type="primary"style={{backgroundColor: "#006d75"}} onClick={handleClose}>
+          <Button key="close" type="primary" style={{backgroundColor: "#006d75"}} onClick={handleClose}>
             Close
           </Button>,
         ]}
         centered
+        width={600}
       >
         {selectedEnquiry && (
           <Space direction="vertical" size="middle" style={{ width: "100%" }}>
-            <Text strong>Name:</Text>
-            <Text>{selectedEnquiry.name}</Text>
+            <div>
+              <Text strong>Name: </Text>
+              <Text>{selectedEnquiry.name}</Text>
+            </div>
 
-            <Text strong>Email:</Text>
-            <Text>{selectedEnquiry.email}</Text>
+            <div>
+              <Text strong>Email: </Text>
+              <Text>{selectedEnquiry.email}</Text>
+            </div>
 
-            <Text strong>Phone:</Text>
-            <Text>{selectedEnquiry.phoneno}</Text>
+            <div>
+              <Text strong>Phone: </Text>
+              <Text>{selectedEnquiry.phoneno}</Text>
+            </div>
 
-            <Text strong>Subject:</Text>
-            <Text>{selectedEnquiry.subject}</Text>
+            <div>
+              <Text strong>Subject: </Text>
+              <Text>{selectedEnquiry.subject}</Text>
+            </div>
 
-            <Text strong>Message:</Text>
-            <Text style={{ whiteSpace: "pre-line" }}>
-              {selectedEnquiry.message}
-            </Text>
+            <div>
+              <Text strong>Message: </Text>
+              <Text style={{ whiteSpace: "pre-line" }}>
+                {selectedEnquiry.message}
+              </Text>
+            </div>
+
+            <div>
+              <Text strong>Raised On: </Text>
+              <Text>{formatDateToIST(selectedEnquiry.createdAt)}</Text>
+            </div>
           </Space>
         )}
       </Modal>
