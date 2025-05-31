@@ -23,7 +23,7 @@ const sendOTP = async (email, otp) => {
         };
         console.log(mailOptions)
 
-        await transporter.sendMail(mailOptions);
+        await transporter.sendMail(mailOptions);      
     }
     catch (error) {
         if (error instanceof Error) {
