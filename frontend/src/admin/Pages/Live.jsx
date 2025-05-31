@@ -17,6 +17,7 @@ import GallerySection from "../../../../frontend/src/admin/Components/GallerySec
 import AdminHeroSection from "../../../../frontend/src/admin/Components/AdminHeroSection";
 import AboutContentEdit from "../../../../frontend/src/admin/Components/AboutContentEdit";
 import ReviewSection from "../../../../frontend/src/admin/Components/ReviewSection";
+import AlumniManagement from "../../../../frontend/src/admin/Components/AluminiManagement";
 const { Title, Text } = Typography;
 
 const Live = () => {
@@ -198,6 +199,15 @@ const Live = () => {
       children: (
         <div style={{ padding: "16px 0" }}>
           <ReviewSection />
+        </div>
+      ),
+    },
+    {
+      key: "6",
+      label: "Alumni",
+      children: (
+        <div style={{ padding: "16px 0" }}>
+          <AlumniManagement />
         </div>
       ),
     },
