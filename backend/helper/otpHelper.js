@@ -14,7 +14,6 @@ const sendOTP = async (email, otp) => {
                 pass: process.env.USER_PASSWORD,
             },
         });
-        console.log(transporter)
 
         const mailOptions = {
             from: process.env.USER_EMAIL,
