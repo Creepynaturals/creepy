@@ -89,14 +89,40 @@ const UserModal = ({ isModalOpen, handleCancel, setIsModalOpen,refetch }) => {
             label="Mobile"
             name="mobile"
             rules={[
-              { required: true, message: "Please enter your mobile number!" },
+              { required: true, message: "Mobile number is required!" },
               {
-                pattern: /^[0-9]{10}$/,
-                message: "Enter a valid 10-digit mobile number!",
+                pattern: /^[6-9]\d{9}$/,
+                message: "Enter a valid 10-digit mobile number starting with 6-9!",
+              },
+              {
+                validator: (_, value) => {
+                  if (value && /^(\d)\1{9}$/.test(value)) {
+                    return Promise.reject(new Error('Mobile number cannot have all same digits'));
+                  }
+                  return Promise.resolve();
+                },
               },
             ]}
           >
-            <Input />
+            <Input
+              placeholder="Enter 10-digit mobile number"
+              maxLength={10}
+              onKeyPress={(e) => {
+                if (!/[0-9]/.test(e.key)) {
+                  e.preventDefault();
+                }
+              }}
+              onChange={(e) => {
+                const numericValue = e.target.value.replace(/\D/g, '');
+                e.target.value = numericValue;
+              }}
+              onPaste={(e) => {
+                e.preventDefault();
+                const paste = (e.clipboardData || window.clipboardData).getData('text');
+                const numericValue = paste.replace(/\D/g, '').slice(0, 10);
+                e.target.value = numericValue;
+              }}
+            />
           </Form.Item>
 
           <Form.Item

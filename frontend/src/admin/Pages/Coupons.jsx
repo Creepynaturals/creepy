@@ -33,6 +33,10 @@ const Coupons = () => {
   const [viewModalVisible, setViewModalVisible] = useState(false);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [selectedCoupon, setSelectedCoupon] = useState(null);
+  
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const { data, isLoading } = useGetCouponsQuery();
   const [deleteCoupon] = useDeleteCouponMutation();
@@ -64,7 +68,20 @@ const Coupons = () => {
     }
   };
 
+  // Handle pagination change
+  const handleTableChange = (pagination) => {
+    setCurrentPage(pagination.current);
+    setPageSize(pagination.pageSize);
+  };
+
   const columns = [
+    {
+      title: "S.No",
+      key: "serialNumber",
+      align: "center",
+      width: 80,
+      render: (text, record, index) => (currentPage - 1) * pageSize + index + 1,
+    },
     {
       title: "Coupon Code",
       dataIndex: "coupon_code",
@@ -88,7 +105,6 @@ const Coupons = () => {
       dataIndex: "expiry",
       key: "expiry",
       align: "center",
-
       render: (text) => new Date(text).toLocaleDateString(),
     },
     {
@@ -107,7 +123,6 @@ const Coupons = () => {
       title: "Actions",
       key: "actions",
       align: "center",
-
       render: (record) => (
         <Space>
           <Button
@@ -164,6 +179,21 @@ const Coupons = () => {
           dataSource={coupons}
           rowKey="id"
           scroll={{ x: "max-content" }}
+          pagination={{
+            current: currentPage,
+            pageSize: pageSize,
+            total: coupons.length,
+            showSizeChanger: true,
+            showQuickJumper: true,
+            showTotal: (total, range) =>
+              `${range[0]}-${range[1]} of ${total} items`,
+            pageSizeOptions: ["10", "20", "50", "100"],
+            onChange: (page, size) => {
+              setCurrentPage(page);
+              setPageSize(size);
+            },
+          }}
+          onChange={handleTableChange}
         />
       ) : (
         <Empty description="No coupons available" />

@@ -15,6 +15,7 @@ import {
   useGetAllUserCategoryQuery,
 } from "../../Slices/UserApi";
 import LogoCarousel from "../Components/LogoCarousal";
+import AlumniCard from "../Components/AlumniCard";
 
 const { Title, Text } = Typography;
 
@@ -127,6 +128,16 @@ const HomePage = () => {
           </motion.section>
 
           <motion.section
+            variants={fadeInUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            style={{ marginTop: "10px" }}
+          >
+            <AlumniCard />
+          </motion.section>
+
+          <motion.section
             style={{
               padding: "40px",
               textAlign: "center",
@@ -156,7 +167,7 @@ const HomePage = () => {
                     }}
                   >
                     <Card
-                    className="card"
+                      className="card"
                       style={{
                         width: "360px",
                         height: "190px",

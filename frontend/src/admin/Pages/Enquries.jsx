@@ -9,6 +9,8 @@ const Enquiry = () => {
   const { data: enquiries, isLoading } = useGetEnquiriesQuery();
   const [selectedEnquiry, setSelectedEnquiry] = useState(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const showEnquiryDetails = (enquiry) => {
     setSelectedEnquiry(enquiry);
@@ -32,7 +34,19 @@ const Enquiry = () => {
     });
   };
 
+  const handleTableChange = (pagination) => {
+    setCurrentPage(pagination.current);
+    setPageSize(pagination.pageSize);
+  };
+
   const columns = [
+    {
+      title: "S.No",
+      key: "serialNumber",
+      align: "center",
+      width: 80,
+      render: (text, record, index) => (currentPage - 1) * pageSize + index + 1,
+    },
     {
       title: "Name",
       dataIndex: "name",
@@ -78,6 +92,26 @@ const Enquiry = () => {
     },
   ];
 
+  const paginationConfig = {
+    current: currentPage,
+    pageSize: pageSize,
+    total: enquiries?.length || 0,
+    showSizeChanger: true,
+    showQuickJumper: true,
+    showTotal: (total, range) => 
+      `${range[0]}-${range[1]} of ${total} enquiries`,
+    pageSizeOptions: ['10', '20', '50', '100'],
+    onShowSizeChange: (current, size) => {
+      setCurrentPage(1);
+      setPageSize(size);
+    },
+    onChange: (page, size) => {
+      setCurrentPage(page);
+    },
+    position: ['bottomCenter'],
+    responsive: true,
+  };
+
   return (
     <div style={{ padding: 20 }}>
       <Table
@@ -85,7 +119,8 @@ const Enquiry = () => {
         dataSource={enquiries}
         loading={isLoading}
         rowKey="_id"
-        pagination={{ pageSize: 9 }}
+        pagination={paginationConfig}
+        onChange={handleTableChange}
         scroll={{ x: "max-content" }} 
       />
 

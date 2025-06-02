@@ -117,6 +117,13 @@ const Payments = () => {
   console.log(filteredPayments, "pay");
   const columns = [
     {
+      title: "S.No",
+      key: "serialNumber",
+      align: "center",
+      width: 80,
+      render: (text, record, index) => index + 1,
+    },
+    {
       title: "User Name",
       dataIndex: ["user", "username"],
       key: "username",

@@ -42,6 +42,7 @@ const RegisterForm = () => {
       const response = await register(values).unwrap();
       console.log(response, "response")
       setUserEmail(values.email);
+      setOtp(""); // Clear OTP when opening modal
       setOtpModalVisible(true);
     } catch (error) {
       console.error("Registration Error:", error);
@@ -50,6 +51,11 @@ const RegisterForm = () => {
   };
 
   const handleOtpVerification = async () => {
+    if (!otp || otp.length !== 6) {
+      message.error("Please enter a valid 6-digit OTP");
+      return;
+    }
+
     try {
       const response = await verifyOtp({ email: userEmail, otp }).unwrap();
       const { username, email, mobile, profileImage, user_type } = response.user;
@@ -57,16 +63,80 @@ const RegisterForm = () => {
 
       dispatch(setUserCredentials(userData));
       localStorage.setItem("userInfo", JSON.stringify(userData));
-      setOtp("")
+      setOtp("");
       message.success("OTP Verified Successfully!");
       setOtpModalVisible(false);
       navigate("/dashboard");
     } catch (error) {
       console.error("OTP Verification Failed:", error);
       message.error("Invalid OTP! Please try again.");
-      setOtp("")
-
+      setOtp("");
     }
+  };
+
+  const handleOtpChange = (index, value) => {
+    // Only allow single digit
+    if (value.length > 1) return;
+    
+    // Only allow numbers
+    if (value && !/^[0-9]$/.test(value)) return;
+
+    const newOtp = otp.split('');
+    newOtp[index] = value;
+    const updatedOtp = newOtp.join('').slice(0, 6);
+    setOtp(updatedOtp);
+
+    // Auto-focus next input
+    if (value && index < 5) {
+      const nextInput = document.getElementById(`otp-${index + 1}`);
+      if (nextInput) {
+        nextInput.focus();
+      }
+    }
+  };
+
+  const handleOtpKeyDown = (index, e) => {
+    // Handle backspace
+    if (e.key === 'Backspace') {
+      if (!otp[index] && index > 0) {
+        // If current input is empty, focus previous and clear it
+        const prevInput = document.getElementById(`otp-${index - 1}`);
+        if (prevInput) {
+          prevInput.focus();
+          const newOtp = otp.split('');
+          newOtp[index - 1] = '';
+          setOtp(newOtp.join(''));
+        }
+      } else {
+        // Clear current input
+        const newOtp = otp.split('');
+        newOtp[index] = '';
+        setOtp(newOtp.join(''));
+      }
+    }
+    // Handle Enter key
+    else if (e.key === 'Enter' && otp.length === 6) {
+      handleOtpVerification();
+    }
+  };
+
+  const handleOtpPaste = (e) => {
+    e.preventDefault();
+    const paste = e.clipboardData.getData("text");
+    const numericPaste = paste.replace(/\D/g, '').slice(0, 6);
+    setOtp(numericPaste);
+    
+    // Focus the next empty input or the last input
+    const nextEmptyIndex = Math.min(numericPaste.length, 5);
+    const nextInput = document.getElementById(`otp-${nextEmptyIndex}`);
+    if (nextInput) {
+      nextInput.focus();
+    }
+  };
+
+  const handleModalCancel = () => {
+    setOtp('');
+    setOtpModalVisible(false);
   };
 
   return (
@@ -257,13 +327,13 @@ const RegisterForm = () => {
       <Modal
         title="Verify OTP"
         open={isOtpModalVisible}
-        onCancel={() => {
-          setOtp('');
-          setOtpModalVisible(false);
-        }}
-
+        onCancel={handleModalCancel}
+        width={400}
+        centered
+        maskClosable={false}
+        destroyOnClose={true}
         footer={[
-          <Button key="cancel" onClick={() => setOtpModalVisible(false)}>
+          <Button key="cancel" onClick={handleModalCancel}>
             Cancel
           </Button>,
           <Button
@@ -271,19 +341,49 @@ const RegisterForm = () => {
             type="primary"
             loading={verifying}
             onClick={handleOtpVerification}
+            disabled={!otp || otp.length !== 6}
             style={{ backgroundColor: "#006d75", color: "white" }}
           >
             Verify OTP
           </Button>,
         ]}
       >
-        <p>A verification OTP has been sent to your email.</p>
-        <Input
-          placeholder="Enter OTP"
-          value={otp}
-          onChange={(e) => setOtp(e.target.value)}
-          style={{ height: "40px", marginBottom: "1rem" }}
-        />
+        <div style={{ padding: "10px 0" }}>
+          <p style={{ marginBottom: "20px", fontSize: "14px", color: "#666"}}>
+            A verification OTP has been sent to your email address.
+          </p>
+          
+          <div style={{ 
+            display: "flex", 
+            justifyContent: "center", 
+            gap: "8px", 
+            marginBottom: "16px" 
+          }}>
+            {[0, 1, 2, 3, 4, 5].map((index) => (
+              <Input
+                key={index}
+                id={`otp-${index}`}
+                value={otp[index] || ''}
+                onChange={(e) => handleOtpChange(index, e.target.value)}
+                onKeyDown={(e) => handleOtpKeyDown(index, e)}
+                onPaste={index === 0 ? handleOtpPaste : undefined}
+                maxLength={1}
+                inputMode="numeric"
+                autoComplete="off"
+                autoFocus={index === 0}
+                style={{
+                  width: "45px",
+                  height: "45px",
+                  textAlign: "center",
+                  fontSize: "18px",
+                  fontWeight: "bold",
+                  border: otp[index] ? "2px solid #006d75" : "1px solid #d9d9d9",
+                  borderRadius: "6px"
+                }}
+              />
+            ))}
+          </div>
+        </div>
       </Modal>
     </div>
   );

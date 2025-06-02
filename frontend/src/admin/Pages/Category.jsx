@@ -40,14 +40,18 @@ const Category = () => {
 
   const categories = category?.categories;
 
-  const [addCategory] = useAddCategoryMutation();
+  const [addCategory, { isLoading: isAddingCategory }] = useAddCategoryMutation();
   const [deleteCategory] = useDeleteCategoryMutation();
-  const [editCategory] = useEditCategoryMutation();
+  const [editCategory, { isLoading: isEditingCategory }] = useEditCategoryMutation();
   const [selectedCategoryId, setSelectedCategoryId] = useState(null);
   const [isAddModalVisible, setIsAddModalVisible] = useState(false);
   const [isViewModalVisible, setIsViewModalVisible] = useState(false);
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
   const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
+
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const [addForm] = Form.useForm();
   const [editForm] = Form.useForm();
@@ -59,6 +63,17 @@ const Category = () => {
   } = useGetCategoryByIdQuery(selectedCategoryId, {
     skip: !selectedCategoryId,
   });
+
+  // Clear form data when modal is closed
+  const handleAddModalClose = () => {
+    setIsAddModalVisible(false);
+    addForm.resetFields(); // Clear form data to fix cache issue
+  };
+
+  const handleEditModalClose = () => {
+    setIsEditModalVisible(false);
+    editForm.resetFields(); // Clear form data to fix cache issue
+  };
 
   useEffect(() => {
     if (isEditModalVisible && categoryDetails?.category) {
@@ -76,6 +91,8 @@ const Category = () => {
       setIsAddModalVisible(false);
       addForm.resetFields();
       refetch();
+      // Reset to first page to show the newly added category
+      setCurrentPage(1);
     } catch (error) {
       message.error("Failed to add category!");
     }
@@ -89,6 +106,7 @@ const Category = () => {
       }).unwrap();
       message.success("Category updated successfully!");
       setIsEditModalVisible(false);
+      editForm.resetFields();
       refetch(); // Refresh category list
     } catch (error) {
       message.error(error?.data?.message || "Failed to update category!");
@@ -101,6 +119,13 @@ const Category = () => {
       message.success("Category deleted successfully!");
       setIsDeleteModalVisible(false);
       refetch();
+      
+      // Handle pagination after deletion
+      const totalItems = sortedCategories?.length || 0;
+      const totalPages = Math.ceil((totalItems - 1) / pageSize);
+      if (currentPage > totalPages && totalPages > 0) {
+        setCurrentPage(totalPages);
+      }
     } catch (error) {
       message.error("Failed to delete category!");
     }
@@ -115,8 +140,49 @@ const Category = () => {
     return hierarchy.reverse().join(" > ");
   };
 
+  // Sort categories to show recent ones at the top
+  const sortedCategories = categories?.slice().sort((a, b) => {
+    // Assuming categories have createdAt or updatedAt field
+    // If not available, you can sort by _id which is typically ObjectId with timestamp
+    const dateA = new Date(a.createdAt || a.updatedAt || a._id);
+    const dateB = new Date(b.createdAt || b.updatedAt || b._id);
+    return dateB - dateA; // Descending order (recent first)
+  });
+
+  // Pagination configuration
+  const paginationConfig = {
+    current: currentPage,
+    pageSize: pageSize,
+    total: sortedCategories?.length || 0,
+    showSizeChanger: true,
+    showQuickJumper: true,
+    showTotal: (total, range) =>
+      `${range[0]}-${range[1]} of ${total} categories`,
+    pageSizeOptions: ['10', '20', '50', '100'],
+    onChange: (page, size) => {
+      setCurrentPage(page);
+      if (size !== pageSize) {
+        setPageSize(size);
+        setCurrentPage(1); // Reset to first page when page size changes
+      }
+    },
+    onShowSizeChange: (current, size) => {
+      setPageSize(size);
+      setCurrentPage(1); // Reset to first page when page size changes
+    },
+  };
 
   const columns = [
+    {
+      title: "S.No",
+      key: "serialNumber",
+      align: "center",
+      width: 80,
+      render: (text, record, index) => {
+        // Calculate serial number based on current page and page size
+        return (currentPage - 1) * pageSize + index + 1;
+      },
+    },
     {
       title: "Category Name",
       dataIndex: "name",
@@ -214,18 +280,21 @@ const Category = () => {
       ) : (
         <Table
           columns={columns}
-          dataSource={categories || []}
+          dataSource={sortedCategories || []}
           rowKey="_id"
           style={{ marginTop: "20px" }}
           scroll={{ x: "max-content" }}
+          pagination={paginationConfig}
         />
       )}
+
       {/* Add Category Modal */}
       <Modal
         title="Add Category"
         open={isAddModalVisible}
-        onCancel={() => setIsAddModalVisible(false)}
+        onCancel={handleAddModalClose}
         footer={null}
+        destroyOnClose={true} // This helps prevent cache issues
       >
         <Form form={addForm} layout="vertical" onFinish={handleAddCategory}>
           <Form.Item
@@ -260,8 +329,9 @@ const Category = () => {
             style={{ backgroundColor: "#006d75" }}
             htmlType="submit"
             block
+            loading={isAddingCategory}
           >
-            Add Category
+            {isAddingCategory ? "Adding Category..." : "Add Category"}
           </Button>
         </Form>
       </Modal>
@@ -302,15 +372,14 @@ const Category = () => {
             No category details found.
           </p>
         )}
-
-
       </Modal>
 
       <Modal
         title="Edit Category"
         open={isEditModalVisible}
-        onCancel={() => setIsEditModalVisible(false)}
+        onCancel={handleEditModalClose}
         footer={null}
+        destroyOnClose={true} // This helps prevent cache issues
       >
         <Form form={editForm} layout="vertical" onFinish={handleEditCategory}>
           <Form.Item
@@ -335,13 +404,13 @@ const Category = () => {
             type="primary"
             htmlType="submit"
             block
-            loading={isLoading}
+            loading={isEditingCategory}
             style={{
               backgroundColor: "#006d75",
               borderColor: "#006d75",
             }}
           >
-            Update Category
+            {isEditingCategory ? "Updating Category..." : "Update Category"}
           </Button>
         </Form>
       </Modal>

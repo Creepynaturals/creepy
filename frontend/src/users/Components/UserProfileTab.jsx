@@ -9,6 +9,8 @@ import {
   Avatar,
   message,
   DatePicker,
+  Modal,
+  Form,
 } from "antd";
 import {
   UploadOutlined,
@@ -16,6 +18,7 @@ import {
   UserOutlined,
   EditOutlined,
   SaveOutlined,
+  ExclamationCircleOutlined,
 } from "@ant-design/icons";
 import {
   useUpdateProfileMutation,
@@ -25,6 +28,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 import { setUserCredentials } from "../../../../frontend/src/Slices/UserSlice";
 import moment from "moment";
+
+const { confirm } = Modal;
 
 const UserProfile = () => {
   const dispatch = useDispatch();
@@ -40,6 +45,7 @@ const UserProfile = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [profileImage, setProfileImage] = useState(null);
   const [fileObject, setFileObject] = useState(null);
+  const [form] = Form.useForm();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -54,6 +60,60 @@ const UserProfile = () => {
     endDate: null,
     designation: "",
   });
+
+  // Validation rules
+  const validationRules = {
+    name: {
+      required: true,
+      min: 2,
+      max: 50,
+      pattern: /^[a-zA-Z\s]+$/,
+      message: "Name must be 2-50 characters and contain only letters and spaces"
+    },
+    mobile: {
+      required: true,
+      pattern: /^\d{10}$/,
+      message: "Mobile number must be exactly 10 digits"
+    },
+    city: {
+      required: false,
+      min: 2,
+      max: 30,
+      pattern: /^[a-zA-Z\s]+$/,
+      message: "City must be 2-30 characters and contain only letters and spaces"
+    },
+    address: {
+      required: false,
+      min: 5,
+      max: 200,
+      message: "Address must be 5-200 characters"
+    },
+    state: {
+      required: false,
+      min: 2,
+      max: 30,
+      pattern: /^[a-zA-Z\s]+$/,
+      message: "State must be 2-30 characters and contain only letters and spaces"
+    },
+    Institution: {
+      required: false,
+      min: 2,
+      max: 100,
+      message: "Institution must be 2-100 characters"
+    },
+    company: {
+      required: false,
+      min: 2,
+      max: 100,
+      message: "Company must be 2-100 characters"
+    },
+    designation: {
+      required: false,
+      min: 2,
+      max: 50,
+      message: "Designation must be 2-50 characters"
+    }
+  };
 
   useEffect(() => {
     if (data?.user) {
@@ -84,6 +144,65 @@ const UserProfile = () => {
 
   const [updateProfile, { isLoading: isUpdating }] = useUpdateProfileMutation();
 
+  // Validation function
+  const validateField = (key, value) => {
+    const rule = validationRules[key];
+    if (!rule) return { isValid: true, message: "" };
+
+    // Check required fields
+    if (rule.required && (!value || value.toString().trim() === "")) {
+      return { isValid: false, message: `${key.charAt(0).toUpperCase() + key.slice(1)} is required` };
+    }
+
+    // Skip validation for empty optional fields
+    if (!rule.required && (!value || value.toString().trim() === "")) {
+      return { isValid: true, message: "" };
+    }
+
+    const stringValue = value.toString().trim();
+
+    // Check minimum length
+    if (rule.min && stringValue.length < rule.min) {
+      return { isValid: false, message: rule.message };
+    }
+
+    // Check maximum length
+    if (rule.max && stringValue.length > rule.max) {
+      return { isValid: false, message: rule.message };
+    }
+
+    // Check pattern
+    if (rule.pattern && !rule.pattern.test(stringValue)) {
+      return { isValid: false, message: rule.message };
+    }
+
+    return { isValid: true, message: "" };
+  };
+
+  // Validate all fields
+  const validateAllFields = () => {
+    const errors = {};
+    let isFormValid = true;
+
+    Object.keys(validationRules).forEach(key => {
+      const validation = validateField(key, formData[key]);
+      if (!validation.isValid) {
+        errors[key] = validation.message;
+        isFormValid = false;
+      }
+    });
+
+    // Validate date range
+    if (formData.startDate && formData.endDate) {
+      if (formData.startDate.isAfter(formData.endDate)) {
+        errors.dateRange = "Start date cannot be after end date";
+        isFormValid = false;
+      }
+    }
+
+    return { isValid: isFormValid, errors };
+  };
+
   const handleUpload = ({ file }) => {
     console.log(file, "file");
     console.log("File received:", file);
@@ -96,11 +215,26 @@ const UserProfile = () => {
     setFileObject(file);
     const imageUrl = URL.createObjectURL(file);
     setProfileImage(imageUrl);
+    message.success("Profile image uploaded successfully!");
   };
 
   const handleRemove = () => {
-    setProfileImage(null);
-    setFileObject(null);
+    confirm({
+      title: 'Remove Profile Picture',
+      icon: <ExclamationCircleOutlined />,
+      content: 'Are you sure you want to remove your profile picture?',
+      okText: 'Yes, Remove',
+      okType: 'danger',
+      cancelText: 'Cancel',
+      onOk() {
+        setProfileImage(null);
+        setFileObject(null);
+        message.success("Profile picture removed successfully!");
+      },
+      onCancel() {
+        console.log('Profile picture removal cancelled');
+      },
+    });
   };
 
   const handleEdit = () => setIsEditing(true);
@@ -115,7 +249,28 @@ const UserProfile = () => {
     setFileObject(null);
   };
 
+  const handleInputChange = (key, value) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+    
+    // Real-time validation
+    const validation = validateField(key, value);
+    if (!validation.isValid) {
+      message.warning(validation.message);
+    }
+  };
+
   const handleSave = async () => {
+    // Validate all fields before saving
+    const validation = validateAllFields();
+    
+    if (!validation.isValid) {
+      // Show all validation errors
+      Object.values(validation.errors).forEach(error => {
+        message.error(error);
+      });
+      return;
+    }
+
     try {
       const formDataToSend = new FormData();
       formDataToSend.append("username", formData.name);
@@ -194,6 +349,64 @@ const UserProfile = () => {
     );
   }
 
+  // Custom field rendering with better layout
+  const renderFormFields = () => {
+    const fieldsLayout = [
+      { key: 'name', span: 12 },
+      { key: 'email', span: 12 },
+      { key: 'mobile', span: 12 },
+      { key: 'city', span: 12 },
+      { key: 'address', span: 12 },
+      { key: 'state', span: 12 },
+      { key: 'Institution', span: 12 },
+      { key: 'company', span: 12 },
+      { key: 'startDate', span: 12 },
+      { key: 'endDate', span: 12 },
+      { key: 'designation', span: 24 }  // Now aligned next to endDate
+    ];
+
+    return fieldsLayout.map(({ key, span }) => {
+      const value = formData[key];
+      const fieldLabel = key.charAt(0).toUpperCase() + key.slice(1);
+
+      return (
+        <Col xs={24} sm={span} key={key} style={{ textAlign: "left" }}>
+          <h4 style={{ marginBottom: "5px" }}>{fieldLabel}</h4>
+          {isEditing ? (
+            key === "startDate" || key === "endDate" ? (
+              <DatePicker
+                value={value}
+                onChange={(date) => handleInputChange(key, date)}
+                style={{ width: "100%" }}
+                placeholder={`Select ${fieldLabel.toLowerCase()}`}
+              />
+            ) : key === "email" ? (
+              <Input
+                value={value}
+                disabled
+                style={{ width: "100%" }}
+              />
+            ) : (
+              <Input
+                value={value}
+                onChange={(e) => handleInputChange(key, e.target.value)}
+                placeholder={`Enter your ${key.toLowerCase()}`}
+                style={{ width: "100%" }}
+                status={validateField(key, value).isValid ? "" : "error"}
+              />
+            )
+          ) : (
+            <p style={{ margin: "5px 0" }}>
+              {value?.format
+                ? value.format("YYYY-MM-DD")
+                : value || "Not specified"}
+            </p>
+          )}
+        </Col>
+      );
+    });
+  };
+
   return (
     <>
       <Row gutter={[32, 32]} align="middle" justify="center">
@@ -252,52 +465,7 @@ const UserProfile = () => {
 
         <Col xs={24} sm={16}>
           <Row gutter={[16, 16]} justify="center">
-            {Object.entries(formData).map(([key, value]) => {
-              if (key === "profileImage") return null;
-
-              const fieldLabel = key.charAt(0).toUpperCase() + key.slice(1);
-
-              return (
-                <Col xs={24} sm={12} key={key} style={{ textAlign: "left" }}>
-                  <h4 style={{ marginBottom: "5px" }}>{fieldLabel}</h4>
-                  {isEditing ? (
-                    key === "startDate" || key === "endDate" ? (
-                      <DatePicker
-                        value={value}
-                        onChange={(date) =>
-                          setFormData((prev) => ({ ...prev, [key]: date }))
-                        }
-                        style={{ width: "100%", maxWidth: "250px" }}
-                      />
-                    ) : key === "email" ? (
-                      <Input
-                        value={value}
-                        disabled
-                        style={{ width: "100%", maxWidth: "250px" }}
-                      />
-                    ) : (
-                      <Input
-                        value={value}
-                        onChange={(e) =>
-                          setFormData((prev) => ({
-                            ...prev,
-                            [key]: e.target.value,
-                          }))
-                        }
-                        placeholder={`Enter your ${key}`}
-                        style={{ width: "100%", maxWidth: "250px" }}
-                      />
-                    )
-                  ) : (
-                    <p style={{ margin: "5px 0", maxWidth: "250px" }}>
-                      {value?.format
-                        ? value.format("YYYY-MM-DD")
-                        : value || "Not specified"}
-                    </p>
-                  )}
-                </Col>
-              );
-            })}
+            {renderFormFields()}
           </Row>
         </Col>
 
