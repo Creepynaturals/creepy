@@ -29,6 +29,13 @@ const AdminNotifications = () => {
 
   const columns = [
     {
+      title: "S.No",
+      key: "serialNumber",
+      align: "center",
+      width: 80,
+      render: (text, record, index) => index + 1,
+    },
+    {
       title: "Message",
       dataIndex: "message",
       key: "message",

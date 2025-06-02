@@ -49,6 +49,10 @@ const Category = () => {
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
   const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
 
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
   const [addForm] = Form.useForm();
   const [editForm] = Form.useForm();
 
@@ -87,6 +91,8 @@ const Category = () => {
       setIsAddModalVisible(false);
       addForm.resetFields();
       refetch();
+      // Reset to first page to show the newly added category
+      setCurrentPage(1);
     } catch (error) {
       message.error("Failed to add category!");
     }
@@ -113,6 +119,13 @@ const Category = () => {
       message.success("Category deleted successfully!");
       setIsDeleteModalVisible(false);
       refetch();
+      
+      // Handle pagination after deletion
+      const totalItems = sortedCategories?.length || 0;
+      const totalPages = Math.ceil((totalItems - 1) / pageSize);
+      if (currentPage > totalPages && totalPages > 0) {
+        setCurrentPage(totalPages);
+      }
     } catch (error) {
       message.error("Failed to delete category!");
     }
@@ -136,7 +149,40 @@ const Category = () => {
     return dateB - dateA; // Descending order (recent first)
   });
 
+  // Pagination configuration
+  const paginationConfig = {
+    current: currentPage,
+    pageSize: pageSize,
+    total: sortedCategories?.length || 0,
+    showSizeChanger: true,
+    showQuickJumper: true,
+    showTotal: (total, range) =>
+      `${range[0]}-${range[1]} of ${total} categories`,
+    pageSizeOptions: ['10', '20', '50', '100'],
+    onChange: (page, size) => {
+      setCurrentPage(page);
+      if (size !== pageSize) {
+        setPageSize(size);
+        setCurrentPage(1); // Reset to first page when page size changes
+      }
+    },
+    onShowSizeChange: (current, size) => {
+      setPageSize(size);
+      setCurrentPage(1); // Reset to first page when page size changes
+    },
+  };
+
   const columns = [
+    {
+      title: "S.No",
+      key: "serialNumber",
+      align: "center",
+      width: 80,
+      render: (text, record, index) => {
+        // Calculate serial number based on current page and page size
+        return (currentPage - 1) * pageSize + index + 1;
+      },
+    },
     {
       title: "Category Name",
       dataIndex: "name",
@@ -148,7 +194,7 @@ const Category = () => {
       dataIndex: "description",
       key: "description",
       align: "center",
-      width: 400,
+      width: 300,
       ellipsis: {
         showTitle: false,
       },
@@ -238,6 +284,7 @@ const Category = () => {
           rowKey="_id"
           style={{ marginTop: "20px" }}
           scroll={{ x: "max-content" }}
+          pagination={paginationConfig}
         />
       )}
 

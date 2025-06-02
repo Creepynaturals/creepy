@@ -11,6 +11,9 @@ import {
   Space,
   Empty,
   Image,
+  Select,
+  Input,
+  Col,
 } from "antd";
 import {
   PlusOutlined,
@@ -19,6 +22,7 @@ import {
   DeleteOutlined,
   DollarOutlined,
   ClockCircleOutlined,
+  SearchOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import CourseModal from "../../../../frontend/src/admin/Components/CourseModal";
@@ -30,14 +34,21 @@ import {
 } from "../../../../frontend/src/Slices/AdminApi";
 
 const { Title } = Typography;
+const { Option } = Select;
 
 const AdminCourse = () => {
   const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
   const [isLessonsModalOpen, setIsLessonsModalOpen] = useState(false);
-  const navigate = useNavigate();
-
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [currentCourse, setCurrentCourse] = useState(null);
+  
+  // Pagination and filtering states
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState(null);
+  
+  const navigate = useNavigate();
 
   const { data, isLoading, isError, refetch } = useGetAllCoursesQuery();
   const courses = data?.courses || [];
@@ -45,9 +56,8 @@ const AdminCourse = () => {
   const [deleteCourse, { isLoading: isDeleting }] = useDeleteCourseMutation();
 
   const { data: category } = useGetAllCategoriesQuery();
-  console.log(category);
   const categories = category?.categories;
-  console.log(categories);
+
   const handleNext = () => {
     setIsCourseModalOpen(false);
     setIsLessonsModalOpen(true);
@@ -91,13 +101,38 @@ const AdminCourse = () => {
     });
   };
 
+  // Filter courses based on search term and category
+  const filteredCourses = courses.filter((course) => {
+    const matchesSearch = course.course_title
+      ?.toLowerCase()
+      .includes(searchTerm.toLowerCase());
+    
+    const matchesCategory = !selectedCategory || 
+      course.category?._id === selectedCategory ||
+      course.category?.name === selectedCategory;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  // Reset to first page when filters change
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, selectedCategory]);
+
   const columns = [
+    {
+      title: "S.No",
+      key: "serialNumber",
+      align: "center",
+      width: 80,
+      render: (text, record, index) => 
+        (currentPage - 1) * pageSize + index + 1,
+    },
     {
       title: "Course Image",
       dataIndex: "course_image",
       key: "course_image",
       align: "center",
-
       render: (text) => (
         <Image
           src={text}
@@ -111,7 +146,6 @@ const AdminCourse = () => {
       dataIndex: "course_title",
       key: "course_title",
       align: "center",
-
       render: (text) =>
         text && text !== '"estytryt"'
           ? text.replace(/"/g, "")
@@ -122,7 +156,6 @@ const AdminCourse = () => {
       dataIndex: "course_duration",
       key: "course_duration",
       align: "center",
-
       render: (text) => (
         <Tag color="blue" icon={<ClockCircleOutlined />}>
           {text} mins
@@ -134,7 +167,6 @@ const AdminCourse = () => {
       dataIndex: "price",
       key: "price",
       align: "center",
-
       render: (text) => <Tag color="green">₹ {text}</Tag>,
     },
     {
@@ -142,7 +174,6 @@ const AdminCourse = () => {
       dataIndex: "lessons",
       key: "lessons",
       align: "center",
-
       render: (lessons) =>
         `${lessons?.length || 0} ${
           lessons?.length === 1 ? "lesson" : "lessons"
@@ -152,7 +183,6 @@ const AdminCourse = () => {
       title: "Actions",
       key: "actions",
       align: "center",
-
       render: (_, record) => (
         <Space>
           <Button
@@ -160,7 +190,6 @@ const AdminCourse = () => {
             style={{ marginRight: 10, cursor: "pointer" }}
             onClick={() => navigate(`/admin/course/${record._id}`)}
           />
-
           <Button
             icon={<EditOutlined />}
             style={{ marginRight: 10, cursor: "pointer" }}
@@ -176,6 +205,30 @@ const AdminCourse = () => {
     },
   ];
 
+  const handleTableChange = (pagination) => {
+    setCurrentPage(pagination.current);
+    setPageSize(pagination.pageSize);
+  };
+
+  const paginationConfig = {
+    current: currentPage,
+    pageSize: pageSize,
+    total: filteredCourses.length,
+    showSizeChanger: true,
+    showQuickJumper: true,
+    showTotal: (total, range) => 
+      `${range[0]}-${range[1]} of ${total} courses`,
+    pageSizeOptions: ['10', '20', '50', '100'],
+    onChange: (page, size) => {
+      setCurrentPage(page);
+      setPageSize(size);
+    },
+    onShowSizeChange: (current, size) => {
+      setPageSize(size);
+      setCurrentPage(1);
+    },
+  };
+
   return (
     <div style={{ padding: "20px" }}>
       <Row
@@ -184,7 +237,7 @@ const AdminCourse = () => {
         style={{ marginBottom: "24px" }}
       >
         <Title level={2} style={{ margin: 0 }}>
-          
+          Course Management
         </Title>
         <Button
           type="primary"
@@ -199,17 +252,53 @@ const AdminCourse = () => {
         </Button>
       </Row>
 
+      {/* Search and Filter Section */}
+      <Row gutter={[16, 16]} style={{ marginBottom: "20px" }}>
+        <Col xs={24} sm={12} md={8} lg={6}>
+          <Input
+            placeholder="Search courses..."
+            prefix={<SearchOutlined />}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            allowClear
+          />
+        </Col>
+        <Col xs={24} sm={12} md={8} lg={6}>
+          <Select
+            placeholder="Filter by Category"
+            style={{ width: "100%" }}
+            value={selectedCategory}
+            onChange={setSelectedCategory}
+            allowClear
+          >
+            {categories?.map((category) => (
+              <Option key={category._id} value={category._id}>
+                {category.name}
+              </Option>
+            ))}
+          </Select>
+        </Col>
+        <Col xs={24} sm={24} md={8} lg={12}>
+          <div style={{ textAlign: "right", color: "#666" }}>
+            Total: {filteredCourses.length} courses
+          </div>
+        </Col>
+      </Row>
+
       {isLoading ? (
-        <Spin size="large" />
+        <div style={{ textAlign: "center", padding: "50px" }}>
+          <Spin size="large" />
+        </div>
       ) : isError ? (
         <Empty description="Failed to load Courses" />
       ) : (
         <Table
           columns={columns}
-          dataSource={courses}
+          dataSource={filteredCourses}
           rowKey="_id"
           loading={isDeleting}
-          pagination={{ pageSize: 8}}
+          pagination={paginationConfig}
+          onChange={handleTableChange}
           scroll={{ x: "max-content" }}
           responsive
         />
