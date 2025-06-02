@@ -40,9 +40,9 @@ const Category = () => {
 
   const categories = category?.categories;
 
-  const [addCategory] = useAddCategoryMutation();
+  const [addCategory, { isLoading: isAddingCategory }] = useAddCategoryMutation();
   const [deleteCategory] = useDeleteCategoryMutation();
-  const [editCategory] = useEditCategoryMutation();
+  const [editCategory, { isLoading: isEditingCategory }] = useEditCategoryMutation();
   const [selectedCategoryId, setSelectedCategoryId] = useState(null);
   const [isAddModalVisible, setIsAddModalVisible] = useState(false);
   const [isViewModalVisible, setIsViewModalVisible] = useState(false);
@@ -59,6 +59,17 @@ const Category = () => {
   } = useGetCategoryByIdQuery(selectedCategoryId, {
     skip: !selectedCategoryId,
   });
+
+  // Clear form data when modal is closed
+  const handleAddModalClose = () => {
+    setIsAddModalVisible(false);
+    addForm.resetFields(); // Clear form data to fix cache issue
+  };
+
+  const handleEditModalClose = () => {
+    setIsEditModalVisible(false);
+    editForm.resetFields(); // Clear form data to fix cache issue
+  };
 
   useEffect(() => {
     if (isEditModalVisible && categoryDetails?.category) {
@@ -89,6 +100,7 @@ const Category = () => {
       }).unwrap();
       message.success("Category updated successfully!");
       setIsEditModalVisible(false);
+      editForm.resetFields();
       refetch(); // Refresh category list
     } catch (error) {
       message.error(error?.data?.message || "Failed to update category!");
@@ -115,6 +127,14 @@ const Category = () => {
     return hierarchy.reverse().join(" > ");
   };
 
+  // Sort categories to show recent ones at the top
+  const sortedCategories = categories?.slice().sort((a, b) => {
+    // Assuming categories have createdAt or updatedAt field
+    // If not available, you can sort by _id which is typically ObjectId with timestamp
+    const dateA = new Date(a.createdAt || a.updatedAt || a._id);
+    const dateB = new Date(b.createdAt || b.updatedAt || b._id);
+    return dateB - dateA; // Descending order (recent first)
+  });
 
   const columns = [
     {
@@ -128,7 +148,7 @@ const Category = () => {
       dataIndex: "description",
       key: "description",
       align: "center",
-      width: 300,
+      width: 400,
       ellipsis: {
         showTitle: false,
       },
@@ -214,18 +234,20 @@ const Category = () => {
       ) : (
         <Table
           columns={columns}
-          dataSource={categories || []}
+          dataSource={sortedCategories || []}
           rowKey="_id"
           style={{ marginTop: "20px" }}
           scroll={{ x: "max-content" }}
         />
       )}
+
       {/* Add Category Modal */}
       <Modal
         title="Add Category"
         open={isAddModalVisible}
-        onCancel={() => setIsAddModalVisible(false)}
+        onCancel={handleAddModalClose}
         footer={null}
+        destroyOnClose={true} // This helps prevent cache issues
       >
         <Form form={addForm} layout="vertical" onFinish={handleAddCategory}>
           <Form.Item
@@ -260,8 +282,9 @@ const Category = () => {
             style={{ backgroundColor: "#006d75" }}
             htmlType="submit"
             block
+            loading={isAddingCategory}
           >
-            Add Category
+            {isAddingCategory ? "Adding Category..." : "Add Category"}
           </Button>
         </Form>
       </Modal>
@@ -302,15 +325,14 @@ const Category = () => {
             No category details found.
           </p>
         )}
-
-
       </Modal>
 
       <Modal
         title="Edit Category"
         open={isEditModalVisible}
-        onCancel={() => setIsEditModalVisible(false)}
+        onCancel={handleEditModalClose}
         footer={null}
+        destroyOnClose={true} // This helps prevent cache issues
       >
         <Form form={editForm} layout="vertical" onFinish={handleEditCategory}>
           <Form.Item
@@ -335,13 +357,13 @@ const Category = () => {
             type="primary"
             htmlType="submit"
             block
-            loading={isLoading}
+            loading={isEditingCategory}
             style={{
               backgroundColor: "#006d75",
               borderColor: "#006d75",
             }}
           >
-            Update Category
+            {isEditingCategory ? "Updating Category..." : "Update Category"}
           </Button>
         </Form>
       </Modal>
