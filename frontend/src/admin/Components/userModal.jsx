@@ -7,7 +7,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 
-const UserModal = ({ isModalOpen, handleCancel, setIsModalOpen }) => {
+const UserModal = ({ isModalOpen, handleCancel, setIsModalOpen,refetch }) => {
   const [form] = Form.useForm();
   const [otp, setOtp] = useState(""); // State for OTP input
   const [otpModalVisible, setOtpModalVisible] = useState(false);
@@ -23,6 +23,7 @@ const UserModal = ({ isModalOpen, handleCancel, setIsModalOpen }) => {
       setOtpModalVisible(true);
       setIsModalOpen(false);
       form.resetFields();
+      refetch();
     } catch (error) {
       message.error(error.data?.message || "Failed to add user!");
     }
