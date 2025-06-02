@@ -57,12 +57,15 @@ const RegisterForm = () => {
 
       dispatch(setUserCredentials(userData));
       localStorage.setItem("userInfo", JSON.stringify(userData));
+      setOtp("")
       message.success("OTP Verified Successfully!");
       setOtpModalVisible(false);
       navigate("/dashboard");
     } catch (error) {
       console.error("OTP Verification Failed:", error);
       message.error("Invalid OTP! Please try again.");
+      setOtp("")
+
     }
   };
 
@@ -254,7 +257,11 @@ const RegisterForm = () => {
       <Modal
         title="Verify OTP"
         open={isOtpModalVisible}
-        onCancel={() => setOtpModalVisible(false)}
+        onCancel={() => {
+          setOtp('');
+          setOtpModalVisible(false);
+        }}
+
         footer={[
           <Button key="cancel" onClick={() => setOtpModalVisible(false)}>
             Cancel

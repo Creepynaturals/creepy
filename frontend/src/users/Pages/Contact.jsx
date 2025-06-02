@@ -18,7 +18,7 @@ import {
 import { motion } from "framer-motion";
 import Header from "../../../../frontend/src/users/Global/Header";
 import CustomFooter from "../../../../frontend/src/users/Global/Footer";
-import { 
+import {
   useSendEnquiryMutation,
   useGetCompanyDetailsUserQuery
 } from "../../../../frontend/src/Slices/UserApi";
@@ -222,9 +222,17 @@ const Contact = () => {
                       name="name"
                       rules={[
                         { required: true, message: "Please enter your name" },
+                        {
+                          max: 60,
+                          message: "Name cannot exceed 60 characters"
+                        },
                       ]}
                     >
-                      <Input placeholder="Your Full Name" />
+                      <Input
+                        placeholder="Your Full Name"
+                        maxLength={60}
+                        showCount
+                      />
                     </Form.Item>
                   </Col>
                   <Col xs={24} sm={12}>
@@ -256,11 +264,27 @@ const Contact = () => {
                         },
                         {
                           pattern: /^[0-9]{10}$/,
-                          message: "Phone Number should be of 10 digits !!!",
+                          message: "Phone Number should be exactly 10 digits",
                         },
                       ]}
                     >
-                      <Input placeholder="Your Phone Number" />
+                      <Input
+                        placeholder="Your Phone Number"
+                        maxLength={10}
+                        onKeyPress={(e) => {
+                          // Only allow numeric characters
+                          if (!/[0-9]/.test(e.key)) {
+                            e.preventDefault();
+                          }
+                        }}
+                        onPaste={(e) => {
+                          // Prevent pasting non-numeric content
+                          const paste = (e.clipboardData || window.clipboardData).getData('text');
+                          if (!/^[0-9]+$/.test(paste)) {
+                            e.preventDefault();
+                          }
+                        }}
+                      />
                     </Form.Item>
                   </Col>
                   <Col xs={24} sm={12}>
@@ -284,9 +308,18 @@ const Contact = () => {
                   name="message"
                   rules={[
                     { required: true, message: "Please enter your message" },
+                    {
+                      max: 600,
+                      message: "Message cannot exceed 600 characters"
+                    },
                   ]}
                 >
-                  <Input.TextArea rows={4} placeholder="Your Message" />
+                  <Input.TextArea
+                    rows={4}
+                    placeholder="Your Message"
+                    showCount
+                    maxLength={600}
+                  />
                 </Form.Item>
 
                 <Row justify="center">

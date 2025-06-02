@@ -163,7 +163,7 @@ const getAllReviews = async (req, res) => {
       .populate("user")
       .populate({
         path: "course",
-        populate: { path: "category" }, // Populate category inside course
+        populate: { path: "category" },
       });
 
     return res.status(200).json({ review });

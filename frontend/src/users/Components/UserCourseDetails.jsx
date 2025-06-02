@@ -18,6 +18,7 @@ import {
   StepBackwardOutlined,
   StepForwardOutlined,
   ClockCircleOutlined,
+  PaperClipOutlined
 } from "@ant-design/icons";
 import {
   useGetAllUserCoursesQuery,
@@ -37,7 +38,7 @@ const UserCourseDetails = () => {
   const videoRef = useRef(null);
   const location = useLocation();
   const showReview = location.state?.showReview || false;
-  console.log(showReview,'review')
+  console.log(showReview, 'review')
 
   const { data: userData } = useGetAllUserCoursesQuery();
   const user_id = userData?.purchases?.length
@@ -49,7 +50,7 @@ const UserCourseDetails = () => {
   console.log(user_id);
 
   const { data, isLoading } = useGetCourseByIdQuery(courseId);
-  const { data:reviewData } = useGetReviewQuery();
+  const { data: reviewData } = useGetReviewQuery();
 
   console.log(data, "daaa");
   const [markLessonCompleted] = useMarkLessonAsCompletedMutation();
@@ -64,7 +65,7 @@ const UserCourseDetails = () => {
   const [courseStatus, setCourseStatus] = useState("");
 
   const { data: status } = useGetCourseStatusQuery(courseId);
-  
+
 
   const lessons = course?.lessons || [];
   const currentLesson = lessons[currentLessonIndex];
@@ -294,6 +295,16 @@ const UserCourseDetails = () => {
     <>
       {course && course.lessons && course.lessons.length > 0 ? (
         <div className="course-details-container" style={{ padding: "20px" }}>
+
+          {/* Back Button */}
+          <Button
+            type="default"
+            className="back-button"
+            style={{ marginBottom: "25px" }}
+            onClick={() => navigate("/course")}
+          >
+            Back
+          </Button>
           <Row gutter={[24, 24]}>
             <Col xs={24} md={16}>
               <Card className="video-card">
@@ -514,7 +525,7 @@ const UserCourseDetails = () => {
                                       cursor: "pointer",
                                     }}
                                   >
-                                    View PDF
+                                    View Lesson PDF
                                   </button>
                                 ))}
                               </ul>
@@ -572,18 +583,30 @@ const UserCourseDetails = () => {
                   <PlayCircleOutlined className="icon" /> Lessons:{" "}
                   {course.lessons.length || 0}
                 </p>
+                <p className="course-pdf">
+                  <PaperClipOutlined className="icon" />   Attachments:{" "}
+
+                  <button
+
+                    onClick={() =>
+                      openPdfInNewWindow(course.course_pdf)
+                    }
+                    style={{
+                      color: "#1890ff",
+                      background: "none",
+                      border: "none",
+                      cursor: "pointer",
+                    }}
+                  >
+                    View Course PDF
+                  </button>
+                </p>
+
+
               </Panel>
             </Collapse>
 
-            {/* Back Button */}
-            <Button
-              type="default"
-              className="back-button"
-              style={{ marginTop: "20px" }}
-              onClick={() => navigate("/course")}
-            >
-              Back
-            </Button>
+
           </Card>
 
           {/* <ReviewSection courseId={course._id} /> */}

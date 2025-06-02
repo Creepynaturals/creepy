@@ -157,6 +157,42 @@ const paymentStatus = async (req, res) => {
 
       console.log("Payment success update result:", updateResult);
     }
+    else if (eventType === "payment.captured") {
+      const updateResult = await Purchase.updateOne(
+        {
+          "payment.razorpayOrderId": orderId,
+          "payment.status": "Pending",
+        },
+        {
+          $set: {
+            "payment.status": "Completed",
+            "payment.razorpayPaymentId": paymentId,
+            "payment.updatedAt": new Date(),
+          },
+        }
+      );
+
+      console.log("Payment success update result:", updateResult);
+    }
+
+    else if (eventType === "refund.created" || eventType === "payment.refunded") {
+      const updateResult = await Purchase.updateOne(
+        { "payment.razorpayOrderId": orderId },
+        {
+          $set: {
+            "payment.status": "Refunded",
+            "payment.updatedAt": new Date(),
+          },
+        }
+      );
+
+      console.log("Refund update result:", updateResult);
+    }
+
+    else {
+      console.log("Unhandled webhook event type:", eventType);
+    }
+
 
     res.status(200).json({ success: true });
   }
@@ -248,8 +284,6 @@ const verifyPayment = async (req, res) => {
     res.status(500).json({ error: "Internal Server Error" });
   }
 };
-
-
 
 const getAllpayments = async (req, res) => {
   try {

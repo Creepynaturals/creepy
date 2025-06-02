@@ -1,5 +1,5 @@
 import React from "react";
-import { Card, Table, Typography, Spin, Row, Col } from "antd";
+import { Card, Table, Typography, Spin, Row, Col, Tooltip } from "antd";
 import { StarFilled } from "@ant-design/icons";
 import { useGetReviewsQuery } from "../../../../frontend/src/Slices/AdminApi";
 
@@ -62,15 +62,19 @@ const HighestRatedCoursesTable = () => {
               borderRadius: "8px",
             }}
           />
-          <span
-            style={{
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-            }}
-          >
-            {record.course_title}
-          </span>
+          <Tooltip title={record.course_title}>
+            <span
+              style={{
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                maxWidth: 120,
+                display: "inline-block",
+              }}
+            >
+              {record.course_title}
+            </span>
+          </Tooltip>
         </div>
       ),
     },
@@ -126,7 +130,7 @@ const HighestRatedCoursesTable = () => {
               gap: "10px",
             }}
           >
-            <StarFilled style={{ color: "#fadb14"}} />
+            <StarFilled style={{ color: "#fadb14" }} />
             Highest Rated Courses
           </Title>
         </Col>
