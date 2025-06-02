@@ -60,7 +60,7 @@ const LoginForm = () => {
 
   const handleGoogleSignIn = useGoogleLogin({
     onSuccess: async (response) => {
-       console.log("Redirect URI being used:", window.location.origin);
+      console.log("Redirect URI being used:", window.location.origin);
       try {
         const result = await googleSignin({ code: response.code }).unwrap();
         const { username, email, mobile, profileImage, user_type } =
@@ -141,6 +141,7 @@ const LoginForm = () => {
             {/* Password Field */}
             <Form.Item
               name="password"
+              style={{ marginBottom: 0 }}
               rules={[
                 { required: true, message: "Please enter your password!" },
                 { min: 6, message: "Password must be at least 6 characters!" },
@@ -155,16 +156,21 @@ const LoginForm = () => {
 
             {/* Remember Me & Forgot Password */}
             <Form.Item>
-              <Row justify="space-between" align="middle" gutter={[8, 8]}>
+              <Row justify="space-between" align="middle" gutter={[8, 8]}> 
                 <Col xs={24} sm={12}></Col>
                 <Col xs={24} sm={12} style={{ textAlign: "right" }}>
-                  <Text
-                    type="secondary"
-                    style={{ cursor: "pointer", color: "#555" }}
+                  <Button
+                    type="link"
+                    style={{
+                      padding: 0,
+                      height: "auto",
+                      color: "rgb(0, 109, 117)",
+                      fontWeight: "bold",
+                    }}
                     onClick={() => navigate("/forgot-password")}
                   >
-                    Forgot?
-                  </Text>
+                    Forgot Password?
+                  </Button>
                 </Col>
               </Row>
             </Form.Item>

@@ -42,7 +42,7 @@ const RegisterForm = () => {
       const response = await register(values).unwrap();
       console.log(response, "response")
       setUserEmail(values.email);
-      setOtp(""); // Clear OTP when opening modal
+      setOtp(""); 
       setOtpModalVisible(true);
     } catch (error) {
       console.error("Registration Error:", error);
@@ -51,8 +51,8 @@ const RegisterForm = () => {
   };
 
   const handleOtpVerification = async () => {
-    if (!otp || otp.length !== 6) {
-      message.error("Please enter a valid 6-digit OTP");
+    if (!otp || otp.length !== 4) {
+      message.error("Please enter a valid 4-digit OTP");
       return;
     }
 
@@ -75,19 +75,16 @@ const RegisterForm = () => {
   };
 
   const handleOtpChange = (index, value) => {
-    // Only allow single digit
     if (value.length > 1) return;
     
-    // Only allow numbers
     if (value && !/^[0-9]$/.test(value)) return;
 
     const newOtp = otp.split('');
     newOtp[index] = value;
-    const updatedOtp = newOtp.join('').slice(0, 6);
+    const updatedOtp = newOtp.join('').slice(0, 4);
     setOtp(updatedOtp);
 
-    // Auto-focus next input
-    if (value && index < 5) {
+    if (value && index < 3) {
       const nextInput = document.getElementById(`otp-${index + 1}`);
       if (nextInput) {
         nextInput.focus();
@@ -96,10 +93,8 @@ const RegisterForm = () => {
   };
 
   const handleOtpKeyDown = (index, e) => {
-    // Handle backspace
     if (e.key === 'Backspace') {
       if (!otp[index] && index > 0) {
-        // If current input is empty, focus previous and clear it
         const prevInput = document.getElementById(`otp-${index - 1}`);
         if (prevInput) {
           prevInput.focus();
@@ -108,13 +103,11 @@ const RegisterForm = () => {
           setOtp(newOtp.join(''));
         }
       } else {
-        // Clear current input
         const newOtp = otp.split('');
         newOtp[index] = '';
         setOtp(newOtp.join(''));
       }
     }
-    // Handle Enter key
     else if (e.key === 'Enter' && otp.length === 6) {
       handleOtpVerification();
     }
@@ -123,11 +116,10 @@ const RegisterForm = () => {
   const handleOtpPaste = (e) => {
     e.preventDefault();
     const paste = e.clipboardData.getData("text");
-    const numericPaste = paste.replace(/\D/g, '').slice(0, 6);
+    const numericPaste = paste.replace(/\D/g, '').slice(0, 4);
     setOtp(numericPaste);
     
-    // Focus the next empty input or the last input
-    const nextEmptyIndex = Math.min(numericPaste.length, 5);
+    const nextEmptyIndex = Math.min(numericPaste.length, 3);
     const nextInput = document.getElementById(`otp-${nextEmptyIndex}`);
     if (nextInput) {
       nextInput.focus();
@@ -341,7 +333,7 @@ const RegisterForm = () => {
             type="primary"
             loading={verifying}
             onClick={handleOtpVerification}
-            disabled={!otp || otp.length !== 6}
+            disabled={!otp || otp.length !== 4}
             style={{ backgroundColor: "#006d75", color: "white" }}
           >
             Verify OTP
@@ -359,7 +351,7 @@ const RegisterForm = () => {
             gap: "8px", 
             marginBottom: "16px" 
           }}>
-            {[0, 1, 2, 3, 4, 5].map((index) => (
+            {[0, 1, 2, 3].map((index) => (
               <Input
                 key={index}
                 id={`otp-${index}`}
