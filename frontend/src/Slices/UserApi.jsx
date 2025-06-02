@@ -254,6 +254,9 @@ export const userApi = createApi({
         method: "PATCH",
       }),
     }),
+     getAlumniDetails: builder.query({
+      query: () => "/alumni",
+    }),
   }),
 });
 
@@ -298,5 +301,6 @@ export const {
   useGetCompanyDetailsUserQuery,
   useGetUserHeroSectionQuery,
   useGetUserAboutContentQuery,
-  useMarkNotificationAsReadMutation
+  useMarkNotificationAsReadMutation,
+  useGetAlumniDetailsQuery
 } = userApi;

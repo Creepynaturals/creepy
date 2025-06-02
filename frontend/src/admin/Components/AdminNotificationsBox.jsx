@@ -75,7 +75,7 @@ const AdminNotificationsBox = ({ notifications: initialNotifications }) => {
                       cursor: "pointer",
                     }}
                     onClick={() => {
-                      navigate("/notifications");
+                      navigate("/admin/notifications");
                       document.body.click();
                     }}
                   >
