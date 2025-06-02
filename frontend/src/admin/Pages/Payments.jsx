@@ -195,7 +195,8 @@ const Payments = () => {
   ];
 
   return (
-    <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "20px" }}>
+    <div style={{ width: "100%", padding: "20px" }}>
+
       <PaymentStatusCards />
 
       {/* Buttons Section */}
@@ -237,7 +238,7 @@ const Payments = () => {
           columns={columns}
           dataSource={filteredPayments}
           rowKey="_id"
-          scroll={{ x: "max-content" }}
+          style={{ width: "100%" }}
         />
       ) : (
         <Empty description="No payments available" />

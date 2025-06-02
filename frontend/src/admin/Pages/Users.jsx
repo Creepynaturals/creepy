@@ -514,6 +514,7 @@ const User = () => {
           isModalOpen={isModalOpen}
           handleCancel={handleCancel}
           setIsModalOpen={setIsModalOpen}
+          refetch={refetch}
         />
       )}
       {modalReview && (
