@@ -10,7 +10,7 @@ import {
   Divider,
   message,
 } from "antd";
-import { PlusOutlined, UploadOutlined } from "@ant-design/icons";
+import { PlusOutlined, UploadOutlined, DeleteOutlined } from "@ant-design/icons";
 import { useAddCourseMutation } from "../../../../frontend/src/Slices/AdminApi";
 
 const { Option } = Select;
@@ -27,7 +27,7 @@ const CourseModal = ({
 }) => {
   const [form] = Form.useForm();
   const [courseImage, setCourseImage] = useState(null);
-  const [coursePdf, setCoursePdf] = useState(null)
+  const [coursePdf, setCoursePdf] = useState(null);
   const [lessons, setLessons] = useState([]);
   const [addCourse, { isLoading }] = useAddCourseMutation();
 
@@ -39,25 +39,80 @@ const CourseModal = ({
     }
   }, [isLessonsModalOpen]);
 
-  const handleImageUpload = ({ file }) => {
-    setCourseImage(file);
-    console.log("Course image set:", file);
+  // File validation functions
+  const validateImageFile = (file) => {
+    const validImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+    const isValidType = validImageTypes.includes(file.type);
+    const isValidSize = file.size / 1024 / 1024 < 5; // 5MB limit
+
+    if (!isValidType) {
+      message.error('Please upload a valid image file (JPEG, JPG, PNG, GIF, or WebP)');
+      return false;
+    }
+    if (!isValidSize) {
+      message.error('Image file size must be smaller than 5MB');
+      return false;
+    }
+    return true;
   };
 
-  const handleCoursePdfUpload = ({ file }) => {
-    if (file.type !== "application/pdf") {
-      message.error("Only PDF files are allowed");
+  const validatePdfFile = (file, maxSizeMB = 10) => {
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    const isValidSize = file.size / 1024 / 1024 < maxSizeMB;
+
+    if (!isPdf) {
+      message.error('Please upload a valid PDF file');
+      return false;
+    }
+    if (!isValidSize) {
+      message.error(`PDF file size must be smaller than ${maxSizeMB}MB`);
+      return false;
+    }
+    return true;
+  };
+
+  const validateVideoFile = (file) => {
+    const validVideoTypes = ['video/mp4', 'video/avi', 'video/mov', 'video/wmv', 'video/flv', 'video/webm', 'video/mkv'];
+    const isValidType = validVideoTypes.includes(file.type);
+    const isValidSize = file.size / 1024 / 1024 < 100; // 100MB limit for videos
+
+    if (!isValidType) {
+      message.error('Please upload a valid video file (MP4, AVI, MOV, WMV, FLV, WebM, MKV)');
+      return false;
+    }
+    if (!isValidSize) {
+      message.error('Video file size must be smaller than 100MB');
+      return false;
+    }
+    return true;
+  };
+
+  // File upload handlers
+  const handleImageUpload = ({ file, fileList }) => {
+    if (file.status === 'removed') {
+      setCourseImage(null);
+      console.log("Course image removed");
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      message.error("PDF file size should not exceed 5MB");
+    if (validateImageFile(file)) {
+      setCourseImage(file);
+      console.log("Course image set:", file);
+    }
+  };
+
+  const handleCoursePdfUpload = ({ file, fileList }) => {
+    if (file.status === 'removed') {
+      setCoursePdf(null);
+      console.log("Course PDF removed");
       return;
     }
 
-    setCoursePdf(file);
+    if (validatePdfFile(file, 10)) {
+      setCoursePdf(file);
+      console.log("Course PDF set:", file);
+    }
   };
-
 
   const addLesson = () => {
     const newLesson = {
@@ -66,9 +121,28 @@ const CourseModal = ({
       video: null,
       duration: "",
       description: "",
+      attachments: [],
     };
     setLessons([...lessons, newLesson]);
     console.log("Lesson added:", newLesson);
+  };
+
+  const removeLesson = (indexToRemove) => {
+    if (lessons.length <= 1) {
+      message.warning("At least one lesson is required");
+      return;
+    }
+
+    const updatedLessons = lessons.filter((_, index) => index !== indexToRemove);
+    // Re-assign IDs to maintain sequential order
+    const reorderedLessons = updatedLessons.map((lesson, index) => ({
+      ...lesson,
+      id: index + 1
+    }));
+
+    setLessons(reorderedLessons);
+    message.success("Lesson removed successfully");
+    console.log("Lesson removed, updated lessons:", reorderedLessons);
   };
 
   const handleLessonChange = (index, field, value) => {
@@ -78,22 +152,54 @@ const CourseModal = ({
     console.log(`Updated lesson ${index}, field ${field}:`, value);
   };
 
-  const handleVideoUpload = (index, file) => {
-    handleLessonChange(index, "video", file);
-    console.log(`Video uploaded for lesson ${index}:`, file);
+  const handleVideoUpload = (index, { file, fileList }) => {
+    if (file.status === 'removed') {
+      handleLessonChange(index, "video", null);
+      console.log(`Video removed from lesson ${index}`);
+      return;
+    }
+
+    if (validateVideoFile(file)) {
+      handleLessonChange(index, "video", file);
+      console.log(`Video uploaded for lesson ${index}:`, file);
+    }
   };
 
-  const handlePdfUpload = (index, fileList) => {
-    const files = fileList.fileList || fileList;
-    handleLessonChange(index, "attachments", files);
-    console.log(`PDFs uploaded for lesson ${index}:`, files);
+  const handlePdfUpload = (index, { file, fileList }) => {
+    // Handle individual file removal
+    if (file.status === 'removed') {
+      const currentAttachments = lessons[index].attachments || [];
+      const updatedAttachments = currentAttachments.filter(attachment =>
+        attachment.uid !== file.uid
+      );
+      handleLessonChange(index, "attachments", updatedAttachments);
+      console.log(`PDF attachment removed from lesson ${index}:`, file);
+      return;
+    }
+
+    // Handle file addition
+    if (file.status !== 'removed' && validatePdfFile(file, 5)) {
+      const currentAttachments = lessons[index].attachments || [];
+      const updatedAttachments = [...currentAttachments];
+
+      // Check if file already exists (to prevent duplicates)
+      const existingFileIndex = updatedAttachments.findIndex(attachment =>
+        attachment.uid === file.uid
+      );
+
+      if (existingFileIndex === -1) {
+        updatedAttachments.push(file);
+        handleLessonChange(index, "attachments", updatedAttachments);
+        console.log(`PDF uploaded for lesson ${index}:`, file);
+      }
+    }
   };
 
   const resetForm = () => {
     form.resetFields();
     setLessons([]);
     setCourseImage(null);
-    setCoursePdf(null)
+    setCoursePdf(null);
   };
 
   const handleSubmit = async () => {
@@ -107,7 +213,7 @@ const CourseModal = ({
       }
 
       if (!coursePdf) {
-        message.error('Please upload a course pdf')
+        message.error('Please upload a course PDF');
         return;
       }
 
@@ -126,12 +232,11 @@ const CourseModal = ({
 
       formData.append("course_title", values.name);
       formData.append("course_description", values.description);
-      // formData.append("type", values.type);
       formData.append("category", values.category);
       formData.append("price", values.price);
       formData.append("course_duration", values.duration);
       formData.append("course_image", courseImage);
-      formData.append("course_pdf", coursePdf)
+      formData.append("course_pdf", coursePdf);
 
       lessons.forEach((lesson, index) => {
         formData.append(
@@ -144,6 +249,7 @@ const CourseModal = ({
           lesson.description || ""
         );
         formData.append(`lesson_videos`, lesson.video);
+
         if (lesson.attachments && lesson.attachments.length > 0) {
           lesson.attachments.forEach((attachment, attachmentIndex) => {
             if (attachment.originFileObj) {
@@ -151,6 +257,14 @@ const CourseModal = ({
                 [attachment.originFileObj],
                 `lesson_${index}_pdf_${attachmentIndex}_${attachment.originFileObj.name}`,
                 { type: attachment.originFileObj.type }
+              );
+              formData.append("lesson_pdfs", renamedFile);
+            } else {
+              // Handle case where file is directly passed without originFileObj
+              const renamedFile = new File(
+                [attachment],
+                `lesson_${index}_pdf_${attachmentIndex}_${attachment.name}`,
+                { type: attachment.type }
               );
               formData.append("lesson_pdfs", renamedFile);
             }
@@ -200,6 +314,10 @@ const CourseModal = ({
                     message.error("Please upload a course image");
                     return;
                   }
+                  if (!coursePdf) {
+                    message.error("Please upload a course PDF");
+                    return;
+                  }
                   onNext();
                 })
                 .catch((error) => {
@@ -219,14 +337,21 @@ const CourseModal = ({
           <Form.Item
             label="Course Name"
             name="name"
-            rules={[{ required: true, message: "Please enter course name" }]}
+            rules={[
+              { required: true, message: "Please enter course name" },
+              { max: 60, message: "Course name must be less than 60 characters" }
+            ]}
           >
             <Input placeholder="Enter course name" />
           </Form.Item>
+
           <Form.Item
             label="Description"
             name="description"
-            rules={[{ required: true, message: "Please enter description" }]}
+            rules={[
+              { required: true, message: "Please enter description" },
+              { max: 300, message: "Description must be less than 300 characters" }
+            ]}
           >
             <Input.TextArea placeholder="Enter course description" />
           </Form.Item>
@@ -273,12 +398,18 @@ const CourseModal = ({
             tooltip="Course image is required"
           >
             <Upload
+              accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
               beforeUpload={() => false}
               onChange={handleImageUpload}
               maxCount={1}
               fileList={
                 courseImage
-                  ? [{ uid: "1", name: courseImage.name, status: "done" }]
+                  ? [{
+                    uid: "image-1",
+                    name: courseImage.name,
+                    status: "done",
+                    url: courseImage.url || URL.createObjectURL(courseImage)
+                  }]
                   : []
               }
             >
@@ -286,21 +417,27 @@ const CourseModal = ({
             </Upload>
           </Form.Item>
           <Form.Item
-            label="Upload Course Pdf"
+            label="Upload Course PDF"
             required
-            tooltip="Course pdf is required"
+            tooltip="Course PDF is required"
           >
             <Upload
+              accept=".pdf,application/pdf"
               beforeUpload={() => false}
               onChange={handleCoursePdfUpload}
               maxCount={1}
               fileList={
                 coursePdf
-                  ? [{ uid: "1", name: coursePdf.name, status: "done" }]
+                  ? [{
+                    uid: "pdf-1",
+                    name: coursePdf.name,
+                    status: "done",
+                    url: coursePdf.url || URL.createObjectURL(coursePdf)
+                  }]
                   : []
               }
             >
-              <Button icon={<UploadOutlined />}>Upload Pdf</Button>
+              <Button icon={<UploadOutlined />}>Upload PDF</Button>
             </Upload>
           </Form.Item>
         </Form>
@@ -347,18 +484,51 @@ const CourseModal = ({
               {lessons.map((lesson, index) => (
                 <Step
                   key={lesson.id}
-                  title={`Lesson ${index + 1}`}
+                  title={
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                      <span>{`Lesson ${index + 1}`}</span>
+                      {lessons.length > 1 && (
+                        <Button
+                          type="text"
+                          danger
+                          size="small"
+                          icon={<DeleteOutlined />}
+                          style={{
+                            marginLeft: '8px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            minWidth: '24px',
+                            height: '24px'
+                          }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            removeLesson(index);
+                          }}
+                        />
+                      )}
+                    </div>
+                  }
                   description={
                     <>
                       <Divider />
                       <Form layout="vertical">
-                        <Form.Item label="Lesson Title">
+                        <Form.Item
+                          label="Lesson Title"
+                          name={["lessons", index, "title"]}
+                          rules={[
+                            { required: true, message: "Please enter lesson title" },
+                            { max: 60, message: "Lesson title must be less than 60 characters" }
+                          ]}
+                        >
                           <Input
                             placeholder="Enter lesson title"
                             value={lesson.title}
                             onChange={(e) =>
                               handleLessonChange(index, "title", e.target.value)
                             }
+                            showCount
+                            maxLength={60}
                           />
                         </Form.Item>
 
@@ -383,16 +553,15 @@ const CourseModal = ({
                           tooltip="Video is required for each lesson"
                         >
                           <Upload
+                            accept="video/mp4,video/avi,video/mov,video/wmv,video/flv,video/webm,video/mkv"
                             beforeUpload={() => false}
-                            onChange={({ file }) =>
-                              handleVideoUpload(index, file)
-                            }
+                            onChange={(info) => handleVideoUpload(index, info)}
                             maxCount={1}
                             fileList={
                               lesson.video
                                 ? [
                                   {
-                                    uid: index,
+                                    uid: `video-${index}`,
                                     name: lesson.video.name,
                                     status: "done",
                                   },
@@ -411,22 +580,15 @@ const CourseModal = ({
                           tooltip="PDF files only, max 5MB each"
                         >
                           <Upload
-                            beforeUpload={(file) => {
-                              const isPDF = file.type === "application/pdf";
-                              const isLt5M = file.size / 1024 / 1024 < 5;
-
-                              if (!isPDF) {
-                                message.error("Only PDF files are allowed!");
-                              }
-                              if (!isLt5M) {
-                                message.error("PDF must be smaller than 5MB!");
-                              }
-
-                              return false;
-                            }}
+                            accept=".pdf,application/pdf"
+                            beforeUpload={() => false}
                             onChange={(info) => handlePdfUpload(index, info)}
                             multiple={true}
-                            fileList={lesson.attachments || []}
+                            fileList={lesson.attachments?.map((file, fileIndex) => ({
+                              uid: file.uid || `attachment-${index}-${fileIndex}`,
+                              name: file.name,
+                              status: "done",
+                            })) || []}
                           >
                             <Button icon={<UploadOutlined />}>
                               Upload PDF
@@ -434,7 +596,14 @@ const CourseModal = ({
                           </Upload>
                         </Form.Item>
 
-                        <Form.Item label="Lesson Description">
+                        <Form.Item
+                          label="Lesson Description"
+                          name={["lessons", index, "description"]}
+                          rules={[
+                            { required: true, message: "Please enter lesson description" },
+                            { max: 300, message: "Description must be less than 300 characters" }
+                          ]}
+                        >
                           <Input.TextArea
                             placeholder="Enter lesson description"
                             value={lesson.description}
@@ -445,6 +614,9 @@ const CourseModal = ({
                                 e.target.value
                               )
                             }
+                            showCount
+                            maxLength={300}
+                            rows={4}
                           />
                         </Form.Item>
                       </Form>

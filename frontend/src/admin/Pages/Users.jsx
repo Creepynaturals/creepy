@@ -37,8 +37,8 @@ import {
   message,
   Empty,
   Select,
-  Card,
-  Statistic,
+  Dropdown,
+  Menu,
 } from "antd";
 import {
   EyeOutlined,
@@ -50,6 +50,8 @@ import {
   MessageOutlined,
   SearchOutlined,
   FilterOutlined,
+  ClearOutlined,
+  DownOutlined,
 } from "@ant-design/icons";
 import {
   useGetAllUsersQuery,
@@ -100,9 +102,6 @@ const User = () => {
     pageSize: 10,
     total: 0,
     showSizeChanger: true,
-    showQuickJumper: true,
-    showTotal: (total, range) => 
-      `Showing ${range[0]}-${range[1]} of ${total} items`,
     pageSizeOptions: ['5', '10', '20', '50', '100'],
   });
 
@@ -193,6 +192,25 @@ const User = () => {
       current: 1,
     });
   };
+
+  // Filter dropdown menu with clear option
+  const filterMenu = (
+    <Menu>
+      <Menu.Item key="all" onClick={() => setFilterUserType("all")}>
+        All Types
+      </Menu.Item>
+      <Menu.Item key="online" onClick={() => setFilterUserType("online")}>
+        Online
+      </Menu.Item>
+      <Menu.Item key="offline" onClick={() => setFilterUserType("offline")}>
+        Offline
+      </Menu.Item>
+      <Menu.Divider />
+      <Menu.Item key="clear" onClick={clearAllFilters} icon={<ClearOutlined />}>
+        Clear All Filters
+      </Menu.Item>
+    </Menu>
+  );
 
   console.log(users, "user");
 
@@ -587,35 +605,21 @@ const User = () => {
           />
         </Col>
 
-        {/* Filter Dropdown - Only for All Users tab */}
+        {/* Filter Dropdown with Clear Option - Only for All Users tab */}
         {activeTab === "all" && (
           <Col xs={24} sm={12} md={4} lg={3}>
-            <Select
-              placeholder="Filter by type"
-              value={filterUserType}
-              onChange={setFilterUserType}
-              style={{ width: "100%" }}
-              suffixIcon={<FilterOutlined />}
-            >
-              <Option value="all">All Types</Option>
-              <Option value="online">Online</Option>
-              <Option value="offline">Offline</Option>
-            </Select>
+            <Dropdown overlay={filterMenu} trigger={['click']}>
+              <Button style={{ width: "100%" }}>
+                <FilterOutlined />
+                {filterUserType === "all" ? "All Types" : filterUserType === "online" ? "Online" : "Offline"}
+                <DownOutlined />
+              </Button>
+            </Dropdown>
           </Col>
         )}
 
-        {/* Clear Filters Button */}
-        <Col xs={24} sm={12} md={4} lg={3}>
-          <Button 
-            onClick={clearAllFilters}
-            style={{ width: "100%" }}
-          >
-            Clear Filters
-          </Button>
-        </Col>
-
         {/* Add User Button */}
-        <Col xs={24} sm={12} md={activeTab === "all" ? 8 : 12} lg={activeTab === "all" ? 12 : 15}>
+        <Col xs={24} sm={12} md={activeTab === "all" ? 12 : 16} lg={activeTab === "all" ? 15 : 18}>
           <div style={{ display: "flex", justifyContent: "flex-end", width: "100%" }}>
             <Button
               type="primary"
@@ -629,37 +633,6 @@ const User = () => {
               Add User
             </Button>
           </div>
-        </Col>
-      </Row>
-
-      {/* Data Summary Card */}
-      <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
-        <Col span={24}>
-          <Card size="small">
-            <Row gutter={16}>
-              <Col span={8}>
-                <Statistic 
-                  title="Total Records" 
-                  value={pagination.total} 
-                  style={{ textAlign: 'center' }}
-                />
-              </Col>
-              <Col span={8}>
-                <Statistic 
-                  title="Current Page" 
-                  value={`${pagination.current} of ${Math.ceil(pagination.total / pagination.pageSize)}`}
-                  style={{ textAlign: 'center' }}
-                />
-              </Col>
-              <Col span={8}>
-                <Statistic 
-                  title="Records per Page" 
-                  value={pagination.pageSize}
-                  style={{ textAlign: 'center' }}
-                />
-              </Col>
-            </Row>
-          </Card>
         </Col>
       </Row>
 

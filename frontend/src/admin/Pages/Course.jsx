@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Button,
   Row,
@@ -42,6 +42,9 @@ const AdminCourse = () => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [currentCourse, setCurrentCourse] = useState(null);
   
+  // Key to force modal re-render and clear cache
+  const [modalKey, setModalKey] = useState(0);
+  
   // Pagination and filtering states
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -65,15 +68,21 @@ const AdminCourse = () => {
 
   const handleCloseCourse = () => {
     setIsCourseModalOpen(false);
+    // Force modal re-render to clear cache
+    setModalKey(prev => prev + 1);
   };
 
   const handleCloseLessons = () => {
     setIsLessonsModalOpen(false);
+    // Force modal re-render to clear cache
+    setModalKey(prev => prev + 1);
   };
 
   const onCourseCreated = () => {
     message.success("Course created successfully");
     setIsLessonsModalOpen(false);
+    // Force modal re-render to clear cache
+    setModalKey(prev => prev + 1);
     refetch();
   };
 
@@ -115,7 +124,7 @@ const AdminCourse = () => {
   });
 
   // Reset to first page when filters change
-  React.useEffect(() => {
+  useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm, selectedCategory]);
 
@@ -305,6 +314,7 @@ const AdminCourse = () => {
       )}
 
       <CourseModal
+        key={modalKey} // This forces the modal to re-render and clear cache
         isCourseModalOpen={isCourseModalOpen}
         isLessonsModalOpen={isLessonsModalOpen}
         onCloseCourse={handleCloseCourse}
