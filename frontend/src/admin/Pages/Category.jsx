@@ -252,7 +252,7 @@ const Category = () => {
   ];
 
   return (
-    <div style={{ padding: "16px", maxWidth: "1200px", margin: "auto" }}>
+    <div style={{ padding: "16px", maxWidth: "1600px", margin: "auto" }}>
       <Row justify="space-between" align="middle" gutter={[16, 16]}>
         <Col xs={24} sm={12}>
         </Col>

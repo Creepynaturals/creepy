@@ -660,7 +660,7 @@ const User = () => {
             rowKey="_id"
             pagination={{
               ...pagination,
-              position: ['bottomCenter'],
+              position: ['bottomRight'],
               showLessItems: true,
             }}
             onChange={handleTableChange}

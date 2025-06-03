@@ -132,14 +132,14 @@ const AlumniManagement = () => {
   ];
 
   return (
-    <div style={{ padding: "20px" }}>
+    <div style={{ padding: "20px"}}>
       <Button
         type="primary"
         onClick={() => {
           setIsModalVisible(true);
           setEditingAlumni(null);
         }}
-        style={{ marginBottom: "20px" }}
+        style={{ marginBottom: "20px",backgroundColor:"rgb(0, 109, 117)" }}
       >
         Add Alumni
       </Button>

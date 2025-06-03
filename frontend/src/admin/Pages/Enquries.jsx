@@ -97,9 +97,8 @@ const Enquiry = () => {
     pageSize: pageSize,
     total: enquiries?.length || 0,
     showSizeChanger: true,
-    showQuickJumper: true,
-    showTotal: (total, range) => 
-      `${range[0]}-${range[1]} of ${total} enquiries`,
+    showQuickJumper: false,
+    showTotal: false,
     pageSizeOptions: ['10', '20', '50', '100'],
     onShowSizeChange: (current, size) => {
       setCurrentPage(1);
@@ -108,7 +107,7 @@ const Enquiry = () => {
     onChange: (page, size) => {
       setCurrentPage(page);
     },
-    position: ['bottomCenter'],
+    position: ['bottomRight'],
     responsive: true,
   };
 

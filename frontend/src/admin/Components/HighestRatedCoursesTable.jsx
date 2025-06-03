@@ -150,6 +150,32 @@ const HighestRatedCoursesTable = () => {
           style={{ borderRadius: "8px", overflow: "hidden" }}
         />
       )}
+      <style>
+        {`
+    .table-row-light {
+      background-color: #f9f9f9;
+    }
+    .table-row-dark {
+      background-color: #ffffff;
+    }
+    .ant-table-thead > tr > th {
+      background: #006d75 !important;
+      color: #fff !important;
+      font-weight: bold !important;
+    }
+    .ant-table-tbody > tr:hover {
+      background: rgba(12, 8, 71, 0.1) !important;
+    }
+    @media (max-width: 768px) {
+      .ant-table {
+        font-size: 12px;
+      }
+      .ant-table-thead > tr > th {
+        font-size: 12px;
+      }
+    }
+  `}
+      </style>
     </>
   );
 };
