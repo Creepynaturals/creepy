@@ -558,6 +558,9 @@ const manageUsers = async (req, res) => {
   }
 };
 
+
+
+
 const uploadCertificate = async (req, res) => {
   try {
     const { userId, certificate, courseId } = req.body;
