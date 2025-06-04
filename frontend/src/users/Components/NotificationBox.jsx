@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Dropdown, Badge, Button, Menu, Card } from "antd";
-import { BellOutlined, CheckCircleOutlined } from "@ant-design/icons";
+import { BellOutlined, CheckCircleOutlined, EyeOutlined  } from "@ant-design/icons";
 import styled from "styled-components";
 import { useNavigate } from "react-router-dom";
 import { useMarkNotificationAsReadMutation } from "../../../../frontend/src/Slices/UserApi";
