@@ -50,6 +50,7 @@ import {
   MessageOutlined,
   SearchOutlined,
   FilterOutlined,
+  CloseOutlined,
   ClearOutlined,
   DownOutlined,
 } from "@ant-design/icons";
@@ -156,8 +157,7 @@ const User = () => {
         await manageUser(selectedUser._id).unwrap();
         refetch();
         message.success(
-          `User ${
-            selectedUser.is_blocked ? "unblocked" : "blocked"
+          `User ${selectedUser.is_blocked ? "unblocked" : "blocked"
           } successfully!`
         );
       } catch (error) {
@@ -204,10 +204,6 @@ const User = () => {
       </Menu.Item>
       <Menu.Item key="offline" onClick={() => setFilterUserType("offline")}>
         Offline
-      </Menu.Item>
-      <Menu.Divider />
-      <Menu.Item key="clear" onClick={clearAllFilters} icon={<ClearOutlined />}>
-        Clear All Filters
       </Menu.Item>
     </Menu>
   );
@@ -458,45 +454,45 @@ const User = () => {
     },
     ...(activeTab === "reviews"
       ? [
-          {
-            title: "Rating",
-            dataIndex: "rating",
-            key: "rating",
-            align: "center",
-            width: 120,
-            render: (rating) => <Rate disabled value={rating} />,
-          },
-          {
-            title: "Review",
-            dataIndex: "reviewText",
-            key: "reviewText",
-            width: 200,
-            ellipsis: true,
-          },
-          {
-            title: "Date",
-            dataIndex: "createdAt",
-            key: "createdAt",
-            align: "center",
-            width: 120,
-            render: (date) => formatDate(date),
-          },
-          {
-            title: "Actions",
-            key: "actions",
-            align: "center",
-            render: (_, record) => (
-              <Button
-                icon={<MessageOutlined />}
-                onClick={() => handleReviewModal(record)}
-              >
-                Reply
-              </Button>
-            ),
-          },
-        ]
+        {
+          title: "Rating",
+          dataIndex: "rating",
+          key: "rating",
+          align: "center",
+          width: 120,
+          render: (rating) => <Rate disabled value={rating} />,
+        },
+        {
+          title: "Review",
+          dataIndex: "reviewText",
+          key: "reviewText",
+          width: 200,
+          ellipsis: true,
+        },
+        {
+          title: "Date",
+          dataIndex: "createdAt",
+          key: "createdAt",
+          align: "center",
+          width: 120,
+          render: (date) => formatDate(date),
+        },
+        {
+          title: "Actions",
+          key: "actions",
+          align: "center",
+          render: (_, record) => (
+            <Button
+              icon={<MessageOutlined />}
+              onClick={() => handleReviewModal(record)}
+            >
+              Reply
+            </Button>
+          ),
+        },
+      ]
       : activeTab === "completed"
-      ? [
+        ? [
           {
             title: "Status",
             dataIndex: "status",
@@ -529,7 +525,7 @@ const User = () => {
             key: "actions",
             align: "center",
             render: (_, record) => (
-              <Button 
+              <Button
                 onClick={() => generateCertificate(record)}
                 loading={loading}
               >
@@ -538,7 +534,7 @@ const User = () => {
             ),
           },
         ]
-      : [
+        : [
           {
             title: "Register Type",
             dataIndex: "user_type",
@@ -609,10 +605,27 @@ const User = () => {
         {activeTab === "all" && (
           <Col xs={24} sm={12} md={4} lg={3}>
             <Dropdown overlay={filterMenu} trigger={['click']}>
-              <Button style={{ width: "100%" }}>
+              <Button style={{ width: "100%", position: 'relative' }}>
                 <FilterOutlined />
                 {filterUserType === "all" ? "All Types" : filterUserType === "online" ? "Online" : "Offline"}
                 <DownOutlined />
+                {filterUserType !== "all" && (
+                  <span
+                    style={{
+                      position: 'absolute',
+                      right: 24,
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      cursor: 'pointer'
+                    }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setFilterUserType("all");
+                    }}
+                  >
+                    <CloseOutlined style={{ fontSize: 12 }} />
+                  </span>
+                )}
               </Button>
             </Dropdown>
           </Col>
