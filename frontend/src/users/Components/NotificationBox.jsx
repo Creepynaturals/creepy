@@ -1,12 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { Dropdown, Badge, Button, Menu, Card } from "antd";
-import { BellOutlined, CheckCircleOutlined, EyeOutlined  } from "@ant-design/icons";
+import { BellOutlined, CheckCircleOutlined, EyeOutlined } from "@ant-design/icons";
 import styled from "styled-components";
 import { useNavigate } from "react-router-dom";
 import { useMarkNotificationAsReadMutation } from "../../../../frontend/src/Slices/UserApi";
-
-
-
 
 const NotificationContainer = styled(Card)`
   width: 100%;
@@ -27,11 +24,12 @@ const NotificationBox = ({ notifications: initialNotifications }) => {
 
   useEffect(() => {
     if (initialNotifications) {
-      setNotifications(initialNotifications)
+      setNotifications(initialNotifications);
     }
-  }, [initialNotifications])
+  }, [initialNotifications]);
 
-  const latestNotifications = notifications.slice(0, 6);
+  const unreadNotifications = notifications.filter(n => !n.isRead);
+  const latestNotifications = unreadNotifications.slice(0, 6);
 
   const handleClearAll = () => {
     setNotifications([]);
@@ -43,19 +41,26 @@ const NotificationBox = ({ notifications: initialNotifications }) => {
   };
 
   const handleMarkAsRead = async (id) => {
-    console.log('heyy')
+    console.log("Attempting to mark as read:", id);
+    
     try {
-      await markAsRead(id).unwrap();
-
-      setNotifications((prev) => prev.filter((n) => n._id !== id));
+      const result = await markAsRead(id).unwrap();
+      console.log("Mark as read successful:", result);
+      
+      setNotifications((prev) => 
+        prev.map((n) => 
+          n._id === id ? { ...n, isRead: true } : n
+        )
+      );
+      
     } catch (err) {
-      console.error("Failed to mark as read", err);
+      console.error("Failed to mark as read:", err);
     }
   };
 
   const menu = (
     <NotificationContainer title="Notifications" bordered={false}>
-      {notifications.length > 0 ? (
+      {unreadNotifications.length > 0 ? (
         <>
           <Menu>
             {latestNotifications.map((n) => (
@@ -94,14 +99,12 @@ const NotificationBox = ({ notifications: initialNotifications }) => {
                         cursor: "pointer",
                         flexShrink: 0,
                       }}
-                      onClick={(e) => {
-                        e.stopPropagation(); // prevent navigation
+                      onClick={() => {
                         handleMarkAsRead(n._id);
                       }}
                     />
                   )}
                 </div>
-
               </Menu.Item>
             ))}
           </Menu>
@@ -109,8 +112,9 @@ const NotificationBox = ({ notifications: initialNotifications }) => {
       ) : (
         <p style={{ textAlign: "center", color: "#999", margin: 0 }}>No Notifications</p>
       )}
-    </NotificationContainer>   
+    </NotificationContainer>
   );
+
   return (
     <Dropdown
       overlay={menu}
@@ -118,7 +122,7 @@ const NotificationBox = ({ notifications: initialNotifications }) => {
       trigger={["click"]}
       arrow
     >
-      <Badge count={notifications.filter(n => !n.isRead).length} offset={[5, 0]}>
+      <Badge count={unreadNotifications.length} offset={[5, 0]}>
         <Button
           type="text"
           shape="circle"
