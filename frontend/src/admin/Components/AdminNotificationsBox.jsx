@@ -24,11 +24,12 @@ const AdminNotificationsBox = ({ notifications: initialNotifications }) => {
 
   useEffect(() => {
     if (initialNotifications) {
-      setNotifications(initialNotifications)
+      setNotifications(initialNotifications);
     }
-  }, [initialNotifications])
+  }, [initialNotifications]);
 
-  const latestNotifications = notifications.slice(0, 6);
+  const unreadNotifications = notifications.filter(n => !n.isRead);
+  const latestNotifications = unreadNotifications.slice(0, 6);
 
   const handleClearAll = () => {
     setNotifications([]);
@@ -41,18 +42,26 @@ const AdminNotificationsBox = ({ notifications: initialNotifications }) => {
 
 
   const handleMarkAsRead = async (id) => {
-    try {
-      await markAsRead(id).unwrap();
+    console.log("Attempting to mark as read:", id);
 
-      setNotifications((prev) => prev.filter((n) => n._id !== id));
+    try {
+      const result = await markAsRead(id).unwrap();
+      console.log("Mark as read successful:", result);
+
+      setNotifications((prev) =>
+        prev.map((n) =>
+          n._id === id ? { ...n, isRead: true } : n
+        )
+      );
+
     } catch (err) {
-      console.error("Failed to mark as read", err);
+      console.error("Failed to mark as read:", err);
     }
   };
 
   const menu = (
     <NotificationContainer title="Notifications" bordered={false}>
-      {notifications.length > 0 ? (
+      {unreadNotifications.length > 0 ? (
         <>
           <Menu>
             {latestNotifications.map((n) => (
@@ -91,8 +100,7 @@ const AdminNotificationsBox = ({ notifications: initialNotifications }) => {
                         cursor: "pointer",
                         flexShrink: 0,
                       }}
-                      onClick={(e) => {
-                        e.stopPropagation(); // prevent navigation
+                      onClick={() => {
                         handleMarkAsRead(n._id);
                       }}
                     />
@@ -115,7 +123,7 @@ const AdminNotificationsBox = ({ notifications: initialNotifications }) => {
       trigger={["click"]}
       arrow
     >
-      <Badge count={notifications.filter(n => !n.isRead).length} offset={[5, 0]}>
+      <Badge count={unreadNotifications.filter(n => !n.isRead).length} offset={[5, 0]}>
         <Button
           type="text"
           shape="circle"
