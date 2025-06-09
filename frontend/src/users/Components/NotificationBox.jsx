@@ -117,7 +117,7 @@ const NotificationBox = ({ notifications: initialNotifications }) => {
 
   return (
     <Dropdown
-      overlay={menu}
+      overlay={menu}    
       placement="bottomRight"
       trigger={["click"]}
       arrow
