@@ -12,6 +12,14 @@ const PurchasedCoursesTable = ({ purchasedCourses, courseStatus }) => {
 
   const columns = [
     {
+      title: "S.No",
+      dataIndex: "serialNumber",
+      align: "center",
+      key: "serialNumber",
+      width: 80,
+      render: (text, record, index) => index + 1,
+    },
+    {
       title: "Course",
       dataIndex: "course",
       key: "course",
