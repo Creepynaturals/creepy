@@ -245,7 +245,7 @@ const Payments = () => {
           columns={columns}
           dataSource={filteredPayments}
           rowKey="_id"
-          style={{ width: "100%" }}
+          scroll={{ x: "max-content" }} 
         />
       ) : (
         <Empty description="No payments available" />

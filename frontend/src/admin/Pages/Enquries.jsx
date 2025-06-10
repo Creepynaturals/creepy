@@ -58,7 +58,6 @@ const Enquiry = () => {
       dataIndex: "email",
       key: "email",
       align: "left",
-      responsive: ["md"],
     },
     {
       title: "Phone",
@@ -77,7 +76,6 @@ const Enquiry = () => {
       dataIndex: "message",
       key: "message",
       width: 300,
-      responsive: ["lg"],
       align: "left",
       render: (text) => (
         <div
