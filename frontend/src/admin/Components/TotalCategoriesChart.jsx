@@ -19,7 +19,7 @@ const TotalCategoriesTable = () => {
 
   const columns = [
     {
-      title: "No.",
+      title: "S.No",
       dataIndex: "index",
       key: "index",
       align: "center",

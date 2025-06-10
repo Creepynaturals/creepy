@@ -58,7 +58,6 @@ const Enquiry = () => {
       dataIndex: "email",
       key: "email",
       align: "left",
-      responsive: ["md"],
     },
     {
       title: "Phone",
@@ -76,9 +75,28 @@ const Enquiry = () => {
       title: "Message",
       dataIndex: "message",
       key: "message",
-      ellipsis: true,
-      responsive: ["lg"],
-      align: "center",
+      width: 300,
+      align: "left",
+      render: (text) => (
+        <div
+          style={{
+            maxWidth: "280px",
+            whiteSpace: "pre-wrap",
+            wordBreak: "break-word",
+            overflowWrap: "break-word",
+            lineHeight: "1.4",
+            maxHeight: "100px",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            display: "-webkit-box",
+            WebkitLineClamp: 4,
+            WebkitBoxOrient: "vertical"
+          }}
+          title={text} // Show full text on hover
+        >
+          {text}
+        </div>
+      ),
     },
     {
       title: "Preview",
@@ -163,7 +181,16 @@ const Enquiry = () => {
 
             <div>
               <Text strong>Message: </Text>
-              <Text style={{ whiteSpace: "pre-line" }}>
+              <Text 
+                style={{ 
+                  whiteSpace: "pre-line",
+                  wordBreak: "break-word",
+                  overflowWrap: "break-word",
+                  display: "block",
+                  marginTop: "8px",
+                  lineHeight: "1.5"
+                }}
+              >
                 {selectedEnquiry.message}
               </Text>
             </div>

@@ -45,6 +45,13 @@ const HighestRatedCoursesTable = () => {
 
   const columns = [
     {
+      title: "S.No",
+      key: "serialNumber",
+      align: "center",
+      width: 70,
+      render: (text, record, index) => index + 1,
+    },
+    {
       title: "Course",
       dataIndex: "course_image",
       key: "course_image",
