@@ -112,7 +112,7 @@ const NotificationBox = ({ notifications: initialNotifications }) => {
       ) : (
         <p style={{ textAlign: "center", color: "#999", margin: 0 }}>No Notifications</p>
       )}
-    </NotificationContainer>
+    </NotificationContainer>    
   );
 
   return (
