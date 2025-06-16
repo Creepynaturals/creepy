@@ -380,6 +380,37 @@ export const adminApi = createApi({
       }),
       invalidatesTags: ["Alumni"],
     }),
+    addOfflineCourse: builder.mutation({
+      query: (formData) => ({
+        url: "/offline-course",
+        method: "POST",
+        body: formData, // not `formData: formData`
+      }),
+    }),
+    getOfflineCourses: builder.query({
+      query: () => "/offline-courses",
+      providesTags: ["OfflineCourse"],
+    }),
+    viewOfflineCourse: builder.query({
+      query: (id) => `/offline-courses/${id}`,
+      providesTags: ["OfflineCourse"],
+    }),   
+    editOfflineCourse: builder.mutation({
+      query: (formData) => ({
+        url: "/offline-courses",
+        method: "PUT",
+        body: formData,
+      }),
+      invalidatesTags: ["OfflineCourse"],
+    }),
+    deleteOfflineCourse: builder.mutation({
+      query: (id) => ({
+        url: `/offline-courses/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["OfflineCourse"],
+    }),
+    
   }),
 });
 
@@ -440,4 +471,9 @@ export const {
   useAddAlumniMutation,
   useEditAlumniMutation,
   useDeleteAlumniMutation,
+  useAddOfflineCourseMutation,
+  useEditOfflineCourseMutation,
+  useDeleteOfflineCourseMutation,
+  useGetOfflineCoursesQuery,
+  useViewOfflineCourseQuery
 } = adminApi;
