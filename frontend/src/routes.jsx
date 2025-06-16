@@ -39,6 +39,7 @@ import Questionnare from "../../frontend/src/users/Components/Questionnare";
 import CourseDescription from "../../frontend/src/users/Pages/CourseDescription";
 import Blog from "../../frontend/src/users/Pages/Blog";
 import BlogDetail from "../../frontend/src/users/Pages/BlogDetail";
+import OfflineCourseDetails from "../../frontend/src/admin/Components/OfflineCourseDetails";
 
 const AppRoutes = () => {
   const [loading, setLoading] = useState(false);
@@ -154,6 +155,10 @@ const AppRoutes = () => {
         <Route
           path="/admin/course/:id"
           element={<ProtectedAdmin element={<CourseDetails />} />}
+        />
+        <Route
+          path="/admin/offline-course/:id"
+          element={<ProtectedAdmin element={<OfflineCourseDetails />} />}
         />
         <Route
           path="/admin/notifications"

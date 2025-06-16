@@ -152,7 +152,7 @@ const addCourse = async (req, res) => {
         const lessonTitle =
           req.body[`lessons[${index}][title]`] || `Lesson ${index + 1}`;
 
-          
+
         let lessonDuration = req.body[`lessons[${index}][duration]`] || "0";
 
         if (lessonDuration.includes(":")) {
@@ -196,6 +196,7 @@ const addCourse = async (req, res) => {
         lessons,
         course_image: req.files.course_image[0].location,
         course_pdf: coursePdfFile.location,
+        course_type: 'Online'
       });
 
       await newCourse.save();
@@ -660,6 +661,152 @@ const updateQA = async (req, res) => {
   }
 };
 
+const addOfflineCourse = async (req, res) => {
+  try {
+    upload(req, res, async (err) => {
+      if (err) {
+        console.error(err);
+        return res
+          .status(500)
+          .json({ message: "Error uploading files: " + err.message });
+      }
+      console.log(req.body, 'req-body')
+
+
+      if (!req.files.course_image || req.files.course_image.length === 0) {
+        return res.status(400).json({ message: "Course image is required" });
+      }
+
+      const { courseName, syllabus, certificates, description, keyPoints, price,duration } = req.body;
+      if (!courseName || !syllabus || !price || !description) {
+        return res.status(400).json({ messsage: "missing required fields!!" })
+      }
+
+      const parsedSyllabus = JSON.parse(syllabus); 
+      const parsedKeyPoints = JSON.parse(keyPoints || "[]");
+
+      const course = await Course.findOne({
+        course_title: courseName,
+        course_type: "Offline"
+      })
+
+      if (course) {
+        return res.status(404).json({ message: "course with the same name already exists!!" })
+      }
+
+      const newCourse = new Course({
+        course_title: courseName,
+        syllabus:parsedSyllabus,
+        certificates,
+        course_description:description,
+        keyPoints:parsedKeyPoints,
+        price,
+        course_duration:duration,
+        course_image: req.files.course_image[0].location,
+        course_type:'Offline'
+      })
+
+      await newCourse.save();
+      return res.status(200).json({ newCourse })
+    })
+  }
+  catch (error) {
+    console.log(error.message)
+    return res.status(500).json({ message: error.message })
+  }
+}
+
+const getOffline = async (req, res) => {
+  try {
+    console.log('heyy')
+    const offlinecourses = await Course.find({ course_type: 'Offline' })
+    if (!offlinecourses) {
+      return res.status(404).json({ message: "courses not found" })
+    }
+    return res.status(200).json({ offlinecourses })
+  }
+  catch (error) {
+    console.log(error.message)
+    return res.status(500).json({ message: error.message })
+  }
+}
+
+const viewOffline = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const offline = await Course.findById({
+      _id: id,
+      course_type: "Offline"
+    })
+    if (!offline) {
+      return res.status(404).json({ message: "offline course not found!!" })
+    }
+
+    return res.status(200).json({ offline })
+  }
+  catch (error) {
+    console.log(error.message)
+    return res.status(500).json({ message: error.message })
+  }
+}
+
+const deleteOffline = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const course = await Course.findById(id)
+    if (!course) {
+      return res.status(404).json({ message: "course not found!!" })
+    }
+
+    await Course.deleteOne({ _id: id })
+    return res.status(200).json({ message: "course deleted successfully!" })
+  }
+  catch (error) {
+    console.log(error.message)
+    return res.status(500).json({ message: error.message })
+  }
+}
+
+const editOfflineCourse = async (req, res) => {
+  try {
+    upload(req, res, async (err) => {
+      if (err) {
+        console.error(err);
+        return res
+          .status(500)
+          .json({ message: "Error uploading files: " + err.message });
+      }
+      
+      const { courseId,syllabus, keyPoints, certificates, course_description, price,course_duration } = req.body;
+      console.log(req.body,'boo')
+
+      const course = await Course.findById(courseId);
+      if (!course) {
+        return res.status(404).json({ message: "Course not found!" });
+      }
+
+      if (req.files?.course_image?.length > 0) {
+        course.course_image = req.files.course_image[0].location;
+      }
+
+      course.syllabus = Array.isArray(syllabus) ? syllabus : course.syllabus;
+      course.keyPoints = Array.isArray(keyPoints) ? keyPoints : course.keyPoints;
+      course.certificates = certificates || course.certificates;
+      course.course_description = course_description || course.course_description;
+      course.price = price || course.price;
+      course.course_duration = course_duration || course.course_duration;
+
+      await course.save();
+
+      return res.status(200).json({ message: "Course updated successfully", course });
+    })
+  } catch (error) {
+    console.error(error.message);
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+
 module.exports = {
   getAllcourses,
   viewCourses,
@@ -676,4 +823,11 @@ module.exports = {
   viewCourseByAdmin,
   deleteLesson,
   updateQA,
+  addOfflineCourse,
+  addOfflineCourse,
+  getOffline,
+  viewOffline,
+  deleteOffline,
+  editCourse,
+  editOfflineCourse
 };

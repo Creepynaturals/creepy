@@ -386,7 +386,7 @@ const verifyOtp = async (req, res) => {
       return res.status(404).json({ message: "Pending registration not found" });
     }
 
-    if (unverifiedUser.expiresAt < Date.now()) {
+    if (unverifiedUser.expiresAt < Date.now() + 5 * 60 * 1000) {
       await UnverifiedUsers.deleteOne({ email });
       return res.status(400).json({ message: "OTP expired, please register again" });
     }

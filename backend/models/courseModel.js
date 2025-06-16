@@ -8,7 +8,6 @@ const courseModel = mongoose.Schema({
     category: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Category',
-        required: true
     },
     price: {
         type: String,
@@ -23,7 +22,7 @@ const courseModel = mongoose.Schema({
     course_image: {
         type: String
     },
-    course_pdf:{
+    course_pdf: {
         type: String
     },
     lessons: [
@@ -60,7 +59,24 @@ const courseModel = mongoose.Schema({
     ],
     course_link: {
         type: String
-    }
+    },
+    course_type: {
+        type: String,
+        enum: ['Offline', 'Online'],
+        default: "Online"
+    },
+    syllabus: [{
+        lesson_name: String,
+        lesson_keys: [{
+            type: String,
+        }]
+    }],
+    certficates: {
+        type: String
+    },
+    keyPoints: [{
+        type: String
+    }]
 }, { timestamps: true });
 
 const Course = mongoose.model('Course', courseModel);
