@@ -9,7 +9,6 @@ const adminroute = require('./routes/adminRoutes')
 const http = require('http')
 const { initializeSocket } = require('./connections/socketConnection')
 const { paymentStatus } = require('./controllers/paymentController')
-require('./helper/cronHelper');
 
 
 const app = express();
@@ -25,7 +24,7 @@ app.post(
 );
 
 const allowedOrigins = [
-    'https://creepy-jet.vercel.app', // Production frontend
+    'https://creepysnaturalcareacademy.com/', // Production frontend
     'http://localhost:5173' // Dev frontend (Vite)
 ];
 
