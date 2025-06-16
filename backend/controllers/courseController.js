@@ -357,10 +357,26 @@ const editCourse = async (req, res) => {
 const getPurchasedCourses = async (req, res) => {
   try {
     const userId = req.user._id;
-
     const user = await User.findById(userId);
+
     if (!user) {
       return res.status(400).json({ message: "User not found!" });
+    }
+
+    if (user.user_type === "offline") {
+      const access = await CourseAccess.findOne({ user: userId }).populate("course");
+      if (!access || !access.course) {
+        return res.status(404).json({ message: "Accessible course not found!" });
+      }
+
+      return res.status(200).json({
+        purchases: [
+          {
+            courses: [{ course: access.course }],
+            user,
+          },
+        ],
+      });
     }
 
     let purchases = await Purchase.find({
@@ -379,11 +395,10 @@ const getPurchasedCourses = async (req, res) => {
     return res.status(200).json({ purchases });
   } catch (error) {
     console.error(error.message);
-    return res
-      .status(500)
-      .json({ message: "Internal Server Error", error: error.message });
+    return res.status(500).json({ message: "Internal Server Error", error: error.message });
   }
 };
+
 
 const markLessonAsCompleted = async (req, res) => {
   try {
@@ -677,12 +692,12 @@ const addOfflineCourse = async (req, res) => {
         return res.status(400).json({ message: "Course image is required" });
       }
 
-      const { courseName, syllabus, certificates, description, keyPoints, price,duration } = req.body;
+      const { courseName, syllabus, certificates, description, keyPoints, price, duration } = req.body;
       if (!courseName || !syllabus || !price || !description) {
         return res.status(400).json({ messsage: "missing required fields!!" })
       }
 
-      const parsedSyllabus = JSON.parse(syllabus); 
+      const parsedSyllabus = JSON.parse(syllabus);
       const parsedKeyPoints = JSON.parse(keyPoints || "[]");
 
       const course = await Course.findOne({
@@ -696,14 +711,14 @@ const addOfflineCourse = async (req, res) => {
 
       const newCourse = new Course({
         course_title: courseName,
-        syllabus:parsedSyllabus,
+        syllabus: parsedSyllabus,
         certificates,
-        course_description:description,
-        keyPoints:parsedKeyPoints,
+        course_description: description,
+        keyPoints: parsedKeyPoints,
         price,
-        course_duration:duration,
+        course_duration: duration,
         course_image: req.files.course_image[0].location,
-        course_type:'Offline'
+        course_type: 'Offline'
       })
 
       await newCourse.save();
@@ -776,9 +791,9 @@ const editOfflineCourse = async (req, res) => {
           .status(500)
           .json({ message: "Error uploading files: " + err.message });
       }
-      
-      const { courseId,syllabus, keyPoints, certificates, course_description, price,course_duration } = req.body;
-      console.log(req.body,'boo')
+
+      const { courseId, syllabus, keyPoints, certificates, course_description, price, course_duration } = req.body;
+      console.log(req.body, 'boo')
 
       const course = await Course.findById(courseId);
       if (!course) {

@@ -78,7 +78,6 @@ userroute.get("/live", authenticateUser, liveSession);
 userroute.get("/user-coupon", authenticateUser, getCoupon);
 userroute.get("/certificates", authenticateUser, getCertificate);
 userroute.get("/notifications", authenticateUser, getNotifications);
-userroute.get("/certificates", authenticateUser, getCertificate);
 userroute.get("/blogs",getAllBlogs);
 userroute.get("/blog/:id", getBlogById);
 userroute.get("/gallery", getGalleryImages);
