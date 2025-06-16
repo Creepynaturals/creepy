@@ -379,19 +379,50 @@ const CourseModal = ({
             </Select>
           </Form.Item>
           <Form.Item
-            label="Price"
-            name="price"
-            rules={[{ required: true, message: "Please enter price" }]}
-          >
-            <Input type="number" placeholder="Enter price" />
-          </Form.Item>
-          <Form.Item
-            label="Duration (in minutes)"
-            name="duration"
-            rules={[{ required: true, message: "Please enter duration" }]}
-          >
-            <Input type="number" placeholder="Enter course duration" />
-          </Form.Item>
+                                  label="Price"
+                                  name="price"
+                                  rules={[
+                                      { required: true, message: "Please enter price" },
+                                      {
+                                          validator: (_, value) => {
+                                              if (value && parseFloat(value) > 0) {
+                                                  return Promise.resolve();
+                                              }
+                                              return Promise.reject(new Error('Price must be greater than 0'));
+                                          }
+                                      }
+                                  ]}
+                              >
+                                  <Input
+                                      type="number"
+                                      min="1"
+                                      step="1"
+                                      placeholder="Enter price"
+                                  />
+                              </Form.Item>
+          
+                              <Form.Item
+                                  label="Duration (in minutes)"
+                                  name="duration"
+                                  rules={[
+                                      { required: true, message: "Please enter duration" },
+                                      {
+                                          validator: (_, value) => {
+                                              if (value && parseFloat(value) > 0) {
+                                                  return Promise.resolve();
+                                              }
+                                              return Promise.reject(new Error('Duration must be greater than 0'));
+                                          }
+                                      }
+                                  ]}
+                              >
+                                  <Input
+                                      type="number"
+                                      min="1"
+                                      step="1"
+                                      placeholder="Enter course duration"
+                                  />
+                              </Form.Item>
           <Form.Item
             label="Upload Course Image"
             required

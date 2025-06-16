@@ -150,7 +150,7 @@ const OfflineCourseModal = ({
     const handleSubmitOfflineCourse = async () => {
         try {
             const values = await form.validateFields();
-            console.log(values,'vall')
+            console.log(values, 'vall')
 
             if (!courseImage) {
                 message.error("Please upload a course image");
@@ -234,19 +234,51 @@ const OfflineCourseModal = ({
                         <Input.TextArea placeholder="Enter course description" />
                     </Form.Item>
 
+
                     <Form.Item
                         label="Price"
                         name="price"
-                        rules={[{ required: true, message: "Please enter price" }]}
+                        rules={[
+                            { required: true, message: "Please enter price" },
+                            {
+                                validator: (_, value) => {
+                                    if (value && parseFloat(value) > 0) {
+                                        return Promise.resolve();
+                                    }
+                                    return Promise.reject(new Error('Price must be greater than 0'));
+                                }
+                            }
+                        ]}
                     >
-                        <Input type="number" placeholder="Enter price" />
+                        <Input
+                            type="number"
+                            min="1"
+                            step="1"
+                            placeholder="Enter price"
+                        />
                     </Form.Item>
+
                     <Form.Item
                         label="Duration (in minutes)"
                         name="duration"
-                        rules={[{ required: true, message: "Please enter duration" }]}
+                        rules={[
+                            { required: true, message: "Please enter duration" },
+                            {
+                                validator: (_, value) => {
+                                    if (value && parseFloat(value) > 0) {
+                                        return Promise.resolve();
+                                    }
+                                    return Promise.reject(new Error('Duration must be greater than 0'));
+                                }
+                            }
+                        ]}
                     >
-                        <Input type="number" placeholder="Enter course duration" />
+                        <Input
+                            type="number"
+                            min="1"
+                            step="1"
+                            placeholder="Enter course duration"
+                        />
                     </Form.Item>
                     <Form.Item
                         label="Upload Course Image"
