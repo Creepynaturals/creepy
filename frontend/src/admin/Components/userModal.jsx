@@ -91,8 +91,8 @@ const UserModal = ({ isModalOpen, handleCancel, setIsModalOpen,refetch }) => {
             rules={[
               { required: true, message: "Mobile number is required!" },
               {
-                pattern: /^[6-9]\d{9}$/,
-                message: "Enter a valid 10-digit mobile number starting with 6-9!",
+                pattern: /^[1-9]\d{9}$/,
+                message: "Enter a valid 10-digit mobile number!",
               },
               {
                 validator: (_, value) => {

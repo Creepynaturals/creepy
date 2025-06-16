@@ -143,25 +143,14 @@ const Cart = () => {
   return (
     <Row gutter={[16, 16]} style={{ padding: "20px" }}>
 
-      <Col xs={24} md={16}>
+      <Col xs={24} md={12}>
         <Card title="Your Cart" bordered>
           {cartItems.length > 0 ? (
             <List
               itemLayout="vertical"
               dataSource={cartItems}
               renderItem={(item) => (
-                <List.Item
-                  actions={[
-                    <Button
-                      icon={<DeleteOutlined />}
-                      type="link"
-                      danger
-                      onClick={() => handleRemoveFromCart(item.course._id)}
-                    >
-                      Remove
-                    </Button>,
-                  ]}
-                >
+                <List.Item>
                   <List.Item.Meta
                     avatar={<Image width={80} src={item.course.course_image} />}
                     title={item.course.course_title}
@@ -176,7 +165,25 @@ const Cart = () => {
                       </>
                     }
                   />
-                  <Text strong>₹{item.price}</Text>
+                  <div style={{ 
+                    display: 'flex', 
+                    justifyContent: 'space-between', 
+                    alignItems: 'center', 
+                    marginTop: '12px',
+                    flexWrap: 'wrap',
+                    gap: '8px'
+                  }}>
+                    <Text strong style={{ fontSize: '16px' }}>₹{item.price}</Text>
+                    <Button
+                      icon={<DeleteOutlined />}
+                      type="link"
+                      danger
+                      onClick={() => handleRemoveFromCart(item.course._id)}
+                      style={{ minWidth: '100px' }}
+                    >
+                      Remove
+                    </Button>
+                  </div>
                 </List.Item>
               )}
             />
@@ -212,13 +219,26 @@ const Cart = () => {
                       </>
                     }
                   />
-                  <Button
-                    type="primary"
-                    onClick={() => handleAddToCart(course)}
-                    style={{ backgroundColor: "#006d75" }}
-                  >
-                    Add to Cart
-                  </Button>
+                  <div style={{ 
+                    display: 'flex', 
+                    justifyContent: 'space-between', 
+                    alignItems: 'center', 
+                    marginTop: '12px',
+                    flexWrap: 'wrap',
+                    gap: '8px'
+                  }}>
+                    <Text strong style={{ fontSize: '16px' }}>₹{course.price}</Text>
+                    <Button
+                      type="primary"
+                      onClick={() => handleAddToCart(course)}
+                      style={{ 
+                        backgroundColor: "#006d75",
+                        minWidth: '100px'
+                      }}
+                    >
+                      Add to Cart
+                    </Button>
+                  </div>
                 </List.Item>
               )}
             />
@@ -228,7 +248,7 @@ const Cart = () => {
         </Card>
       </Col>
 
-      <Col xs={24} md={8}>
+      <Col xs={24} md={12}>
         <Card title="Cart Summary" bordered>
           <Row justify="space-between">
             <Text>Subtotal:</Text>

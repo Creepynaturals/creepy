@@ -64,7 +64,7 @@ const RegisterForm = () => {
       dispatch(setUserCredentials(userData));
       localStorage.setItem("userInfo", JSON.stringify(userData));
       setOtp("");
-      message.success("OTP Verified Successfully!");
+      message.success("User registered successfully!");
       setOtpModalVisible(false);
       navigate("/dashboard");
     } catch (error) {
@@ -210,11 +210,11 @@ const RegisterForm = () => {
                     validator: (_, value) => {
                       if (!value) return Promise.resolve();
 
-                      const mobileRegex = /^[6-9][0-9]{9}$/;
+                      const mobileRegex = /^[0-9][0-9]{9}$/;
                       return mobileRegex.test(value)
                         ? Promise.resolve()
                         : Promise.reject(
-                          new Error("Enter a valid 10-digit mobile number starting with 6-9.")
+                          new Error("Enter a valid 10-digit mobile number.")
                         );
                     },
                   },
@@ -375,6 +375,9 @@ const RegisterForm = () => {
               />
             ))}
           </div>
+          <p style={{ fontSize: "14px", color: "#666" }}>
+            The OTP will expire in 5 minutes.
+          </p>
         </div>
       </Modal>
     </div>
