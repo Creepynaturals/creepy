@@ -87,7 +87,7 @@ const CourseModal = ({
   const validateVideoFile = (file) => {
     const validVideoTypes = ['video/mp4', 'video/avi', 'video/mov', 'video/wmv', 'video/flv', 'video/webm', 'video/mkv'];
     const isValidType = validVideoTypes.includes(file.type);
-    const isValidSize = file.size / 1024 / 1024 < 100; // 100MB limit for videos
+    const isValidSize = file.size / 1024 / 1024 < 10000; // 10000MB limit for videos
 
     if (!isValidType) {
       message.error('Please upload a valid video file (MP4, AVI, MOV, WMV, FLV, WebM, MKV)');
