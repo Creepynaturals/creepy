@@ -428,10 +428,6 @@ const AdminCourse = () => {
     total: filteredCourses.length,
     showSizeChanger: screenSize !== 'mobile',
     showQuickJumper: screenSize === 'desktop',
-    showTotal: (total, range) =>
-      screenSize === 'mobile'
-        ? `${range[0]}-${range[1]}/${total}`
-        : `${range[0]}-${range[1]} of ${total} courses`,
     pageSizeOptions: ['10', '20', '50', '100'],
     size: screenSize === 'mobile' ? 'small' : 'default',
     simple: screenSize === 'mobile',
