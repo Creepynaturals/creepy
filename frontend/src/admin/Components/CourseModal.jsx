@@ -14,13 +14,13 @@ import {
   Space,
   Tooltip,
 } from "antd";
-import { 
-  PlusOutlined, 
-  UploadOutlined, 
-  DeleteOutlined, 
+import {
+  PlusOutlined,
+  UploadOutlined,
+  DeleteOutlined,
   EditOutlined,
   PlayCircleOutlined,
-  FilePdfOutlined 
+  FilePdfOutlined
 } from "@ant-design/icons";
 import { useAddCourseMutation } from "../../../../frontend/src/Slices/AdminApi";
 
@@ -178,7 +178,7 @@ const CourseModal = ({
     if (validateVideoFile(file)) {
       const currentVideos = lessons[index].videos || [];
       const existingVideoIndex = currentVideos.findIndex(video => video.uid === file.uid);
-      
+
       if (existingVideoIndex === -1) {
         const updatedVideos = [...currentVideos, file];
         handleLessonChange(index, "videos", updatedVideos);
@@ -244,7 +244,7 @@ const CourseModal = ({
     }
 
     const updatedLessons = [...lessons];
-    
+
     if (fileType === 'video') {
       const videoIndex = updatedLessons[lessonIndex].videos.findIndex(video => video.uid === fileUid);
       if (videoIndex !== -1) {
@@ -309,6 +309,7 @@ const CourseModal = ({
       console.log("Preparing form data for submission");
       const formData = new FormData();
 
+      // Basic course information
       formData.append("course_title", values.name);
       formData.append("course_description", values.description);
       formData.append("category", values.category);
@@ -317,53 +318,82 @@ const CourseModal = ({
       formData.append("course_image", courseImage);
       formData.append("course_pdf", coursePdf);
 
-      lessons.forEach((lesson, index) => {
-        formData.append(
-          `lessons[${index}][title]`,
-          lesson.title || `Lesson ${index + 1}`
-        );
-        formData.append(`lessons[${index}][duration]`, lesson.duration || "0");
-        formData.append(
-          `lessons[${index}][description]`,
-          lesson.description || ""
-        );
-        
-        // Handle multiple videos
-        lesson.videos.forEach((video, videoIndex) => {
-          formData.append(`lesson_videos`, video);
-          formData.append(`lesson_video_names[${index}][${videoIndex}]`, video.displayName || video.name);
-        });
+      // Prepare lessons data (similar to editCourse format)
+      const lessonsData = lessons.map((lesson, index) => ({
+        title: lesson.title || `Lesson ${index + 1}`,
+        duration: lesson.duration || "0",
+        description: lesson.description || "",
+        video_url: [], // Will be populated by uploaded files
+        attachments: lesson.attachments || []
+      }));
 
-        // Handle multiple attachments
-        if (lesson.attachments && lesson.attachments.length > 0) {
-          lesson.attachments.forEach((attachment, attachmentIndex) => {
-            if (attachment.originFileObj) {
-              const renamedFile = new File(
-                [attachment.originFileObj],
-                `lesson_${index}_pdf_${attachmentIndex}_${attachment.originFileObj.name}`,
-                { type: attachment.originFileObj.type }
+      // Send lessons data as JSON string
+      formData.append("lessons", JSON.stringify(lessonsData));
+
+      // Handle multiple videos with proper naming convention
+      lessons.forEach((lesson, lessonIndex) => {
+        if (lesson.videos && lesson.videos.length > 0) {
+          lesson.videos.forEach((video, videoIndex) => {
+            // Create a new File object with the expected naming convention
+            let videoFile;
+            if (video.originFileObj) {
+              videoFile = new File(
+                [video.originFileObj],
+                `lesson_${lessonIndex}_video_${videoIndex}_${video.originFileObj.name}`,
+                { type: video.originFileObj.type }
               );
-              formData.append("lesson_pdfs", renamedFile);
             } else {
-              const renamedFile = new File(
-                [attachment],
-                `lesson_${index}_pdf_${attachmentIndex}_${attachment.name}`,
-                { type: attachment.type }
+              videoFile = new File(
+                [video],
+                `lesson_${lessonIndex}_video_${videoIndex}_${video.name}`,
+                { type: video.type }
               );
-              formData.append("lesson_pdfs", renamedFile);
             }
-            formData.append(`lesson_pdf_names[${index}][${attachmentIndex}]`, attachment.displayName || attachment.name);
+            formData.append("lesson_videos", videoFile);
           });
         }
       });
 
+      // Handle multiple attachments/PDFs with proper naming convention
+      lessons.forEach((lesson, lessonIndex) => {
+        if (lesson.attachments && lesson.attachments.length > 0) {
+          lesson.attachments.forEach((attachment, attachmentIndex) => {
+            let pdfFile;
+            if (attachment.originFileObj) {
+              pdfFile = new File(
+                [attachment.originFileObj],
+                `lesson_${lessonIndex}_pdf_${attachmentIndex}_${attachment.originFileObj.name}`,
+                { type: attachment.originFileObj.type }
+              );
+            } else {
+              pdfFile = new File(
+                [attachment],
+                `lesson_${lessonIndex}_pdf_${attachmentIndex}_${attachment.name}`,
+                { type: attachment.type }
+              );
+            }
+            formData.append("lesson_pdfs", pdfFile);
+          });
+        }
+      });
+
+      // Debug logging
+      console.log("=== FormData Contents ===");
       for (let [key, value] of formData.entries()) {
-        console.log(`${key}: ${value instanceof File ? value.name : value}`);
+        if (value instanceof File) {
+          console.log(`${key}: File - ${value.name}, Size: ${value.size}`);
+        } else {
+          console.log(`${key}: ${value}`);
+        }
       }
+
+      console.log("Lessons data being sent:", lessonsData);
 
       console.log("Submitting course data to API");
       const response = await addCourse(formData).unwrap();
       console.log("API response:", response);
+
+      message.success("Course created successfully!");
       resetForm();
 
       if (onCourseCreated) {
@@ -485,7 +515,7 @@ const CourseModal = ({
               placeholder="Enter price"
             />
           </Form.Item>
-          
+
           <Form.Item
             label="Duration (in minutes)"
             name="duration"
@@ -683,7 +713,7 @@ const CourseModal = ({
                               Upload Videos
                             </Button>
                           </Upload>
-                          
+
                           {/* Display uploaded videos */}
                           {lesson.videos && lesson.videos.length > 0 && (
                             <div style={{ marginTop: '16px' }}>
@@ -768,7 +798,7 @@ const CourseModal = ({
                               Upload PDF
                             </Button>
                           </Upload>
-                          
+
                           {/* Display uploaded PDFs */}
                           {lesson.attachments && lesson.attachments.length > 0 && (
                             <div style={{ marginTop: '16px' }}>
