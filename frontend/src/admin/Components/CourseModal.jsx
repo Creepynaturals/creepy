@@ -180,7 +180,7 @@ const CourseModal = ({
     // Only process files that are being uploaded (not already done)
     if (file.status === 'uploading' || !file.status) {
       if (validateVideoFile(file)) {
-        const currentVideos = lessons[index].videos || [];
+        const currentVideos = lessons[index].videos || []; 
 
         // Check if file already exists by uid
         const existingVideoIndex = currentVideos.findIndex(video => video.uid === file.uid);
