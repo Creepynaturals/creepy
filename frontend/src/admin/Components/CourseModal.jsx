@@ -104,7 +104,7 @@ const CourseModal = ({
   const handleImageUpload = ({ file, fileList }) => {
     if (file.status === 'removed') {
       setCourseImage(null);
-      console.log("Course image removed");
+      console.log("Course image removed");   
       return;
     }
 
@@ -177,7 +177,6 @@ const CourseModal = ({
       return;
     }
 
-<<<<<<< HEAD
     if (validateVideoFile(file)) {
       const currentVideos = lessons[index].videos || [];
       const existingVideoIndex = currentVideos.findIndex(video => video.uid === file.uid);
@@ -186,22 +185,6 @@ const CourseModal = ({
         const updatedVideos = [...currentVideos, file];
         handleLessonChange(index, "videos", updatedVideos);
         console.log(`Video uploaded for lesson ${index}:`, file);
-=======
-    // Only process files that are being uploaded (not already done)
-    if (file.status === 'uploading' || !file.status) {
-      if (validateVideoFile(file)) {
-        const currentVideos = lessons[index].videos || [];
-
-        // Check if file already exists by uid
-        const existingVideoIndex = currentVideos.findIndex(video => video.uid === file.uid);
-
-        // Only add if it doesn't already exist
-        if (existingVideoIndex === -1) {
-          const updatedVideos = [...currentVideos, file];
-          handleLessonChange(index, "videos", updatedVideos);
-          console.log(`Video uploaded for lesson ${index}:`, file.name);
-        }
->>>>>>> dc995a0b82ceafea4caa938082130827742d803e
       }
     }
   };
