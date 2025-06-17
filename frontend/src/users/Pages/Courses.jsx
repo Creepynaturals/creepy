@@ -286,7 +286,24 @@ const Course = (courseId) => {
                 ))}
               </Select>
             </Col>
+            <Col xs={24} sm={16} md={12} lg={4}>
+              <Button
+                type="primary"
+                style={{
+                  width: "100%",
+                  borderRadius: "30px",
+                  backgroundColor: "#006d75",
+                  border: "none",
+                }}
+                href={
+                  "/Creepys Program Catalog.pdf"
+                }
+              >
+                Offline Course Download PDF
+              </Button>
+            </Col>
           </Row>
+
 
           {isLoading ? (
             <div style={{ textAlign: "center", padding: "50px" }}>
