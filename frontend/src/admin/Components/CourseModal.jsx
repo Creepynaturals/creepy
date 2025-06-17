@@ -104,7 +104,7 @@ const CourseModal = ({
   const handleImageUpload = ({ file, fileList }) => {
     if (file.status === 'removed') {
       setCourseImage(null);
-      console.log("Course image removed");
+      console.log("Course image removed");   
       return;
     }
 
@@ -177,20 +177,14 @@ const CourseModal = ({
       return;
     }
 
-    // Only process files that are being uploaded (not already done)
-    if (file.status === 'uploading' || !file.status) {
-      if (validateVideoFile(file)) {
-        const currentVideos = lessons[index].videos || []; 
+    if (validateVideoFile(file)) {
+      const currentVideos = lessons[index].videos || [];
+      const existingVideoIndex = currentVideos.findIndex(video => video.uid === file.uid);
 
-        // Check if file already exists by uid
-        const existingVideoIndex = currentVideos.findIndex(video => video.uid === file.uid);
-
-        // Only add if it doesn't already exist
-        if (existingVideoIndex === -1) {
-          const updatedVideos = [...currentVideos, file];
-          handleLessonChange(index, "videos", updatedVideos);
-          console.log(`Video uploaded for lesson ${index}:`, file.name);
-        }
+      if (existingVideoIndex === -1) {
+        const updatedVideos = [...currentVideos, file];
+        handleLessonChange(index, "videos", updatedVideos);
+        console.log(`Video uploaded for lesson ${index}:`, file);
       }
     }
   };
@@ -324,6 +318,7 @@ const CourseModal = ({
       console.log("Preparing form data for submission");
       const formData = new FormData();
 
+      // Basic course information
       formData.append("course_title", values.name);
       formData.append("course_description", values.description);
       formData.append("category", values.category);
@@ -332,53 +327,82 @@ const CourseModal = ({
       formData.append("course_image", courseImage);
       formData.append("course_pdf", coursePdf);
 
-      lessons.forEach((lesson, index) => {
-        formData.append(
-          `lessons[${index}][title]`,
-          lesson.title || `Lesson ${index + 1}`
-        );
-        formData.append(`lessons[${index}][duration]`, lesson.duration || "0");
-        formData.append(
-          `lessons[${index}][description]`,
-          lesson.description || ""
-        );
+      // Prepare lessons data (similar to editCourse format)
+      const lessonsData = lessons.map((lesson, index) => ({
+        title: lesson.title || `Lesson ${index + 1}`,
+        duration: lesson.duration || "0",
+        description: lesson.description || "",
+        video_url: [], // Will be populated by uploaded files
+        attachments: lesson.attachments || []
+      }));
 
-        // Handle multiple videos
-        lesson.videos.forEach((video, videoIndex) => {
-          formData.append(`lesson_videos`, video);
-          formData.append(`lesson_video_names[${index}][${videoIndex}]`, video.displayName || video.name);
-        });
+      // Send lessons data as JSON string
+      formData.append("lessons", JSON.stringify(lessonsData));
 
-        // Handle multiple attachments
-        if (lesson.attachments && lesson.attachments.length > 0) {
-          lesson.attachments.forEach((attachment, attachmentIndex) => {
-            if (attachment.originFileObj) {
-              const renamedFile = new File(
-                [attachment.originFileObj],
-                `lesson_${index}_pdf_${attachmentIndex}_${attachment.originFileObj.name}`,
-                { type: attachment.originFileObj.type }
+      // Handle multiple videos with proper naming convention
+      lessons.forEach((lesson, lessonIndex) => {
+        if (lesson.videos && lesson.videos.length > 0) {
+          lesson.videos.forEach((video, videoIndex) => {
+            // Create a new File object with the expected naming convention
+            let videoFile;
+            if (video.originFileObj) {
+              videoFile = new File(
+                [video.originFileObj],
+                `lesson_${lessonIndex}_video_${videoIndex}_${video.originFileObj.name}`,
+                { type: video.originFileObj.type }
               );
-              formData.append("lesson_pdfs", renamedFile);
             } else {
-              const renamedFile = new File(
-                [attachment],
-                `lesson_${index}_pdf_${attachmentIndex}_${attachment.name}`,
-                { type: attachment.type }
+              videoFile = new File(
+                [video],
+                `lesson_${lessonIndex}_video_${videoIndex}_${video.name}`,
+                { type: video.type }
               );
-              formData.append("lesson_pdfs", renamedFile);
             }
-            formData.append(`lesson_pdf_names[${index}][${attachmentIndex}]`, attachment.displayName || attachment.name);
+            formData.append("lesson_videos", videoFile);
           });
         }
       });
 
+      // Handle multiple attachments/PDFs with proper naming convention
+      lessons.forEach((lesson, lessonIndex) => {
+        if (lesson.attachments && lesson.attachments.length > 0) {
+          lesson.attachments.forEach((attachment, attachmentIndex) => {
+            let pdfFile;
+            if (attachment.originFileObj) {
+              pdfFile = new File(
+                [attachment.originFileObj],
+                `lesson_${lessonIndex}_pdf_${attachmentIndex}_${attachment.originFileObj.name}`,
+                { type: attachment.originFileObj.type }
+              );
+            } else {
+              pdfFile = new File(
+                [attachment],
+                `lesson_${lessonIndex}_pdf_${attachmentIndex}_${attachment.name}`,
+                { type: attachment.type }
+              );
+            }
+            formData.append("lesson_pdfs", pdfFile);
+          });
+        }
+      });
+
+      // Debug logging
+      console.log("=== FormData Contents ===");
       for (let [key, value] of formData.entries()) {
-        console.log(`${key}: ${value instanceof File ? value.name : value}`);
+        if (value instanceof File) {
+          console.log(`${key}: File - ${value.name}, Size: ${value.size}`);
+        } else {
+          console.log(`${key}: ${value}`);
+        }
       }
+
+      console.log("Lessons data being sent:", lessonsData);
 
       console.log("Submitting course data to API");
       const response = await addCourse(formData).unwrap();
       console.log("API response:", response);
+
+      message.success("Course created successfully!");
       resetForm();
 
       if (onCourseCreated) {
