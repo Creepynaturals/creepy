@@ -51,7 +51,7 @@ const EditCourseModal = ({
   const [newFileName, setNewFileName] = useState("");
   const [updateCourse, { isLoading }] = useUpdateCourseMutation();
   const [deleteLesson] = useDeleteLessonMutation();
-  
+
   console.log(courseData, "course-data");
 
   // File validation functions
@@ -120,8 +120,8 @@ const EditCourseModal = ({
       // Initialize lessons with proper video and attachment arrays
       const initializedLessons = (courseData.lessons || []).map((lesson, index) => ({
         ...lesson,
-        videos: lesson.video_url ? [{ 
-          uid: `existing-video-${index}`, 
+        videos: lesson.video_url ? [{
+          uid: `existing-video-${index}`,
           name: lesson.video_url.split("/").pop(),
           status: "done",
           url: lesson.video_url,
@@ -203,7 +203,7 @@ const EditCourseModal = ({
             } else if (video.url && video.isExisting) {
               formData.append(`lessons[${index}][video_urls][${videoIndex}]`, video.url);
             }
-            
+
             // Add video display names
             formData.append(`lesson_video_names[${index}][${videoIndex}]`, video.displayName || video.name);
           });
@@ -227,7 +227,7 @@ const EditCourseModal = ({
                 attachment.pdf_url
               );
             }
-            
+
             // Add PDF display names
             formData.append(`lesson_pdf_names[${index}][${attachmentIndex}]`, attachment.displayName || attachment.name);
           });
@@ -343,6 +343,8 @@ const EditCourseModal = ({
 
   // Handle multiple video uploads
   const handleVideoUpload = (index, { file, fileList }) => {
+    console.log('Video Upload - File:', file, 'FileList:', fileList);
+
     if (file.status === 'removed') {
       const currentVideos = lessons[index].videos || [];
       const updatedVideos = currentVideos.filter(video => video.uid !== file.uid);
@@ -351,20 +353,27 @@ const EditCourseModal = ({
       return;
     }
 
-    if (validateVideoFile(file)) {
-      const currentVideos = lessons[index].videos || [];
-      const existingVideoIndex = currentVideos.findIndex(video => video.uid === file.uid);
-      
-      if (existingVideoIndex === -1) {
-        const updatedVideos = [...currentVideos, file];
-        handleLessonChange(index, "videos", updatedVideos);
-        console.log(`Video uploaded for lesson ${index}:`, file);
+    // Only process files that are being uploaded (not already done)
+    if (file.status === 'uploading' || !file.status) {
+      if (validateVideoFile(file)) {
+        const currentVideos = lessons[index].videos || [];
+
+        // Check if file already exists by uid
+        const existingVideoIndex = currentVideos.findIndex(video => video.uid === file.uid);
+
+        // Only add if it doesn't already exist
+        if (existingVideoIndex === -1) {
+          const updatedVideos = [...currentVideos, file];
+          handleLessonChange(index, "videos", updatedVideos);
+          console.log(`Video uploaded for lesson ${index}:`, file.name);
+        }
       }
     }
   };
-
   // Handle multiple PDF uploads
   const handlePdfUpload = (index, { file, fileList }) => {
+    console.log('PDF Upload - File:', file, 'FileList:', fileList);
+
     if (file.status === 'removed') {
       const currentAttachments = lessons[index].attachments || [];
       const updatedAttachments = currentAttachments.filter(attachment =>
@@ -375,21 +384,26 @@ const EditCourseModal = ({
       return;
     }
 
-    if (file.status !== 'removed' && validatePdfFile(file, 5)) {
-      const currentAttachments = lessons[index].attachments || [];
-      const updatedAttachments = [...currentAttachments];
+    // Only process files that are being uploaded (not already done)
+    if (file.status === 'uploading' || !file.status) {
+      if (validatePdfFile(file, 5)) {
+        const currentAttachments = lessons[index].attachments || [];
 
-      const existingFileIndex = updatedAttachments.findIndex(attachment =>
-        attachment.uid === file.uid
-      );
+        // Check if file already exists by uid
+        const existingFileIndex = currentAttachments.findIndex(attachment =>
+          attachment.uid === file.uid
+        );
 
-      if (existingFileIndex === -1) {
-        updatedAttachments.push(file);
-        handleLessonChange(index, "attachments", updatedAttachments);
-        console.log(`PDF uploaded for lesson ${index}:`, file);
+        // Only add if it doesn't already exist
+        if (existingFileIndex === -1) {
+          const updatedAttachments = [...currentAttachments, file];
+          handleLessonChange(index, "attachments", updatedAttachments);
+          console.log(`PDF uploaded for lesson ${index}:`, file.name);
+        }
       }
     }
   };
+
 
   // Remove individual video
   const removeVideo = (lessonIndex, videoUid) => {
@@ -420,7 +434,7 @@ const EditCourseModal = ({
     }
 
     const updatedLessons = [...lessons];
-    
+
     if (fileType === 'video') {
       const videoIndex = updatedLessons[lessonIndex].videos.findIndex(video => video.uid === fileUid);
       if (videoIndex !== -1) {
@@ -620,7 +634,7 @@ const EditCourseModal = ({
                             Upload Videos
                           </Button>
                         </Upload>
-                        
+
                         {/* Display uploaded videos */}
                         {lesson.videos && lesson.videos.length > 0 && (
                           <div style={{ marginTop: '16px' }}>
@@ -702,7 +716,7 @@ const EditCourseModal = ({
                             Upload PDF
                           </Button>
                         </Upload>
-                        
+
                         {/* Display uploaded PDFs */}
                         {lesson.attachments && lesson.attachments.length > 0 && (
                           <div style={{ marginTop: '16px' }}>

@@ -14,13 +14,13 @@ import {
   Space,
   Tooltip,
 } from "antd";
-import { 
-  PlusOutlined, 
-  UploadOutlined, 
-  DeleteOutlined, 
+import {
+  PlusOutlined,
+  UploadOutlined,
+  DeleteOutlined,
   EditOutlined,
   PlayCircleOutlined,
-  FilePdfOutlined 
+  FilePdfOutlined
 } from "@ant-design/icons";
 import { useAddCourseMutation } from "../../../../frontend/src/Slices/AdminApi";
 
@@ -167,6 +167,8 @@ const CourseModal = ({
 
   // Handle multiple video uploads
   const handleVideoUpload = (index, { file, fileList }) => {
+    console.log('Video Upload - File:', file, 'FileList:', fileList);
+
     if (file.status === 'removed') {
       const currentVideos = lessons[index].videos || [];
       const updatedVideos = currentVideos.filter(video => video.uid !== file.uid);
@@ -175,20 +177,28 @@ const CourseModal = ({
       return;
     }
 
-    if (validateVideoFile(file)) {
-      const currentVideos = lessons[index].videos || [];
-      const existingVideoIndex = currentVideos.findIndex(video => video.uid === file.uid);
-      
-      if (existingVideoIndex === -1) {
-        const updatedVideos = [...currentVideos, file];
-        handleLessonChange(index, "videos", updatedVideos);
-        console.log(`Video uploaded for lesson ${index}:`, file);
+    // Only process files that are being uploaded (not already done)
+    if (file.status === 'uploading' || !file.status) {
+      if (validateVideoFile(file)) {
+        const currentVideos = lessons[index].videos || [];
+
+        // Check if file already exists by uid
+        const existingVideoIndex = currentVideos.findIndex(video => video.uid === file.uid);
+
+        // Only add if it doesn't already exist
+        if (existingVideoIndex === -1) {
+          const updatedVideos = [...currentVideos, file];
+          handleLessonChange(index, "videos", updatedVideos);
+          console.log(`Video uploaded for lesson ${index}:`, file.name);
+        }
       }
     }
   };
 
   // Handle multiple PDF uploads (unchanged)
   const handlePdfUpload = (index, { file, fileList }) => {
+    console.log('PDF Upload - File:', file, 'FileList:', fileList);
+
     if (file.status === 'removed') {
       const currentAttachments = lessons[index].attachments || [];
       const updatedAttachments = currentAttachments.filter(attachment =>
@@ -199,21 +209,26 @@ const CourseModal = ({
       return;
     }
 
-    if (file.status !== 'removed' && validatePdfFile(file, 5)) {
-      const currentAttachments = lessons[index].attachments || [];
-      const updatedAttachments = [...currentAttachments];
+    // Only process files that are being uploaded (not already done)
+    if (file.status === 'uploading' || !file.status) {
+      if (validatePdfFile(file, 5)) {
+        const currentAttachments = lessons[index].attachments || [];
 
-      const existingFileIndex = updatedAttachments.findIndex(attachment =>
-        attachment.uid === file.uid
-      );
+        // Check if file already exists by uid
+        const existingFileIndex = currentAttachments.findIndex(attachment =>
+          attachment.uid === file.uid
+        );
 
-      if (existingFileIndex === -1) {
-        updatedAttachments.push(file);
-        handleLessonChange(index, "attachments", updatedAttachments);
-        console.log(`PDF uploaded for lesson ${index}:`, file);
+        // Only add if it doesn't already exist
+        if (existingFileIndex === -1) {
+          const updatedAttachments = [...currentAttachments, file];
+          handleLessonChange(index, "attachments", updatedAttachments);
+          console.log(`PDF uploaded for lesson ${index}:`, file.name);
+        }
       }
     }
   };
+
 
   // Remove individual video
   const removeVideo = (lessonIndex, videoUid) => {
@@ -244,7 +259,7 @@ const CourseModal = ({
     }
 
     const updatedLessons = [...lessons];
-    
+
     if (fileType === 'video') {
       const videoIndex = updatedLessons[lessonIndex].videos.findIndex(video => video.uid === fileUid);
       if (videoIndex !== -1) {
@@ -327,7 +342,7 @@ const CourseModal = ({
           `lessons[${index}][description]`,
           lesson.description || ""
         );
-        
+
         // Handle multiple videos
         lesson.videos.forEach((video, videoIndex) => {
           formData.append(`lesson_videos`, video);
@@ -485,7 +500,7 @@ const CourseModal = ({
               placeholder="Enter price"
             />
           </Form.Item>
-          
+
           <Form.Item
             label="Duration (in minutes)"
             name="duration"
@@ -683,7 +698,7 @@ const CourseModal = ({
                               Upload Videos
                             </Button>
                           </Upload>
-                          
+
                           {/* Display uploaded videos */}
                           {lesson.videos && lesson.videos.length > 0 && (
                             <div style={{ marginTop: '16px' }}>
@@ -768,7 +783,7 @@ const CourseModal = ({
                               Upload PDF
                             </Button>
                           </Upload>
-                          
+
                           {/* Display uploaded PDFs */}
                           {lesson.attachments && lesson.attachments.length > 0 && (
                             <div style={{ marginTop: '16px' }}>
