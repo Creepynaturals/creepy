@@ -488,21 +488,25 @@ const UserCourseDetails = () => {
                           </div>
                         }
                       >
-                        {lesson.video_url && (
-                          <video
-                            width="100%"
-                            height="200px"
-                            poster={course.course_image}
-                            controls
-                            controlsList="nodownload"
-                          >
-                            <source
-                              src={`https://${lesson.video_url}`}
-                              type="video/mp4"
-                            />
-                            Your browser does not support the video tag.
-                          </video>
-                        )}
+                        {lesson.video_url &&
+                          (Array.isArray(lesson.video_url) ? lesson.video_url : [lesson.video_url])
+                            .flatMap((url) => (typeof url === "string" ? url.split(",") : []))
+                            .filter(Boolean)
+                            .map((url, idx) => (
+                              <video
+                                key={idx}
+                                width="100%"
+                                height="200px"
+                                poster={course.course_image}
+                                controls
+                                controlsList="nodownload"
+                                style={{ marginBottom: "10px" }}
+                              >
+                                <source src={url.startsWith("http") ? url : `https://${url}`} type="video/mp4" />
+                                Your browser does not support the video tag.
+                              </video>
+                            ))}
+
                         <Text strong>Description:</Text>
                         <p>
                           {lesson.description || "No description available"}
