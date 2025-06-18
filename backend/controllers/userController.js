@@ -171,9 +171,7 @@ const userRegister = async (req, res) => {
     console.log(newPending,'new')
 
     await newPending.save();
-    const resp=await sendOTP(email, otp);
-    console.log(resp,'resp')
-    
+    await sendOTP(email, otp);
 
     return res.status(200).json({
       message: "OTP sent to your email. Please verify to complete registration.",
