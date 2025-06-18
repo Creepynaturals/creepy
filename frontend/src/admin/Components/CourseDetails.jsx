@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   Card,
@@ -10,6 +10,8 @@ import {
   Typography,
   Spin,
   Empty,
+  Space,
+  Select
 } from "antd";
 import {
   PlayCircleOutlined,
@@ -17,6 +19,7 @@ import {
   StepBackwardOutlined,
   StepForwardOutlined,
   ClockCircleOutlined,
+  VideoCameraOutlined
 } from "@ant-design/icons";
 import { useGetCourseByIdQuery } from "../../../../frontend/src/Slices/AdminApi"; // API Hook
 
@@ -31,12 +34,41 @@ const CourseDetails = () => {
   const { data, isLoading, isError } = useGetCourseByIdQuery(courseId);
   const course = data?.course;
   const [currentLessonIndex, setCurrentLessonIndex] = useState(0);
+  const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
+
+    useEffect(() => {
+    setCurrentVideoIndex(0);
+    setIsPlaying(false);
+  }, [currentLessonIndex]);
 
   if (isLoading) return <Spin size="large" />;
   if (isError || !course || course.lessons.length === 0)
     return <Empty description="Failed to load Course" />;
 
   const currentLesson = course.lessons[currentLessonIndex];
+
+  // Get current lesson's videos (handle both array and string formats)
+  const getCurrentLessonVideos = () => {
+    if (!currentLesson.video_url) return [];
+
+    if (Array.isArray(currentLesson.video_url)) {
+      return currentLesson.video_url.filter(url => url); // Filter out empty URLs
+    } else {
+      return [currentLesson.video_url]; // Convert single URL to array
+    }
+  };
+
+  const currentVideos = getCurrentLessonVideos();
+  const currentVideoUrl = currentVideos[currentVideoIndex];
+
+  // Format video URL
+  const formatVideoUrl = (url) => {
+    if (!url) return '';
+    return url.startsWith('http') ? url : `https://${url.replace(/^https?:\/\//, '')}`;
+  };
+
+
+
 
   const handlePrevious = () => {
     if (currentLessonIndex > 0) {
@@ -70,26 +102,60 @@ const CourseDetails = () => {
     }, 200);
   };
 
+  const handleVideoSelect = (videoIndex) => {
+    setCurrentVideoIndex(videoIndex);
+    setIsPlaying(false);
+    setTimeout(() => {
+      if (videoRef.current) {
+        videoRef.current.load();
+      }
+    }, 100);
+  };
+
+  const handleVideoPlay = () => setIsPlaying(true);
+  const handleVideoPause = () => setIsPlaying(false);
+
   return (
-    
     <div className="course-details-container" style={{ padding: "20px" }}>
       {/* Back Button */}
-        <Button
-          type="default"
-          className="back-button"
-          style={{ marginBottom: "20px" }}
-          onClick={() => navigate("/admin/course")}
-        >
-          Back
-        </Button>
+      <Button
+        type="default"
+        className="back-button"
+        style={{ marginBottom: "20px" }}
+        onClick={() => navigate("/admin/course")}
+      >
+        Back
+      </Button>
+
       <Row gutter={[20, 20]} style={{ width: "100%" }}>
         <Col xs={24} md={16}>
           <Card
             className="video-card"
             style={{ display: "flex", justifyContent: "center" }}
           >
-            {currentLesson.video_url ? (
+            {currentVideos.length > 0 ? (
               <>
+                {/* Video Selection Dropdown (if multiple videos) */}
+                {currentVideos.length > 1 && (
+                  <div style={{ marginBottom: 16, width: '100%' }}>
+                    <Space>
+                      <VideoCameraOutlined />
+                      <Text strong>Select Video:</Text>
+                      <Select
+                        value={currentVideoIndex}
+                        onChange={handleVideoSelect}
+                        style={{ minWidth: 200 }}
+                      >
+                        {currentVideos.map((video, index) => (
+                          <Option key={index} value={index}>
+                            Video {index + 1}
+                          </Option>
+                        ))}
+                      </Select>
+                    </Space>
+                  </div>
+                )}
+
                 <div
                   style={{
                     position: "relative",
@@ -103,10 +169,12 @@ const CourseDetails = () => {
                 >
                   <video
                     ref={videoRef}
-                    key={currentLessonIndex}
+                    key={`${currentLessonIndex}-${currentVideoIndex}`}
                     controls
                     controlsList="nodownload"
                     poster={course.course_image}
+                    onPlay={handleVideoPlay}
+                    onPause={handleVideoPause}
                     style={{
                       width: "100%",
                       height: "100%",
@@ -114,10 +182,7 @@ const CourseDetails = () => {
                     }}
                   >
                     <source
-                      src={`https://${currentLesson.video_url?.replace(
-                        /^https?:\/\//,
-                        ""
-                      )}`}
+                      src={formatVideoUrl(currentVideoUrl)}
                       type="video/mp4"
                     />
                     Your browser does not support the video tag.
@@ -167,8 +232,13 @@ const CourseDetails = () => {
                   <h3>{currentLesson.title}</h3>
                   <p>
                     {currentLesson.description ||
-                      "No description available for this course"}
+                      "No description available for this lesson"}
                   </p>
+                  {currentVideos.length > 1 && (
+                    <Text type="secondary">
+                      Playing video {currentVideoIndex + 1} of {currentVideos.length}
+                    </Text>
+                  )}
                 </div>
               </>
             ) : (
@@ -212,68 +282,110 @@ const CourseDetails = () => {
         <Col xs={24} md={8}>
           <Card title="Course Lessons" className="course-content-card">
             <Collapse accordion>
-              {course.lessons.map((lesson, index) => (
-                <Panel
-                  key={lesson._id || index}
-                  header={
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        cursor: "pointer",
-                      }}
-                      onClick={() => playSelectedLesson(index)}
-                    >
-                      <PlayCircleOutlined
-                        style={{
-                          marginRight: 8,
-                          color:
-                            currentLessonIndex === index ? "blue" : "black",
-                        }}
-                      />
-                      <span>{lesson.title || `Lesson ${index + 1}`}</span>
-                    </div>
-                  }
-                >
-                  {lesson.video_url && (
-                    <video
-                      width="100%"
-                      height="200px"
-                      poster={course.course_image}
-                      controls
-                      controlsList="nodownload"
-                      style={{ objectFit: "cover" }}
-                    >
-                      <source
-                        src={`https://${lesson.video_url}`}
-                        type="video/mp4"
-                      />
-                      Your browser does not support the video tag.
-                    </video>
-                  )}
-                  <Text strong>Description:</Text>
-                  <p>{lesson.description || "No description available"}</p>
+              {course.lessons.map((lesson, index) => {
+                const lessonVideos = Array.isArray(lesson.video_url)
+                  ? lesson.video_url.filter(url => url)
+                  : lesson.video_url
+                    ? [lesson.video_url]
+                    : [];
 
-                  {/* Render PDF Attachments */}
-                  {lesson.attachments && lesson.attachments.length > 0 && (
-                    <div style={{ marginTop: 10 }}>
-                      <Text strong>Attachments:</Text>
-                      <ul>
-                        {lesson.attachments.map((attachment, idx) => (
-                          <a
-                            href={attachment.pdf_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            style={{ color: "#1890ff" }}
+                return (
+                  <Panel
+                    key={lesson._id || index}
+                    header={
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          cursor: "pointer",
+                        }}
+                        onClick={() => playSelectedLesson(index)}
+                      >
+                        <PlayCircleOutlined
+                          style={{
+                            marginRight: 8,
+                            color:
+                              currentLessonIndex === index ? "blue" : "black",
+                          }}
+                        />
+                        <span>{lesson.title || `Lesson ${index + 1}`}</span>
+                        {lessonVideos.length > 1 && (
+                          <Text type="secondary" style={{ marginLeft: 8 }}>
+                            ({lessonVideos.length} videos)
+                          </Text>
+                        )}
+                      </div>
+                    }
+                  >
+                    {lessonVideos.length > 0 ? (
+                      <div style={{ marginBottom: 16 }}>
+                        {lessonVideos.length === 1 ? (
+                          <video
+                            width="100%"
+                            height="200px"
+                            poster={course.course_image}
+                            controls
+                            controlsList="nodownload"
+                            style={{ objectFit: "cover" }}
                           >
-                            Download PDF
-                          </a>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </Panel>
-              ))}
+                            <source
+                              src={formatVideoUrl(lessonVideos[0])}
+                              type="video/mp4"
+                            />
+                            Your browser does not support the video tag.
+                          </video>
+                        ) : (
+                          <div>
+                            <Text strong>Videos ({lessonVideos.length}):</Text>
+                            <div style={{ marginTop: 8 }}>
+                              {lessonVideos.map((video, videoIndex) => (
+                                <div key={videoIndex} style={{ marginBottom: 8 }}>
+                                  <Button
+                                    size="small"
+                                    icon={<PlayCircleOutlined />}
+                                    onClick={() => {
+                                      playSelectedLesson(index);
+                                      setCurrentVideoIndex(videoIndex);
+                                    }}
+                                  >
+                                    Video {videoIndex + 1}
+                                  </Button>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <Empty description="No videos available" size="small" />
+                    )}
+
+                    <Text strong>Description:</Text>
+                    <p>{lesson.description || "No description available"}</p>
+
+                    {/* Render PDF Attachments */}
+                    {lesson.attachments && lesson.attachments.length > 0 && (
+                      <div style={{ marginTop: 10 }}>
+                        <Text strong>Attachments:</Text>
+                        <ul>
+                          {lesson.attachments.map((attachment, idx) => (
+                            <li key={idx}>
+                              <a
+                                href={attachment.pdf_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style={{ color: "#1890ff" }}
+                              >
+                                Download PDF {idx + 1}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </Panel>
+                );
+              })}
             </Collapse>
           </Card>
         </Col>
@@ -322,7 +434,6 @@ const CourseDetails = () => {
                 </a>
               </div>
             )}
-
 
             <p className="course-detail">
               <ClockCircleOutlined className="icon" /> Duration:{" "}

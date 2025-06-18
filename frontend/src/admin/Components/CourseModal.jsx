@@ -9,8 +9,19 @@ import {
   Steps,
   Divider,
   message,
+  List,
+  Card,
+  Space,
+  Tooltip,
 } from "antd";
-import { PlusOutlined, UploadOutlined, DeleteOutlined } from "@ant-design/icons";
+import {
+  PlusOutlined,
+  UploadOutlined,
+  DeleteOutlined,
+  EditOutlined,
+  PlayCircleOutlined,
+  FilePdfOutlined
+} from "@ant-design/icons";
 import { useAddCourseMutation } from "../../../../frontend/src/Slices/AdminApi";
 
 const { Option } = Select;
@@ -29,6 +40,8 @@ const CourseModal = ({
   const [courseImage, setCourseImage] = useState(null);
   const [coursePdf, setCoursePdf] = useState(null);
   const [lessons, setLessons] = useState([]);
+  const [editingFileName, setEditingFileName] = useState(null);
+  const [newFileName, setNewFileName] = useState("");
   const [addCourse, { isLoading }] = useAddCourseMutation();
 
   console.log(categories, "category");
@@ -74,7 +87,7 @@ const CourseModal = ({
   const validateVideoFile = (file) => {
     const validVideoTypes = ['video/mp4', 'video/avi', 'video/mov', 'video/wmv', 'video/flv', 'video/webm', 'video/mkv'];
     const isValidType = validVideoTypes.includes(file.type);
-    const isValidSize = file.size / 1024 / 1024 < 100; // 100MB limit for videos
+    const isValidSize = file.size / 1024 / 1024 < 10000; // 10000MB limit for videos
 
     if (!isValidType) {
       message.error('Please upload a valid video file (MP4, AVI, MOV, WMV, FLV, WebM, MKV)');
@@ -91,7 +104,7 @@ const CourseModal = ({
   const handleImageUpload = ({ file, fileList }) => {
     if (file.status === 'removed') {
       setCourseImage(null);
-      console.log("Course image removed");
+      console.log("Course image removed");   
       return;
     }
 
@@ -118,10 +131,10 @@ const CourseModal = ({
     const newLesson = {
       id: lessons.length + 1,
       title: "",
-      video: null,
+      videos: [], // Changed to array for multiple videos
       duration: "",
       description: "",
-      attachments: [],
+      attachments: [], // Already array for multiple PDFs
     };
     setLessons([...lessons, newLesson]);
     console.log("Lesson added:", newLesson);
@@ -152,21 +165,34 @@ const CourseModal = ({
     console.log(`Updated lesson ${index}, field ${field}:`, value);
   };
 
+  // Handle multiple video uploads
   const handleVideoUpload = (index, { file, fileList }) => {
+    console.log('Video Upload - File:', file, 'FileList:', fileList);
+
     if (file.status === 'removed') {
-      handleLessonChange(index, "video", null);
+      const currentVideos = lessons[index].videos || [];
+      const updatedVideos = currentVideos.filter(video => video.uid !== file.uid);
+      handleLessonChange(index, "videos", updatedVideos);
       console.log(`Video removed from lesson ${index}`);
       return;
     }
 
     if (validateVideoFile(file)) {
-      handleLessonChange(index, "video", file);
-      console.log(`Video uploaded for lesson ${index}:`, file);
+      const currentVideos = lessons[index].videos || [];
+      const existingVideoIndex = currentVideos.findIndex(video => video.uid === file.uid);
+
+      if (existingVideoIndex === -1) {
+        const updatedVideos = [...currentVideos, file];
+        handleLessonChange(index, "videos", updatedVideos);
+        console.log(`Video uploaded for lesson ${index}:`, file);
+      }
     }
   };
 
+  // Handle multiple PDF uploads (unchanged)
   const handlePdfUpload = (index, { file, fileList }) => {
-    // Handle individual file removal
+    console.log('PDF Upload - File:', file, 'FileList:', fileList);
+
     if (file.status === 'removed') {
       const currentAttachments = lessons[index].attachments || [];
       const updatedAttachments = currentAttachments.filter(attachment =>
@@ -177,22 +203,84 @@ const CourseModal = ({
       return;
     }
 
-    // Handle file addition
-    if (file.status !== 'removed' && validatePdfFile(file, 5)) {
-      const currentAttachments = lessons[index].attachments || [];
-      const updatedAttachments = [...currentAttachments];
+    // Only process files that are being uploaded (not already done)
+    if (file.status === 'uploading' || !file.status) {
+      if (validatePdfFile(file, 5)) {
+        const currentAttachments = lessons[index].attachments || [];
 
-      // Check if file already exists (to prevent duplicates)
-      const existingFileIndex = updatedAttachments.findIndex(attachment =>
-        attachment.uid === file.uid
-      );
+        // Check if file already exists by uid
+        const existingFileIndex = currentAttachments.findIndex(attachment =>
+          attachment.uid === file.uid
+        );
 
-      if (existingFileIndex === -1) {
-        updatedAttachments.push(file);
-        handleLessonChange(index, "attachments", updatedAttachments);
-        console.log(`PDF uploaded for lesson ${index}:`, file);
+        // Only add if it doesn't already exist
+        if (existingFileIndex === -1) {
+          const updatedAttachments = [...currentAttachments, file];
+          handleLessonChange(index, "attachments", updatedAttachments);
+          console.log(`PDF uploaded for lesson ${index}:`, file.name);
+        }
       }
     }
+  };
+
+
+  // Remove individual video
+  const removeVideo = (lessonIndex, videoUid) => {
+    const currentVideos = lessons[lessonIndex].videos || [];
+    const updatedVideos = currentVideos.filter(video => video.uid !== videoUid);
+    handleLessonChange(lessonIndex, "videos", updatedVideos);
+    message.success("Video removed successfully");
+  };
+
+  // Remove individual attachment
+  const removeAttachment = (lessonIndex, attachmentUid) => {
+    const currentAttachments = lessons[lessonIndex].attachments || [];
+    const updatedAttachments = currentAttachments.filter(attachment => attachment.uid !== attachmentUid);
+    handleLessonChange(lessonIndex, "attachments", updatedAttachments);
+    message.success("Attachment removed successfully");
+  };
+
+  // Edit file name
+  const startEditFileName = (fileId, currentName) => {
+    setEditingFileName(fileId);
+    setNewFileName(currentName);
+  };
+
+  const saveFileName = (lessonIndex, fileUid, fileType) => {
+    if (!newFileName.trim()) {
+      message.error("File name cannot be empty");
+      return;
+    }
+
+    const updatedLessons = [...lessons];
+
+    if (fileType === 'video') {
+      const videoIndex = updatedLessons[lessonIndex].videos.findIndex(video => video.uid === fileUid);
+      if (videoIndex !== -1) {
+        updatedLessons[lessonIndex].videos[videoIndex] = {
+          ...updatedLessons[lessonIndex].videos[videoIndex],
+          displayName: newFileName
+        };
+      }
+    } else if (fileType === 'pdf') {
+      const attachmentIndex = updatedLessons[lessonIndex].attachments.findIndex(attachment => attachment.uid === fileUid);
+      if (attachmentIndex !== -1) {
+        updatedLessons[lessonIndex].attachments[attachmentIndex] = {
+          ...updatedLessons[lessonIndex].attachments[attachmentIndex],
+          displayName: newFileName
+        };
+      }
+    }
+
+    setLessons(updatedLessons);
+    setEditingFileName(null);
+    setNewFileName("");
+    message.success("File name updated successfully");
+  };
+
+  const cancelEditFileName = () => {
+    setEditingFileName(null);
+    setNewFileName("");
   };
 
   const resetForm = () => {
@@ -222,14 +310,15 @@ const CourseModal = ({
         return;
       }
 
-      if (lessons.some((l) => !l.video)) {
-        message.error("Each lesson must have a video");
+      if (lessons.some((l) => !l.videos || l.videos.length === 0)) {
+        message.error("Each lesson must have at least one video");
         return;
       }
 
       console.log("Preparing form data for submission");
       const formData = new FormData();
 
+      // Basic course information
       formData.append("course_title", values.name);
       formData.append("course_description", values.description);
       formData.append("category", values.category);
@@ -238,47 +327,82 @@ const CourseModal = ({
       formData.append("course_image", courseImage);
       formData.append("course_pdf", coursePdf);
 
-      lessons.forEach((lesson, index) => {
-        formData.append(
-          `lessons[${index}][title]`,
-          lesson.title || `Lesson ${index + 1}`
-        );
-        formData.append(`lessons[${index}][duration]`, lesson.duration || "0");
-        formData.append(
-          `lessons[${index}][description]`,
-          lesson.description || ""
-        );
-        formData.append(`lesson_videos`, lesson.video);
+      // Prepare lessons data (similar to editCourse format)
+      const lessonsData = lessons.map((lesson, index) => ({
+        title: lesson.title || `Lesson ${index + 1}`,
+        duration: lesson.duration || "0",
+        description: lesson.description || "",
+        video_url: [], // Will be populated by uploaded files
+        attachments: lesson.attachments || []
+      }));
 
-        if (lesson.attachments && lesson.attachments.length > 0) {
-          lesson.attachments.forEach((attachment, attachmentIndex) => {
-            if (attachment.originFileObj) {
-              const renamedFile = new File(
-                [attachment.originFileObj],
-                `lesson_${index}_pdf_${attachmentIndex}_${attachment.originFileObj.name}`,
-                { type: attachment.originFileObj.type }
+      // Send lessons data as JSON string
+      formData.append("lessons", JSON.stringify(lessonsData));
+
+      // Handle multiple videos with proper naming convention
+      lessons.forEach((lesson, lessonIndex) => {
+        if (lesson.videos && lesson.videos.length > 0) {
+          lesson.videos.forEach((video, videoIndex) => {
+            // Create a new File object with the expected naming convention
+            let videoFile;
+            if (video.originFileObj) {
+              videoFile = new File(
+                [video.originFileObj],
+                `lesson_${lessonIndex}_video_${videoIndex}_${video.originFileObj.name}`,
+                { type: video.originFileObj.type }
               );
-              formData.append("lesson_pdfs", renamedFile);
             } else {
-              // Handle case where file is directly passed without originFileObj
-              const renamedFile = new File(
-                [attachment],
-                `lesson_${index}_pdf_${attachmentIndex}_${attachment.name}`,
-                { type: attachment.type }
+              videoFile = new File(
+                [video],
+                `lesson_${lessonIndex}_video_${videoIndex}_${video.name}`,
+                { type: video.type }
               );
-              formData.append("lesson_pdfs", renamedFile);
             }
+            formData.append("lesson_videos", videoFile);
           });
         }
       });
 
+      // Handle multiple attachments/PDFs with proper naming convention
+      lessons.forEach((lesson, lessonIndex) => {
+        if (lesson.attachments && lesson.attachments.length > 0) {
+          lesson.attachments.forEach((attachment, attachmentIndex) => {
+            let pdfFile;
+            if (attachment.originFileObj) {
+              pdfFile = new File(
+                [attachment.originFileObj],
+                `lesson_${lessonIndex}_pdf_${attachmentIndex}_${attachment.originFileObj.name}`,
+                { type: attachment.originFileObj.type }
+              );
+            } else {
+              pdfFile = new File(
+                [attachment],
+                `lesson_${lessonIndex}_pdf_${attachmentIndex}_${attachment.name}`,
+                { type: attachment.type }
+              );
+            }
+            formData.append("lesson_pdfs", pdfFile);
+          });
+        }
+      });
+
+      // Debug logging
+      console.log("=== FormData Contents ===");
       for (let [key, value] of formData.entries()) {
-        console.log(`${key}: ${value instanceof File ? value.name : value}`);
+        if (value instanceof File) {
+          console.log(`${key}: File - ${value.name}, Size: ${value.size}`);
+        } else {
+          console.log(`${key}: ${value}`);
+        }
       }
+
+      console.log("Lessons data being sent:", lessonsData);
 
       console.log("Submitting course data to API");
       const response = await addCourse(formData).unwrap();
       console.log("API response:", response);
+
+      message.success("Course created successfully!");
       resetForm();
 
       if (onCourseCreated) {
@@ -379,50 +503,50 @@ const CourseModal = ({
             </Select>
           </Form.Item>
           <Form.Item
-                                  label="Price"
-                                  name="price"
-                                  rules={[
-                                      { required: true, message: "Please enter price" },
-                                      {
-                                          validator: (_, value) => {
-                                              if (value && parseFloat(value) > 0) {
-                                                  return Promise.resolve();
-                                              }
-                                              return Promise.reject(new Error('Price must be greater than 0'));
-                                          }
-                                      }
-                                  ]}
-                              >
-                                  <Input
-                                      type="number"
-                                      min="1"
-                                      step="1"
-                                      placeholder="Enter price"
-                                  />
-                              </Form.Item>
-          
-                              <Form.Item
-                                  label="Duration (in minutes)"
-                                  name="duration"
-                                  rules={[
-                                      { required: true, message: "Please enter duration" },
-                                      {
-                                          validator: (_, value) => {
-                                              if (value && parseFloat(value) > 0) {
-                                                  return Promise.resolve();
-                                              }
-                                              return Promise.reject(new Error('Duration must be greater than 0'));
-                                          }
-                                      }
-                                  ]}
-                              >
-                                  <Input
-                                      type="number"
-                                      min="1"
-                                      step="1"
-                                      placeholder="Enter course duration"
-                                  />
-                              </Form.Item>
+            label="Price"
+            name="price"
+            rules={[
+              { required: true, message: "Please enter price" },
+              {
+                validator: (_, value) => {
+                  if (value && parseFloat(value) > 0) {
+                    return Promise.resolve();
+                  }
+                  return Promise.reject(new Error('Price must be greater than 0'));
+                }
+              }
+            ]}
+          >
+            <Input
+              type="number"
+              min="1"
+              step="1"
+              placeholder="Enter price"
+            />
+          </Form.Item>
+
+          <Form.Item
+            label="Duration (in minutes)"
+            name="duration"
+            rules={[
+              { required: true, message: "Please enter duration" },
+              {
+                validator: (_, value) => {
+                  if (value && parseFloat(value) > 0) {
+                    return Promise.resolve();
+                  }
+                  return Promise.reject(new Error('Duration must be greater than 0'));
+                }
+              }
+            ]}
+          >
+            <Input
+              type="number"
+              min="1"
+              step="1"
+              placeholder="Enter course duration"
+            />
+          </Form.Item>
           <Form.Item
             label="Upload Course Image"
             required
@@ -496,11 +620,11 @@ const CourseModal = ({
             Create Course
           </Button>,
         ]}
-        width={700}
+        width={900}
       >
         <div
           style={{
-            maxHeight: "400px",
+            maxHeight: "500px",
             overflowY: "auto",
             paddingRight: "10px",
             paddingBottom: "10px",
@@ -579,31 +703,89 @@ const CourseModal = ({
                         </Form.Item>
 
                         <Form.Item
-                          label="Upload Video"
+                          label="Upload Videos"
                           required
-                          tooltip="Video is required for each lesson"
+                          tooltip="At least one video is required"
                         >
                           <Upload
                             accept="video/mp4,video/avi,video/mov,video/wmv,video/flv,video/webm,video/mkv"
                             beforeUpload={() => false}
                             onChange={(info) => handleVideoUpload(index, info)}
-                            maxCount={1}
-                            fileList={
-                              lesson.video
-                                ? [
-                                  {
-                                    uid: `video-${index}`,
-                                    name: lesson.video.name,
-                                    status: "done",
-                                  },
-                                ]
-                                : []
-                            }
+                            multiple={true}
+                            fileList={lesson.videos?.map((video, videoIndex) => ({
+                              uid: video.uid || `video-${index}-${videoIndex}`,
+                              name: video.displayName || video.name,
+                              status: "done",
+                            })) || []}
                           >
                             <Button icon={<UploadOutlined />}>
-                              Upload Video
+                              Upload Videos
                             </Button>
                           </Upload>
+
+                          {/* Display uploaded videos */}
+                          {lesson.videos && lesson.videos.length > 0 && (
+                            <div style={{ marginTop: '16px' }}>
+                              <h4>Uploaded Videos:</h4>
+                              <List
+                                size="small"
+                                dataSource={lesson.videos}
+                                renderItem={(video, videoIndex) => (
+                                  <List.Item>
+                                    <Card size="small" style={{ width: '100%' }}>
+                                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                                          <PlayCircleOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
+                                          {editingFileName === `video-${index}-${videoIndex}` ? (
+                                            <Space>
+                                              <Input
+                                                size="small"
+                                                value={newFileName}
+                                                onChange={(e) => setNewFileName(e.target.value)}
+                                                style={{ width: '200px' }}
+                                              />
+                                              <Button
+                                                size="small"
+                                                type="primary"
+                                                onClick={() => saveFileName(index, video.uid, 'video')}
+                                              >
+                                                Save
+                                              </Button>
+                                              <Button
+                                                size="small"
+                                                onClick={cancelEditFileName}
+                                              >
+                                                Cancel
+                                              </Button>
+                                            </Space>
+                                          ) : (
+                                            <span>{video.displayName || video.name}</span>
+                                          )}
+                                        </div>
+                                        <Space>
+                                          <Tooltip title="Edit name">
+                                            <Button
+                                              size="small"
+                                              icon={<EditOutlined />}
+                                              onClick={() => startEditFileName(`video-${index}-${videoIndex}`, video.displayName || video.name)}
+                                            />
+                                          </Tooltip>
+                                          <Tooltip title="Remove video">
+                                            <Button
+                                              size="small"
+                                              danger
+                                              icon={<DeleteOutlined />}
+                                              onClick={() => removeVideo(index, video.uid)}
+                                            />
+                                          </Tooltip>
+                                        </Space>
+                                      </div>
+                                    </Card>
+                                  </List.Item>
+                                )}
+                              />
+                            </div>
+                          )}
                         </Form.Item>
 
                         <Form.Item
@@ -617,7 +799,7 @@ const CourseModal = ({
                             multiple={true}
                             fileList={lesson.attachments?.map((file, fileIndex) => ({
                               uid: file.uid || `attachment-${index}-${fileIndex}`,
-                              name: file.name,
+                              name: file.displayName || file.name,
                               status: "done",
                             })) || []}
                           >
@@ -625,6 +807,70 @@ const CourseModal = ({
                               Upload PDF
                             </Button>
                           </Upload>
+
+                          {/* Display uploaded PDFs */}
+                          {lesson.attachments && lesson.attachments.length > 0 && (
+                            <div style={{ marginTop: '16px' }}>
+                              <h4>Uploaded Attachments:</h4>
+                              <List
+                                size="small"
+                                dataSource={lesson.attachments}
+                                renderItem={(attachment, attachmentIndex) => (
+                                  <List.Item>
+                                    <Card size="small" style={{ width: '100%' }}>
+                                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                                          <FilePdfOutlined style={{ marginRight: '8px', color: '#ff4d4f' }} />
+                                          {editingFileName === `pdf-${index}-${attachmentIndex}` ? (
+                                            <Space>
+                                              <Input
+                                                size="small"
+                                                value={newFileName}
+                                                onChange={(e) => setNewFileName(e.target.value)}
+                                                style={{ width: '200px' }}
+                                              />
+                                              <Button
+                                                size="small"
+                                                type="primary"
+                                                onClick={() => saveFileName(index, attachment.uid, 'pdf')}
+                                              >
+                                                Save
+                                              </Button>
+                                              <Button
+                                                size="small"
+                                                onClick={cancelEditFileName}
+                                              >
+                                                Cancel
+                                              </Button>
+                                            </Space>
+                                          ) : (
+                                            <span>{attachment.displayName || attachment.name}</span>
+                                          )}
+                                        </div>
+                                        <Space>
+                                          <Tooltip title="Edit name">
+                                            <Button
+                                              size="small"
+                                              icon={<EditOutlined />}
+                                              onClick={() => startEditFileName(`pdf-${index}-${attachmentIndex}`, attachment.displayName || attachment.name)}
+                                            />
+                                          </Tooltip>
+                                          <Tooltip title="Remove attachment">
+                                            <Button
+                                              size="small"
+                                              danger
+                                              icon={<DeleteOutlined />}
+                                              onClick={() => removeAttachment(index, attachment.uid)}
+                                            />
+                                          </Tooltip>
+                                        </Space>
+                                      </div>
+                                    </Card>
+                                  </List.Item>
+                                )}
+                              />
+                            </div>
+                          )}
                         </Form.Item>
 
                         <Form.Item

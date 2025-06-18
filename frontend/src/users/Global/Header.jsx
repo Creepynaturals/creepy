@@ -49,7 +49,6 @@ const Header = () => {
     { key: "/gallery", label: "Gallery" },
     { key: "/blog", label: "Blog" },
     { key: "/contact", label: "Contact Us" },
-    { key: "/syllabus", label: "Syllabus" },
   ];
 
   useEffect(() => {
