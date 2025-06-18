@@ -80,7 +80,7 @@ const Payments = () => {
       form.resetFields();
     } catch (error) {
       console.error("Error adding payment:", error);
-      message.error(error?.data?.message || "Failed to add offline payment.");
+      message.error(error?.data?.message || "Enter all Input Fields.");
     }
   };
 
@@ -245,7 +245,7 @@ const Payments = () => {
           columns={columns}
           dataSource={filteredPayments}
           rowKey="_id"
-          scroll={{ x: "max-content" }} 
+          scroll={{ x: "max-content" }}
         />
       ) : (
         <Empty description="No payments available" />
@@ -290,7 +290,14 @@ const Payments = () => {
                 label="Payment Date"
                 rules={[{ required: true, message: "Date is required" }]}
               >
-                <DatePicker style={{ width: "100%" }} />
+                <DatePicker
+                  style={{ width: "100%" }}
+                  format="DD/MM/YYYY"
+                  disabledDate={(current) => {
+                    return current && current < moment().endOf('day').subtract(1, 'day');
+                  }}
+                  placeholder="Select payment date"
+                />
               </Form.Item>
             </Col>
 
@@ -320,9 +327,24 @@ const Payments = () => {
               <Form.Item
                 name="price"
                 label="Amount (INR)"
-                rules={[{ required: true, message: "Price is required" }]}
+                rules={[
+                  { required: true, message: "Price is required" },
+                  {
+                    validator: (_, value) =>
+                      value > 0
+                        ? Promise.resolve()
+                        : Promise.reject('Amount must be greater than 0')
+                  }
+                ]}
               >
-                <Input type="number" prefix="₹" placeholder="Price" readOnly />
+                <Input
+                  type="number"
+                  prefix="₹"
+                  placeholder="Enter amount"
+                  min={0}
+                  step="any"
+                  style={{ width: '100%' }}
+                />
               </Form.Item>
             </Col>
           </Row>

@@ -59,8 +59,7 @@ const AddCouponModal = ({ visible, onClose }) => {
                 { required: true, message: "Coupon Code is required" },
                 {
                   pattern: /^(?=.*[A-Za-z])(?=.*\d)(?=.*[\W_]).{6}$/,
-                  message:
-                    "Coupon must be 6 characters long, include a letter, a number, and a special character.",
+                  message: "Coupon must be 6 characters long, include a letter, a number, and a special character.",
                 },
               ]}
             >
@@ -83,28 +82,58 @@ const AddCouponModal = ({ visible, onClose }) => {
               label="Expire Date *"
               rules={[{ required: true, message: "Select an expiry date" }]}
             >
-              <DatePicker style={{ width: "100%" }} />
+              <DatePicker
+                style={{ width: "100%" }}
+                format="DD/MM/YYYY"
+              />
             </Form.Item>
           </Col>
 
-          {/* Right Column */}
           <Col span={12}>
             <Form.Item
               name="discount"
               label="Discount Percentage *"
               rules={[
                 { required: true, message: "Enter a discount percentage" },
+                {
+                  validator: (_, value) =>
+                    value >= 0
+                      ? Promise.resolve()
+                      : Promise.reject(new Error('Discount cannot be negative'))
+                }
               ]}
             >
-              <Input type="number" addonAfter="%" />
+              <Input type="number" min={0} addonAfter="%" />
             </Form.Item>
 
-            <Form.Item name="maxUsable" label="Max Usable Times">
-              <Input type="number" />
+            <Form.Item
+              name="maxUsable"
+              label="Max Usable Times"
+              rules={[
+                {
+                  validator: (_, value) =>
+                    value >= 0
+                      ? Promise.resolve()
+                      : Promise.reject(new Error('Value cannot be negative'))
+                }
+              ]}
+            >
+              <Input type="number" min={0} />
             </Form.Item>
 
-            <Form.Item name="minOrder" label="Minimum Order">
-              <Input type="number" />
+            <Form.Item
+              name="minOrder"
+              label="Minimum Order"
+              rules={[
+                {
+                  validator: (_, value) =>
+                    value >= 0
+                      ? Promise.resolve()
+                      : Promise.reject(new Error('Value cannot be negative'))
+                }
+              ]}
+            >
+              <Input type="number" min={0} />
             </Form.Item>
           </Col>
         </Row>

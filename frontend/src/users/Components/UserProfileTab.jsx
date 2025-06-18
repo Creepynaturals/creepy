@@ -360,8 +360,6 @@ const UserProfile = () => {
       { key: 'state', span: 12 },
       { key: 'Institution', span: 12 },
       { key: 'company', span: 12 },
-      { key: 'startDate', span: 12 },
-      { key: 'endDate', span: 12 },
       { key: 'designation', span: 24 }  // Now aligned next to endDate
     ];
 

@@ -119,7 +119,7 @@ const Category = () => {
       message.success("Category deleted successfully!");
       setIsDeleteModalVisible(false);
       refetch();
-      
+
       // Handle pagination after deletion
       const totalItems = sortedCategories?.length || 0;
       const totalPages = Math.ceil((totalItems - 1) / pageSize);
@@ -309,9 +309,10 @@ const Category = () => {
             name="description"
             rules={[
               { required: true, message: "Please enter the description" },
+              { max: 300, message: "Description cannot exceed 300 characters" }
             ]}
           >
-            <Input.TextArea rows={3} />
+            <Input.TextArea rows={3} maxLength={300} showCount />
           </Form.Item>
           <Form.Item label="Parent Category" name="parentCategory">
             <Select allowClear placeholder="Select parent category">

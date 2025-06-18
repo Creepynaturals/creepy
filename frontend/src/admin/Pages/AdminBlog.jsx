@@ -137,14 +137,14 @@ const AdminBlog = () => {
     try {
       setIsLoading(true);
       const values = await form.validateFields();
-      console.log(values,'values')
+      console.log(values, 'values')
 
       // Validate required image (keep your existing image validation logic)
 
       const formData = new FormData();
       formData.append("title", values.title);
       formData.append("description", values.description);
-      formData.append('course',values.course)
+      formData.append('course', values.course)
       formData.append("sections", JSON.stringify(sections));
 
       if (imageFile) {
@@ -334,9 +334,16 @@ const AdminBlog = () => {
           <Form.Item
             name="title"
             label="Title"
-            rules={[{ required: true, message: "Please enter a blog title" }]}
+            rules={[
+              { required: true, message: "Please enter a blog title" },
+              { max: 150, message: "Title cannot exceed 150 characters" }
+            ]}
           >
-            <Input placeholder="Enter blog title" />
+            <Input
+              placeholder="Enter blog title"
+              maxLength={150}
+              showCount
+            />
           </Form.Item>
 
           <Form.Item
@@ -358,15 +365,28 @@ const AdminBlog = () => {
             label="Description"
             rules={[
               { required: true, message: "Please enter blog description" },
+              { max: 300, message: "Description cannot exceed 300 characters" }
             ]}
           >
-            <Input.TextArea rows={4} placeholder="Enter blog description" />
+            <Input.TextArea
+              rows={4}
+              placeholder="Enter blog description"
+              maxLength={300}
+              showCount
+            />
           </Form.Item>
-
           <Form.Item
             label="Blog Image"
             required={true}
-            help="An image is required for the blog post"
+            name="image"
+            rules={[
+              {
+                validator: (_, value) =>
+                  (!value && !existingImage) ?
+                    Promise.reject(new Error('An image is required for the blog post')) :
+                    Promise.resolve()
+              }
+            ]}
           >
             {modalMode === "edit" && existingImage && !deleteExistingImage ? (
               <div style={{ marginBottom: 16 }}>
@@ -405,7 +425,20 @@ const AdminBlog = () => {
             ) : (
               <Upload.Dragger
                 name="image"
+                accept="image/*"
                 beforeUpload={(file) => {
+                  const isValidType = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type);
+                  const isLt5MB = file.size / 1024 / 1024 < 5;
+
+                  if (!isValidType) {
+                    message.error('You can only upload JPG/PNG/WEBP/GIF files!');
+                    return Upload.LIST_IGNORE;
+                  }
+                  if (!isLt5MB) {
+                    message.error('Image must be smaller than 5MB!');
+                    return Upload.LIST_IGNORE;
+                  }
+
                   setImageFile(file);
                   return false;
                 }}
@@ -420,26 +453,35 @@ const AdminBlog = () => {
                   Click or drag image to this area to upload
                 </p>
                 <p className="ant-upload-hint">
-                  Support for a single image file. Please use JPG, PNG or other
-                  common image formats.
+                  Support for JPG, PNG, WEBP or GIF files (max 5MB)
                 </p>
               </Upload.Dragger>
             )}
           </Form.Item>
 
-          <Form.Item label="Blog Video (Optional)">
+          <Form.Item
+            label="Blog Video (Optional)"
+            name="video"
+            rules={[
+              {
+                validator: (_, value) => {
+                  if (videoFile && !['video/mp4', 'video/quicktime'].includes(videoFile.type)) {
+                    return Promise.reject(new Error('Only MP4/MOV videos are allowed'));
+                  }
+                  if (videoFile && (videoFile.size / 1024 / 1024 > 50)) {
+                    return Promise.reject(new Error('Video must be smaller than 50MB'));
+                  }
+                  return Promise.resolve();
+                }
+              }
+            ]}
+          >
             {modalMode === "edit" && existingVideo && !deleteExistingVideo ? (
               <div style={{ marginBottom: 16 }}>
                 <div style={{ marginBottom: 8 }}>
                   <Text>Current Video:</Text>
                 </div>
-                <div
-                  style={{
-                    position: "relative",
-                    display: "inline-block",
-                    width: "100%",
-                  }}
-                >
+                <div style={{ position: "relative", display: "inline-block", width: "100%" }}>
                   <video
                     src={
                       existingVideo.match(/^https?:\/\//)
@@ -468,15 +510,27 @@ const AdminBlog = () => {
                 </div>
                 <div style={{ marginTop: 8 }}>
                   <Text type="secondary">
-                    You can delete the current video or upload a new one to
-                    replace it
+                    You can delete the current video or upload a new one to replace it
                   </Text>
                 </div>
               </div>
             ) : (
               <Upload.Dragger
                 name="video"
+                accept="video/mp4,video/quicktime"
                 beforeUpload={(file) => {
+                  const isValidType = ['video/mp4', 'video/quicktime'].includes(file.type);
+                  const isLt50MB = file.size / 1024 / 1024 < 50;
+
+                  if (!isValidType) {
+                    message.error('You can only upload MP4/MOV files!');
+                    return Upload.LIST_IGNORE;
+                  }
+                  if (!isLt50MB) {
+                    message.error('Video must be smaller than 50MB!');
+                    return Upload.LIST_IGNORE;
+                  }
+
                   setVideoFile(file);
                   setDeleteExistingVideo(false);
                   return false;
@@ -499,8 +553,7 @@ const AdminBlog = () => {
                     : "Click or drag video to this area to upload"}
                 </p>
                 <p className="ant-upload-hint">
-                  Support for a single video file. Please use MP4, MOV or other
-                  common video formats.
+                  Support for MP4 or MOV files (max 50MB)
                 </p>
               </Upload.Dragger>
             )}
@@ -560,11 +613,6 @@ const AdminBlog = () => {
         okType="danger"
       >
         <p>Are you sure you want to delete this blog post?</p>
-        {blogToDelete && (
-          <p>
-            <strong>Title:</strong> {blogToDelete.title}
-          </p>
-        )}
         <p>This action cannot be undone.</p>
       </Modal>
 
@@ -686,9 +734,23 @@ const BlogDetailsView = ({ blog }) => {
       )}
 
       <div style={{ marginTop: "24px", color: "#888", fontSize: "14px" }}>
-        <p>Published: {new Date(blog.createdAt).toLocaleDateString()}</p>
+        <p>
+          Published:{" "}
+          {new Date(blog.createdAt).toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+          })}
+        </p>
         {blog.updatedAt !== blog.createdAt && (
-          <p>Updated: {new Date(blog.updatedAt).toLocaleDateString()}</p>
+          <p>
+            Updated:{" "}
+            {new Date(blog.updatedAt).toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "2-digit",
+              year: "numeric",
+            })}
+          </p>
         )}
       </div>
     </div>
