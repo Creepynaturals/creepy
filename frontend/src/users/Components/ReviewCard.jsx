@@ -6,7 +6,7 @@ const ReviewCard = ({ reviewData }) => {
   if (!reviewData) return null;
 
   const { userName, rating, review } = reviewData;
-  console.log(reviewData,'review-data')
+  // console.log(reviewData,'review-data')
   
   return (
     <Card
