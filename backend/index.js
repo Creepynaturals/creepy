@@ -24,7 +24,7 @@ app.post(
 );
 
 const allowedOrigins = [
-    'https://creepysnaturalcareacademy.com/', // Production frontend
+    'https://creepysnaturalcareacademy.com', // Production frontend
     'http://localhost:5173' // Dev frontend (Vite)
 ];
 

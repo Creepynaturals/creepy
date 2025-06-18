@@ -89,7 +89,7 @@ const LoginForm = () => {
       message.error("Google login failed. Please try again.");
     },
     flow: "auth-code",
-    redirectUri: "https://creepy-jet.vercel.app/",
+    redirectUri: "https://creepysnaturalcareacademy.com",
     scope:
       "openid email profile https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile",
   });
@@ -195,7 +195,7 @@ const LoginForm = () => {
             </Form.Item>
 
             {/* Google Sign-In Button */}
-            <Button
+            {/* <Button
               block
               onClick={handleGoogleSignIn}
               style={{
@@ -209,7 +209,7 @@ const LoginForm = () => {
             >
               <GoogleOutlined />
               Sign in with Google
-            </Button>
+            </Button> */}
 
             {/* Register Link */}
             <Text

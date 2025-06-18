@@ -654,7 +654,7 @@ const AdminCourse = () => {
         >
           {renderOnlineCoursesTab()}
         </TabPane>
-        <TabPane
+        {/* <TabPane
           tab={
             <span style={{ fontSize: screenSize === 'mobile' ? '12px' : '14px' }}>
               <HomeOutlined style={{ marginRight: '5px' }} />
@@ -664,7 +664,7 @@ const AdminCourse = () => {
           key="offline"
         >
           {renderOfflineCoursesTab()}
-        </TabPane>
+        </TabPane> */}
       </Tabs>
 
       {/* Modals */}

@@ -141,7 +141,7 @@ const addCourse = async (req, res) => {
         price,
         course_duration,
         category,
-        lessons // Get lessons from request body
+        lessons 
       } = req.body;
 
       const existingCourse = await Course.findOne({ course_title });
@@ -149,7 +149,6 @@ const addCourse = async (req, res) => {
         return res.status(400).json({ message: "Course title already exists" });
       }
 
-      // Parse lessons data (similar to editCourse)
       const parsedLessons = Array.isArray(lessons) ? lessons : JSON.parse(lessons || '[]');
       const videoFiles = req.files?.lesson_videos || [];
       const pdfFiles = req.files?.lesson_pdfs || [];
@@ -158,7 +157,6 @@ const addCourse = async (req, res) => {
       console.log('Video files received:', videoFiles.map(f => f.originalname));
       console.log('PDF files received:', pdfFiles.map(f => f.originalname));
 
-      // Improved video mapping with better parsing (same as editCourse)
       const videoMap = {};
       videoFiles.forEach((file) => {
         const match = file.originalname.match(/lesson_(\d+)_/);
@@ -171,7 +169,6 @@ const addCourse = async (req, res) => {
         }
       });
 
-      // Improved PDF mapping (same as editCourse)
       const pdfMap = {};
       pdfFiles.forEach((pdf) => {
         const match = pdf.originalname.match(/lesson_(\d+)_/);
@@ -187,12 +184,10 @@ const addCourse = async (req, res) => {
       console.log('Video mapping:', videoMap);
       console.log('PDF mapping:', pdfMap);
 
-      // Build lessons array with multiple videos support
       const processedLessons = parsedLessons.map((lesson, index) => {
         const newVideos = videoMap[index] || [];
         console.log(`Processing lesson ${index} with videos:`, newVideos);
 
-        // Handle existing video URLs from the form (if any)
         const existingVideoUrls = [];
         if (lesson.video_urls) {
           Object.values(lesson.video_urls).forEach(url => {
@@ -200,10 +195,8 @@ const addCourse = async (req, res) => {
           });
         }
 
-        // Legacy support for single video_url
         const oldVideos = Array.isArray(lesson.video_url) ? lesson.video_url : (lesson.video_url ? [lesson.video_url] : []);
 
-        // Combine all video sources
         const combinedVideos = [
           ...newVideos,
           ...existingVideoUrls,
@@ -212,7 +205,6 @@ const addCourse = async (req, res) => {
 
         console.log(`Combined videos for lesson ${index}:`, combinedVideos);
 
-        // Handle lesson duration
         let lessonDuration = lesson.duration || "0";
         if (typeof lessonDuration === 'string' && lessonDuration.includes(":")) {
           const [minutes, seconds] = lessonDuration.split(":").map(Number);
@@ -221,7 +213,6 @@ const addCourse = async (req, res) => {
           lessonDuration = Number(lessonDuration);
         }
 
-        // Handle attachments/PDFs
         const attachments = [
           ...(pdfMap[index] || []),
           ...(lesson.attachments || [])
@@ -236,7 +227,6 @@ const addCourse = async (req, res) => {
         };
       });
 
-      // Validate that each lesson has at least one video
       const lessonsWithoutVideos = processedLessons.filter((lesson, index) => 
         !lesson.video_url || lesson.video_url.length === 0
       );

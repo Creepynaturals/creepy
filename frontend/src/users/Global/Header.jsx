@@ -46,7 +46,6 @@ const Header = () => {
     { key: "/", label: "Home" },
     { key: "/about", label: "About Us" },
     { key: "/courses", label: "Courses" },
-    { key: "/syllabus", label: "Syllabus" },
     { key: "/gallery", label: "Gallery" },
     { key: "/blog", label: "Blog" },
     { key: "/contact", label: "Contact Us" },

@@ -135,6 +135,7 @@ const verifyOTPAndResetPassword = async (req, res) => {
 
 const userRegister = async (req, res) => {
   try {
+    console.log('hello')
     const { username, email, mobile, password, confirmPassword } = req.body;
 
     if (!username || !email || !mobile || !password || !confirmPassword) {
@@ -143,14 +144,17 @@ const userRegister = async (req, res) => {
 
 
     const existingUser = await User.findOne({ email });
+    console.log(existingUser,'user')
     if (existingUser) {
       return res.status(400).json({ message: "Email already in use!" });
     }
 
     const existingPending = await UnverifiedUsers.findOne({ email });
     if (existingPending) {
+      console.log('heyy')
       await UnverifiedUsers.deleteOne({ email }); 
     }
+    console.log(existingPending,'pending')
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const otp = `${Math.floor(1000 + Math.random() * 9000)}`;
@@ -164,6 +168,7 @@ const userRegister = async (req, res) => {
       otp: hashedOtp,
       expiresAt: Date.now() + 3600000,
     });
+    console.log(newPending,'new')
 
     await newPending.save();
     await sendOTP(email, otp);
@@ -624,12 +629,7 @@ const getAllReviews = async (req, res) => {
 
 const liveSession = async (req, res) => {
   try {
-    const userId = req.user.id;
-
-    if (!userId) {
-      return res.status(401).json({ message: "Unauthorized,Please login!!" });
-    }
-
+   
     const latestLive = await Live.findOne().sort({ createdAt: -1 });
 
     if (!latestLive) {
