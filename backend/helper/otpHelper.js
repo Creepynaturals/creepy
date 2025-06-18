@@ -8,7 +8,7 @@ const sendOTP = async (email, otp) => {
         console.log('USER_EMAIL =', process.env.USER_EMAIL);
         console.log('USER_PASSWORD exists:', !!process.env.USER_PASSWORD);
         
-        const transporter = nodemailer.createTransporter({
+        const transporter = nodemailer.createTransport({
             host: 'smtp.gmail.com',
             port: 587,
             secure: false,
