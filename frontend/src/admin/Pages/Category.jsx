@@ -156,8 +156,6 @@ const Category = () => {
     total: sortedCategories?.length || 0,
     showSizeChanger: true,
     showQuickJumper: true,
-    showTotal: (total, range) =>
-      `${range[0]}-${range[1]} of ${total} categories`,
     pageSizeOptions: ['10', '20', '50', '100'],
     onChange: (page, size) => {
       setCurrentPage(page);

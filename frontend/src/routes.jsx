@@ -38,8 +38,10 @@ import Notifications from "../../frontend/src/users/Pages/Notifications";
 import Questionnare from "../../frontend/src/users/Components/Questionnare";
 import CourseDescription from "../../frontend/src/users/Pages/CourseDescription";
 import Blog from "../../frontend/src/users/Pages/Blog";
+import Syllabus from "../../frontend/src/users/Pages/Syllabus";
 import BlogDetail from "../../frontend/src/users/Pages/BlogDetail";
 import OfflineCourseDetails from "../../frontend/src/admin/Components/OfflineCourseDetails";
+import SyllabusDescription from "../../frontend/src/users/Pages/SyllabusDescription";
 
 const AppRoutes = () => {
   const [loading, setLoading] = useState(false);
@@ -52,6 +54,7 @@ const AppRoutes = () => {
     "/courses",
     "/contact",
     "/blog",
+    "/syllabus",
   ];
 
   useEffect(() => {
@@ -72,6 +75,7 @@ const AppRoutes = () => {
       <Route path="/about" element={<About />} />
       <Route path="/gallery" element={<Gallery />} />
       <Route path="/blog" element={<Blog />} />
+      <Route path="/syllabus" element={<Syllabus />} />
       <Route path="/blog/:id" element={<BlogDetail />} />
       <Route path="/courses" element={<Course />} />
       <Route path="/course-details/:id" element={<CourseDescription />} />
@@ -79,7 +83,7 @@ const AppRoutes = () => {
       <Route path="/login" element={<LoginForm />} />
       <Route path="/register" element={<RegisterForm />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
-
+      <Route path="/syllabus-details/:id" element={<SyllabusDescription />} />
       <Route element={<MainLayoutUser />}>
         <Route
           path="/dashboard"
