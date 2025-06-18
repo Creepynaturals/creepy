@@ -624,12 +624,7 @@ const getAllReviews = async (req, res) => {
 
 const liveSession = async (req, res) => {
   try {
-    const userId = req.user.id;
-
-    if (!userId) {
-      return res.status(401).json({ message: "Unauthorized,Please login!!" });
-    }
-
+   
     const latestLive = await Live.findOne().sort({ createdAt: -1 });
 
     if (!latestLive) {
