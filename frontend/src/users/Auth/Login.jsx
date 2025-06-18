@@ -195,7 +195,7 @@ const LoginForm = () => {
             </Form.Item>
 
             {/* Google Sign-In Button */}
-            <Button
+            {/* <Button
               block
               onClick={handleGoogleSignIn}
               style={{
@@ -209,7 +209,7 @@ const LoginForm = () => {
             >
               <GoogleOutlined />
               Sign in with Google
-            </Button>
+            </Button> */}
 
             {/* Register Link */}
             <Text
