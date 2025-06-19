@@ -8,15 +8,18 @@ const sendOTP = async (email, otp) => {
         console.log('user_email = ', process.env.USER_EMAIL)
         console.log('user_email = ', process.env.USER_PASSWORD)
         const transporter = nodemailer.createTransport({
-            service: 'gmail',
+            host: "smtp.gmail.com",
+            port: 465, // Secure port for SSL
+            secure: true, // Must be true for port 465
             auth: {
-                user: process.env.USER_EMAIL,
-                pass: process.env.USER_PASSWORD,
+                user: process.env.USER_EMAIL,      // your Gmail address
+                pass: process.env.USER_PASSWORD,   // your App Password
             },
         });
 
+
         const mailOptions = {
-            from:  process.env.USER_EMAIL,
+            from: process.env.USER_EMAIL,
             to: email,
             subject: 'Your OTP',
             text: `Your OTP is: ${otp}`,
