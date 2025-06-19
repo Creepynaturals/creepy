@@ -16,7 +16,7 @@ const sendOTP = async (email, otp) => {
         });
 
         const mailOptions = {
-            from: `Creepysnaturalcare2016@gmail.com`,
+            from:  process.env.USER_EMAIL,
             to: email,
             subject: 'Your OTP',
             text: `Your OTP is: ${otp}`,
