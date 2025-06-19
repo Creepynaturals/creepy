@@ -27,10 +27,14 @@ const getAllcourses = async (req, res) => {
   }
 };
 
-const viewCourses = async (req, res) => {
+const viewCoursesUser = async (req, res) => {
   try {
+    console.log('hellooo')
     const { courseId } = req.params;
+    console.log(courseId,'coursess')
+
     const userId = req.user._id;
+    console.log(userId,'id')
 
     const user = await User.findById(userId);
     if (!user) {
@@ -82,6 +86,22 @@ const viewCourses = async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
+
+const viewCourse = async (req, res) => {
+  try {
+    const { courseId } = req.params;
+    const course = await Course.findById(courseId)
+    if (!course) {
+      return res.status(404).json({ message: "course not found!!" })
+    }
+
+    return res.status(200).json({ course })
+  }
+  catch (error) {
+    console.log(error.message)
+    return res.status(500).json({ message: error.message })
+  }
+}
 
 const deleteCourse = async (req, res) => {
   try {
@@ -141,7 +161,7 @@ const addCourse = async (req, res) => {
         price,
         course_duration,
         category,
-        lessons 
+        lessons
       } = req.body;
 
       const existingCourse = await Course.findOne({ course_title });
@@ -227,14 +247,14 @@ const addCourse = async (req, res) => {
         };
       });
 
-      const lessonsWithoutVideos = processedLessons.filter((lesson, index) => 
+      const lessonsWithoutVideos = processedLessons.filter((lesson, index) =>
         !lesson.video_url || lesson.video_url.length === 0
       );
 
       if (lessonsWithoutVideos.length > 0) {
         const lessonIndices = lessonsWithoutVideos.map((_, index) => index).join(', ');
-        return res.status(400).json({ 
-          message: `Lessons at indices [${lessonIndices}] must have at least one video` 
+        return res.status(400).json({
+          message: `Lessons at indices [${lessonIndices}] must have at least one video`
         });
       }
 
@@ -882,7 +902,7 @@ const editOfflineCourse = async (req, res) => {
 
 module.exports = {
   getAllcourses,
-  viewCourses,
+  viewCoursesUser,
   deleteCourse,
   addCourse,
   listCourses,
@@ -902,5 +922,6 @@ module.exports = {
   viewOffline,
   deleteOffline,
   editCourse,
-  editOfflineCourse
+  editOfflineCourse,
+  viewCourse
 };

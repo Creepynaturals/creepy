@@ -69,7 +69,7 @@ const CourseModal = ({
     return true;
   };
 
-  const validatePdfFile = (file, maxSizeMB = 10) => {
+  const validatePdfFile = (file, maxSizeMB = 20) => {
     const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
     const isValidSize = file.size / 1024 / 1024 < maxSizeMB;
 
@@ -87,16 +87,12 @@ const CourseModal = ({
   const validateVideoFile = (file) => {
     const validVideoTypes = ['video/mp4', 'video/avi', 'video/mov', 'video/wmv', 'video/flv', 'video/webm', 'video/mkv'];
     const isValidType = validVideoTypes.includes(file.type);
-    const isValidSize = file.size / 1024 / 1024 < 10000; // 10000MB limit for videos
 
     if (!isValidType) {
       message.error('Please upload a valid video file (MP4, AVI, MOV, WMV, FLV, WebM, MKV)');
       return false;
     }
-    if (!isValidSize) {
-      message.error('Video file size must be smaller than 100MB');
-      return false;
-    }
+    // Removed size restriction for videos
     return true;
   };
 
@@ -121,7 +117,7 @@ const CourseModal = ({
       return;
     }
 
-    if (validatePdfFile(file, 10)) {
+    if (validatePdfFile(file, 20)) {
       setCoursePdf(file);
       console.log("Course PDF set:", file);
     }
@@ -134,7 +130,7 @@ const CourseModal = ({
       videos: [], // Changed to array for multiple videos
       duration: "",
       description: "",
-      attachments: [], // Already array for multiple PDFs
+      attachment: null, // Changed to single attachment
     };
     setLessons([...lessons, newLesson]);
     console.log("Lesson added:", newLesson);
@@ -165,7 +161,7 @@ const CourseModal = ({
     console.log(`Updated lesson ${index}, field ${field}:`, value);
   };
 
-  // Handle multiple video uploads
+  // Handle multiple video uploads (no size restriction)
   const handleVideoUpload = (index, { file, fileList }) => {
     console.log('Video Upload - File:', file, 'FileList:', fileList);
 
@@ -189,40 +185,24 @@ const CourseModal = ({
     }
   };
 
-  // Handle multiple PDF uploads (unchanged)
+  // Handle single PDF upload (20MB limit)
   const handlePdfUpload = (index, { file, fileList }) => {
     console.log('PDF Upload - File:', file, 'FileList:', fileList);
 
     if (file.status === 'removed') {
-      const currentAttachments = lessons[index].attachments || [];
-      const updatedAttachments = currentAttachments.filter(attachment =>
-        attachment.uid !== file.uid
-      );
-      handleLessonChange(index, "attachments", updatedAttachments);
-      console.log(`PDF attachment removed from lesson ${index}:`, file);
+      handleLessonChange(index, "attachment", null);
+      console.log(`PDF attachment removed from lesson ${index}`);
       return;
     }
 
     // Only process files that are being uploaded (not already done)
     if (file.status === 'uploading' || !file.status) {
-      if (validatePdfFile(file, 5)) {
-        const currentAttachments = lessons[index].attachments || [];
-
-        // Check if file already exists by uid
-        const existingFileIndex = currentAttachments.findIndex(attachment =>
-          attachment.uid === file.uid
-        );
-
-        // Only add if it doesn't already exist
-        if (existingFileIndex === -1) {
-          const updatedAttachments = [...currentAttachments, file];
-          handleLessonChange(index, "attachments", updatedAttachments);
-          console.log(`PDF uploaded for lesson ${index}:`, file.name);
-        }
+      if (validatePdfFile(file, 20)) {
+        handleLessonChange(index, "attachment", file);
+        console.log(`PDF uploaded for lesson ${index}:`, file.name);
       }
     }
   };
-
 
   // Remove individual video
   const removeVideo = (lessonIndex, videoUid) => {
@@ -232,11 +212,9 @@ const CourseModal = ({
     message.success("Video removed successfully");
   };
 
-  // Remove individual attachment
-  const removeAttachment = (lessonIndex, attachmentUid) => {
-    const currentAttachments = lessons[lessonIndex].attachments || [];
-    const updatedAttachments = currentAttachments.filter(attachment => attachment.uid !== attachmentUid);
-    handleLessonChange(lessonIndex, "attachments", updatedAttachments);
+  // Remove single attachment
+  const removeAttachment = (lessonIndex) => {
+    handleLessonChange(lessonIndex, "attachment", null);
     message.success("Attachment removed successfully");
   };
 
@@ -263,10 +241,9 @@ const CourseModal = ({
         };
       }
     } else if (fileType === 'pdf') {
-      const attachmentIndex = updatedLessons[lessonIndex].attachments.findIndex(attachment => attachment.uid === fileUid);
-      if (attachmentIndex !== -1) {
-        updatedLessons[lessonIndex].attachments[attachmentIndex] = {
-          ...updatedLessons[lessonIndex].attachments[attachmentIndex],
+      if (updatedLessons[lessonIndex].attachment && updatedLessons[lessonIndex].attachment.uid === fileUid) {
+        updatedLessons[lessonIndex].attachment = {
+          ...updatedLessons[lessonIndex].attachment,
           displayName: newFileName
         };
       }
@@ -327,13 +304,13 @@ const CourseModal = ({
       formData.append("course_image", courseImage);
       formData.append("course_pdf", coursePdf);
 
-      // Prepare lessons data (similar to editCourse format)
+      // Prepare lessons data (updated for single attachment)
       const lessonsData = lessons.map((lesson, index) => ({
         title: lesson.title || `Lesson ${index + 1}`,
         duration: lesson.duration || "0",
         description: lesson.description || "",
         video_url: [], // Will be populated by uploaded files
-        attachments: lesson.attachments || []
+        attachment: lesson.attachment || null
       }));
 
       // Send lessons data as JSON string
@@ -363,26 +340,24 @@ const CourseModal = ({
         }
       });
 
-      // Handle multiple attachments/PDFs with proper naming convention
+      // Handle single attachment/PDF with proper naming convention
       lessons.forEach((lesson, lessonIndex) => {
-        if (lesson.attachments && lesson.attachments.length > 0) {
-          lesson.attachments.forEach((attachment, attachmentIndex) => {
-            let pdfFile;
-            if (attachment.originFileObj) {
-              pdfFile = new File(
-                [attachment.originFileObj],
-                `lesson_${lessonIndex}_pdf_${attachmentIndex}_${attachment.originFileObj.name}`,
-                { type: attachment.originFileObj.type }
-              );
-            } else {
-              pdfFile = new File(
-                [attachment],
-                `lesson_${lessonIndex}_pdf_${attachmentIndex}_${attachment.name}`,
-                { type: attachment.type }
-              );
-            }
-            formData.append("lesson_pdfs", pdfFile);
-          });
+        if (lesson.attachment) {
+          let pdfFile;
+          if (lesson.attachment.originFileObj) {
+            pdfFile = new File(
+              [lesson.attachment.originFileObj],
+              `lesson_${lessonIndex}_pdf_${lesson.attachment.originFileObj.name}`,
+              { type: lesson.attachment.originFileObj.type }
+            );
+          } else {
+            pdfFile = new File(
+              [lesson.attachment],
+              `lesson_${lessonIndex}_pdf_${lesson.attachment.name}`,
+              { type: lesson.attachment.type }
+            );
+          }
+          formData.append("lesson_pdfs", pdfFile);
         }
       });
 
@@ -574,7 +549,7 @@ const CourseModal = ({
           <Form.Item
             label="Upload Course PDF"
             required
-            tooltip="Course PDF is required"
+            tooltip="Course PDF is required (Max 20MB)"
           >
             <Upload
               accept=".pdf,application/pdf"
@@ -592,7 +567,7 @@ const CourseModal = ({
                   : []
               }
             >
-              <Button icon={<UploadOutlined />}>Upload PDF</Button>
+              <Button icon={<UploadOutlined />}>Upload PDF (Max 20MB)</Button>
             </Upload>
           </Form.Item>
         </Form>
@@ -705,7 +680,7 @@ const CourseModal = ({
                         <Form.Item
                           label="Upload Videos"
                           required
-                          tooltip="At least one video is required"
+                          tooltip="At least one video is required (No size limit)"
                         >
                           <Upload
                             accept="video/mp4,video/avi,video/mov,video/wmv,video/flv,video/webm,video/mkv"
@@ -719,7 +694,7 @@ const CourseModal = ({
                             })) || []}
                           >
                             <Button icon={<UploadOutlined />}>
-                              Upload Videos
+                              Upload Videos (No Size Limit)
                             </Button>
                           </Upload>
 
@@ -789,86 +764,78 @@ const CourseModal = ({
                         </Form.Item>
 
                         <Form.Item
-                          label="Lesson Attachments (PDF)"
-                          tooltip="PDF files only, max 5MB each"
+                          label="Lesson Attachment (Single PDF)"
+                          tooltip="PDF file only, max 20MB"
                         >
                           <Upload
                             accept=".pdf,application/pdf"
                             beforeUpload={() => false}
                             onChange={(info) => handlePdfUpload(index, info)}
-                            multiple={true}
-                            fileList={lesson.attachments?.map((file, fileIndex) => ({
-                              uid: file.uid || `attachment-${index}-${fileIndex}`,
-                              name: file.displayName || file.name,
+                            maxCount={1}
+                            fileList={lesson.attachment ? [{
+                              uid: lesson.attachment.uid || `attachment-${index}`,
+                              name: lesson.attachment.displayName || lesson.attachment.name,
                               status: "done",
-                            })) || []}
+                            }] : []}
                           >
                             <Button icon={<UploadOutlined />}>
-                              Upload PDF
+                              Upload PDF (Max 20MB)
                             </Button>
                           </Upload>
 
-                          {/* Display uploaded PDFs */}
-                          {lesson.attachments && lesson.attachments.length > 0 && (
+                          {/* Display uploaded PDF */}
+                          {lesson.attachment && (
                             <div style={{ marginTop: '16px' }}>
-                              <h4>Uploaded Attachments:</h4>
-                              <List
-                                size="small"
-                                dataSource={lesson.attachments}
-                                renderItem={(attachment, attachmentIndex) => (
-                                  <List.Item>
-                                    <Card size="small" style={{ width: '100%' }}>
-                                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                        <div style={{ display: 'flex', alignItems: 'center' }}>
-                                          <FilePdfOutlined style={{ marginRight: '8px', color: '#ff4d4f' }} />
-                                          {editingFileName === `pdf-${index}-${attachmentIndex}` ? (
-                                            <Space>
-                                              <Input
-                                                size="small"
-                                                value={newFileName}
-                                                onChange={(e) => setNewFileName(e.target.value)}
-                                                style={{ width: '200px' }}
-                                              />
-                                              <Button
-                                                size="small"
-                                                type="primary"
-                                                onClick={() => saveFileName(index, attachment.uid, 'pdf')}
-                                              >
-                                                Save
-                                              </Button>
-                                              <Button
-                                                size="small"
-                                                onClick={cancelEditFileName}
-                                              >
-                                                Cancel
-                                              </Button>
-                                            </Space>
-                                          ) : (
-                                            <span>{attachment.displayName || attachment.name}</span>
-                                          )}
-                                        </div>
-                                        <Space>
-                                          <Tooltip title="Edit name">
-                                            <Button
-                                              size="small"
-                                              icon={<EditOutlined />}
-                                              onClick={() => startEditFileName(`pdf-${index}-${attachmentIndex}`, attachment.displayName || attachment.name)}
-                                            />
-                                          </Tooltip>
-                                          <Tooltip title="Remove attachment">
-                                            <Button
-                                              size="small"
-                                              danger
-                                              icon={<DeleteOutlined />}
-                                              onClick={() => removeAttachment(index, attachment.uid)}
-                                            />
-                                          </Tooltip>
-                                        </Space>
-                                      </div>
-                                    </Card>
-                                  </List.Item>
-                                )}
-                              />
+                              <h4>Uploaded Attachment:</h4>
+                              <Card size="small" style={{ width: '100%' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center' }}>
+                                    <FilePdfOutlined style={{ marginRight: '8px', color: '#ff4d4f' }} />
+                                    {editingFileName === `pdf-${index}` ? (
+                                      <Space>
+                                        <Input
+                                          size="small"
+                                          value={newFileName}
+                                          onChange={(e) => setNewFileName(e.target.value)}
+                                          style={{ width: '200px' }}
+                                        />
+                                        <Button
+                                          size="small"
+                                          type="primary"
+                                          onClick={() => saveFileName(index, lesson.attachment.uid, 'pdf')}
+                                        >
+                                          Save
+                                        </Button>
+                                        <Button
+                                          size="small"
+                                          onClick={cancelEditFileName}
+                                        >
+                                          Cancel
+                                        </Button>
+                                      </Space>
+                                    ) : (
+                                      <span>{lesson.attachment.displayName || lesson.attachment.name}</span>
+                                    )}
+                                  </div>
+                                  <Space>
+                                    <Tooltip title="Edit name">
+                                      <Button
+                                        size="small"
+                                        icon={<EditOutlined />}
+                                        onClick={() => startEditFileName(`pdf-${index}`, lesson.attachment.displayName || lesson.attachment.name)}
+                                      />
+                                    </Tooltip>
+                                    <Tooltip title="Remove attachment">
+                                      <Button
+                                        size="small"
+                                        danger
+                                        icon={<DeleteOutlined />}
+                                        onClick={() => removeAttachment(index)}
+                                      />
+                                    </Tooltip>
+                                  </Space>
+                                </div>
+                              </Card>
                             </div>
                           )}
                         </Form.Item>

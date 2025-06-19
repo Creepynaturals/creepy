@@ -38,10 +38,11 @@ const {
   checkCourseStatus,
   updateCoursesToNotStarted,
   getPurchasedCourses,
-  viewCourses,
+  viewCoursesUser,
   getAllUserCoursesStatus,
   updateQA,
   getOffline,
+  viewCourse
 } = require("../controllers/courseController");
 const { getCoupon } = require("../controllers/couponController");
 
@@ -71,7 +72,7 @@ userroute.get("/payment", authenticateUser, getPaymentHistory);
 userroute.get("/review/:courseId", authenticateUser, getReview);
 userroute.get("/status/:courseId", authenticateUser, checkCourseStatus);
 userroute.get("/cart", authenticateUser, getCart);
-userroute.get("/course/:courseId", authenticateUser, viewCourses);
+userroute.get("/course/:courseId",authenticateUser, viewCoursesUser);
 userroute.get("/status", authenticateUser, getAllUserCoursesStatus);
 userroute.get("/reviews", getAllReviews);
 userroute.get("/secure-stream", getLiveLink);
@@ -87,6 +88,7 @@ userroute.get("/home", getHeroSection);
 userroute.get("/about", getAboutContent);
 userroute.get('/alumni',getAllAlumni);
 userroute.get('/offline',getOffline)
+userroute.get('/courses/:courseId',viewCourse)
 
 // POST Routes
 userroute.post("/register", userRegister);

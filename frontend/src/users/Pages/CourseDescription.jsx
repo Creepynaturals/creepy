@@ -40,6 +40,7 @@ import {
   useGetCourseByIdQuery,
   useGetAllUserCoursesQuery,
   useGetUserCoursesQuery,
+  useViewCourseByIdQuery
 } from "../../../../frontend/src/Slices/UserApi";
 import { motion } from "framer-motion";
 
@@ -56,7 +57,7 @@ const CourseDescription = () => {
     data: courseData,
     isLoading: courseLoading,
     error: courseError,
-  } = useGetCourseByIdQuery(id);
+  } = useViewCourseByIdQuery(id);
 
   const course = courseData?.course || {};
 

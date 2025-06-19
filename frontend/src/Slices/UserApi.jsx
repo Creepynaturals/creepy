@@ -95,6 +95,12 @@ export const userApi = createApi({
         method: "GET",
       }),
     }),
+    viewCourseById: builder.query({
+      query: (courseId) => ({
+        url: `/courses/${courseId}`,
+        method: "GET",
+      }),
+    }),
     postReview: builder.mutation({
       query: ({ reviewData, courseId }) => ({
         url: `/review/${courseId}`,
@@ -302,5 +308,6 @@ export const {
   useGetUserHeroSectionQuery,
   useGetUserAboutContentQuery,
   useMarkNotificationAsReadMutation,
-  useGetAlumniDetailsQuery
+  useGetAlumniDetailsQuery,
+  useViewCourseByIdQuery
 } = userApi;

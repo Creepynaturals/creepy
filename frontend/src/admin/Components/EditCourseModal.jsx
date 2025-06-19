@@ -58,20 +58,16 @@ const EditCourseModal = ({
   const validateVideoFile = (file) => {
     const validVideoTypes = ['video/mp4', 'video/avi', 'video/mov', 'video/wmv', 'video/flv', 'video/webm', 'video/mkv'];
     const isValidType = validVideoTypes.includes(file.type);
-    const isValidSize = file.size / 1024 / 1024 < 10000; // 10000MB limit for videos
 
     if (!isValidType) {
       message.error('Please upload a valid video file (MP4, AVI, MOV, WMV, FLV, WebM, MKV)');
       return false;
     }
-    if (!isValidSize) {
-      message.error('Video file size must be smaller than 100MB');
-      return false;
-    }
+    // Removed size restriction for videos
     return true;
   };
 
-  const validatePdfFile = (file, maxSizeMB = 5) => {
+  const validatePdfFile = (file, maxSizeMB = 20) => {
     const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
     const isValidSize = file.size / 1024 / 1024 < maxSizeMB;
 
@@ -226,31 +222,30 @@ const EditCourseModal = ({
           formData.append(`lessons[${index}][video_url]`, lesson.video_url);
         }
 
-        // Handle multiple attachments
+        // Handle single attachment (PDF) - Modified to allow only one
         if (lesson.attachments && lesson.attachments.length > 0) {
-          lesson.attachments.forEach((attachment, attachmentIndex) => {
-            if (attachment.originFileObj) {
-              // Create a new File object with lesson index in the name for backend parsing
-              const renamedFile = new File([attachment.originFileObj], `lesson_${index}_${attachment.originFileObj.name}`, {
-                type: attachment.originFileObj.type
-              });
-              formData.append("lesson_pdfs", renamedFile);
-            } else if (attachment instanceof File) {
-              // Create a new File object with lesson index in the name for backend parsing
-              const renamedFile = new File([attachment], `lesson_${index}_${attachment.name}`, {
-                type: attachment.type
-              });
-              formData.append("lesson_pdfs", renamedFile);
-            } else if (attachment.pdf_url && attachment.isExisting) {
-              formData.append(
-                `lessons[${index}][attachments][${attachmentIndex}][pdf_url]`,
-                attachment.pdf_url
-              );
-            }
+          const attachment = lesson.attachments[0]; // Only take the first attachment
+          if (attachment.originFileObj) {
+            // Create a new File object with lesson index in the name for backend parsing
+            const renamedFile = new File([attachment.originFileObj], `lesson_${index}_${attachment.originFileObj.name}`, {
+              type: attachment.originFileObj.type
+            });
+            formData.append("lesson_pdfs", renamedFile);
+          } else if (attachment instanceof File) {
+            // Create a new File object with lesson index in the name for backend parsing
+            const renamedFile = new File([attachment], `lesson_${index}_${attachment.name}`, {
+              type: attachment.type
+            });
+            formData.append("lesson_pdfs", renamedFile);
+          } else if (attachment.pdf_url && attachment.isExisting) {
+            formData.append(
+              `lessons[${index}][attachments][0][pdf_url]`,
+              attachment.pdf_url
+            );
+          }
 
-            // Add PDF display names
-            formData.append(`lesson_pdf_names[${index}][${attachmentIndex}]`, attachment.displayName || attachment.name);
-          });
+          // Add PDF display name
+          formData.append(`lesson_pdf_names[${index}][0]`, attachment.displayName || attachment.name);
         }
       });
 
@@ -330,8 +325,8 @@ const EditCourseModal = ({
         return;
       }
 
-      if (file.size > 5 * 1024 * 1024) {
-        message.error("PDF file size should not exceed 5MB");
+      if (file.size > 20 * 1024 * 1024) { // Changed to 20MB
+        message.error("PDF file size should not exceed 20MB");
         return;
       }
     }
@@ -383,31 +378,23 @@ const EditCourseModal = ({
     }
   };
 
-  // Handle multiple PDF uploads
+  // Handle single PDF upload - Modified to allow only one PDF
   const handlePdfUpload = (index, { file, fileList }) => {
     if (file.status === 'removed') {
-      const currentAttachments = lessons[index].attachments || [];
-      const updatedAttachments = currentAttachments.filter(attachment =>
-        attachment.uid !== file.uid
-      );
-      handleLessonChange(index, "attachments", updatedAttachments);
+      handleLessonChange(index, "attachments", []);
       console.log(`PDF attachment removed from lesson ${index}:`, file);
       return;
     }
 
-    if (file.status !== 'removed' && validatePdfFile(file, 5)) {
-      const currentAttachments = lessons[index].attachments || [];
-      const updatedAttachments = [...currentAttachments];
-
-      const existingFileIndex = updatedAttachments.findIndex(attachment =>
-        attachment.uid === file.uid
-      );
-
-      if (existingFileIndex === -1) {
-        updatedAttachments.push(file);
-        handleLessonChange(index, "attachments", updatedAttachments);
-        console.log(`PDF uploaded for lesson ${index}:`, file);
+    if (file.status !== 'removed' && validatePdfFile(file, 20)) { // Changed to 20MB
+      // Only allow one PDF attachment
+      if (fileList.length > 1) {
+        message.error("Only one PDF attachment is allowed per lesson");
+        return;
       }
+      
+      handleLessonChange(index, "attachments", [file]);
+      console.log(`PDF uploaded for lesson ${index}:`, file);
     }
   };
 
@@ -421,9 +408,7 @@ const EditCourseModal = ({
 
   // Remove individual attachment
   const removeAttachment = (lessonIndex, attachmentUid) => {
-    const currentAttachments = lessons[lessonIndex].attachments || [];
-    const updatedAttachments = currentAttachments.filter(attachment => attachment.uid !== attachmentUid);
-    handleLessonChange(lessonIndex, "attachments", updatedAttachments);
+    handleLessonChange(lessonIndex, "attachments", []);
     message.success("Attachment removed successfully");
   };
 
@@ -644,18 +629,6 @@ const EditCourseModal = ({
                             uid: video.uid || `video-${index}-${videoIndex}`,
                             name: video.displayName || video.name,
                             status: "done",
-
-
-
-
-
-
-
-
-
-
-
-                            
                           })) || []}
                         >
                           <Button icon={<UploadOutlined />}>
@@ -698,17 +671,16 @@ const EditCourseModal = ({
                                 );
                               }}
                             />
-
                           </div>
                         )}
                       </Form.Item>
 
-                      <Form.Item label="PDF Attachments">
+                      <Form.Item label="PDF Attachment (Single file only)">
                         <Upload
                           accept=".pdf,application/pdf"
                           beforeUpload={() => false}
                           onChange={(info) => handlePdfUpload(index, info)}
-                          multiple={true}
+                          maxCount={1}
                           fileList={lesson.attachments?.map((file, fileIndex) => ({
                             uid: file.uid || `attachment-${index}-${fileIndex}`,
                             name: file.displayName || file.name,
@@ -716,14 +688,14 @@ const EditCourseModal = ({
                           })) || []}
                         >
                           <Button icon={<UploadOutlined />}>
-                            Upload PDF
+                            Upload PDF (Max 20MB)
                           </Button>
                         </Upload>
 
-                        {/* Display uploaded PDFs */}
+                        {/* Display uploaded PDF */}
                         {lesson.attachments && lesson.attachments.length > 0 && (
                           <div style={{ marginTop: '16px' }}>
-                            <h4>Uploaded Attachments:</h4>
+                            <h4>Uploaded Attachment:</h4>
                             <List
                               size="small"
                               dataSource={lesson.attachments}
