@@ -44,7 +44,8 @@ const {
   addOfflineCourse,
   deleteOffline,
   getOffline,
-  viewOffline
+  viewOffline,
+  deleteLessonVideos
 } = require("../controllers/courseController");
 const {
   addCoupon,
@@ -84,6 +85,9 @@ const {
   getAboutContent,
   updateAboutContent,
 } = require("../controllers/aboutController");
+const { upload } = require('../helper/s3Helper')
+const uploadErrorHandler = require('../middlewares/errorMiddleware')
+
 
 const adminroute = express.Router();
 
@@ -116,7 +120,7 @@ adminroute.get('/offline-courses/:id',authenticateAdmin,viewOffline)
 adminroute.post("/login", adminLogin);
 adminroute.post("/logout", adminLogout);
 adminroute.post("/add-category", authenticateAdmin, addCategory);
-adminroute.post("/course", authenticateAdmin, addCourse);
+adminroute.post("/course", authenticateAdmin,upload, addCourse);
 adminroute.post("/coupon", authenticateAdmin, addCoupon);
 adminroute.post("/offline", authenticateAdmin, offlineBookings);
 adminroute.post("/access", authenticateAdmin, grantAccess);
@@ -137,12 +141,13 @@ adminroute.put("/lesson", authenticateAdmin, deleteLesson);
 adminroute.put("/edit-category/:categoryId", authenticateAdmin, editCategory);
 adminroute.put("/users/:userId", authenticateAdmin, manageUsers);
 adminroute.put("/reply-review/:reviewId", authenticateAdmin, replyReview);
-adminroute.put("/update-course/:courseId", authenticateAdmin, editCourse);
+adminroute.put("/update-course/:courseId", authenticateAdmin, upload,uploadErrorHandler,editCourse);
 adminroute.put("/update-blog/:id", authenticateAdmin, updateBlog);
 adminroute.put("/update-home", authenticateAdmin, updateHeroSection);
 adminroute.put("/update-about", authenticateAdmin, updateAboutContent);
 adminroute.put('/alumni',authenticateAdmin,editAlumni)
 adminroute.put('/offline-courses',authenticateAdmin,editOfflineCourse)
+adminroute.put('/delete-videos/:lessonId/:courseId',authenticateAdmin,deleteLessonVideos)
 
 adminroute.delete("/delete/:categoryId", authenticateAdmin, deleteCategory);
 adminroute.delete("/course/:courseId", authenticateAdmin, deleteCourse);

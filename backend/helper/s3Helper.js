@@ -24,6 +24,8 @@ const upload = multer({
     acl: "public-read",
     contentType: multerS3.AUTO_CONTENT_TYPE,
     key: (req, file, cb) => {
+      console.log("🚀 Uploading file with fieldname:", file.fieldname);
+      console.log("📂 Original filename:", file.originalname);
       let folder = "uploads";
 
       if (file.fieldname === "image") {
@@ -61,13 +63,18 @@ const upload = multer({
       cb(null, `${folder}/${Date.now()}_${file.originalname}`);
     },
   }),
+  limits: {
+    files: 150,           // total number of files allowed
+    fields: 500,          // total text fields allowed (title, description, etc.)
+    fileSize: 3 * 1024 * 1024 * 1024 // optional: max file size per file (200MB)
+  },
 }).fields([
   { name: "image", maxCount: 1 },
   { name: "video", maxCount: 1 },
   { name: "course_image", maxCount: 1 },
   { name: "profileImage", maxCount: 1 },
   { name: "coverImage", maxCount: 10 },
-  { name: "lesson_videos", maxCount: 10 },
+  { name: "lesson_videos", maxCount: 100 },
   { name: "lesson_pdfs", maxCount: 50 },
   { name: "course_pdf", maxCount: 1 },
   { name: "logo", maxCount: 1 },

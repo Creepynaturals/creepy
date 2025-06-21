@@ -28,11 +28,13 @@ import {
 import {
   useUpdateCourseMutation,
   useDeleteLessonMutation,
+  useDeleteVideoFromLessonMutation
 } from "../../../../frontend/src/Slices/AdminApi";
 
 const { Panel } = Collapse;
 const { TextArea } = Input;
 const { Title } = Typography;
+const { confirm } = Modal;
 
 const EditCourseModal = ({
   isOpen,
@@ -51,6 +53,7 @@ const EditCourseModal = ({
   const [newFileName, setNewFileName] = useState("");
   const [updateCourse, { isLoading }] = useUpdateCourseMutation();
   const [deleteLesson] = useDeleteLessonMutation();
+  const [deleteVideo] = useDeleteVideoFromLessonMutation();
 
   console.log(courseData, "course-data");
 
@@ -146,12 +149,6 @@ const EditCourseModal = ({
         return;
       }
 
-      // Check if each lesson has at least one video
-      if (lessons.some((l) => (!l.videos || l.videos.length === 0) && !l.video_url)) {
-        message.error("Each lesson must have at least one video");
-        return;
-      }
-
       console.log("Preparing form data for course update");
       const formData = new FormData();
 
@@ -174,6 +171,7 @@ const EditCourseModal = ({
         );
       }
 
+      // Process lessons with proper indexing
       lessons.forEach((lesson, index) => {
         formData.append(
           `lessons[${index}][title]`,
@@ -185,59 +183,74 @@ const EditCourseModal = ({
           lesson.description || ""
         );
 
+        // Include lesson ID if it exists (for existing lessons)
         if (lesson._id) {
           formData.append(`lessons[${index}][_id]`, lesson._id);
         }
 
-        // Handle multiple videos - FIXED LOGIC
+        // Handle videos for this specific lesson
         if (lesson.videos && lesson.videos.length > 0) {
           lesson.videos.forEach((video, videoIndex) => {
-            // Handle new video files
+            // Handle new video files - CRITICAL: Use lesson index in filename
             if (video.originFileObj) {
-              // Create a new File object with lesson index in the name for backend parsing
-              const renamedFile = new File([video.originFileObj], `lesson_${index}_${video.originFileObj.name}`, {
-                type: video.originFileObj.type
-              });
+              const renamedFile = new File(
+                [video.originFileObj],
+                `lesson_${index}_${video.originFileObj.name}`,
+                { type: video.originFileObj.type }
+              );
               formData.append("lesson_videos", renamedFile);
             } else if (video instanceof File) {
-              // Create a new File object with lesson index in the name for backend parsing
-              const renamedFile = new File([video], `lesson_${index}_${video.name}`, {
-                type: video.type
-              });
+              const renamedFile = new File(
+                [video],
+                `lesson_${index}_${video.name}`,
+                { type: video.type }
+              );
               formData.append("lesson_videos", renamedFile);
             }
 
-            // Handle existing video URLs
+            // Handle existing video URLs (preserve existing videos)
             if (video.url && video.isExisting) {
               formData.append(`lessons[${index}][video_urls][${videoIndex}]`, video.url);
             }
 
             // Add video display names
-            formData.append(`lesson_video_names[${index}][${videoIndex}]`, video.displayName || video.name);
+            if (video.displayName || video.name) {
+              formData.append(`lesson_video_names[${index}][${videoIndex}]`, video.displayName || video.name);
+            }
           });
         }
 
-        // Handle existing video_url for backward compatibility
+        // Handle backward compatibility for single video_url
         if (lesson.video_url && (!lesson.videos || lesson.videos.length === 0)) {
-          formData.append(`lessons[${index}][video_url]`, lesson.video_url);
+          if (Array.isArray(lesson.video_url)) {
+            lesson.video_url.forEach((url, urlIndex) => {
+              formData.append(`lessons[${index}][video_urls][${urlIndex}]`, url);
+            });
+          } else {
+            formData.append(`lessons[${index}][video_url]`, lesson.video_url);
+          }
         }
 
-        // Handle single attachment (PDF) - Modified to allow only one
+        // Handle attachments (PDFs) for this specific lesson
         if (lesson.attachments && lesson.attachments.length > 0) {
           const attachment = lesson.attachments[0]; // Only take the first attachment
+
           if (attachment.originFileObj) {
-            // Create a new File object with lesson index in the name for backend parsing
-            const renamedFile = new File([attachment.originFileObj], `lesson_${index}_${attachment.originFileObj.name}`, {
-              type: attachment.originFileObj.type
-            });
+            const renamedFile = new File(
+              [attachment.originFileObj],
+              `lesson_${index}_${attachment.originFileObj.name}`,
+              { type: attachment.originFileObj.type }
+            );
             formData.append("lesson_pdfs", renamedFile);
           } else if (attachment instanceof File) {
-            // Create a new File object with lesson index in the name for backend parsing
-            const renamedFile = new File([attachment], `lesson_${index}_${attachment.name}`, {
-              type: attachment.type
-            });
+            const renamedFile = new File(
+              [attachment],
+              `lesson_${index}_${attachment.name}`,
+              { type: attachment.type }
+            );
             formData.append("lesson_pdfs", renamedFile);
           } else if (attachment.pdf_url && attachment.isExisting) {
+            // Preserve existing PDF
             formData.append(
               `lessons[${index}][attachments][0][pdf_url]`,
               attachment.pdf_url
@@ -245,13 +258,16 @@ const EditCourseModal = ({
           }
 
           // Add PDF display name
-          formData.append(`lesson_pdf_names[${index}][0]`, attachment.displayName || attachment.name);
+          if (attachment.displayName || attachment.name) {
+            formData.append(`lesson_pdf_names[${index}][0]`, attachment.displayName || attachment.name);
+          }
         }
       });
 
+      // Debug: Log FormData entries
       console.log("FormData Entries:");
       for (let pair of formData.entries()) {
-        console.log(pair[0], pair[1] instanceof File ? pair[1].name : pair[1]);
+        console.log(pair[0], pair[1] instanceof File ? `File: ${pair[1].name}` : pair[1]);
       }
 
       console.log("Submitting updated course data to API");
@@ -392,19 +408,54 @@ const EditCourseModal = ({
         message.error("Only one PDF attachment is allowed per lesson");
         return;
       }
-      
+
       handleLessonChange(index, "attachments", [file]);
       console.log(`PDF uploaded for lesson ${index}:`, file);
     }
   };
 
-  // Remove individual video
-  const removeVideo = (lessonIndex, videoUid) => {
-    const currentVideos = lessons[lessonIndex].videos || [];
-    const updatedVideos = currentVideos.filter(video => video.uid !== videoUid);
-    handleLessonChange(lessonIndex, "videos", updatedVideos);
-    message.success("Video removed successfully");
+  const removeVideo = (lessonIndex, normalizedUrl, lessonId, courseId) => {
+    console.log(normalizedUrl, 'url')
+    confirm({
+      title: "Are you sure you want to delete this video?",
+      content: "This action cannot be undone.",
+      okText: "Yes, Delete",
+      okType: "danger",
+      cancelText: "Cancel",
+      onOk: async () => {
+        try {
+          // Store original lessons state for rollback
+          const originalLessons = [...lessons];
+
+          // Optimistic UI update
+          const updatedLessons = [...lessons];
+          updatedLessons[lessonIndex].video_url = updatedLessons[lessonIndex].video_url.filter(
+            url => url !== videoUrl
+          );
+          setLessons(updatedLessons);
+
+          // Call backend with the specific video URL
+          await deleteVideo({
+            courseId,
+            lessonId,
+            body: { videoUrl: normalizedUrl } // Make sure we're sending the specific URL
+          }).unwrap();
+
+          message.success("Video removed successfully");
+        } catch (error) {
+          console.error("Failed to delete video:", error);
+          // Rollback UI changes on error
+          setLessons(originalLessons);
+          message.error("Error deleting video");
+        }
+      }
+    });
   };
+
+
+
+
+
 
   // Remove individual attachment
   const removeAttachment = (lessonIndex, attachmentUid) => {
@@ -637,18 +688,23 @@ const EditCourseModal = ({
                         </Upload>
 
                         {/* Display uploaded videos */}
-                        {lesson.video_url && lesson.videos.length > 0 && (
+                        {lesson.video_url && lesson.video_url.length > 0 && (
                           <div style={{ marginTop: '16px' }}>
                             <h4>Uploaded Videos:</h4>
                             <List
                               size="small"
                               dataSource={lesson.video_url}
                               renderItem={(videoUrl, videoIndex) => {
-                                const normalizedUrl = videoUrl.startsWith("http") ? videoUrl : `https://${videoUrl}`;
+                                const normalizedUrl = videoUrl.startsWith("http")
+                                  ? videoUrl
+                                  : `https://${videoUrl}`;
+
                                 const fileName = normalizedUrl.split("/").pop();
+                                console.log(normalizedUrl, 'url')
+                                console.log(lesson.video_url)
 
                                 return (
-                                  <List.Item>
+                                  <List.Item key={videoIndex}>
                                     <Card size="small" style={{ width: '100%' }}>
                                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                                         <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -661,7 +717,9 @@ const EditCourseModal = ({
                                               size="small"
                                               danger
                                               icon={<DeleteOutlined />}
-                                              onClick={() => removeVideo(index, normalizedUrl)}
+                                              onClick={() =>
+                                                removeVideo(index, normalizedUrl, lesson._id, courseData._id)
+                                              }
                                             />
                                           </Tooltip>
                                         </Space>
@@ -673,6 +731,7 @@ const EditCourseModal = ({
                             />
                           </div>
                         )}
+
                       </Form.Item>
 
                       <Form.Item label="PDF Attachment (Single file only)">

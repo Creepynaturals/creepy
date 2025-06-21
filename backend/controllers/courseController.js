@@ -31,10 +31,10 @@ const viewCoursesUser = async (req, res) => {
   try {
     console.log('hellooo')
     const { courseId } = req.params;
-    console.log(courseId,'coursess')
+    console.log(courseId, 'coursess')
 
     const userId = req.user._id;
-    console.log(userId,'id')
+    console.log(userId, 'id')
 
     const user = await User.findById(userId);
     if (!user) {
@@ -122,178 +122,169 @@ const deleteCourse = async (req, res) => {
 
 const addCourse = async (req, res) => {
   try {
-    upload(req, res, async (err) => {
-      if (err) {
-        console.error("Upload Error:", err);
-        return res
-          .status(500)
-          .json({ message: "Error uploading files: " + err.message });
+    console.log('hello')
+    console.log(req.files)
+    console.log("REQ BODY", req.body);
+    console.log(req.body, 'body')
+    const coursePdfFile = req.files.course_pdf?.[0];
+
+    if (!req.files.course_image || req.files.course_image.length === 0) {
+      return res.status(400).json({ message: "Course image is required" });
+    }
+
+    // if (!req.files.lesson_videos || req.files.lesson_videos.length === 0) {
+    //   return res
+    //     .status(400)
+    //     .json({ message: "At least one lesson video must be uploaded" });
+    // }
+
+    if (!coursePdfFile) {
+      return res.status(400).json({ message: "Course PDF is required" });
+    }
+
+    // if (coursePdfFile.mimetype !== "application/pdf") {
+    //   return res
+    //     .status(400)
+    //     .json({ message: "Course PDF must be a PDF file" });
+    // }
+    // if (coursePdfFile.size > 5 * 1024 * 1024) {
+    //   return res.status(400).json({ message: "Course PDF exceeds 5MB" });
+    // }
+
+    const {
+      course_title,
+      course_description,
+      price,
+      course_duration,
+      category,
+      lessons
+    } = req.body;
+
+    const existingCourse = await Course.findOne({ course_title });
+    if (existingCourse) {
+      return res.status(400).json({ message: "Course title already exists" });
+    }
+
+    const parsedLessons = Array.isArray(lessons) ? lessons : JSON.parse(lessons || '[]');
+    const videoFiles = req.files?.lesson_videos || [];
+    const pdfFiles = req.files?.lesson_pdfs || [];
+
+    console.log('Parsed lessons:', parsedLessons);
+    console.log('Video files received:', videoFiles.map(f => f.originalname));
+    console.log('PDF files received:', pdfFiles.map(f => f.originalname));
+
+    const videoMap = {};
+    videoFiles.forEach((file) => {
+      const match = file.originalname.match(/lesson_(\d+)_/);
+      if (match) {
+        const lessonIndex = parseInt(match[1]);
+        if (!videoMap[lessonIndex]) videoMap[lessonIndex] = [];
+        videoMap[lessonIndex].push(file.location);
+      } else {
+        console.warn(`Could not parse lesson index from filename: ${file.originalname}`);
       }
-
-      console.log(req.body,'body')
-      
-
-
-      const coursePdfFile = req.files.course_pdf?.[0];
-
-      if (!req.files.course_image || req.files.course_image.length === 0) {
-        return res.status(400).json({ message: "Course image is required" });
-      }
-
-      // if (!req.files.lesson_videos || req.files.lesson_videos.length === 0) {
-      //   return res
-      //     .status(400)
-      //     .json({ message: "At least one lesson video must be uploaded" });
-      // }
-
-      if (!coursePdfFile) {
-        return res.status(400).json({ message: "Course PDF is required" });
-      }
-
-      // if (coursePdfFile.mimetype !== "application/pdf") {
-      //   return res
-      //     .status(400)
-      //     .json({ message: "Course PDF must be a PDF file" });
-      // }
-      // if (coursePdfFile.size > 5 * 1024 * 1024) {
-      //   return res.status(400).json({ message: "Course PDF exceeds 5MB" });
-      // }
-
-      const {
-        course_title,
-        course_description,
-        price,
-        course_duration,
-        category,
-        lessons
-      } = req.body;
-
-      const existingCourse = await Course.findOne({ course_title });
-      if (existingCourse) {
-        return res.status(400).json({ message: "Course title already exists" });
-      }
-
-      const parsedLessons = Array.isArray(lessons) ? lessons : JSON.parse(lessons || '[]');
-      const videoFiles = req.files?.lesson_videos || [];
-      const pdfFiles = req.files?.lesson_pdfs || [];
-
-      console.log('Parsed lessons:', parsedLessons);
-      console.log('Video files received:', videoFiles.map(f => f.originalname));
-      console.log('PDF files received:', pdfFiles.map(f => f.originalname));
-
-      const videoMap = {};
-      videoFiles.forEach((file) => {
-        const match = file.originalname.match(/lesson_(\d+)_/);
-        if (match) {
-          const lessonIndex = parseInt(match[1]);
-          if (!videoMap[lessonIndex]) videoMap[lessonIndex] = [];
-          videoMap[lessonIndex].push(file.location);
-        } else {
-          console.warn(`Could not parse lesson index from filename: ${file.originalname}`);
-        }
-      });
-
-      const pdfMap = {};
-      pdfFiles.forEach((pdf) => {
-        const match = pdf.originalname.match(/lesson_(\d+)_/);
-        if (match) {
-          const lessonIndex = parseInt(match[1]);
-          if (!pdfMap[lessonIndex]) pdfMap[lessonIndex] = [];
-          pdfMap[lessonIndex].push({ pdf_url: pdf.location });
-        } else {
-          console.warn(`Could not parse lesson index from PDF filename: ${pdf.originalname}`);
-        }
-      });
-
-      console.log('Video mapping:', videoMap);
-      console.log('PDF mapping:', pdfMap);
-
-      const processedLessons = parsedLessons.map((lesson, index) => {
-        const newVideos = videoMap[index] || [];
-        console.log(`Processing lesson ${index} with videos:`, newVideos);
-
-        const existingVideoUrls = [];
-        if (lesson.video_urls) {
-          Object.values(lesson.video_urls).forEach(url => {
-            if (url) existingVideoUrls.push(url);
-          });
-        }
-
-        const oldVideos = Array.isArray(lesson.video_url) ? lesson.video_url : (lesson.video_url ? [lesson.video_url] : []);
-
-        const combinedVideos = [
-          ...newVideos,
-          ...existingVideoUrls,
-          ...oldVideos
-        ].filter(Boolean); // Remove any null/undefined values
-
-        console.log(`Combined videos for lesson ${index}:`, combinedVideos);
-
-        let lessonDuration = lesson.duration || "0";
-        if (typeof lessonDuration === 'string' && lessonDuration.includes(":")) {
-          const [minutes, seconds] = lessonDuration.split(":").map(Number);
-          lessonDuration = minutes + seconds / 60;
-        } else {
-          lessonDuration = Number(lessonDuration);
-        }
-
-        const attachments = [
-          ...(pdfMap[index] || []),
-          ...(lesson.attachments || [])
-        ];
-
-        return {
-          title: lesson.title || `Lesson ${index + 1}`,
-          video_url: combinedVideos, // Array of video URLs
-          duration: lessonDuration,
-          description: lesson.description || "",
-          attachments: attachments,
-        };
-      });
-
-      const lessonsWithoutVideos = processedLessons.filter((lesson, index) =>
-        !lesson.video_url || lesson.video_url.length === 0
-      );
-
-      // if (lessonsWithoutVideos.length > 0) {
-      //   const lessonIndices = lessonsWithoutVideos.map((_, index) => index).join(', ');
-      //   return res.status(400).json({
-      //     message: `Lessons at indices [${lessonIndices}] must have at least one video`
-      //   });
-      // }
-
-      const newCourse = new Course({
-        course_title,
-        category,
-        price,
-        course_description,
-        course_duration,
-        lessons: processedLessons,
-        course_image: req.files.course_image[0].location,
-        course_pdf: coursePdfFile.location,
-        course_type: 'Online'
-      });
-
-      await newCourse.save();
-
-      console.log('Successfully created course with lessons:', processedLessons);
-
-      const userNotification = new Notification({
-        recipientType: "User",
-        message: `New course Added by Creepy`,
-        type: "new_course",
-      });
-
-      await userNotification.save();
-
-      sendNotificationToClients("new_course", {
-        message: `New course added by Creepy`,
-      });
-
-      return res
-        .status(200)
-        .json({ message: "Course created successfully", course: newCourse });
     });
+
+    const pdfMap = {};
+    pdfFiles.forEach((pdf) => {
+      const match = pdf.originalname.match(/lesson_(\d+)_/);
+      if (match) {
+        const lessonIndex = parseInt(match[1]);
+        if (!pdfMap[lessonIndex]) pdfMap[lessonIndex] = [];
+        pdfMap[lessonIndex].push({ pdf_url: pdf.location });
+      } else {
+        console.warn(`Could not parse lesson index from PDF filename: ${pdf.originalname}`);
+      }
+    });
+
+    console.log('Video mapping:', videoMap);
+    console.log('PDF mapping:', pdfMap);
+
+    const processedLessons = parsedLessons.map((lesson, index) => {
+      const newVideos = videoMap[index] || [];
+      console.log(`Processing lesson ${index} with videos:`, newVideos);
+
+      const existingVideoUrls = [];
+      if (lesson.video_urls) {
+        Object.values(lesson.video_urls).forEach(url => {
+          if (url) existingVideoUrls.push(url);
+        });
+      }
+
+      const oldVideos = Array.isArray(lesson.video_url) ? lesson.video_url : (lesson.video_url ? [lesson.video_url] : []);
+
+      const combinedVideos = [
+        ...newVideos,
+        ...existingVideoUrls,
+        ...oldVideos
+      ].filter(Boolean); // Remove any null/undefined values
+
+      console.log(`Combined videos for lesson ${index}:`, combinedVideos);
+
+      let lessonDuration = lesson.duration || "0";
+      if (typeof lessonDuration === 'string' && lessonDuration.includes(":")) {
+        const [minutes, seconds] = lessonDuration.split(":").map(Number);
+        lessonDuration = minutes + seconds / 60;
+      } else {
+        lessonDuration = Number(lessonDuration);
+      }
+
+      const attachments = [
+        ...(pdfMap[index] || []),
+        ...(lesson.attachments || [])
+      ];
+
+      return {
+        title: lesson.title || `Lesson ${index + 1}`,
+        video_url: combinedVideos, // Array of video URLs
+        duration: lessonDuration,
+        description: lesson.description || "",
+        attachments: attachments,
+      };
+    });
+
+    const lessonsWithoutVideos = processedLessons.filter((lesson, index) =>
+      !lesson.video_url || lesson.video_url.length === 0
+    );
+
+    // if (lessonsWithoutVideos.length > 0) {
+    //   const lessonIndices = lessonsWithoutVideos.map((_, index) => index).join(', ');
+    //   return res.status(400).json({
+    //     message: `Lessons at indices [${lessonIndices}] must have at least one video`
+    //   });
+    // }
+
+    const newCourse = new Course({
+      course_title,
+      category,
+      price,
+      course_description,
+      course_duration,
+      lessons: processedLessons,
+      course_image: req.files.course_image[0].location,
+      course_pdf: coursePdfFile.location,
+      course_type: 'Online'
+    });
+
+    await newCourse.save();
+
+    console.log('Successfully created course with lessons:', processedLessons);
+
+    const userNotification = new Notification({
+      recipientType: "User",
+      message: `New course Added by Creepy`,
+      type: "new_course",
+    });
+
+    await userNotification.save();
+
+    sendNotificationToClients("new_course", {
+      message: `New course added by Creepy`,
+    });
+
+    return res
+      .status(200)
+      .json({ message: "Course created successfully", course: newCourse });
   } catch (error) {
     console.error("Error in addCourse:", error.message);
     return res.status(500).json({ message: "Internal Server Error: " + error.message });
@@ -317,126 +308,239 @@ const listCourses = async (req, res) => {
 
 const editCourse = async (req, res) => {
   try {
-    upload(req, res, async (err) => {
-      console.log('ello')
-      if (err) {
-        console.error("Upload Error:", err);
-        return res.status(500).json({ message: "Error uploading files: " + err.message });
+    console.log(req.files, 'files-requested');
+
+    const { courseId } = req.params;
+    const { course_title, course_description, price, category, lessons } = req.body;
+
+    const course = await Course.findById(courseId);
+    if (!course) return res.status(404).json({ message: "Course not found" });
+
+    course.course_title = course_title || course.course_title;
+    course.category = category || course.category;
+    course.price = price || course.price;
+    course.course_description = course_description || course.course_description;
+
+    if (req.files?.course_image?.length > 0) {
+      course.course_image = req.files.course_image[0].location;
+    }
+
+    if (req.files?.course_pdf?.length > 0) {
+      course.course_pdf = req.files.course_pdf[0].location;
+    }
+
+    const parsedLessons = Array.isArray(lessons) ? lessons : JSON.parse(lessons);
+    const videoFiles = req.files?.lesson_videos || [];
+    const pdfFiles = req.files?.lesson_pdfs || [];
+
+    // Map video files by lesson index from filename
+    const videoMapByLessonIndex = {};
+    videoFiles.forEach((file) => {
+      const match = file.originalname.match(/lesson_(\d+)_/);
+      if (match) {
+        const lessonIndex = parseInt(match[1]);
+        if (!videoMapByLessonIndex[lessonIndex]) videoMapByLessonIndex[lessonIndex] = [];
+        videoMapByLessonIndex[lessonIndex].push(file.location);
+      } else {
+        console.log(`Could not parse lesson index from filename: ${file.originalname}`);
       }
-
-      console.log(req.files,'files-requested')
-
-      const { courseId } = req.params;
-      const { course_title, course_description, price, category, lessons } = req.body;
-
-      const course = await Course.findById(courseId);
-      if (!course) return res.status(404).json({ message: "Course not found" });
-
-      course.course_title = course_title || course.course_title;
-      course.category = category || course.category;
-      course.price = price || course.price;
-      course.course_description = course_description || course.course_description;
-
-      if (req.files?.course_image?.length > 0) {
-        course.course_image = req.files.course_image[0].location;
-      }
-
-      if (req.files?.course_pdf?.length > 0) {
-        course.course_pdf = req.files.course_pdf[0].location;
-      }
-
-      const parsedLessons = Array.isArray(lessons) ? lessons : JSON.parse(lessons);
-      const videoFiles = req.files?.lesson_videos || [];
-      const pdfFiles = req.files?.lesson_pdfs || [];
-
-      // Map video files by lesson index
-      const videoMapByLessonId = {};
-      videoFiles.forEach((file) => {
-        const match = file.originalname.match(/lesson_(\d+)_/);
-        if (match) {
-          const lessonIndex = parseInt(match[1]);
-          if (!videoMapByLessonId[lessonIndex]) videoMapByLessonId[lessonIndex] = [];
-          videoMapByLessonId[lessonIndex].push(file.location);
-        } else {
-          console.log(`Could not parse lesson index from filename: ${file.originalname}`);
-        }
-      });
-
-      // Map PDF files by lesson index
-      const pdfMapByLessonId = {};
-      pdfFiles.forEach((pdf) => {
-        const match = pdf.originalname.match(/lesson_(\d+)_/);
-        if (match) {
-          const lessonIndex = parseInt(match[1]);
-          if (!pdfMapByLessonId[lessonIndex]) pdfMapByLessonId[lessonIndex] = [];
-          pdfMapByLessonId[lessonIndex].push({ pdf_url: pdf.location });
-        } else {
-          console.log(`Could not parse lesson index from PDF filename: ${pdf.originalname}`);
-        }
-      });
-
-      console.log('Video mapping by lesson index:', videoMapByLessonId);
-      console.log('PDF mapping by lesson index:', pdfMapByLessonId);
-
-      // Process each lesson
-      parsedLessons.forEach((lesson, arrayIndex) => {
-        let existingLesson = lesson._id && course.lessons.find((l) => l._id.toString() === lesson._id);
-
-        const newVideos = videoMapByLessonId[arrayIndex] || [];
-        const newPdfs = pdfMapByLessonId[arrayIndex] || [];
-
-        console.log(`Processing lesson at array index ${arrayIndex}:`);
-        console.log('New videos:', newVideos);
-        console.log('New PDFs:', newPdfs);
-
-        const existingVideoUrls = [];
-        if (lesson.video_urls) {
-          Object.values(lesson.video_urls).forEach(url => {
-            if (url) existingVideoUrls.push(url);
-          });
-        }
-
-        const oldVideos = Array.isArray(lesson.video_url) ? lesson.video_url : (lesson.video_url ? [lesson.video_url] : []);
-
-        const combinedVideos = [
-          ...(existingLesson?.video_url || []),
-          ...newVideos,
-          ...existingVideoUrls,
-          ...oldVideos
-        ].filter(Boolean);
-
-        console.log(`Final combined videos for lesson ${arrayIndex}:`, combinedVideos);
-
-        const attachments = [
-          ...(existingLesson?.attachments || []),
-          ...newPdfs,
-          ...(lesson.attachments || [])
-        ];
-
-        if (existingLesson) {
-          existingLesson.title = lesson.title || existingLesson.title;
-          existingLesson.description = lesson.description || existingLesson.description;
-          existingLesson.duration = lesson.duration || existingLesson.duration;
-          existingLesson.video_url = combinedVideos;
-          existingLesson.attachments = attachments;
-        } else {
-          course.lessons.push({
-            _id: new mongoose.Types.ObjectId(),
-            title: lesson.title || `Lesson ${arrayIndex + 1}`,
-            description: lesson.description || "",
-            duration: lesson.duration || 0,
-            video_url: combinedVideos,
-            attachments,
-          });
-        }
-      });
-
-      await course.save();
-      res.status(200).json({ message: "Course updated successfully", course });
     });
+
+    // Map PDF files by lesson index from filename
+    const pdfMapByLessonIndex = {};
+    pdfFiles.forEach((pdf) => {
+      const match = pdf.originalname.match(/lesson_(\d+)_/);
+      if (match) {
+        const lessonIndex = parseInt(match[1]);
+        if (!pdfMapByLessonIndex[lessonIndex]) pdfMapByLessonIndex[lessonIndex] = [];
+        pdfMapByLessonIndex[lessonIndex].push({ pdf_url: pdf.location });
+      } else {
+        console.log(`Could not parse lesson index from PDF filename: ${pdf.originalname}`);
+      }
+    });
+
+    console.log('Video mapping by lesson index:', videoMapByLessonIndex);
+    console.log('PDF mapping by lesson index:', pdfMapByLessonIndex);
+
+    // Process each lesson individually
+    parsedLessons.forEach((lesson, arrayIndex) => {
+      let existingLesson = null;
+
+      // Find existing lesson by ID if it exists
+      if (lesson._id) {
+        existingLesson = course.lessons.find((l) => l._id.toString() === lesson._id);
+      }
+
+      // Get new files for THIS specific lesson only
+      const newVideosForThisLesson = videoMapByLessonIndex[arrayIndex] || [];
+      const newPdfsForThisLesson = pdfMapByLessonIndex[arrayIndex] || [];
+
+      console.log(`Processing lesson at array index ${arrayIndex} (ID: ${lesson._id}):`);
+      console.log('New videos for this lesson:', newVideosForThisLesson);
+      console.log('New PDFs for this lesson:', newPdfsForThisLesson);
+
+      // Handle videos - only combine videos that belong to THIS lesson
+      let finalVideos = [];
+
+      // Add existing videos from the database (if updating existing lesson)
+      if (existingLesson && existingLesson.video_url) {
+        finalVideos = [...existingLesson.video_url];
+      }
+
+      // Add existing video URLs from the form data (preserved existing videos)
+      if (lesson.video_urls) {
+        Object.values(lesson.video_urls).forEach(url => {
+          if (url && !finalVideos.includes(url)) {
+            finalVideos.push(url);
+          }
+        });
+      }
+
+      // Add backward compatibility for single video_url
+      if (lesson.video_url) {
+        const singleVideoUrls = Array.isArray(lesson.video_url) ? lesson.video_url : [lesson.video_url];
+        singleVideoUrls.forEach(url => {
+          if (url && !finalVideos.includes(url)) {
+            finalVideos.push(url);
+          }
+        });
+      }
+
+      // Add NEW videos uploaded for THIS lesson only
+      newVideosForThisLesson.forEach(url => {
+        if (!finalVideos.includes(url)) {
+          finalVideos.push(url);
+        }
+      });
+
+      // Handle attachments - only for THIS lesson
+      let finalAttachments = [];
+
+      // Add existing attachments from database
+      if (existingLesson && existingLesson.attachments) {
+        finalAttachments = [...existingLesson.attachments];
+      }
+
+      // Add existing attachments from form data
+      if (lesson.attachments) {
+        lesson.attachments.forEach(attachment => {
+          if (attachment.pdf_url && !finalAttachments.some(a => a.pdf_url === attachment.pdf_url)) {
+            finalAttachments.push(attachment);
+          }
+        });
+      }
+
+      // Add new PDFs for THIS lesson only
+      newPdfsForThisLesson.forEach(pdf => {
+        if (!finalAttachments.some(a => a.pdf_url === pdf.pdf_url)) {
+          finalAttachments.push(pdf);
+        }
+      });
+
+      console.log(`Final videos for lesson ${arrayIndex}:`, finalVideos);
+      console.log(`Final attachments for lesson ${arrayIndex}:`, finalAttachments);
+
+      if (existingLesson) {
+        // Update existing lesson
+        existingLesson.title = lesson.title || existingLesson.title;
+        existingLesson.description = lesson.description || existingLesson.description;
+        existingLesson.duration = lesson.duration || existingLesson.duration;
+        existingLesson.video_url = finalVideos;
+        existingLesson.attachments = finalAttachments;
+      } else {
+        // Create new lesson
+        course.lessons.push({
+          _id: new mongoose.Types.ObjectId(),
+          title: lesson.title || `Lesson ${arrayIndex + 1}`,
+          description: lesson.description || "",
+          duration: lesson.duration || 0,
+          video_url: finalVideos,
+          attachments: finalAttachments,
+        });
+      }
+    });
+
+    await course.save();
+    res.status(200).json({ message: "Course updated successfully", course });
   } catch (error) {
     console.error("Server Error:", error.message);
     res.status(500).json({ message: error.message });
+  }
+};
+
+const deleteLessonVideos = async (req, res) => {
+  try {
+    console.log('Deleting video...');
+    const { lessonId, courseId } = req.params;
+    console.log('Params:', req.params);
+    console.log('Request body:', req.body);
+    
+    const { videoUrl } = req.body;
+    
+    // Validate input
+    if (!videoUrl) {
+      return res.status(400).json({ message: "Video URL is required" });
+    }
+    
+    console.log('Video URL to delete:', videoUrl);
+
+    // Find the course and lesson first to verify they exist
+    const course = await Course.findById(courseId);
+    if (!course) {
+      return res.status(404).json({ message: "Course not found!" });
+    }
+
+    const lesson = course.lessons.find(l => l._id.toString() === lessonId);
+    if (!lesson) {
+      return res.status(404).json({ message: "Lesson not found!" });
+    }
+
+    // Check if the video URL exists in the lesson
+    if (!lesson.video_url || !lesson.video_url.includes(videoUrl)) {
+      return res.status(404).json({ message: "Video not found in lesson!" });
+    }
+
+    console.log('Current video URLs:', lesson.video_url);
+    console.log('Removing URL:', videoUrl);
+
+    // Update the course by removing the specific video URL
+    const updatedCourse = await Course.findOneAndUpdate(
+      {
+        _id: courseId,
+        'lessons._id': lessonId
+      },
+      {
+        $pull: { 'lessons.$.video_url': videoUrl }
+      },
+      {
+        new: true,
+        runValidators: true
+      }
+    );
+
+    if (!updatedCourse) {
+      return res.status(404).json({ message: "Failed to update course!" });
+    }
+
+    // Get the updated lesson
+    const updatedLesson = updatedCourse.lessons.find(
+      lesson => lesson._id.toString() === lessonId
+    );
+
+    console.log('Updated video URLs:', updatedLesson.video_url);
+
+    return res.status(200).json({
+      message: "Video deleted successfully",
+      lesson: updatedLesson,
+      remainingVideos: updatedLesson.video_url.length
+    });
+
+  } catch (error) {
+    console.error('Error deleting video:', error);
+    return res.status(500).json({ 
+      message: "Internal server error",
+      error: error.message 
+    });
   }
 };
 
@@ -931,5 +1035,6 @@ module.exports = {
   deleteOffline,
   editCourse,
   editOfflineCourse,
-  viewCourse
+  viewCourse,
+  deleteLessonVideos
 };

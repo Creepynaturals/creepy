@@ -42,7 +42,8 @@ const {
   getAllUserCoursesStatus,
   updateQA,
   getOffline,
-  viewCourse
+  viewCourse,
+  addCourse
 } = require("../controllers/courseController");
 const { getCoupon } = require("../controllers/couponController");
 

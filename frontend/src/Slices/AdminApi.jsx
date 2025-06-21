@@ -394,7 +394,7 @@ export const adminApi = createApi({
     viewOfflineCourse: builder.query({
       query: (id) => `/offline-courses/${id}`,
       providesTags: ["OfflineCourse"],
-    }),   
+    }),
     editOfflineCourse: builder.mutation({
       query: (formData) => ({
         url: "/offline-courses",
@@ -410,7 +410,19 @@ export const adminApi = createApi({
       }),
       invalidatesTags: ["OfflineCourse"],
     }),
-    
+    deleteVideoFromLesson: builder.mutation({
+      query: ({ courseId, lessonId, videoUrl }) => ({
+        url: `/delete-videos/${lessonId}/${courseId}`,
+        method: 'PUT',
+        body: { videoUrl },
+      }),
+      invalidatesTags: (result, error, { courseId, lessonId }) => [
+        { type: 'Course', id: courseId },
+        { type: 'Lesson', id: lessonId },
+        'Video',
+      ],
+    }),
+
   }),
 });
 
@@ -475,5 +487,6 @@ export const {
   useEditOfflineCourseMutation,
   useDeleteOfflineCourseMutation,
   useGetOfflineCoursesQuery,
-  useViewOfflineCourseQuery
+  useViewOfflineCourseQuery,
+  useDeleteVideoFromLessonMutation
 } = adminApi;
