@@ -18,9 +18,9 @@ dotenv.config();
 const port = process.env.PORT || 5001;
 
 app.post(
-    '/api/users/razorpay-webhook',
-    express.raw({ type: 'application/json' }),
-    paymentStatus
+  '/api/users/razorpay-webhook',
+  express.raw({ type: 'application/json' }),
+  paymentStatus
 );
 
 const allowedOrigins = [
@@ -42,10 +42,8 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 app.options('*', cors(corsOptions));
-app.use(express.json({limit: '5gb' }));
-app.use(express.urlencoded({ extended: true, limit: '5gb' }));
-
-
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use(cookieParser());
 
