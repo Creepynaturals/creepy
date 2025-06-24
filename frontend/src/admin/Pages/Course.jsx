@@ -14,7 +14,6 @@ import {
   Select,
   Input,
   Col,
-  Tabs,
   Card,
   Drawer,
 } from "antd";
@@ -27,7 +26,6 @@ import {
   ClockCircleOutlined,
   SearchOutlined,
   LaptopOutlined,
-  HomeOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import CourseModal from "../../../../frontend/src/admin/Components/CourseModal";
@@ -36,30 +34,19 @@ import {
   useGetAllCoursesQuery,
   useDeleteCourseMutation,
   useGetAllCategoriesQuery,
-  useGetOfflineCoursesQuery,
-  useDeleteOfflineCourseMutation
 } from "../../../../frontend/src/Slices/AdminApi";
-import OfflineCourseModal from "../Components/OfflineCourseModal";
-import EditOfflineCourse from "../Components/EditOfflineCourse";
 
 const { Title } = Typography;
 const { Option } = Select;
-const { TabPane } = Tabs;
 
 const AdminCourse = () => {
   const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
-  const [isOfflineCourseModal, setIsOfflineCourseModal] = useState(false)
   const [isLessonsModalOpen, setIsLessonsModalOpen] = useState(false);
-  const [isOfflineLessonsModal, setIsOfflineLessonModal] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [currentCourse, setCurrentCourse] = useState(null);
-  const [activeTab, setActiveTab] = useState("online");
-  const [editOffline, setEditOffline] = useState(false)
-  const [currentOffline, setCurrentOffline] = useState(null)
 
   // Key to force modal re-render and clear cache
   const [modalKey, setModalKey] = useState(0);
-  const [offlineKey, setOfflineKey] = useState(0)
 
   // Pagination and filtering states
   const [currentPage, setCurrentPage] = useState(1);
@@ -68,7 +55,6 @@ const AdminCourse = () => {
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [screenSize, setScreenSize] = useState('desktop');
   const [filtersVisible, setFiltersVisible] = useState(false);
-
 
   const navigate = useNavigate();
 
@@ -93,12 +79,26 @@ const AdminCourse = () => {
   }, []);
 
   const { data, isLoading, isError, refetch } = useGetAllCoursesQuery();
-  const { data: offline } = useGetOfflineCoursesQuery();
-  const courses = data?.courses || [];
-  const offlineCourses = offline?.offlinecourses || [];
+  
+  // Sort courses by creation date (most recent first) - Fixed to avoid mutation
+  const sortedCourses = React.useMemo(() => {
+    if (!data?.courses) return [];
+    
+    return [...data.courses].sort((a, b) => {
+      // Try different common field names for creation date
+      const dateA = new Date(a.createdAt || a.created_at || a.date_created || a._id);
+      const dateB = new Date(b.createdAt || b.created_at || b.date_created || b._id);
+      
+      // If dates are invalid, fall back to ObjectId comparison
+      if (isNaN(dateA.getTime()) || isNaN(dateB.getTime())) {
+        return b._id.localeCompare(a._id);
+      }
+      
+      return dateB - dateA; // Descending order (recent first)
+    });
+  }, [data?.courses]);
 
   const [deleteCourse, { isLoading: isDeleting }] = useDeleteCourseMutation();
-  const [deleteOffline] = useDeleteOfflineCourseMutation();
 
   const { data: category } = useGetAllCategoriesQuery();
   const categories = category?.categories;
@@ -108,21 +108,10 @@ const AdminCourse = () => {
     setIsLessonsModalOpen(true);
   };
 
-  const handleNextOffline = () => {
-    setIsOfflineCourseModal(false)
-    setIsOfflineLessonModal(false)
-  }
-
   const handleCloseCourse = () => {
     setIsCourseModalOpen(false);
     // Force modal re-render to clear cache
     setModalKey(prev => prev + 1);
-  };
-
-  const handleCloseOfflineCourse = () => {
-    setIsOfflineCourseModal(false);
-    // Force modal re-render to clear cache
-    setOfflineKey(prev => prev + 1);
   };
 
   const handleCloseLessons = () => {
@@ -139,23 +128,10 @@ const AdminCourse = () => {
     refetch();
   };
 
-  const onOfflineCourseCreated = () => {
-    message.success("Course created successfully");
-    setIsOfflineLessonModal(false);
-    // Force modal re-render to clear cache
-    setOfflineKey(prev => prev + 1);
-    refetch();
-  }
-
   const handleEditCourse = (course) => {
     setCurrentCourse(course);
     setIsEditModalOpen(true);
   };
-
-  const handleEditOffline = (id) => {
-    setEditOffline(true)
-    setCurrentOffline(id)
-  }
 
   const handleDeleteCourse = async (courseId) => {
     Modal.confirm({
@@ -176,55 +152,24 @@ const AdminCourse = () => {
     });
   };
 
-  const filteredCourses = courses.filter((course) => {
-    const matchesSearch = course.course_title
-      ?.toLowerCase()
-      .includes(searchTerm.toLowerCase());
+  // Update filteredCourses to use sortedCourses
+  const filteredCourses = React.useMemo(() => {
+    return sortedCourses.filter((course) => {
+      const matchesSearch = course.course_title
+        ?.toLowerCase()
+        .includes(searchTerm.toLowerCase());
 
-    const matchesCategory = !selectedCategory ||
-      course.category?._id === selectedCategory ||
-      course.category?.name === selectedCategory;
+      const matchesCategory = !selectedCategory ||
+        course.category?._id === selectedCategory ||
+        course.category?.name === selectedCategory;
 
-    return matchesSearch && matchesCategory;
-  });
+      return matchesSearch && matchesCategory;
+    });
+  }, [sortedCourses, searchTerm, selectedCategory]);
 
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm, selectedCategory]);
-
-  useEffect(() => {
-    setCurrentPage(1);
-    setSearchTerm("");
-    setSelectedCategory(null);
-  }, [activeTab]);
-
-  const handleView = () => {
-    navigate(`/admin/offline-course/${id}`)
-  }
-
-  const totalLessons = offlineCourses.reduce((sum, course) => {
-    return sum + (course.syllabus?.length || 0);
-  }, 0);
-
-  const handleDeleteOffline = (id) => {
-    Modal.confirm({
-      title: "Are you sure you want to delete this course?",
-      content: "This action cannot be undone.",
-      okText: "Yes, Delete",
-      okType: "danger",
-      cancelText: "Cancel",
-      async onOk() {
-        try {
-          await deleteOffline(id).unwrap();
-          message.success("Course deleted successfully");
-          refetch();
-        } catch (error) {
-          message.error("Failed to delete course");
-        }
-      },
-    });
-  }
-
 
   const columns = [
     {
@@ -348,74 +293,10 @@ const AdminCourse = () => {
             onClick={() => handleDeleteCourse(record._id)}
             title="Delete Course"
           />
-
         </Space>
       ),
     },
   ];
-
-  const offlineColumns = [
-    {
-      title: "S.No",
-      align: "center",
-      width: 60,
-      render: (_, __, index) => (currentPage - 1) * pageSize + index + 1,
-    },
-    {
-      title: "Image",
-      dataIndex: "course_image",
-      align: "center",
-      width: 100,
-      render: (img) => (
-        <Image
-          src={img}
-          alt="Course"
-          style={{ width: 60, height: 40, objectFit: "cover", borderRadius: 4 }}
-        />
-      ),
-    },
-    {
-      title: "Price",
-      dataIndex: "price",
-      align: "center",
-      width: 100,
-      render: (text) => <Tag color="green">₹{text}</Tag>,
-    },
-    {
-      title: "Duration",
-      dataIndex: "course_duration",
-      align: "center",
-      width: 120,
-      render: (text) => (
-        <Tag color="blue" icon={<ClockCircleOutlined />}>
-          {text} mins
-        </Tag>
-      ),
-    },
-    {
-      title: "Lessons",
-      align: "center",
-      width: 100,
-      render: (_, record) => `${record.syllabus?.length || 0}`,
-    },
-
-    {
-      title: "Actions",
-      align: "center",
-      width: 160,
-      render: (_, record) => (
-        <div style={{ display: "flex", justifyContent: "center", gap: 8 }}>
-          <Button icon={<EyeOutlined onClick={() => navigate(`/admin/offline-course/${record._id}`)}
-          />} size="small" />
-          <Button icon={<EditOutlined />} onClick={() => handleEditOffline(record._id)}
-            size="small" />
-          <Button icon={<DeleteOutlined />} size="small" danger onClick={() => handleDeleteOffline(record._id)}
-          />
-        </div>
-      ),
-    },
-  ];
-
 
   const handleTableChange = (pagination) => {
     setCurrentPage(pagination.current);
@@ -440,9 +321,6 @@ const AdminCourse = () => {
       setCurrentPage(1);
     },
   };
-
-
-
 
   const renderSearchFilters = () => (
     <Row gutter={[12, 12]} style={{ marginBottom: "20px" }}>
@@ -485,9 +363,21 @@ const AdminCourse = () => {
     </Row>
   );
 
-  const renderOnlineCoursesTab = () => (
-    <div>
-      {/* Add Course Button for Online Tab */}
+  return (
+    <div style={{
+      padding: screenSize === 'mobile' ? "10px" : "20px",
+      maxWidth: '100%',
+      overflow: 'hidden'
+    }}>
+      {/* Header */}
+      <div style={{ marginBottom: screenSize === 'mobile' ? "12px" : "20px" }}>
+        <Title level={screenSize === 'mobile' ? 4 : 3} style={{ margin: 0, marginBottom: '16px' }}>
+          <LaptopOutlined style={{ marginRight: '8px', color: '#006d75' }} />
+          Online Courses
+        </Title>
+      </div>
+
+      {/* Add Course Button */}
       <Row justify="end" style={{ marginBottom: "16px" }}>
         <Button
           type="primary"
@@ -500,7 +390,7 @@ const AdminCourse = () => {
             fontSize: screenSize === 'mobile' ? '12px' : '14px',
           }}
         >
-          {screenSize === 'mobile' ? 'Add Course' : 'Add Online Course'}
+          {screenSize === 'mobile' ? 'Add Course' : 'Add New Course'}
         </Button>
       </Row>
 
@@ -565,107 +455,6 @@ const AdminCourse = () => {
           />
         </div>
       )}
-    </div>
-  );
-
-  const renderOfflineCoursesTab = () => (
-    <>
-      <Row justify="end" style={{ marginBottom: "16px" }}>
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={() => setIsOfflineCourseModal(true)}
-          size={screenSize === 'mobile' ? 'small' : 'middle'}
-          style={{
-            backgroundColor: "#006d75",
-            borderColor: "#006d75",
-            fontSize: screenSize === 'mobile' ? '12px' : '14px',
-          }}
-        >
-          {screenSize === 'mobile' ? 'Add Course' : 'Add Offline Course'}
-        </Button>
-      </Row>
-
-      {isLoading ? (
-        <div style={{ textAlign: "center", padding: screenSize === 'mobile' ? "30px" : "50px" }}>
-          <Spin size={screenSize === 'mobile' ? 'default' : 'large'} />
-        </div>
-      ) : isError ? (
-        <Empty description="Failed to load Courses" />
-      ) : (
-        <div style={{ width: '100%', overflowX: 'auto' }}>
-          <Table
-            columns={offlineColumns}
-            dataSource={offlineCourses}
-            rowKey="_id"
-            pagination={{
-              current: currentPage,
-              pageSize: pageSize,
-              onChange: setCurrentPage,
-            }}
-            scroll={{ x: 800 }}
-            style={{ margin: '0 auto', minWidth: 800 }}
-          />
-        </div>
-      )}
-    </>
-  );
-
-  return (
-    <div style={{
-      padding: screenSize === 'mobile' ? "10px" : "20px",
-      maxWidth: '100%',
-      overflow: 'hidden'
-    }}>
-      {/* Page Title
-      <Row justify="center" style={{ marginBottom: screenSize === 'mobile' ? "16px" : "24px" }}>
-        <Title 
-          level={screenSize === 'mobile' ? 3 : 2} 
-          style={{ 
-            margin: 0,
-            textAlign: 'center',
-            fontSize: screenSize === 'mobile' ? '20px' : undefined
-          }}
-        >
-          Course Management
-        </Title>
-      </Row> */}
-
-      {/* Tabs */}
-      <Tabs
-        activeKey={activeTab}
-        onChange={setActiveTab}
-        type="card"
-        size={screenSize === 'mobile' ? 'small' : 'large'}
-        style={{ marginBottom: screenSize === 'mobile' ? "12px" : "20px" }}
-        tabBarStyle={{
-          marginBottom: screenSize === 'mobile' ? '8px' : '16px'
-        }}
-        centered={screenSize === 'mobile'}
-      >
-        <TabPane
-          tab={
-            <span style={{ fontSize: screenSize === 'mobile' ? '12px' : '14px' }}>
-              <LaptopOutlined style={{ marginRight: '5px' }} />
-              {screenSize === 'mobile' ? 'Online' : 'Online Courses'}
-            </span>
-          }
-          key="online"
-        >
-          {renderOnlineCoursesTab()}
-        </TabPane>
-        {/* <TabPane
-          tab={
-            <span style={{ fontSize: screenSize === 'mobile' ? '12px' : '14px' }}>
-              <HomeOutlined style={{ marginRight: '5px' }} />
-              {screenSize === 'mobile' ? 'Offline' : 'Offline Courses'}
-            </span>
-          }
-          key="offline"
-        >
-          {renderOfflineCoursesTab()}
-        </TabPane> */}
-      </Tabs>
 
       {/* Modals */}
       <CourseModal
@@ -679,16 +468,6 @@ const AdminCourse = () => {
         categories={categories}
       />
 
-      <OfflineCourseModal
-        offlinekey={offlineKey}
-        isOfflineCourseModal={isOfflineCourseModal}
-        onCloseOffline={handleCloseOfflineCourse}
-        isOfflineLessons={isOfflineLessonsModal}
-        onNext={handleNextOffline}
-        onOfflineCourseCreated={onOfflineCourseCreated}
-        categories={categories}
-      />
-
       <EditCourseModal
         isOpen={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
@@ -697,12 +476,6 @@ const AdminCourse = () => {
         onCourseUpdated={() => {
           refetch();
         }}
-      />
-
-      <EditOfflineCourse
-        visible={editOffline}
-        onClose={() => setEditOffline(false)}
-        courseId={currentOffline}
       />
     </div>
   );

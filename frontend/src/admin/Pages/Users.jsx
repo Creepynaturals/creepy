@@ -19,7 +19,7 @@ const formatDateTime = (dateString) => {
   });
 };
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Table,
   Spin,
@@ -97,14 +97,16 @@ const User = () => {
   const [searchText, setSearchText] = useState("");
   const [filterUserType, setFilterUserType] = useState("all");
 
-  // Enhanced Pagination States
-  const [pagination, setPagination] = useState({
-    current: 1,
-    pageSize: 10,
-    total: 0,
-    showSizeChanger: true,
-    pageSizeOptions: ['5', '10', '20', '50', '100'],
+  // Separate pagination state for each tab to prevent data mismatch
+  const [paginationStates, setPaginationStates] = useState({
+    all: { current: 1, pageSize: 10 },
+    online: { current: 1, pageSize: 10 },
+    offline: { current: 1, pageSize: 10 },
+    completed: { current: 1, pageSize: 10 },
+    reviews: { current: 1, pageSize: 10 },
   });
+
+  const [loading, setLoading] = useState(false);
 
   const handleReviewModal = (record) => {
     setSelectedReview(record);
@@ -183,14 +185,26 @@ const User = () => {
     setSelectedUser(null);
   };
 
-  // Clear all filters and reset pagination
+  // Clear all filters and reset pagination for current tab
   const clearAllFilters = () => {
     setSearchText("");
     setFilterUserType("all");
-    setPagination({
-      ...pagination,
-      current: 1,
-    });
+    setPaginationStates(prev => ({
+      ...prev,
+      [activeTab]: { ...prev[activeTab], current: 1 }
+    }));
+  };
+
+  // Handle tab change - reset search and pagination for new tab
+  const handleTabChange = (newTab) => {
+    setActiveTab(newTab);
+    setSearchText("");
+    setFilterUserType("all");
+    // Reset pagination to first page for the new tab
+    setPaginationStates(prev => ({
+      ...prev,
+      [newTab]: { ...prev[newTab], current: 1 }
+    }));
   };
 
   // Filter dropdown menu with clear option
@@ -210,7 +224,8 @@ const User = () => {
 
   console.log(users, "user");
 
-  const getBaseUsers = () => {
+  // Memoized base users data for each tab
+  const getBaseUsers = useMemo(() => {
     switch (activeTab) {
       case "online":
         return users.filter((user) => user.user_type === "online");
@@ -219,41 +234,42 @@ const User = () => {
         return users.filter((user) => user.user_type === "offline");
 
       case "reviews":
-        return (review?.review || []).map((review) => ({
-          _id: review._id,
-          username: review.user?.username || "Anonymous",
-          email: review.user?.email || "N/A",
-          mobile: review.user?.mobile || "N/A",
+        return (review?.review || []).map((reviewItem, index) => ({
+          _id: reviewItem._id || `review-${index}`,
+          username: reviewItem.user?.username || "Anonymous",
+          email: reviewItem.user?.email || "N/A",
+          mobile: reviewItem.user?.mobile || "N/A",
           user_type: "Reviewer",
-          profileImage: review.user?.profileImage || null,
-          rating: review.rating || "No Rating",
-          reviewText: review.review || "No Review",
-          createdAt: review.createdAt,
+          profileImage: reviewItem.user?.profileImage || null,
+          rating: reviewItem.rating || 0,
+          reviewText: reviewItem.review || "No Review",
+          createdAt: reviewItem.createdAt,
         }));
 
       case "completed":
         return (
-          completedUsers?.map((user) => ({
-            _id: user.user._id,
-            status: user.status,
-            username: user.user?.username || "Unknown",
-            email: user.user?.email || "N/A",
-            mobile: user.user?.mobile || "N/A",
-            profileImage: user.user?.profileImage || null,
-            courseTitle: user.course?.course_title || "No Course",
-            courseId: user?.course?._id,
-            completionDate: user.createdAt,
-            createdAt: user.createdAt,
+          completedUsers?.map((completedUser, index) => ({
+            _id: completedUser.user?._id || `completed-${index}`,
+            status: completedUser.status,
+            username: completedUser.user?.username || "Unknown",
+            email: completedUser.user?.email || "N/A",
+            mobile: completedUser.user?.mobile || "N/A",
+            profileImage: completedUser.user?.profileImage || null,
+            courseTitle: completedUser.course?.course_title || "No Course",
+            courseId: completedUser?.course?._id,
+            completionDate: completedUser.createdAt,
+            createdAt: completedUser.createdAt,
           })) || []
         );
 
       default:
         return users;
     }
-  };
+  }, [activeTab, users, review, completedUsers]);
 
-  const filteredUsers = () => {
-    let filtered = getBaseUsers();
+  // Memoized filtered users
+  const filteredUsers = useMemo(() => {
+    let filtered = [...getBaseUsers]; // Create a copy to avoid mutation
 
     // Apply search filter
     if (searchText.trim()) {
@@ -272,36 +288,22 @@ const User = () => {
     }
 
     return filtered;
-  };
+  }, [getBaseUsers, searchText, filterUserType, activeTab]);
 
-  // Update pagination total when filtered data changes
-  useEffect(() => {
-    const filteredData = filteredUsers();
-    setPagination(prev => ({
-      ...prev,
-      total: filteredData.length,
-    }));
-  }, [users, searchText, filterUserType, activeTab, review, completedUsers]);
+  // Get current pagination state for active tab
+  const currentPagination = paginationStates[activeTab];
 
-  // Reset pagination when tab changes
-  useEffect(() => {
-    setPagination(prev => ({
-      ...prev,
-      current: 1,
-    }));
-  }, [activeTab]);
-
-  // Handle pagination change
+  // Handle pagination change for specific tab
   const handleTableChange = (paginationConfig) => {
     console.log('Pagination changed:', paginationConfig);
-    setPagination({
-      ...pagination,
-      current: paginationConfig.current,
-      pageSize: paginationConfig.pageSize,
-    });
+    setPaginationStates(prev => ({
+      ...prev,
+      [activeTab]: {
+        current: paginationConfig.current,
+        pageSize: paginationConfig.pageSize,
+      }
+    }));
   };
-
-  const [loading, setLoading] = useState(false);
 
   const generateCertificate = async (record) => {
     console.log(record, "record");
@@ -395,8 +397,8 @@ const User = () => {
       align: "center",
       width: 80,
       render: (text, record, index) => {
-        // Calculate the actual serial number based on pagination
-        const { current, pageSize } = pagination;
+        // Calculate the actual serial number based on current tab's pagination
+        const { current, pageSize } = currentPagination;
         return (current - 1) * pageSize + index + 1;
       },
     },
@@ -459,15 +461,35 @@ const User = () => {
           dataIndex: "rating",
           key: "rating",
           align: "center",
-          width: 120,
-          render: (rating) => <Rate disabled value={rating} />,
+          width: 150,
+          render: (rating) => (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <Rate
+                disabled
+                value={rating}
+                style={{ fontSize: 14 }}
+              />
+              <span style={{ fontSize: 12, marginTop: 4 }}>{rating} stars</span>
+            </div>
+          ),
         },
         {
           title: "Review",
           dataIndex: "reviewText",
           key: "reviewText",
-          width: 200,
-          ellipsis: true,
+          width: 300,
+          render: (text) => (
+            <div style={{
+              maxHeight: 100,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              display: '-webkit-box',
+              WebkitLineClamp: 3,
+              WebkitBoxOrient: 'vertical'
+            }}>
+              {text || "No review text"}
+            </div>
+          ),
         },
         {
           title: "Date",
@@ -481,10 +503,17 @@ const User = () => {
           title: "Actions",
           key: "actions",
           align: "center",
+          width: 120,
           render: (_, record) => (
             <Button
+              type="primary"
+              size="small"
               icon={<MessageOutlined />}
               onClick={() => handleReviewModal(record)}
+              style={{
+                backgroundColor: "#006d75",
+                borderColor: "#006d75",
+              }}
             >
               Reply
             </Button>
@@ -651,7 +680,7 @@ const User = () => {
 
       <Tabs
         activeKey={activeTab}
-        onChange={setActiveTab}
+        onChange={handleTabChange}
         style={{ marginTop: 16 }}
       >
         <TabPane tab="All Users" key="all" />
@@ -668,13 +697,18 @@ const User = () => {
           <Empty description="Failed to load Users" />
         ) : (
           <Table
-            dataSource={filteredUsers()}
+            key={activeTab} // Force re-render when tab changes
+            dataSource={filteredUsers}
             columns={columns}
-            rowKey="_id"
+            rowKey={(record, index) => `${activeTab}-${record._id || index}`} // Unique key per tab
             pagination={{
-              ...pagination,
+              current: currentPagination.current,
+              pageSize: currentPagination.pageSize,
+              total: filteredUsers.length,
               position: ['bottomRight'],
               showLessItems: true,
+              showSizeChanger: true,
+              pageSizeOptions: ['5', '10', '20', '50', '100'],
             }}
             onChange={handleTableChange}
             scroll={{ x: true }}
