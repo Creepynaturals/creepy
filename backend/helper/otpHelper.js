@@ -10,11 +10,14 @@ const sendOTP = async (email, otp) => {
         const transporter = nodemailer.createTransport({
             host: "smtp.gmail.com",
             port: 587,
-            secure: true, 
+            secure: true,
             auth: {
                 user: process.env.USER_EMAIL,
                 pass: process.env.USER_PASSWORD,
             },
+            tls: {
+                rejectUnauthorized: true
+            }
         });
         console.log(transporter)
 
