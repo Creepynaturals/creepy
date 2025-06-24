@@ -1,43 +1,33 @@
-const nodemailer = require('nodemailer')
+const { Resend } = require('resend');
+require("dotenv").config();
 
 const sendOTP = async (email, otp) => {
     try {
-        console.log('thasni')
-        console.log('email = ', email)
-        console.log('otp = ', otp)
-        console.log('user_email = ', process.env.USER_EMAIL)
-        console.log('user_email = ', process.env.USER_PASSWORD)
-        const transporter = nodemailer.createTransport({
-            host: "smtp.gmail.com",
-            port: 587,
-            secure: true,
-            auth: {
-                user: process.env.USER_EMAIL,
-                pass: process.env.USER_PASSWORD,
-            },
-            tls: {
-                rejectUnauthorized: true
-            }
-        });
-        console.log(transporter)
+        console.log('Preparing to send OTP email');
+        console.log('Recipient:', email);
+        console.log('OTP:', otp);
+        
+        const resend = new Resend(process.env.RESEND_API_KEY);
 
-        const mailOptions = {
-            from: process.env.USER_EMAIL,
+        const { data, error } = await resend.emails.send({
+            from: process.env.USER_EMAIL, // Must be a verified domain in Resend
             to: email,
-            subject: 'Your OTP',
-            text: `Your OTP is: ${otp}`,
-        };
-        console.log(mailOptions)
+            subject: 'Your OTP Code',
+            html: `<p>Your OTP code is: <strong>${otp}</strong></p>`,
+            // text: `Your OTP code is: ${otp}`, // Alternative plain text version
+        });
 
-        await transporter.sendMail(mailOptions);
-    }
-    catch (error) {
-        if (error instanceof Error) {
-            console.log(error.message);
-        } else {
-            console.log('An unknown error occurred');
+        if (error) {
+            console.error('Resend API error:', error);
+            throw new Error('Failed to send OTP email');
         }
-    }
-}
 
-module.exports = sendOTP
+        console.log('Email sent successfully:', data.id);
+        return true;
+    } catch (error) {
+        console.error('Error in sendOTP:', error.message);
+        throw error; // Re-throw to handle in calling function
+    }
+};
+
+module.exports = sendOTP;
