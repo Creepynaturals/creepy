@@ -24,9 +24,15 @@ const UnverifiedUsers = require('../models/unverifiedUserModel')
 const nodemailer = require("nodemailer");
 const Alumni = require("../models/alumniModel");
 
+const mailjet = require('node-mailjet').apiConnect(
+  process.env.API_KEY,
+  process.env.API_SECRET
+);
+
 const CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
 const client = new OAuth2Client(CLIENT_ID);
+
 
 const generateOTP = () => {
   return Math.floor(100000 + Math.random() * 900000).toString();
@@ -56,28 +62,37 @@ const forgotPassword = async (req, res) => {
     user.resetPasswordExpiry = otpExpiry;
     await user.save();
 
-    const message = `
-      <h1>Password Reset Request</h1>
-      <p>You requested a password reset. Please use the following OTP to reset your password:</p>
-      <h2 style="font-size: 24px; background-color: #f4f4f4; padding: 10px; text-align: center;">${otp}</h2>
-      <p>If you didn't request this, please ignore this email.</p>
-      <p>This OTP will expire in 10 minutes.</p>
+    const htmlContent = `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto;">
+        <h2 style="color: #4CAF50;">Password Reset Request</h2>
+        <p>You requested a password reset. Please use the following OTP to reset your password:</p>
+        <h1 style="background: #f4f4f4; padding: 10px; text-align: center; border-radius: 5px;">${otp}</h1>
+        <p>If you didn't request this, please ignore this email.</p>
+        <p><strong>Note:</strong> This OTP will expire in 10 minutes.</p>
+      </div>
     `;
 
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: process.env.USER_EMAIL,
-        pass: process.env.USER_PASSWORD,
-      },
+    const request = mailjet.post("send", { version: "v3.1" }).request({
+      Messages: [
+        {
+          From: {
+            Email: process.env.FROM_EMAIL,  // Verified sender email in Mailjet
+            Name: "Creepy Natural Care Academy",
+          },
+          To: [
+            {
+              Email: user.email,
+              Name: user.name || "User",
+            },
+          ],
+          Subject: "Password Reset OTP",
+          TextPart: `You requested a password reset. Use this OTP: ${otp}. This OTP will expire in 10 minutes.`,
+          HTMLPart: htmlContent,
+        },
+      ],
     });
 
-    await transporter.sendMail({
-      to: user.email,
-      from: process.env.USER_EMAIL,
-      subject: "Password Reset OTP",
-      html: message,
-    });
+    await request;
 
     return res.status(200).json({
       message: "OTP sent to your email",
@@ -85,7 +100,7 @@ const forgotPassword = async (req, res) => {
       email: user.email,
     });
   } catch (error) {
-    console.error("Forgot password error:", error);
+    console.error("Forgot password error:", error.response ? error.response.body : error);
     return res.status(500).json({ message: "Error processing your request" });
   }
 };
@@ -144,7 +159,7 @@ const userRegister = async (req, res) => {
 
 
     const existingUser = await User.findOne({ email });
-    console.log(existingUser,'user')
+    console.log(existingUser, 'user')
     if (existingUser) {
       return res.status(400).json({ message: "Email already in use!" });
     }
@@ -152,9 +167,9 @@ const userRegister = async (req, res) => {
     const existingPending = await UnverifiedUsers.findOne({ email });
     if (existingPending) {
       console.log('heyy')
-      await UnverifiedUsers.deleteOne({ email }); 
+      await UnverifiedUsers.deleteOne({ email });
     }
-    console.log(existingPending,'pending')
+    console.log(existingPending, 'pending')
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const otp = `${Math.floor(1000 + Math.random() * 9000)}`;
@@ -168,7 +183,7 @@ const userRegister = async (req, res) => {
       otp: hashedOtp,
       expiresAt: Date.now() + 3600000,
     });
-    console.log(newPending,'new')
+    console.log(newPending, 'new')
 
     await newPending.save();
     await sendOTP(email, otp);
@@ -212,7 +227,7 @@ const userLogin = async (req, res) => {
       return res.status(400).json({ message: "Incorrect password" });
     }
 
-   
+
 
     const deviceInfo = generateDeviceInfo(req);
     console.log(deviceInfo, "info");
@@ -618,7 +633,7 @@ const getReview = async (req, res) => {
 
 const getAllReviews = async (req, res) => {
   try {
-    const review = await Review.find({reviewedByAdmin:true}).populate("user").populate("course");
+    const review = await Review.find({ reviewedByAdmin: true }).populate("user").populate("course");
 
     return res.status(200).json({ review });
   } catch (error) {
@@ -629,7 +644,7 @@ const getAllReviews = async (req, res) => {
 
 const liveSession = async (req, res) => {
   try {
-   
+
     const latestLive = await Live.findOne().sort({ createdAt: -1 });
 
     if (!latestLive) {
@@ -699,22 +714,43 @@ const sendMessage = async (req, res) => {
   }
 
   try {
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: process.env.USER_EMAIL,
-        pass: process.env.USER_PASSWORD,
-      },
+    const request = mailjet.post("send", { version: "v3.1" }).request({
+      Messages: [
+        {
+          From: {
+            Email: process.env.FROM_EMAIL,
+            Name: "Creepy Natural Care Academy",
+          },
+          To: [
+            {
+              Email: process.env.FROM_EMAIL,
+              Name: "Creepy Natural Care Academy",
+            },
+          ],
+          Subject: `New Contact Form Submission from ${name}`,
+          TextPart: `Name: ${name}\nEmail: ${email}\nPhone: ${phoneno}\nSubject: ${subject}\nMessage:\n${message}`,
+          HTMLPart: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+              <h2 style="color: #4CAF50;">New Contact Form Submission</h2>
+              <p><strong>Name:</strong> ${name}</p>
+              <p><strong>Email:</strong> ${email}</p>
+              <p><strong>Phone:</strong> ${phoneno}</p>
+              <p><strong>Subject:</strong> ${subject}</p>
+              <p><strong>Message:</strong></p>
+              <p style="background: #f9f9f9; padding: 10px; border-radius: 4px;">${message}</p>
+              <hr />
+              <p style="font-size: 12px; color: #888;">This message was sent from your website contact form.</p>
+            </div>
+          `,
+          ReplyTo: {
+            Email: email,
+            Name: name,
+          },
+        },
+      ],
     });
 
-    const mailOptions = {
-      from: email,
-      to: process.env.USER_EMAIL,
-      subject: `New Contact Form Submission from ${name}`,
-      text: `Name: ${name}\nEmail: ${email}\nMessage:\n${message}`,
-    };
-
-    await transporter.sendMail(mailOptions);
+    await request;
 
     const newEnquiry = new Enquiry({
       name,
@@ -728,10 +764,11 @@ const sendMessage = async (req, res) => {
 
     res.status(200).json({ message: "Message sent successfully!" });
   } catch (error) {
-    console.error("Error sending email:", error);
+    console.error("Error sending email:", error.response ? error.response.body : error);
     res.status(500).json({ error: "Failed to send message" });
   }
 };
+
 
 const getCertificate = async (req, res) => {
   try {
@@ -776,8 +813,8 @@ const getNotifications = async (req, res) => {
   }
 };
 
-const markRead = async(req,res) =>{
-   try {
+const markRead = async (req, res) => {
+  try {
     const { id } = req.params;
 
     const notification = await Notification.findByIdAndUpdate(
@@ -793,18 +830,18 @@ const markRead = async(req,res) =>{
     res.json({ success: true, notification });
   } catch (error) {
     console.log(error.message)
-    return res.status(500).json({message:error.message})
+    return res.status(500).json({ message: error.message })
   }
 }
 
-const getAllAlumni = async(req,res) =>{
-  try{
-   const alumni = await Alumni.find({})
-   return res.status(200).json({alumni})
+const getAllAlumni = async (req, res) => {
+  try {
+    const alumni = await Alumni.find({})
+    return res.status(200).json({ alumni })
   }
-  catch(error){
+  catch (error) {
     console.log(error.message)
-    return res.status(500).json({message:error.message})
+    return res.status(500).json({ message: error.message })
   }
 }
 

@@ -86,8 +86,8 @@ const EditCourseModal = ({
         course_title: courseData.course_title?.replace(/"/g, ""),
         course_description: courseData.course_description,
         price: courseData.price,
+        duration: courseData.course_duration,
         category: courseData.category._id,
-        duration: courseData.duration,
       });
 
       if (courseData.course_image) {
@@ -231,6 +231,7 @@ const EditCourseModal = ({
         courseId: courseData._id,
         formData,
       }).unwrap();
+      console.log(response,'resp')
 
       message.success("Course updated successfully");
       onCourseUpdated();
