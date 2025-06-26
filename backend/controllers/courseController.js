@@ -11,7 +11,7 @@ const {
 require("dotenv").config();
 const { getAccessibleLessons } = require("../helper/courseHelper");
 
-const { upload } = require("../helper/s3Helper");
+const { upload,deleteFileFromStorage } = require("../helper/s3Helper");
 
 const getAllcourses = async (req, res) => {
   try {
@@ -474,14 +474,14 @@ const deleteLessonVideos = async (req, res) => {
     const { lessonId, courseId } = req.params;
     console.log('Params:', req.params);
     console.log('Request body:', req.body);
-    
+
     const { videoUrl } = req.body;
-    
+
     // Validate input
     if (!videoUrl) {
       return res.status(400).json({ message: "Video URL is required" });
     }
-    
+
     console.log('Video URL to delete:', videoUrl);
 
     // Find the course and lesson first to verify they exist
@@ -537,9 +537,89 @@ const deleteLessonVideos = async (req, res) => {
 
   } catch (error) {
     console.error('Error deleting video:', error);
-    return res.status(500).json({ 
+    return res.status(500).json({
       message: "Internal server error",
-      error: error.message 
+      error: error.message
+    });
+  }
+};
+
+const deleteAttachmentFromLesson = async (req, res) => {
+  try {
+    const { lessonId, courseId } = req.params;
+    const { attachmentUrl } = req.body;
+
+    console.log('Delete attachment request:', { lessonId, courseId, attachmentUrl });
+
+    if (!attachmentUrl) {
+      return res.status(400).json({
+        success: false,
+        message: "Attachment URL is required"
+      });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(courseId) || !mongoose.Types.ObjectId.isValid(lessonId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid course ID or lesson ID"
+      });
+    }
+
+    const course = await Course.findById(courseId);
+    if (!course) {
+      return res.status(404).json({
+        success: false,
+        message: "Course not found"
+      });
+    }
+
+    const lesson = course.lessons.id(lessonId);
+    if (!lesson) {
+      return res.status(404).json({
+        success: false,
+        message: "Lesson not found"
+      });
+    }
+
+    // Find the attachment to delete
+    const attachmentIndex = lesson.attachments.findIndex(
+      attachment => attachment.pdf_url === attachmentUrl
+    );
+
+    if (attachmentIndex === -1) {
+      return res.status(404).json({
+        success: false,
+        message: "Attachment not found in lesson"
+      });
+    }
+
+    // Remove the attachment from the lesson
+    lesson.attachments.splice(attachmentIndex, 1);
+
+    // Save the course
+    await course.save();
+
+    // Optional: Delete the file from storage (e.g., AWS S3, DigitalOcean Spaces)
+    try {
+      await deleteFileFromStorage(attachmentUrl);
+      console.log('Attachment file deleted from storage:', attachmentUrl);
+    } catch (storageError) {
+      console.error('Failed to delete attachment from storage:', storageError);
+      // Don't fail the request if storage deletion fails
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Attachment deleted successfully",
+      lesson: lesson
+    });
+
+  } catch (error) {
+    console.error('Error deleting attachment:', error);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      error: error.message
     });
   }
 };
@@ -1036,5 +1116,6 @@ module.exports = {
   editCourse,
   editOfflineCourse,
   viewCourse,
-  deleteLessonVideos
+  deleteLessonVideos,
+  deleteAttachmentFromLesson
 };

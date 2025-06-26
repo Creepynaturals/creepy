@@ -28,7 +28,8 @@ import {
 import {
   useUpdateCourseMutation,
   useDeleteLessonMutation,
-  useDeleteVideoFromLessonMutation
+  useDeleteVideoFromLessonMutation,
+  useDeleteAttachmentFromLessonMutation
 } from "../../../../frontend/src/Slices/AdminApi";
 
 const { Panel } = Collapse;
@@ -52,6 +53,7 @@ const EditCourseModal = ({
   const [updateCourse, { isLoading }] = useUpdateCourseMutation();
   const [deleteLesson] = useDeleteLessonMutation();
   const [deleteVideo] = useDeleteVideoFromLessonMutation();
+  const [deleteAttachment] = useDeleteAttachmentFromLessonMutation();
 
   // File validation functions
   const validateVideoFile = (file) => {
@@ -405,7 +407,7 @@ const EditCourseModal = ({
       );
 
       console.log('Original videos:', originalVideos.length);
-      console.log('Updated videos:', updatedLessons[lessonIndex].videos.length); 
+      console.log('Updated videos:', updatedLessons[lessonIndex].videos.length);
 
       setLessons(updatedLessons);
 
@@ -430,9 +432,50 @@ const EditCourseModal = ({
     }
   };
 
-  const removeAttachment = (lessonIndex, attachmentUid) => {
-    handleLessonChange(lessonIndex, "attachments", []);
-    message.success("Attachment removed successfully");
+  const removeAttachment = async (lessonIndex, attachmentUid) => {
+    const originalLessons = [...lessons];
+
+    try {
+      console.log('Removing attachment:', { lessonIndex, attachmentUid });
+
+      const updatedLessons = [...lessons];
+      const originalAttachments = updatedLessons[lessonIndex].attachments;
+
+      updatedLessons[lessonIndex].attachments = originalAttachments.filter(
+        attachment => attachment.uid !== attachmentUid
+      );
+
+      console.log('Attachments before removal:', originalAttachments.length);
+      console.log('Attachments after removal:', updatedLessons[lessonIndex].attachments.length);
+
+      setLessons(updatedLessons);
+
+      const attachmentToDelete = originalAttachments.find(att => att.uid === attachmentUid);
+
+      if (attachmentToDelete && attachmentToDelete.isExisting) {
+        console.log('Calling API to delete attachment:', attachmentToDelete);
+
+        const attachmentUrl = attachmentToDelete.pdf_url ||
+          attachmentToDelete.url ||
+          attachmentToDelete.response?.url;
+
+        if (!attachmentUrl) {
+          throw new Error('Attachment URL not found');
+        }
+
+        await deleteAttachment({
+          courseId: courseData._id,
+          lessonId: lessons[lessonIndex]._id,
+          attachmentUrl: attachmentUrl
+        }).unwrap();
+      }
+
+      message.success("Attachment removed successfully");
+    } catch (error) {
+      console.error("Failed to delete attachment:", error);
+      setLessons(originalLessons);
+      message.error("Failed to remove attachment");
+    }
   };
 
   // Edit file name functions

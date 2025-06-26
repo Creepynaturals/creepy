@@ -422,7 +422,18 @@ export const adminApi = createApi({
         'Video',
       ],
     }),
-
+    deleteAttachmentFromLesson:builder.mutation({
+      query: ({ courseId, lessonId, attachmentUrl }) => ({
+        url: `/delete-attachment/${lessonId}/${courseId}`,
+        method: 'PUT',
+        body: { attachmentUrl },
+      }),
+      invalidatesTags: (result, error, { courseId, lessonId }) => [
+        { type: 'Course', id: courseId },
+        { type: 'Lesson', id: lessonId },
+        'Attachment',
+      ],
+    })
   }),
 });
 
@@ -488,5 +499,6 @@ export const {
   useDeleteOfflineCourseMutation,
   useGetOfflineCoursesQuery,
   useViewOfflineCourseQuery,
-  useDeleteVideoFromLessonMutation
+  useDeleteVideoFromLessonMutation,
+  useDeleteAttachmentFromLessonMutation
 } = adminApi;

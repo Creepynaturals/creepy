@@ -83,7 +83,26 @@ const upload = multer({
   { name: "founderProfilePdf", maxCount: 1 },
 ]);
 
-module.exports = { upload };
+const deleteFileFromStorage = async (fileUrl) => {
+  try {
+    const urlParts = fileUrl.split('/');
+    const fileName = urlParts[urlParts.length - 1];
+    const folderPath = urlParts.slice(-2, -1)[0]; // e.g., 'lms-attachments'
+    const key = `${folderPath}/${fileName}`;
+
+    await s3Client.deleteObject({
+      Bucket: process.env.DIGITAL_OCEAN_s3_BUCKET_NAME,
+      Key: key
+    }).promise();
+
+    console.log('File deleted from storage:', key);
+  } catch (error) {
+    console.error('Error deleting file from storage:', error);
+    throw error;
+  }
+};
+
+module.exports = { upload,deleteFileFromStorage };
 
 // const getSignedVideoUrl = async (req, res) => {
 //     try {

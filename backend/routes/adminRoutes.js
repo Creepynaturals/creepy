@@ -45,7 +45,8 @@ const {
   deleteOffline,
   getOffline,
   viewOffline,
-  deleteLessonVideos
+  deleteLessonVideos,
+  deleteAttachmentFromLesson
 } = require("../controllers/courseController");
 const {
   addCoupon,
@@ -113,14 +114,14 @@ adminroute.get("/gallery", authenticateAdmin, getGalleryImages);
 adminroute.get("/company-details", authenticateAdmin, getCompanyDetails);
 adminroute.get("/home", authenticateAdmin, getHeroSection);
 adminroute.get("/about", authenticateAdmin, getAboutContent);
-adminroute.get('/alumni',authenticateAdmin,getAlumni)
-adminroute.get('/offline-courses',authenticateAdmin,getOffline)
-adminroute.get('/offline-courses/:id',authenticateAdmin,viewOffline)
+adminroute.get('/alumni', authenticateAdmin, getAlumni)
+adminroute.get('/offline-courses', authenticateAdmin, getOffline)
+adminroute.get('/offline-courses/:id', authenticateAdmin, viewOffline)
 
 adminroute.post("/login", adminLogin);
 adminroute.post("/logout", adminLogout);
 adminroute.post("/add-category", authenticateAdmin, addCategory);
-adminroute.post("/course", authenticateAdmin,upload, addCourse);
+adminroute.post("/course", authenticateAdmin, upload, addCourse);
 adminroute.post("/coupon", authenticateAdmin, addCoupon);
 adminroute.post("/offline", authenticateAdmin, offlineBookings);
 adminroute.post("/access", authenticateAdmin, grantAccess);
@@ -128,12 +129,12 @@ adminroute.post("/switch-online", authenticateAdmin, switchToOnline);
 adminroute.post("/offline-users", authenticateAdmin, addOfflineUser);
 adminroute.post("/create-blog", authenticateAdmin, createBlog);
 adminroute.post("/certificate", authenticateAdmin, uploadCertificate);
-adminroute.post('/add-review',authenticateAdmin,addReview)
+adminroute.post('/add-review', authenticateAdmin, addReview)
 adminroute.post("/upload-live", authenticateAdmin, liveUpload);
 adminroute.post("/gallery", authenticateAdmin, uploadGalleryImage);
 adminroute.post("/company-details", authenticateAdmin, updateCompanyDetails);
-adminroute.post('/alumni',authenticateAdmin,addAlumni)
-adminroute.post('/offline-course',authenticateAdmin,addOfflineCourse)
+adminroute.post('/alumni', authenticateAdmin, addAlumni)
+adminroute.post('/offline-course', authenticateAdmin, addOfflineCourse)
 
 adminroute.put("/edit-coupon/:id", authenticateAdmin, editCoupon);
 adminroute.put("/edit-profile", authenticateAdmin, updateProfile);
@@ -141,22 +142,25 @@ adminroute.put("/lesson", authenticateAdmin, deleteLesson);
 adminroute.put("/edit-category/:categoryId", authenticateAdmin, editCategory);
 adminroute.put("/users/:userId", authenticateAdmin, manageUsers);
 adminroute.put("/reply-review/:reviewId", authenticateAdmin, replyReview);
-adminroute.put("/update-course/:courseId", authenticateAdmin, upload,uploadErrorHandler,editCourse);
+adminroute.put("/update-course/:courseId", authenticateAdmin, upload, uploadErrorHandler, editCourse);
 adminroute.put("/update-blog/:id", authenticateAdmin, updateBlog);
 adminroute.put("/update-home", authenticateAdmin, updateHeroSection);
 adminroute.put("/update-about", authenticateAdmin, updateAboutContent);
-adminroute.put('/alumni',authenticateAdmin,editAlumni)
-adminroute.put('/offline-courses',authenticateAdmin,editOfflineCourse)
-adminroute.put('/delete-videos/:lessonId/:courseId',authenticateAdmin,deleteLessonVideos)
+adminroute.put('/alumni', authenticateAdmin, editAlumni)
+adminroute.put('/offline-courses', authenticateAdmin, editOfflineCourse)
+adminroute.put('/delete-videos/:lessonId/:courseId', authenticateAdmin, deleteLessonVideos)
+adminroute.put('/delete-attachment/:lessonId/:courseId', authenticateAdmin, deleteAttachmentFromLesson)
+
+
 
 adminroute.delete("/delete/:categoryId", authenticateAdmin, deleteCategory);
 adminroute.delete("/course/:courseId", authenticateAdmin, deleteCourse);
 adminroute.delete("/coupon/:couponId", authenticateAdmin, deleteCoupon);
 adminroute.delete("/delete-blog/:id", authenticateAdmin, deleteBlog);
 adminroute.delete("/gallery/:id", authenticateAdmin, deleteGalleryImage);
-adminroute.delete('/alumni',authenticateAdmin,deleteAlumni)
-adminroute.delete('/offline-courses/:id',authenticateAdmin,deleteOffline)
+adminroute.delete('/alumni', authenticateAdmin, deleteAlumni)
+adminroute.delete('/offline-courses/:id', authenticateAdmin, deleteOffline)
 
-adminroute.patch('/markread/:id',authenticateAdmin,markRead)
+adminroute.patch('/markread/:id', authenticateAdmin, markRead)
 
 module.exports = adminroute;
