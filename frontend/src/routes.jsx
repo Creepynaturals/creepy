@@ -42,6 +42,9 @@ import Syllabus from "../../frontend/src/users/Pages/Syllabus";
 import BlogDetail from "../../frontend/src/users/Pages/BlogDetail";
 import OfflineCourseDetails from "../../frontend/src/admin/Components/OfflineCourseDetails";
 import SyllabusDescription from "../../frontend/src/users/Pages/SyllabusDescription";
+import TermsandCondition from "./users/Pages/TermsandCondition";
+import PrivacyPolicy from "./users/Pages/PrivacyPolicy";
+import RefundPolicy from "./users/Pages/RefundPolicy";
 
 const AppRoutes = () => {
   const [loading, setLoading] = useState(false);
@@ -55,6 +58,9 @@ const AppRoutes = () => {
     "/contact",
     "/blog",
     "/syllabus",
+    "/terms-and-conditions",
+    "/privacy-policy",
+    "/refund-policy"
   ];
 
   useEffect(() => {
@@ -75,6 +81,9 @@ const AppRoutes = () => {
       <Route path="/about" element={<About />} />
       <Route path="/gallery" element={<Gallery />} />
       <Route path="/blog" element={<Blog />} />
+      <Route path="/terms-and-conditions" element={<TermsandCondition />} />
+      <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+      <Route path="/refund-policy" element={<RefundPolicy />} />
       <Route path="/syllabus" element={<Syllabus />} />
       <Route path="/blog/:id" element={<BlogDetail />} />
       <Route path="/courses" element={<Course />} />
