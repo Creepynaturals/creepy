@@ -25,83 +25,103 @@ const CustomFooter = () => {
   return (
     <Footer style={footerStyle}>
       <Row gutter={[24, 32]} justify="space-between">
-        <Col xs={24} sm={24} md={12} lg={6} xl={6}>
+        <Col xs={24} sm={24} md={8} lg={6} xl={6}>
           <div style={columnStyle}>
-            {!isLoading && companyDetails && (
-              <>
-                <img 
-                  src={companyDetails.logo_url || "/Creepy-logo.png"} 
-                  alt={`${companyDetails.company_name} Logo`} 
-                  style={logoStyle} 
-                />
-                <Title level={5} style={titleStyle}>
-                  {companyDetails.company_name || "Creepy's Natural Care"}
-                </Title>
-                <Text style={textStyle}>
-                  {companyDetails.description || 
-                    "A certified training center offering hands-on classes in natural cosmetic formulation, including soap making, skincare, and hair care. Based in Chennai and focused on empowering individuals through herbal beauty education."}
-                </Text>
-              </>
-            )}
+            <Title level={2} style={{ color: "white", marginBottom: "8px" }}>CREEPY</Title>
+            <Title level={4} style={{ color: "white", marginBottom: "16px" }}>
+              Creepy's Natural Care
+            </Title>
+            <Text style={textStyle}>
+              A certified training center offering hands-on classes in natural cosmetic formulations,
+              including soap making, skincare, and hair care. Based in Chennai and focused on
+              empowering individuals through herbal beauty education.
+            </Text>
           </div>
-
-          <div></div>
         </Col>
 
-        <Col xs={24} sm={12} md={6} lg={4} xl={4}>
+        <Col xs={24} sm={12} md={8} lg={6} xl={6}>
+          <Row gutter={[16, 16]}>
+            <Col span={12}>
+              <div style={columnStyle}>
+                <Title level={4} style={titleStyle}>Quick Links</Title>
+                <Space direction="vertical" size={12} style={{ width: "100%" }}>
+                  <Link to="/about" style={isActive("/about") ? activeLinkStyle : linkStyle}>
+                    About Us
+                  </Link>
+                  <Link to="/courses" style={isActive("/courses") ? activeLinkStyle : linkStyle}>
+                    Courses
+                  </Link>
+                  <Link to="/gallery" style={isActive("/gallery") ? activeLinkStyle : linkStyle}>
+                    Gallery
+                  </Link>
+                  <Link to="/blog" style={isActive("/blog") ? activeLinkStyle : linkStyle}>
+                    Blog
+                  </Link>
+                  <Link to="/contact" style={isActive("/contact") ? activeLinkStyle : linkStyle}>
+                    Contact
+                  </Link>
+                  <Link to="/register" style={isActive("/register") ? activeLinkStyle : linkStyle}>
+                    Register
+                  </Link>
+                </Space>
+              </div>
+            </Col>
+            <Col span={12}>
+              <div style={columnStyle}>
+                <Title level={4} style={titleStyle}>Policies</Title>
+                <Space direction="vertical" size={12} style={{ width: "100%" }}>
+                  <Link to="/terms-and-conditions" style={isActive("/terms-and-conditions") ? activeLinkStyle : linkStyle}>
+                    Terms & Conditions
+                  </Link>
+                  <Link to="/privacy-policy" style={isActive("/privacy-policy") ? activeLinkStyle : linkStyle}>
+                    Privacy Policy
+                  </Link>
+                  <Link to="/refund-policy" style={isActive("/refund-policy") ? activeLinkStyle : linkStyle}>
+                    Refund Policy
+                  </Link>
+                </Space>
+              </div>
+            </Col>
+          </Row>
+        </Col>
+
+        {/* Contact Info Column */}
+        <Col xs={24} sm={12} md={8} lg={6} xl={6}>
           <div style={columnStyle}>
-            <Title level={5} style={titleStyle}>
-              Quick Links
-            </Title>
-            <Space direction="vertical" size={12} style={{ width: "100%" }}>
-              <Link to="/" style={isActive("/") ? activeLinkStyle : linkStyle}>
-                Home
-              </Link>
-              <Link
-                to="/about"
-                style={isActive("/about") ? activeLinkStyle : linkStyle}
-              >
-                About Us
-              </Link>
-              <Link
-                to="/courses"
-                style={isActive("/courses") ? activeLinkStyle : linkStyle}
-              >
-                Courses
-              </Link>
-              <Link
-                to="/gallery"
-                style={isActive("/gallery") ? activeLinkStyle : linkStyle}
-              >
-                Gallery
-              </Link>
-              <Link
-                to="/blog"
-                style={isActive("/blog") ? activeLinkStyle : linkStyle}
-              >
-                Blog
-              </Link>
-              <Link
-                to="/contact"
-                style={isActive("/contact") ? activeLinkStyle : linkStyle}
-              >
-                Contact
-              </Link>
-              <Link
-                to="/register"
-                style={isActive("/register") ? activeLinkStyle : linkStyle}
-              >
-                Register
-              </Link>
+            <Title level={4} style={titleStyle}>Get in Touch With Us</Title>
+            <Space size="middle" style={{ marginTop: 16, marginBottom: 16 }}>
+              <a href="https://www.instagram.com/creepysnaturalcare/#" target="_blank" rel="noopener noreferrer" style={{ color: "#E1306C", fontSize: "20px" }}>
+                <InstagramFilled />
+              </a>
+              <a href="https://www.facebook.com/creepysnaturalcare/" target="_blank" rel="noopener noreferrer" style={{ color: "#4267B2", fontSize: "20px" }}>
+                <FacebookFilled />
+              </a>
+              <a href="https://www.youtube.com/@creepysnaturalcare8561" target="_blank" rel="noopener noreferrer" style={{ color: "#FF0000", fontSize: "20px" }}>
+                <YoutubeFilled />
+              </a>
+              <a href="https://x.com/kavithaakn" target="_blank" rel="noopener noreferrer" style={{ color: "#FF0000", fontSize: "20px" }}>
+                <XOutlined />
+              </a>
+            </Space>
+            <Space direction="vertical" size={4} style={{ width: "100%" }}>
+              <Text style={textStyle}>Creepy's Natural Care</Text>
+              <Text style={textStyle}>
+                933, Nutech Court Apartments, Flat C, 11th Sector, 69th Street, KK Nagar, Chennai 600078
+              </Text>
+              <Text style={textStyle}>+91 9042783187</Text>
+              <a href="mailto:info@creepysnaturalcareacademy.com" style={emailLinkStyle}>
+                info@creepysnaturalcareacademy.com
+              </a>
+              <a href="mailto:admin@creepysnaturalcareacademy.com" style={emailLinkStyle}>
+                admin@creepysnaturalcareacademy.com
+              </a>
             </Space>
           </div>
         </Col>
 
-        <Col xs={24} sm={24} md={12} lg={6} xl={6}>
+        <Col xs={24} sm={24} md={8} lg={6} xl={6}>
           <div style={columnStyle}>
-            <Title level={5} style={titleStyle}>
-              Location
-            </Title>
+            <Title level={4} style={titleStyle}>Location</Title>
             <div style={mapContainerStyle}>
               <iframe
                 title="Google Map"
@@ -113,74 +133,6 @@ const CustomFooter = () => {
                 loading="lazy"
               ></iframe>
             </div>
-          </div>
-        </Col>
-
-        <Col xs={24} sm={12} md={12} lg={6} xl={6}>
-          <div style={columnStyle}>
-            <Title level={5} style={titleStyle}>
-              Get in Touch With Us
-            </Title>
-            <Space size="middle" style={{ marginTop: 16 }}>
-              <a
-                href="https://www.instagram.com/creepysnaturalcare/#"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ color: "#E1306C", fontSize: "20px" }}
-              >
-                <InstagramFilled />
-              </a>
-              <a
-                href="https://www.facebook.com/creepysnaturalcare/"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ color: "#4267B2", fontSize: "20px" }}
-              >
-                <FacebookFilled />
-              </a>
-              <a
-                href="https://www.youtube.com/@creepysnaturalcare8561"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ color: "#FF0000", fontSize: "20px" }}
-              >
-                <YoutubeFilled />
-              </a>
-              <a
-                href="https://x.com/kavithaakn"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ color: "#FF0000", fontSize: "20px" }}
-              >
-                <XOutlined />
-              </a>
-            </Space>
-            {!isLoading && companyDetails && (
-              <Space direction="vertical" size={4} style={{ width: "100%" }}>
-                <Text style={textStyle}>{companyDetails.company_name || "Creepy's Natural Care"}</Text>
-                <Text style={textStyle}>
-                  {companyDetails.address || 
-                    "933, Nutech Court Apartment, Flat C, 11th Sector, 69th Street, KK Nagar, Chennai 600078"}
-                </Text>
-                <Text style={textStyle}>
-                  {companyDetails.mobile_number || "+91 9042783187"}
-                </Text>
-                <Space direction="vertical" size={2} style={{ width: "100%" }}>
-                  <a
-                    href={`mailto:${companyDetails.primary_email || "info@creepysnaturalcareacademy.com"}`}
-                    style={emailLinkStyle}
-                  >
-                    {companyDetails.primary_email || "info@creepysnaturalcareacademy.com"}
-                  </a>
-                  <a
-                    href={`mailto:${companyDetails.secondary_email || "admin@creepysnaturalcareacademy.com"}`}
-                    style={emailLinkStyle}
-                  >
-                    {companyDetails.secondary_email || "admin@creepysnaturalcareacademy.com"}
-                  </a>
-                </Space>
-              </Space>
-            )}
           </div>
         </Col>
       </Row>
@@ -195,8 +147,7 @@ const CustomFooter = () => {
       >
         <Col xs={24}>
           <Text style={{ ...textStyle, textAlign: "center", display: "block" }}>
-            © {new Date().getFullYear()} {!isLoading && companyDetails ? companyDetails.company_name : "Creepy's Natural Care"}. All Rights
-            Reserved.
+            © {new Date().getFullYear()} Creepy's Natural Care. All Rights Reserved.
           </Text>
         </Col>
       </Row>
