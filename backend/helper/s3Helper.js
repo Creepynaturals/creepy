@@ -2,6 +2,8 @@ const {
   S3Client,
   PutObjectCommand,
   GetObjectCommand,
+  DeleteObjectsCommand,
+  DeleteObjectCommand
 } = require("@aws-sdk/client-s3");
 const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 const multer = require("multer");
@@ -102,7 +104,70 @@ const deleteFileFromStorage = async (fileUrl) => {
   }
 };
 
-module.exports = { upload,deleteFileFromStorage };
+const deleteVideoFromStorage = async (videoUrls) => {
+  try {
+    if (!videoUrls || videoUrls.length === 0) return;
+
+    // Normalize to array if single URL is passed
+    const urls = Array.isArray(videoUrls) ? videoUrls : [videoUrls];
+
+    const objectsToDelete = urls.map((videoUrls) => {
+      const urlParts = videoUrls.split('/');
+      const fileName = urlParts[urlParts.length - 1];
+      const folder = urlParts.slice(-2, -1)[0]; // e.g. lms-videos
+      return { Key: `${folder}/${fileName}` };
+    });
+
+    const deleteParams = {
+      Bucket: process.env.DIGITAL_OCEAN_s3_BUCKET_NAME,
+      Delete: {
+        Objects: objectsToDelete,
+        Quiet: false,
+      },
+    };
+
+    const result = await s3Client.send(new DeleteObjectsCommand(deleteParams));
+    console.log('Deleted from storage:', result.Deleted);
+  } catch (error) {
+    console.error('Error deleting videos from storage:', error.message);
+    throw error;
+  }
+};
+
+const deleteLessonFromStorage = async (videoUrls) => {
+  try {
+    if (!videoUrls || videoUrls.length === 0) return;
+
+    // Normalize to array if single URL is passed
+    const urls = Array.isArray(videoUrls) ? videoUrls : [videoUrls];
+
+    const objectsToDelete = urls.map((fileUrl) => {
+      const urlParts = fileUrl.split('/');
+      const fileName = urlParts[urlParts.length - 1];
+      const folder = urlParts.slice(-2, -1)[0]; // e.g. lms-videos
+      return { Key: `${folder}/${fileName}` };
+    });
+
+    const deleteParams = {
+      Bucket: process.env.DIGITAL_OCEAN_s3_BUCKET_NAME,
+      Delete: {
+        Objects: objectsToDelete,
+        Quiet: false,
+      },
+    };
+
+    const result = await s3Client.send(new DeleteObjectCommand(deleteParams));
+    console.log('Deleted from storage:', result.Deleted);
+  } catch (error) {
+    console.error('Error deleting videos from storage:', error.message);
+    throw error;
+  }
+};
+
+
+
+
+module.exports = { upload, deleteFileFromStorage, deleteVideoFromStorage,deleteLessonFromStorage };
 
 // const getSignedVideoUrl = async (req, res) => {
 //     try {

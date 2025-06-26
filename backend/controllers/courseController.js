@@ -11,7 +11,7 @@ const {
 require("dotenv").config();
 const { getAccessibleLessons } = require("../helper/courseHelper");
 
-const { upload,deleteFileFromStorage } = require("../helper/s3Helper");
+const { upload, deleteFileFromStorage, deleteVideoFromStorage, deleteLessonFromStorage } = require("../helper/s3Helper");
 
 const getAllcourses = async (req, res) => {
   try {
@@ -113,7 +113,19 @@ const deleteCourse = async (req, res) => {
       return res.status(404).json({ message: "course not found!" });
     }
 
+    const videoUrls = course.lessons?.flatMap((lesson) =>
+      Array.isArray(lesson.video_url) ? lesson.video_url : []
+    );
+
+    console.time("Delete Videos");
+
+    await deleteVideoFromStorage(videoUrls);
+
+    console.timeEnd('Delete Videos');
+
     await Course.findByIdAndDelete(courseId);
+    return res.status(200).json({ message: "course deleted!" });
+
   } catch (error) {
     console.log(error.message);
     return res.status(500).json({ message: error.message });
@@ -311,7 +323,7 @@ const editCourse = async (req, res) => {
     console.log(req.files, 'files-requested');
 
     const { courseId } = req.params;
-    const { course_title, course_description, price, category, lessons } = req.body;
+    const { course_title, course_description, price, category, lessons, duration } = req.body;
 
     const course = await Course.findById(courseId);
     if (!course) return res.status(404).json({ message: "Course not found" });
@@ -320,6 +332,7 @@ const editCourse = async (req, res) => {
     course.category = category || course.category;
     course.price = price || course.price;
     course.course_description = course_description || course.course_description;
+    course.course_duration = duration || course.course_duration;
 
     if (req.files?.course_image?.length > 0) {
       course.course_image = req.files.course_image[0].location;
@@ -477,14 +490,12 @@ const deleteLessonVideos = async (req, res) => {
 
     const { videoUrl } = req.body;
 
-    // Validate input
     if (!videoUrl) {
       return res.status(400).json({ message: "Video URL is required" });
     }
 
     console.log('Video URL to delete:', videoUrl);
 
-    // Find the course and lesson first to verify they exist
     const course = await Course.findById(courseId);
     if (!course) {
       return res.status(404).json({ message: "Course not found!" });
@@ -495,7 +506,6 @@ const deleteLessonVideos = async (req, res) => {
       return res.status(404).json({ message: "Lesson not found!" });
     }
 
-    // Check if the video URL exists in the lesson
     if (!lesson.video_url || !lesson.video_url.includes(videoUrl)) {
       return res.status(404).json({ message: "Video not found in lesson!" });
     }
@@ -503,7 +513,6 @@ const deleteLessonVideos = async (req, res) => {
     console.log('Current video URLs:', lesson.video_url);
     console.log('Removing URL:', videoUrl);
 
-    // Update the course by removing the specific video URL
     const updatedCourse = await Course.findOneAndUpdate(
       {
         _id: courseId,
@@ -522,10 +531,15 @@ const deleteLessonVideos = async (req, res) => {
       return res.status(404).json({ message: "Failed to update course!" });
     }
 
-    // Get the updated lesson
     const updatedLesson = updatedCourse.lessons.find(
       lesson => lesson._id.toString() === lessonId
     );
+
+    try {
+      await deleteLessonFromStorage(videoUrl);
+    } catch (storageError) {
+      console.error('Failed to delete attachment from storage:', storageError);
+    }
 
     console.log('Updated video URLs:', updatedLesson.video_url);
 
@@ -581,7 +595,6 @@ const deleteAttachmentFromLesson = async (req, res) => {
       });
     }
 
-    // Find the attachment to delete
     const attachmentIndex = lesson.attachments.findIndex(
       attachment => attachment.pdf_url === attachmentUrl
     );
@@ -593,16 +606,12 @@ const deleteAttachmentFromLesson = async (req, res) => {
       });
     }
 
-    // Remove the attachment from the lesson
     lesson.attachments.splice(attachmentIndex, 1);
 
-    // Save the course
     await course.save();
 
-    // Optional: Delete the file from storage (e.g., AWS S3, DigitalOcean Spaces)
     try {
       await deleteFileFromStorage(attachmentUrl);
-      console.log('Attachment file deleted from storage:', attachmentUrl);
     } catch (storageError) {
       console.error('Failed to delete attachment from storage:', storageError);
       // Don't fail the request if storage deletion fails
