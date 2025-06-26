@@ -231,7 +231,7 @@ const EditCourseModal = ({
         courseId: courseData._id,
         formData,
       }).unwrap();
-      console.log(response,'resp')
+      console.log(response, 'resp')
 
       message.success("Course updated successfully");
       onCourseUpdated();
@@ -391,30 +391,41 @@ const EditCourseModal = ({
     }
   };
 
-  const removeVideo = async (lessonIndex, videoUrl, lessonId) => {
+  const removeVideo = async (lessonIndex, videoIdentifier, lessonId) => {
     try {
-      // Optimistic UI update
+      console.log('Removing video:', { lessonIndex, videoIdentifier, lessonId });
+
+      const originalLessons = [...lessons];
+
       const updatedLessons = [...lessons];
-      updatedLessons[lessonIndex].videos = updatedLessons[lessonIndex].videos.filter(
-        video => video.url !== videoUrl
+      const originalVideos = updatedLessons[lessonIndex].videos;
+
+      updatedLessons[lessonIndex].videos = originalVideos.filter(
+        video => (video.uid || video.url) !== videoIdentifier
       );
+
+      console.log('Original videos:', originalVideos.length);
+      console.log('Updated videos:', updatedLessons[lessonIndex].videos.length); 
+
       setLessons(updatedLessons);
 
-      // Call backend API only if it's an existing video
-      const videoToDelete = lessons[lessonIndex].videos.find(v => v.url === videoUrl);
+      const videoToDelete = originalVideos.find(v => (v.uid || v.url) === videoIdentifier);
+      console.log(videoToDelete.url, 'DELETE')
+
       if (videoToDelete?.isExisting) {
+        console.log(videoToDelete.url, 'DELETE')
+
         await deleteVideo({
           courseId: courseData._id,
           lessonId,
-          body: { videoUrl }
+          videoUrl: videoToDelete.url
         }).unwrap();
       }
 
       message.success("Video removed successfully");
     } catch (error) {
       console.error("Failed to delete video:", error);
-      // Rollback UI changes on error
-      setLessons(lessons);
+      setLessons(originalLessons);
       message.error("Failed to remove video");
     }
   };
@@ -647,6 +658,7 @@ const EditCourseModal = ({
                         </Upload>
 
                         {/* Display uploaded videos */}
+
                         {lesson.videos && lesson.videos.length > 0 && (
                           <div style={{ marginTop: '16px' }}>
                             <h4>Uploaded Videos:</h4>
@@ -654,7 +666,7 @@ const EditCourseModal = ({
                               size="small"
                               dataSource={lesson.videos}
                               renderItem={(video, videoIndex) => (
-                                <List.Item key={video.uid}>
+                                <List.Item key={video.uid || video.url || videoIndex}>
                                   <Card size="small" style={{ width: '100%' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                                       <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -668,7 +680,7 @@ const EditCourseModal = ({
                                             danger
                                             icon={<DeleteOutlined />}
                                             onClick={() =>
-                                              removeVideo(index, video.url, lesson._id)
+                                              removeVideo(index, video.uid || video.url, lesson._id)
                                             }
                                           />
                                         </Tooltip>
