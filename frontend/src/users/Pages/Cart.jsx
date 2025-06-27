@@ -37,7 +37,7 @@ const Cart = () => {
   const [removeFromCart] = useRemoveFromCartMutation();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [appliedCoupon, setAppliedCoupon] = useState(null);
-  const [cart,setCart] = useState([])
+  const [cart, setCart] = useState([])
 
   const { data: user } = useGetAllUserCoursesQuery();
   const userCourses =
@@ -59,9 +59,9 @@ const Cart = () => {
   );
 
   useEffect(() => {
-    refetch(); 
+    refetch();
   }, [refetch]);
-  
+
 
   const activeCoupons = useMemo(() => {
     return (
@@ -140,6 +140,8 @@ const Cart = () => {
     }
   };
 
+  console.log(cartItems, 'items')
+
   return (
     <Row gutter={[16, 16]} style={{ padding: "20px" }}>
 
@@ -165,10 +167,10 @@ const Cart = () => {
                       </>
                     }
                   />
-                  <div style={{ 
-                    display: 'flex', 
-                    justifyContent: 'space-between', 
-                    alignItems: 'center', 
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
                     marginTop: '12px',
                     flexWrap: 'wrap',
                     gap: '8px'
@@ -219,10 +221,10 @@ const Cart = () => {
                       </>
                     }
                   />
-                  <div style={{ 
-                    display: 'flex', 
-                    justifyContent: 'space-between', 
-                    alignItems: 'center', 
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
                     marginTop: '12px',
                     flexWrap: 'wrap',
                     gap: '8px'
@@ -231,7 +233,7 @@ const Cart = () => {
                     <Button
                       type="primary"
                       onClick={() => handleAddToCart(course)}
-                      style={{ 
+                      style={{
                         backgroundColor: "#006d75",
                         minWidth: '100px'
                       }}
@@ -250,14 +252,57 @@ const Cart = () => {
 
       <Col xs={24} md={12}>
         <Card title="Cart Summary" bordered>
+          {cartItems.map((item) => (
+            <Row
+              key={item._id}
+              align="middle"
+              style={{
+                marginBottom: 12,
+                borderBottom: "1px solid #f0f0f0",
+                paddingBottom: 12,
+              }}
+            >
+              {/* Image Column */}
+              <Col xs={4} style={{ paddingRight: 8 }}>
+                <img
+                  src={item.course.thumbnail || item.course.course_image}
+                  style={{
+                    width: "80%",
+                    height: "auto",
+                    borderRadius: 6,
+                    objectFit: "cover",
+                  }}
+                />
+              </Col>
+
+              {/* Title and Price */}
+              <Col xs={20}>
+                <Row justify="space-between" align="middle">
+                  <Col>
+                    <Text strong style={{ wordBreak: "break-word", fontSize: 14 }}>
+                      {item.course.course_title}
+                    </Text>
+                  </Col>
+                  <Col>
+                    <Text strong style={{ fontSize: 14 }}>
+                      ₹{Number(item.price).toFixed(2)}
+                    </Text>
+                  </Col>
+                </Row>
+              </Col>
+            </Row>
+          ))}
+
+          {/* Subtotal */}
+          <Divider />
           <Row justify="space-between">
-            <Text>Subtotal:</Text>
+            <Text strong style={{ fontSize: 14 }}>Subtotal:</Text>
             <Text strong>₹{totalPrice.toFixed(2)}</Text>
           </Row>
 
+          {/* Coupon Dropdown */}
           {cartItems.length > 0 &&
-            activeCoupons.filter((coupon) => totalPrice >= coupon.min_order)
-              .length > 0 && (
+            activeCoupons.filter((coupon) => totalPrice >= coupon.min_order).length > 0 && (
               <>
                 <Divider />
                 <Text strong>Apply Coupon:</Text>
@@ -274,10 +319,7 @@ const Cart = () => {
                   {activeCoupons
                     .filter((coupon) => totalPrice >= coupon.min_order)
                     .map((coupon) => (
-                      <Option
-                        key={coupon.coupon_code}
-                        value={coupon.coupon_code}
-                      >
+                      <Option key={coupon.coupon_code} value={coupon.coupon_code}>
                         {coupon.coupon_code} -{" "}
                         {coupon.coupon_type === "percentage"
                           ? `${coupon.percentage}% off`
@@ -288,11 +330,14 @@ const Cart = () => {
               </>
             )}
 
+          {/* Final Total */}
           <Divider />
           <Row justify="space-between">
             <Title level={4}>Total:</Title>
             <Title level={4}>₹{discountedTotal.toFixed(2)}</Title>
           </Row>
+
+          {/* Checkout Button */}
           <Button
             type="primary"
             block
@@ -310,6 +355,7 @@ const Cart = () => {
           </Button>
         </Card>
       </Col>
+
 
       <PaymentModal
         isModalOpen={isModalOpen}

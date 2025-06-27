@@ -33,7 +33,7 @@ const Coupons = () => {
   const [viewModalVisible, setViewModalVisible] = useState(false);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [selectedCoupon, setSelectedCoupon] = useState(null);
-  
+
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -105,7 +105,13 @@ const Coupons = () => {
       dataIndex: "expiry",
       key: "expiry",
       align: "center",
-      render: (text) => new Date(text).toLocaleDateString(),
+      render: (text) => {
+        const date = new Date(text);
+        const day = String(date.getDate()).padStart(2, "0");
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const year = String(date.getFullYear()).slice(-2); // get last 2 digits
+        return `${day}/${month}/${year}`;
+      },
     },
     {
       title: "Max Usable",

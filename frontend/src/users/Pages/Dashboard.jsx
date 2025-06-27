@@ -112,15 +112,14 @@ const Dashboard = () => {
       <CourseStatsCards />
 
       <CourseCompletionChart />
-
-      <AvailableCourses />
-
       <CoursesTable
         courses={courses}
         handleAddToCart={handleAddToCart}
         loadingStates={loadingStates}
         userCourses={userCourses}
       />
+      <AvailableCourses />
+
     </>
   );
 };

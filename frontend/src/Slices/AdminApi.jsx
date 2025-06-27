@@ -161,13 +161,6 @@ export const adminApi = createApi({
         method: "DELETE",
       }),
     }),
-    deleteLesson: builder.mutation({
-      query: (body) => ({
-        url: "/lesson",
-        method: "PUT",
-        body,
-      }),
-    }),
     getCoupons: builder.query({
       query: () => "/coupon",
       providesTags: ["Coupon"],
@@ -422,7 +415,7 @@ export const adminApi = createApi({
         'Video',
       ],
     }),
-    deleteAttachmentFromLesson:builder.mutation({
+    deleteAttachmentFromLesson: builder.mutation({
       query: ({ courseId, lessonId, attachmentUrl }) => ({
         url: `/delete-attachment/${lessonId}/${courseId}`,
         method: 'PUT',
@@ -433,7 +426,21 @@ export const adminApi = createApi({
         { type: 'Lesson', id: lessonId },
         'Attachment',
       ],
-    })
+    }),
+    deleteLesson: builder.mutation({
+      query: ({ lessonId, courseId }) => ({
+        url: `/lesson/${lessonId}/${courseId}`,
+        method: "PUT",
+      }),
+      invalidatesTags: ["Course"],
+    }),
+    deleteCoursePdf: builder.mutation({
+      query: (courseId) => ({
+        url: `/delete-pdf/${courseId}`,
+        method: 'PUT',
+      }),
+      invalidatesTags: ['Course'],
+    }),
   }),
 });
 
@@ -500,5 +507,6 @@ export const {
   useGetOfflineCoursesQuery,
   useViewOfflineCourseQuery,
   useDeleteVideoFromLessonMutation,
-  useDeleteAttachmentFromLessonMutation
+  useDeleteAttachmentFromLessonMutation,
+  useDeleteCoursePdfMutation
 } = adminApi;

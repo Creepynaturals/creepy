@@ -39,14 +39,15 @@ const {
   getAllCompletedUsers,
   editCourse,
   viewCourseByAdmin,
-  deleteLesson,
+  deleteLessons,
   editOfflineCourse,
   addOfflineCourse,
   deleteOffline,
   getOffline,
   viewOffline,
   deleteLessonVideos,
-  deleteAttachmentFromLesson
+  deleteAttachmentFromLesson,
+  deleteCoursePdf
 } = require("../controllers/courseController");
 const {
   addCoupon,
@@ -138,7 +139,7 @@ adminroute.post('/offline-course', authenticateAdmin, addOfflineCourse)
 
 adminroute.put("/edit-coupon/:id", authenticateAdmin, editCoupon);
 adminroute.put("/edit-profile", authenticateAdmin, updateProfile);
-adminroute.put("/lesson", authenticateAdmin, deleteLesson);
+adminroute.put("/lesson/:lessonId/:courseId", authenticateAdmin, deleteLessons);
 adminroute.put("/edit-category/:categoryId", authenticateAdmin, editCategory);
 adminroute.put("/users/:userId", authenticateAdmin, manageUsers);
 adminroute.put("/reply-review/:reviewId", authenticateAdmin, replyReview);
@@ -150,6 +151,7 @@ adminroute.put('/alumni', authenticateAdmin, editAlumni)
 adminroute.put('/offline-courses', authenticateAdmin, editOfflineCourse)
 adminroute.put('/delete-videos/:lessonId/:courseId', authenticateAdmin, deleteLessonVideos)
 adminroute.put('/delete-attachment/:lessonId/:courseId', authenticateAdmin, deleteAttachmentFromLesson)
+adminroute.put('/delete-pdf/:courseId',authenticateAdmin,deleteCoursePdf)
 
 
 

@@ -84,6 +84,7 @@ const AdminNotificationsBox = ({ notifications: initialNotifications }) => {
                       cursor: "pointer",
                     }}
                     onClick={() => {
+                      if (!n.isRead) handleMarkAsRead(n._id);
                       navigate("/admin/notifications");
                       document.body.click();
                     }}

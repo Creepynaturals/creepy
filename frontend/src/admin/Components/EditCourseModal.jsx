@@ -16,6 +16,7 @@ import {
   Card,
   Space,
   Tooltip,
+  Popconfirm
 } from "antd";
 import {
   PlusOutlined,
@@ -29,7 +30,8 @@ import {
   useUpdateCourseMutation,
   useDeleteLessonMutation,
   useDeleteVideoFromLessonMutation,
-  useDeleteAttachmentFromLessonMutation
+  useDeleteAttachmentFromLessonMutation,
+  useDeleteCoursePdfMutation
 } from "../../../../frontend/src/Slices/AdminApi";
 
 const { Panel } = Collapse;
@@ -54,6 +56,7 @@ const EditCourseModal = ({
   const [deleteLesson] = useDeleteLessonMutation();
   const [deleteVideo] = useDeleteVideoFromLessonMutation();
   const [deleteAttachment] = useDeleteAttachmentFromLessonMutation();
+  const [deletePdf] = useDeleteCoursePdfMutation();
 
   // File validation functions
   const validateVideoFile = (file) => {
@@ -208,25 +211,36 @@ const EditCourseModal = ({
 
         // Handle attachments (PDFs) for this specific lesson
         if (lesson.attachments && lesson.attachments.length > 0) {
-          const attachment = lesson.attachments[0]; // Only take the first attachment
+          lesson.attachments.forEach((attachment, pdfIndex) => {
+            if (attachment.originFileObj) {
+              formData.append(
+                "lesson_pdfs",
+                attachment.originFileObj,
+                `lesson_${index}_${attachment.originFileObj.name}`
+              );
+            } else if (attachment instanceof File) {
+              formData.append(
+                "lesson_pdfs",
+                attachment,
+                `lesson_${index}_${attachment.name}`
+              );
+            } else if (attachment.pdf_url && attachment.isExisting) {
+              formData.append(
+                `lessons[${index}][attachments][${pdfIndex}][pdf_url]`,
+                attachment.pdf_url
+              );
+            }
 
-          if (attachment.originFileObj) {
-            formData.append("lesson_pdfs", attachment.originFileObj, `lesson_${index}_${attachment.originFileObj.name}`);
-          } else if (attachment instanceof File) {
-            formData.append("lesson_pdfs", attachment, `lesson_${index}_${attachment.name}`);
-          } else if (attachment.pdf_url && attachment.isExisting) {
-            // Preserve existing PDF
-            formData.append(
-              `lessons[${index}][attachments][0][pdf_url]`,
-              attachment.pdf_url
-            );
-          }
-
-          // Add PDF display name
-          if (attachment.displayName || attachment.name) {
-            formData.append(`lesson_pdf_names[${index}][0]`, attachment.displayName || attachment.name);
-          }
+            // Add PDF display name
+            if (attachment.displayName || attachment.name) {
+              formData.append(
+                `lesson_pdf_names[${index}][${pdfIndex}]`,
+                attachment.displayName || attachment.name
+              );
+            }
+          });
         }
+
       });
 
       const response = await updateCourse({
@@ -246,7 +260,18 @@ const EditCourseModal = ({
     }
   };
 
-  const handleDeleteLesson = async (lessonId) => {
+  const handleDeleteCoursePdf = async (courseId) => {
+    try {
+      await deletePdf(courseId).unwrap();
+      message.success("Course PDF deleted successfully");
+      setCoursePdf([]);
+    } catch (err) {
+      console.error(err);
+      message.error("Failed to delete PDF");
+    }
+  };
+
+  const handleDeleteLesson = async (lessonId, courseId) => {
     Modal.confirm({
       title: "Are you sure you want to delete this lesson?",
       content: "This action cannot be undone.",
@@ -255,12 +280,9 @@ const EditCourseModal = ({
       cancelText: "Cancel",
       async onOk() {
         try {
-          await deleteLesson({
-            courseId: courseData._id,
-            lessonIds: [lessonId],
-          }).unwrap();
-
+          await deleteLesson({ lessonId, courseId }).unwrap();
           message.success("Lesson deleted successfully");
+          setLessons(prev => prev.filter((lesson) => lesson._id.toString() !== lessonId));
           onCourseUpdated();
         } catch (error) {
           message.error("Failed to delete lesson");
@@ -374,22 +396,34 @@ const EditCourseModal = ({
 
   const handlePdfUpload = (index, { file, fileList }) => {
     if (file.status === 'removed') {
-      handleLessonChange(index, "attachments", []);
+      // Filter out the removed file by uid
+      const updatedList = lessons[index].attachments?.filter(
+        (f) => f.uid !== file.uid
+      ) || [];
+
+      handleLessonChange(index, "attachments", updatedList);
       return;
     }
 
-    if (file.status !== 'removed' && validatePdfFile(file, 20)) {
-      if (fileList.length > 1) {
-        message.error("Only one PDF attachment is allowed per lesson");
+    if (validatePdfFile(file, 20)) {
+      const currentAttachments = lessons[index].attachments || [];
+
+      // Check if adding exceeds limit
+      if (currentAttachments.length >= 5) {
+        message.error("Maximum 5 PDFs are allowed per lesson");
         return;
       }
 
-      handleLessonChange(index, "attachments", [{
+      const newAttachment = {
         uid: file.uid,
         name: file.name,
         status: 'done',
-        originFileObj: file
-      }]);
+        originFileObj: file,
+      };
+
+      const updatedAttachments = [...currentAttachments, newAttachment];
+
+      handleLessonChange(index, "attachments", updatedAttachments);
     }
   };
 
@@ -521,6 +555,7 @@ const EditCourseModal = ({
     setNewFileName("");
   };
 
+
   return (
     <Modal
       title="Edit Course"
@@ -622,15 +657,30 @@ const EditCourseModal = ({
               </Form.Item>
 
               <Form.Item label="Course PDF" name="course_pdf">
-                <Upload
-                  maxCount={1}
-                  beforeUpload={() => false}
-                  onChange={handlePdfChange}
-                  fileList={coursePdf}
-                  accept=".pdf"
-                >
-                  <Button icon={<UploadOutlined />}>Upload PDF</Button>
-                </Upload>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Upload
+                    maxCount={1}
+                    beforeUpload={() => false}
+                    onChange={handlePdfChange}
+                    fileList={coursePdf}
+                    accept=".pdf"
+                  >
+                    <Button icon={<UploadOutlined />}>Upload PDF</Button>
+                  </Upload>
+
+                  {coursePdf.length > 0 && (
+                    <Popconfirm
+                      title="Are you sure to delete this PDF?"
+                      onConfirm={() => handleDeleteCoursePdf(courseData._id)}
+                      okText="Yes"
+                      cancelText="No"
+                    >
+                      <Tooltip title="Delete PDF">
+                        <DeleteOutlined style={{ color: 'red', cursor: 'pointer', marginLeft: 'auto' }} />
+                      </Tooltip>
+                    </Popconfirm>
+                  )}
+                </div>
               </Form.Item>
             </Panel>
 
@@ -644,7 +694,7 @@ const EditCourseModal = ({
                       extra={
                         <Button
                           icon={<DeleteOutlined />}
-                          onClick={() => handleDeleteLesson(lesson._id)}
+                          onClick={() => handleDeleteLesson(lesson._id, courseData._id)}
                           danger
                         />
                       }
@@ -742,9 +792,10 @@ const EditCourseModal = ({
                           accept=".pdf,application/pdf"
                           beforeUpload={() => false}
                           onChange={(info) => handlePdfUpload(index, info)}
-                          maxCount={1}
-                          fileList={lesson.attachments?.map((file) => ({
-                            uid: file.uid,
+                          multiple
+                          maxCount={5}
+                          fileList={lesson.attachments?.map((file, i) => ({
+                            uid: file.uid || `${index}-${i}`,
                             name: file.displayName || file.name,
                             status: 'done',
                           })) || []}
@@ -754,7 +805,6 @@ const EditCourseModal = ({
                           </Button>
                         </Upload>
 
-                        {/* Display uploaded PDF */}
                         {lesson.attachments && lesson.attachments.length > 0 && (
                           <div style={{ marginTop: '16px' }}>
                             <h4>Uploaded Attachment:</h4>
@@ -835,7 +885,7 @@ const EditCourseModal = ({
           </Collapse>
         </Form>
       </Spin>
-    </Modal>
+    </Modal >
   );
 };
 

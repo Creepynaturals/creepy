@@ -152,10 +152,10 @@ const CourseModal = ({
         status: 'uploading',
         originFileObj: file
       };
-      
+
       const currentVideos = lessons[index].videos || [];
       const existingIndex = currentVideos.findIndex(v => v.uid === file.uid);
-      
+
       if (existingIndex === -1) {
         handleLessonChange(index, "videos", [...currentVideos, tempFile]);
       }
@@ -165,7 +165,7 @@ const CourseModal = ({
     if (validateVideoFile(file)) {
       const currentVideos = lessons[index].videos || [];
       const existingIndex = currentVideos.findIndex(v => v.uid === file.uid);
-      
+
       if (existingIndex === -1) {
         const updatedFile = {
           uid: file.uid,
@@ -186,26 +186,39 @@ const CourseModal = ({
     }
   };
 
-  const handlePdfUpload = (index, { file, fileList }) => {
-    if (file.status === 'removed') {
-      handleLessonChange(index, "attachments", []);
+const handlePdfUpload = (index, { file, fileList }) => {
+  if (file.status === 'removed') {
+    // Filter out the removed file by uid
+    const updatedList = lessons[index].attachments?.filter(
+      (f) => f.uid !== file.uid
+    ) || [];
+
+    handleLessonChange(index, "attachments", updatedList);
+    return;
+  }
+
+  if (validatePdfFile(file, 20)) {
+    const currentAttachments = lessons[index].attachments || [];
+
+    // Check if adding exceeds limit
+    if (currentAttachments.length >= 5) {
+      message.error("Maximum 5 PDFs are allowed per lesson");
       return;
     }
 
-    if (file.status !== 'removed' && validatePdfFile(file, 5)) {
-      if (fileList.length > 1) {
-        message.error("Only one PDF attachment is allowed per lesson");
-        return;
-      }
+    const newAttachment = {
+      uid: file.uid,
+      name: file.name,
+      status: 'done',
+      originFileObj: file,
+    };
 
-      handleLessonChange(index, "attachments", [{
-        uid: file.uid,
-        name: file.name,
-        status: 'done',
-        originFileObj: file
-      }]);
-    }
-  };
+    const updatedAttachments = [...currentAttachments, newAttachment];
+
+    handleLessonChange(index, "attachments", updatedAttachments);
+  }
+};
+
 
   const removeVideo = (lessonIndex, videoUid) => {
     const updatedLessons = [...lessons];
@@ -335,19 +348,31 @@ const CourseModal = ({
 
         // Handle attachments (PDFs) for this specific lesson
         if (lesson.attachments && lesson.attachments.length > 0) {
-          const attachment = lesson.attachments[0]; // Only take the first attachment
+          lesson.attachments.forEach((attachment, pdfIndex) => {
+            if (attachment.originFileObj) {
+              formData.append(
+                "lesson_pdfs",
+                attachment.originFileObj,
+                `lesson_${index}_${attachment.originFileObj.name}`
+              );
+            } else if (attachment instanceof File) {
+              formData.append(
+                "lesson_pdfs",
+                attachment,
+                `lesson_${index}_${attachment.name}`
+              );
+            }
 
-          if (attachment.originFileObj) {
-            formData.append("lesson_pdfs", attachment.originFileObj, `lesson_${index}_${attachment.originFileObj.name}`);
-          } else if (attachment instanceof File) {
-            formData.append("lesson_pdfs", attachment, `lesson_${index}_${attachment.name}`);
-          }
-
-          // Add PDF display name
-          if (attachment.displayName || attachment.name) {
-            formData.append(`lesson_pdf_names[${index}][0]`, attachment.displayName || attachment.name);
-          }
+            // Add display name if needed
+            if (attachment.displayName || attachment.name) {
+              formData.append(
+                `lesson_pdf_names[${index}][${pdfIndex}]`,
+                attachment.displayName || attachment.name
+              );
+            }
+          });
         }
+
       });
 
       const response = await addCourse(formData).unwrap();
@@ -355,7 +380,7 @@ const CourseModal = ({
       resetForm();
       onCourseCreated();
     } catch (error) {
-      console.error("Error creating course:", error);  
+      console.error("Error creating course:", error);
       message.error(error?.data?.message || "Failed to create course");
     }
   };
@@ -673,15 +698,16 @@ const CourseModal = ({
                         accept=".pdf,application/pdf"
                         beforeUpload={() => false}
                         onChange={(info) => handlePdfUpload(index, info)}
-                        maxCount={1}
-                        fileList={lesson.attachments?.map((file) => ({
-                          uid: file.uid,
+                        multiple
+                        maxCount={5}
+                        fileList={lesson.attachments?.map((file, i) => ({
+                          uid: file.uid || `${index}-${i}`,
                           name: file.displayName || file.name,
                           status: 'done',
                         })) || []}
                       >
                         <Button icon={<UploadOutlined />}>
-                          Upload PDF (Max 5MB)
+                          Upload PDF (Max 20MB)
                         </Button>
                       </Upload>
 

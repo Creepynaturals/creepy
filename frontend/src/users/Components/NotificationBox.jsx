@@ -42,17 +42,17 @@ const NotificationBox = ({ notifications: initialNotifications }) => {
 
   const handleMarkAsRead = async (id) => {
     console.log("Attempting to mark as read:", id);
-    
+
     try {
       const result = await markAsRead(id).unwrap();
       console.log("Mark as read successful:", result);
-      
-      setNotifications((prev) => 
-        prev.map((n) => 
+
+      setNotifications((prev) =>
+        prev.map((n) =>
           n._id === id ? { ...n, isRead: true } : n
         )
       );
-      
+
     } catch (err) {
       console.error("Failed to mark as read:", err);
     }
@@ -83,6 +83,7 @@ const NotificationBox = ({ notifications: initialNotifications }) => {
                       cursor: "pointer",
                     }}
                     onClick={() => {
+                      if (!n.isRead) handleMarkAsRead(n._id);
                       navigate("/notifications");
                       document.body.click();
                     }}
@@ -112,17 +113,17 @@ const NotificationBox = ({ notifications: initialNotifications }) => {
       ) : (
         <p style={{ textAlign: "center", color: "#999", margin: 0 }}>No Notifications</p>
       )}
-    </NotificationContainer>    
+    </NotificationContainer>
   );
 
   return (
     <Dropdown
-      overlay={menu}    
+      overlay={menu}
       placement="bottomRight"
       trigger={["click"]}
       arrow
     >
-      <Badge count={unreadNotifications.length} offset={[5, 0]}>
+      <Badge count={unreadNotifications.filter(n => !n.isRead).length} offset={[5, 0]}>
         <Button
           type="text"
           shape="circle"

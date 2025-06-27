@@ -375,16 +375,13 @@ const editCourse = async (req, res) => {
     console.log('Video mapping by lesson index:', videoMapByLessonIndex);
     console.log('PDF mapping by lesson index:', pdfMapByLessonIndex);
 
-    // Process each lesson individually
     parsedLessons.forEach((lesson, arrayIndex) => {
       let existingLesson = null;
 
-      // Find existing lesson by ID if it exists
       if (lesson._id) {
         existingLesson = course.lessons.find((l) => l._id.toString() === lesson._id);
       }
 
-      // Get new files for THIS specific lesson only
       const newVideosForThisLesson = videoMapByLessonIndex[arrayIndex] || [];
       const newPdfsForThisLesson = pdfMapByLessonIndex[arrayIndex] || [];
 
@@ -392,15 +389,12 @@ const editCourse = async (req, res) => {
       console.log('New videos for this lesson:', newVideosForThisLesson);
       console.log('New PDFs for this lesson:', newPdfsForThisLesson);
 
-      // Handle videos - only combine videos that belong to THIS lesson
       let finalVideos = [];
 
-      // Add existing videos from the database (if updating existing lesson)
       if (existingLesson && existingLesson.video_url) {
         finalVideos = [...existingLesson.video_url];
       }
 
-      // Add existing video URLs from the form data (preserved existing videos)
       if (lesson.video_urls) {
         Object.values(lesson.video_urls).forEach(url => {
           if (url && !finalVideos.includes(url)) {
@@ -409,7 +403,6 @@ const editCourse = async (req, res) => {
         });
       }
 
-      // Add backward compatibility for single video_url
       if (lesson.video_url) {
         const singleVideoUrls = Array.isArray(lesson.video_url) ? lesson.video_url : [lesson.video_url];
         singleVideoUrls.forEach(url => {
@@ -419,22 +412,18 @@ const editCourse = async (req, res) => {
         });
       }
 
-      // Add NEW videos uploaded for THIS lesson only
       newVideosForThisLesson.forEach(url => {
         if (!finalVideos.includes(url)) {
           finalVideos.push(url);
         }
       });
 
-      // Handle attachments - only for THIS lesson
       let finalAttachments = [];
 
-      // Add existing attachments from database
       if (existingLesson && existingLesson.attachments) {
         finalAttachments = [...existingLesson.attachments];
       }
 
-      // Add existing attachments from form data
       if (lesson.attachments) {
         lesson.attachments.forEach(attachment => {
           if (attachment.pdf_url && !finalAttachments.some(a => a.pdf_url === attachment.pdf_url)) {
@@ -443,7 +432,6 @@ const editCourse = async (req, res) => {
         });
       }
 
-      // Add new PDFs for THIS lesson only
       newPdfsForThisLesson.forEach(pdf => {
         if (!finalAttachments.some(a => a.pdf_url === pdf.pdf_url)) {
           finalAttachments.push(pdf);
@@ -454,14 +442,12 @@ const editCourse = async (req, res) => {
       console.log(`Final attachments for lesson ${arrayIndex}:`, finalAttachments);
 
       if (existingLesson) {
-        // Update existing lesson
         existingLesson.title = lesson.title || existingLesson.title;
         existingLesson.description = lesson.description || existingLesson.description;
         existingLesson.duration = lesson.duration || existingLesson.duration;
         existingLesson.video_url = finalVideos;
         existingLesson.attachments = finalAttachments;
       } else {
-        // Create new lesson
         course.lessons.push({
           _id: new mongoose.Types.ObjectId(),
           title: lesson.title || `Lesson ${arrayIndex + 1}`,
@@ -632,6 +618,35 @@ const deleteAttachmentFromLesson = async (req, res) => {
     });
   }
 };
+
+
+const deleteCoursePdf = async (req, res) => {
+  try {
+    const { courseId } = req.params;
+    const course = await Course.findById(courseId)
+    if (!course) {
+      return res.status(404).json({ message: 'course not found!!' })
+    }
+
+    await Course.findByIdAndUpdate(
+      courseId,
+      { $unset: { course_pdf: "" } }
+    );
+
+    try {
+      await deleteFileFromStorage(attachmentUrl);
+    } catch (storageError) {
+      console.error('Failed to delete attachment from storage:', storageError);
+    }
+
+    return res.status(200).json({ message: "attachmet deleted successfully" })
+
+  }
+  catch (error) {
+    console.log(error.message)
+    return res.status(500).json({ message: error.message })
+  }
+}
 
 
 const getPurchasedCourses = async (req, res) => {
@@ -889,44 +904,44 @@ const viewCourseByAdmin = async (req, res) => {
   }
 };
 
-const deleteLesson = async (req, res) => {
+const deleteLessons = async (req, res) => {
   try {
-    const { courseId, lessonIds } = req.body;
-
-    if (!courseId || !Array.isArray(lessonIds) || lessonIds.length === 0) {
-      return res
-        .status(400)
-        .json({ message: "Course ID and lesson IDs are required!" });
-    }
+    const { lessonId, courseId } = req.params;
 
     const course = await Course.findById(courseId);
     if (!course) {
       return res.status(404).json({ message: "Course not found!" });
     }
 
-    const originalLessonCount = course.lessons.length;
-
-    course.lessons = course.lessons.filter(
-      (lesson) => !lessonIds.includes(lesson._id.toString())
+    const lesson = course.lessons.find(
+      (lesson) => lesson._id.toString() === lessonId
     );
 
-    if (course.lessons.length === originalLessonCount) {
-      return res
-        .status(404)
-        .json({ message: "No matching lessons found to delete!" });
+    if (!lesson) {
+      return res.status(404).json({ message: "Lesson not found!" });
     }
 
-    await course.save();
+    // Get lesson video URLs to delete
+    const videoUrls = lesson.video_url || [];
 
-    return res.status(200).json({
-      message: "Lessons deleted successfully!",
-      remainingLessons: course.lessons.length,
+    // Remove lesson from course
+    await Course.findByIdAndUpdate(courseId, {
+      $pull: { lessons: { _id: lessonId } },
     });
+
+    // Remove lesson videos from storage
+    for (const video of videoUrls) {
+      await deleteVideoFromStorage(video); // <- your custom function
+    }
+
+    return res.status(200).json({ message: "Lesson and associated videos deleted." });
+
   } catch (error) {
-    console.error(error.message);
+    console.error(error);
     return res.status(500).json({ message: error.message });
   }
 };
+
 
 const updateQA = async (req, res) => {
   try {
@@ -1115,7 +1130,6 @@ module.exports = {
   getAllCompletedUsers,
   editCourse,
   viewCourseByAdmin,
-  deleteLesson,
   updateQA,
   addOfflineCourse,
   addOfflineCourse,
@@ -1126,5 +1140,7 @@ module.exports = {
   editOfflineCourse,
   viewCourse,
   deleteLessonVideos,
-  deleteAttachmentFromLesson
+  deleteAttachmentFromLesson,
+  deleteCoursePdf,
+  deleteLessons
 };

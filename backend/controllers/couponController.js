@@ -130,7 +130,7 @@ const deleteCoupon = async (req, res) => {
 
 const getCoupon = async (req, res) => {
   try {
-    const coupon = await Coupon.find({});
+    const coupon = await Coupon.find({}).sort({ createdAt:-1 })
     if (!coupon) {
       return res.status(404).json({ message: "coupon not found!" });
     }

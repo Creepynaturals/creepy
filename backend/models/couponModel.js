@@ -30,7 +30,7 @@ const couponSchema = new mongoose.Schema({
   expiry: {
     type: Date,
   },
-});
+},{ timestamps:true });
 
 const Coupon = mongoose.model("Coupon", couponSchema);
 
