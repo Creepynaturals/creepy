@@ -441,6 +441,49 @@ export const adminApi = createApi({
       }),
       invalidatesTags: ['Course'],
     }),
+    deleteCompanyLogo: builder.mutation({
+      query: (companyId) => ({
+        url: `/delete-logo/${companyId}`,
+        method: 'PUT',
+      }),
+      invalidatesTags: ['Company'],
+    }),
+    updateAdmin: builder.mutation({
+      query: (formData) => ({
+        url: '/update-admin',
+        method: 'PUT',
+        body: formData,
+      }),
+      invalidatesTags: ['Admin'],
+    }),
+    deleteAdminImage: builder.mutation({
+      query: (profileImageUrl) => ({
+        url: '/delete-image',
+        method: 'PUT',
+        body: { profileImageUrl },
+      }),
+      invalidatesTags: ['Admin'],
+    }),
+    sendAdminOtp: builder.mutation({
+      query: (email) => ({
+        url: '/admin-forget-password',
+        method: 'POST',
+        body: { email },
+      }),
+    }),
+    verifyOtpAndResetPassword: builder.mutation({
+      query: (data) => ({
+        url: '/admin-reset-password',
+        method: 'POST',
+        body: data,
+      }),
+    }),
+     getCategoriesForParentSelection: builder.query({
+      query: (excludeId) => ({
+        url: excludeId ? `/parent-selection?excludeId=${excludeId}` : '/categories/parent-selection',
+        method: 'GET',
+      }),
+    }),
   }),
 });
 
@@ -508,5 +551,12 @@ export const {
   useViewOfflineCourseQuery,
   useDeleteVideoFromLessonMutation,
   useDeleteAttachmentFromLessonMutation,
-  useDeleteCoursePdfMutation
+  useDeleteCoursePdfMutation,
+  useDeleteCompanyLogoMutation,
+  useUpdateAdminMutation,
+  useDeleteAdminImageMutation,
+  useSendAdminOtpMutation,
+  useVerifyOtpAndResetPasswordMutation,
+  useGetCategoriesForParentSelectionQuery
+
 } = adminApi;

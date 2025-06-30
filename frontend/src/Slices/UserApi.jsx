@@ -260,8 +260,16 @@ export const userApi = createApi({
         method: "PATCH",
       }),
     }),
-     getAlumniDetails: builder.query({
+    getAlumniDetails: builder.query({
       query: () => "/alumni",
+    }),
+    deleteProfileImage: builder.mutation({
+      query: (profileImageUrl) => ({
+        url: '/delete-profile',
+        method: 'PUT',
+        body: { profileImageUrl },
+      }),
+      invalidatesTags: ['User'], // or ['Admin'] if it's admin profile
     }),
   }),
 });
@@ -309,5 +317,6 @@ export const {
   useGetUserAboutContentQuery,
   useMarkNotificationAsReadMutation,
   useGetAlumniDetailsQuery,
-  useViewCourseByIdQuery
+  useViewCourseByIdQuery,
+  useDeleteProfileImageMutation
 } = userApi;

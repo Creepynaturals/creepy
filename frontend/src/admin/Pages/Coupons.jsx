@@ -87,6 +87,14 @@ const Coupons = () => {
       dataIndex: "coupon_code",
       key: "coupon_code",
       align: "center",
+      render: (text, record) => {
+        const isExpired = new Date(record.expiry) < new Date();
+        return (
+          <span style={{ color: isExpired ? 'red' : 'inherit' }}>
+            {text}
+          </span>
+        );
+      },
     },
     {
       title: "Discount Type",

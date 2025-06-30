@@ -1,4 +1,4 @@
-import React, { useState} from "react";
+import React, { useState } from "react";
 import { Modal, Button, Typography, Row, Col, Image, message, Spin } from "antd";
 import {
   useCreatePaymentMutation,
@@ -8,6 +8,7 @@ import {
 const PaymentModal = ({ isModalOpen, closeModal, cart, discountedTotal }) => {
   if (!cart || !cart.courses || cart.courses.length === 0) return null;
   const [loading, setLoading] = useState(false);
+  console.log(discountedTotal, 'total')
 
   const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
   const [createPayment] = useCreatePaymentMutation();
@@ -25,10 +26,12 @@ const PaymentModal = ({ isModalOpen, closeModal, cart, discountedTotal }) => {
     setLoading(true);
     try {
       const response = await createPayment({
-        amount: totalAmount,
+        amount: discountedTotal,
         currency: "INR",
         courseId: courseIds,
       }).unwrap();
+      closeModal();
+
 
       const razorpayOrderId = response.purchase?.payment?.razorpayOrderId;
       const purchaseId = response.purchase?._id;
@@ -128,6 +131,9 @@ const PaymentModal = ({ isModalOpen, closeModal, cart, discountedTotal }) => {
                   </Typography.Paragraph>
                   <Typography.Paragraph>
                     <strong>Duration:</strong> {item.course.course_duration} hours
+                  </Typography.Paragraph>
+                  <Typography.Paragraph>
+                    <strong>Final Price</strong> {discountedTotal}
                   </Typography.Paragraph>
                 </Col>
               </Row>

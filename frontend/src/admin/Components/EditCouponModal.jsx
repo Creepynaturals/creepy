@@ -10,13 +10,19 @@ import {
   Col,
 } from "antd";
 import { useEditCouponMutation } from "../../../../frontend/src/Slices/AdminApi";
-import moment from "moment";
+import dayjs from 'dayjs';
+
 
 const { Option } = Select;
 
 const EditCouponModal = ({ visible, coupon, onClose }) => {
   const [form] = Form.useForm();
   const [editCoupon, { isLoading }] = useEditCouponMutation();
+
+  const formattedInitialValues = {
+    ...initialValues,
+    expireDate: initialValues.expireDate ? moment(initialValues.expireDate) : null
+  };
 
   useEffect(() => {
     if (coupon) {

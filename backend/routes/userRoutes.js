@@ -20,7 +20,8 @@ const {
   verifyOTPAndResetPassword,
   forgotPassword,
   markRead,
-  getAllAlumni
+  getAllAlumni,
+  deleteProfileImage
 } = require("../controllers/userController");
 
 const { getAllCategory } = require("../controllers/categoryController");
@@ -73,7 +74,7 @@ userroute.get("/payment", authenticateUser, getPaymentHistory);
 userroute.get("/review/:courseId", authenticateUser, getReview);
 userroute.get("/status/:courseId", authenticateUser, checkCourseStatus);
 userroute.get("/cart", authenticateUser, getCart);
-userroute.get("/course/:courseId",authenticateUser, viewCoursesUser);
+userroute.get("/course/:courseId", authenticateUser, viewCoursesUser);
 userroute.get("/status", authenticateUser, getAllUserCoursesStatus);
 userroute.get("/reviews", getAllReviews);
 userroute.get("/secure-stream", getLiveLink);
@@ -81,15 +82,15 @@ userroute.get("/live", liveSession);
 userroute.get("/user-coupon", authenticateUser, getCoupon);
 userroute.get("/certificates", authenticateUser, getCertificate);
 userroute.get("/notifications", authenticateUser, getNotifications);
-userroute.get("/blogs",getAllBlogs);
+userroute.get("/blogs", getAllBlogs);
 userroute.get("/blog/:id", getBlogById);
 userroute.get("/gallery", getGalleryImages);
 userroute.get("/company-details", getCompanyDetails);
 userroute.get("/home", getHeroSection);
 userroute.get("/about", getAboutContent);
-userroute.get('/alumni',getAllAlumni);
-userroute.get('/offline',getOffline)
-userroute.get('/courses/:courseId',viewCourse)
+userroute.get('/alumni', getAllAlumni);
+userroute.get('/offline', getOffline)
+userroute.get('/courses/:courseId', viewCourse)
 
 // POST Routes
 userroute.post("/register", userRegister);
@@ -111,7 +112,8 @@ userroute.post("/enquiry", sendMessage);
 userroute.put("/profile", authenticateUser, updateProfile);
 userroute.put("/remove/:courseId", authenticateUser, removeFromCart);
 userroute.put("/update-qa", authenticateUser, updateQA);
+userroute.put('/delete-profile',authenticateUser,deleteProfileImage)
 
-userroute.patch('/markread/:id',authenticateUser,markRead)
+userroute.patch('/markread/:id', authenticateUser, markRead)
 
 module.exports = userroute;

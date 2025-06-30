@@ -138,7 +138,7 @@ const addCourse = async (req, res) => {
     console.log(req.files)
     console.log("REQ BODY", req.body);
     console.log(req.body, 'body')
-    const coursePdfFile = req.files.course_pdf?.[0];
+    const coursePdfFiles = req.files.course_pdfs || [];
 
     if (!req.files.course_image || req.files.course_image.length === 0) {
       return res.status(400).json({ message: "Course image is required" });
@@ -150,8 +150,16 @@ const addCourse = async (req, res) => {
     //     .json({ message: "At least one lesson video must be uploaded" });
     // }
 
-    if (!coursePdfFile) {
-      return res.status(400).json({ message: "Course PDF is required" });
+    if (!coursePdfFiles || coursePdfFiles.length === 0) {
+      return res.status(400).json({ message: "At least one course PDF is required" });
+    }
+
+    for (const pdfFile of coursePdfFiles) {
+      if (pdfFile.mimetype !== "application/pdf") {
+        return res.status(400).json({
+          message: `File ${pdfFile.originalname} must be a PDF file`
+        });
+      }
     }
 
     // if (coursePdfFile.mimetype !== "application/pdf") {
@@ -255,6 +263,8 @@ const addCourse = async (req, res) => {
       };
     });
 
+    const coursePdfUrls = coursePdfFiles.map(pdfFile => pdfFile.location);
+
     const lessonsWithoutVideos = processedLessons.filter((lesson, index) =>
       !lesson.video_url || lesson.video_url.length === 0
     );
@@ -274,7 +284,7 @@ const addCourse = async (req, res) => {
       course_duration,
       lessons: processedLessons,
       course_image: req.files.course_image[0].location,
-      course_pdf: coursePdfFile.location,
+      course_pdf: coursePdfUrls,
       course_type: 'Online'
     });
 
@@ -320,150 +330,273 @@ const listCourses = async (req, res) => {
 
 const editCourse = async (req, res) => {
   try {
-    console.log(req.files, 'files-requested');
+    // Set longer timeout for this specific operation
+    req.setTimeout(600000); // 10 minutes
+    res.setTimeout(600000);
+
+    console.log('=== COURSE EDIT DEBUG START ===');
+    console.log('Request timestamp:', new Date().toISOString());
+    console.log('Files received:', req.files ? Object.keys(req.files) : 'No files');
+    
+    if (req.files) {
+      Object.keys(req.files).forEach(key => {
+        console.log(`${key}: ${req.files[key].length} files`);
+      });
+    }
 
     const { courseId } = req.params;
+
     const { course_title, course_description, price, category, lessons, duration } = req.body;
 
-    const course = await Course.findById(courseId);
+    console.log('Course ID:', courseId);
+    console.log('Lessons data length:', lessons ? (Array.isArray(lessons) ? lessons.length : 'JSON string') : 'No lessons');
+
+    const course = await Course.findById(courseId)
+    console.log(course,'course')
     if (!course) return res.status(404).json({ message: "Course not found" });
 
+    console.log('Existing course found, current lessons count:', course.lessons.length);
+
+    // Update basic course fields
     course.course_title = course_title || course.course_title;
     course.category = category || course.category;
     course.price = price || course.price;
     course.course_description = course_description || course.course_description;
     course.course_duration = duration || course.course_duration;
 
+    // Handle course image
     if (req.files?.course_image?.length > 0) {
+      console.log('Updating course image:', req.files.course_image[0].location);
       course.course_image = req.files.course_image[0].location;
     }
 
+    // Handle course PDF
     if (req.files?.course_pdf?.length > 0) {
+      console.log('Updating course PDF:', req.files.course_pdf[0].location);
       course.course_pdf = req.files.course_pdf[0].location;
     }
 
-    const parsedLessons = Array.isArray(lessons) ? lessons : JSON.parse(lessons);
+    // Parse lessons safely
+    let parsedLessons = [];
+    try {
+      parsedLessons = Array.isArray(lessons) ? lessons : JSON.parse(lessons);
+      console.log('Successfully parsed lessons:', parsedLessons.length);
+    } catch (parseError) {
+      console.error('Error parsing lessons:', parseError);
+      return res.status(400).json({ message: "Invalid lessons data format" });
+    }
+
     const videoFiles = req.files?.lesson_videos || [];
     const pdfFiles = req.files?.lesson_pdfs || [];
 
-    // Map video files by lesson index from filename
+    console.log('Video files to process:', videoFiles.length);
+    console.log('PDF files to process:', pdfFiles.length);
+
+    // Enhanced file mapping with better error handling
     const videoMapByLessonIndex = {};
-    videoFiles.forEach((file) => {
+    const pdfMapByLessonIndex = {};
+
+    // Process video files
+    videoFiles.forEach((file, index) => {
+      console.log(`Processing video file ${index + 1}/${videoFiles.length}: ${file.originalname}`);
       const match = file.originalname.match(/lesson_(\d+)_/);
       if (match) {
         const lessonIndex = parseInt(match[1]);
-        if (!videoMapByLessonIndex[lessonIndex]) videoMapByLessonIndex[lessonIndex] = [];
+        if (!videoMapByLessonIndex[lessonIndex]) {
+          videoMapByLessonIndex[lessonIndex] = [];
+        }
         videoMapByLessonIndex[lessonIndex].push(file.location);
+        console.log(`✓ Mapped video to lesson ${lessonIndex}`);
       } else {
-        console.log(`Could not parse lesson index from filename: ${file.originalname}`);
+        console.warn(`⚠️ Could not parse lesson index from filename: ${file.originalname}`);
       }
     });
 
-    // Map PDF files by lesson index from filename
-    const pdfMapByLessonIndex = {};
-    pdfFiles.forEach((pdf) => {
+    // Process PDF files
+    pdfFiles.forEach((pdf, index) => {
+      console.log(`Processing PDF file ${index + 1}/${pdfFiles.length}: ${pdf.originalname}`);
       const match = pdf.originalname.match(/lesson_(\d+)_/);
       if (match) {
         const lessonIndex = parseInt(match[1]);
-        if (!pdfMapByLessonIndex[lessonIndex]) pdfMapByLessonIndex[lessonIndex] = [];
+        if (!pdfMapByLessonIndex[lessonIndex]) {
+          pdfMapByLessonIndex[lessonIndex] = [];
+        }
         pdfMapByLessonIndex[lessonIndex].push({ pdf_url: pdf.location });
+        console.log(`✓ Mapped PDF to lesson ${lessonIndex}`);
       } else {
-        console.log(`Could not parse lesson index from PDF filename: ${pdf.originalname}`);
+        console.warn(`⚠️ Could not parse lesson index from PDF filename: ${pdf.originalname}`);
       }
     });
 
-    console.log('Video mapping by lesson index:', videoMapByLessonIndex);
-    console.log('PDF mapping by lesson index:', pdfMapByLessonIndex);
+    console.log('Video mapping summary:', Object.keys(videoMapByLessonIndex).map(key => `Lesson ${key}: ${videoMapByLessonIndex[key].length} videos`));
+    console.log('PDF mapping summary:', Object.keys(pdfMapByLessonIndex).map(key => `Lesson ${key}: ${pdfMapByLessonIndex[key].length} PDFs`));
 
-    parsedLessons.forEach((lesson, arrayIndex) => {
-      let existingLesson = null;
+    // Process lessons in smaller batches to avoid memory issues
+    const BATCH_SIZE = 3;
+    console.log(`Processing ${parsedLessons.length} lessons in batches of ${BATCH_SIZE}`);
 
-      if (lesson._id) {
-        existingLesson = course.lessons.find((l) => l._id.toString() === lesson._id);
-      }
+    for (let batchStart = 0; batchStart < parsedLessons.length; batchStart += BATCH_SIZE) {
+      const batchEnd = Math.min(batchStart + BATCH_SIZE, parsedLessons.length);
+      const currentBatch = parsedLessons.slice(batchStart, batchEnd);
+      
+      console.log(`Processing batch ${Math.floor(batchStart / BATCH_SIZE) + 1}: lessons ${batchStart} to ${batchEnd - 1}`);
 
-      const newVideosForThisLesson = videoMapByLessonIndex[arrayIndex] || [];
-      const newPdfsForThisLesson = pdfMapByLessonIndex[arrayIndex] || [];
+      for (let i = 0; i < currentBatch.length; i++) {
+        const arrayIndex = batchStart + i;
+        const lesson = currentBatch[i];
+        
+        console.log(`\n--- Processing lesson ${arrayIndex} (ID: ${lesson._id || 'NEW'}) ---`);
 
-      console.log(`Processing lesson at array index ${arrayIndex} (ID: ${lesson._id}):`);
-      console.log('New videos for this lesson:', newVideosForThisLesson);
-      console.log('New PDFs for this lesson:', newPdfsForThisLesson);
+        let existingLesson = null;
+        if (lesson._id) {
+          existingLesson = course.lessons.find((l) => l._id.toString() === lesson._id);
+          console.log('Existing lesson found:', !!existingLesson);
+        }
 
-      let finalVideos = [];
+        const newVideosForThisLesson = videoMapByLessonIndex[arrayIndex] || [];
+        const newPdfsForThisLesson = pdfMapByLessonIndex[arrayIndex] || [];
 
-      if (existingLesson && existingLesson.video_url) {
-        finalVideos = [...existingLesson.video_url];
-      }
+        console.log(`New videos for lesson ${arrayIndex}:`, newVideosForThisLesson.length);
+        console.log(`New PDFs for lesson ${arrayIndex}:`, newPdfsForThisLesson.length);
 
-      if (lesson.video_urls) {
-        Object.values(lesson.video_urls).forEach(url => {
-          if (url && !finalVideos.includes(url)) {
+        // Build final videos array
+        let finalVideos = [];
+
+        // Add existing videos
+        if (existingLesson && existingLesson.video_url) {
+          finalVideos = [...existingLesson.video_url];
+          console.log(`Added ${finalVideos.length} existing videos`);
+        }
+
+        // Add videos from lesson.video_urls object
+        if (lesson.video_urls && typeof lesson.video_urls === 'object') {
+          const videoUrlsArray = Object.values(lesson.video_urls).filter(url => url && url.trim());
+          videoUrlsArray.forEach(url => {
+            if (!finalVideos.includes(url)) {
+              finalVideos.push(url);
+            }
+          });
+          console.log(`Added ${videoUrlsArray.length} videos from video_urls object`);
+        }
+
+        // Add videos from lesson.video_url
+        if (lesson.video_url) {
+          const singleVideoUrls = Array.isArray(lesson.video_url) ? lesson.video_url : [lesson.video_url];
+          singleVideoUrls.forEach(url => {
+            if (url && url.trim() && !finalVideos.includes(url)) {
+              finalVideos.push(url);
+            }
+          });
+          console.log(`Added ${singleVideoUrls.length} videos from video_url`);
+        }
+
+        // Add newly uploaded videos
+        newVideosForThisLesson.forEach(url => {
+          if (!finalVideos.includes(url)) {
             finalVideos.push(url);
           }
         });
-      }
+        console.log(`Added ${newVideosForThisLesson.length} newly uploaded videos`);
 
-      if (lesson.video_url) {
-        const singleVideoUrls = Array.isArray(lesson.video_url) ? lesson.video_url : [lesson.video_url];
-        singleVideoUrls.forEach(url => {
-          if (url && !finalVideos.includes(url)) {
-            finalVideos.push(url);
+        // Build final attachments array
+        let finalAttachments = [];
+
+        // Add existing attachments
+        if (existingLesson && existingLesson.attachments) {
+          finalAttachments = [...existingLesson.attachments];
+          console.log(`Added ${finalAttachments.length} existing attachments`);
+        }
+
+        // Add attachments from lesson data
+        if (lesson.attachments && Array.isArray(lesson.attachments)) {
+          lesson.attachments.forEach(attachment => {
+            if (attachment.pdf_url && !finalAttachments.some(a => a.pdf_url === attachment.pdf_url)) {
+              finalAttachments.push(attachment);
+            }
+          });
+        }
+
+        // Add newly uploaded PDFs
+        newPdfsForThisLesson.forEach(pdf => {
+          if (!finalAttachments.some(a => a.pdf_url === pdf.pdf_url)) {
+            finalAttachments.push(pdf);
           }
         });
-      }
+        console.log(`Final attachments count: ${finalAttachments.length}`);
 
-      newVideosForThisLesson.forEach(url => {
-        if (!finalVideos.includes(url)) {
-          finalVideos.push(url);
+        console.log(`Final lesson ${arrayIndex} summary:`);
+        console.log(`- Videos: ${finalVideos.length}`);
+        console.log(`- Attachments: ${finalAttachments.length}`);
+
+        // Update or create lesson
+        if (existingLesson) {
+          console.log(`Updating existing lesson ${arrayIndex}`);
+          existingLesson.title = lesson.title || existingLesson.title;
+          existingLesson.description = lesson.description || existingLesson.description;
+          existingLesson.duration = lesson.duration || existingLesson.duration;
+          existingLesson.video_url = finalVideos;
+          existingLesson.attachments = finalAttachments;
+        } else {
+          console.log(`Creating new lesson ${arrayIndex}`);
+          course.lessons.push({
+            _id: new mongoose.Types.ObjectId(),
+            title: lesson.title || `Lesson ${arrayIndex + 1}`,
+            description: lesson.description || "",
+            duration: lesson.duration || 0,
+            video_url: finalVideos,
+            attachments: finalAttachments,
+          });
         }
-      });
-
-      let finalAttachments = [];
-
-      if (existingLesson && existingLesson.attachments) {
-        finalAttachments = [...existingLesson.attachments];
       }
 
-      if (lesson.attachments) {
-        lesson.attachments.forEach(attachment => {
-          if (attachment.pdf_url && !finalAttachments.some(a => a.pdf_url === attachment.pdf_url)) {
-            finalAttachments.push(attachment);
-          }
-        });
+      // Add small delay between batches to prevent overwhelming the system
+      if (batchEnd < parsedLessons.length) {
+        console.log('Pausing briefly before next batch...');
+        await new Promise(resolve => setTimeout(resolve, 100));
       }
+    }
 
-      newPdfsForThisLesson.forEach(pdf => {
-        if (!finalAttachments.some(a => a.pdf_url === pdf.pdf_url)) {
-          finalAttachments.push(pdf);
-        }
+    console.log('\n=== SAVING COURSE ===');
+    console.log('Total lessons after processing:', course.lessons.length);
+    console.log('Save started at:', new Date().toISOString());
+
+    // Save with extended timeout and better error handling
+    try {
+      await course.save({ 
+        timeout: 300000, // 5 minutes
+        validateBeforeSave: true 
       });
+      console.log('Course saved successfully at:', new Date().toISOString());
+    } catch (saveError) {
+      console.error('Error saving course:', saveError);
+      throw new Error(`Failed to save course: ${saveError.message}`);
+    }
 
-      console.log(`Final videos for lesson ${arrayIndex}:`, finalVideos);
-      console.log(`Final attachments for lesson ${arrayIndex}:`, finalAttachments);
+    console.log('=== COURSE EDIT DEBUG END ===\n');
 
-      if (existingLesson) {
-        existingLesson.title = lesson.title || existingLesson.title;
-        existingLesson.description = lesson.description || existingLesson.description;
-        existingLesson.duration = lesson.duration || existingLesson.duration;
-        existingLesson.video_url = finalVideos;
-        existingLesson.attachments = finalAttachments;
-      } else {
-        course.lessons.push({
-          _id: new mongoose.Types.ObjectId(),
-          title: lesson.title || `Lesson ${arrayIndex + 1}`,
-          description: lesson.description || "",
-          duration: lesson.duration || 0,
-          video_url: finalVideos,
-          attachments: finalAttachments,
-        });
+    res.status(200).json({ 
+      message: "Course updated successfully", 
+      course: {
+        _id: course._id,
+        course_title: course.course_title,
+        lessons_count: course.lessons.length,
+        total_videos: course.lessons.reduce((sum, lesson) => sum + (lesson.video_url?.length || 0), 0),
+        total_attachments: course.lessons.reduce((sum, lesson) => sum + (lesson.attachments?.length || 0), 0)
       }
     });
 
-    await course.save();
-    res.status(200).json({ message: "Course updated successfully", course });
   } catch (error) {
-    console.error("Server Error:", error.message);
-    res.status(500).json({ message: error.message });
+    console.error("=== COURSE EDIT ERROR ===");
+    console.error("Error occurred at:", new Date().toISOString());
+    console.error("Error message:", error.message);
+    console.error("Error stack:", error.stack);
+    console.error("========================");
+    
+    res.status(500).json({ 
+      message: "Failed to update course",
+      error: error.message,
+      timestamp: new Date().toISOString()
+    });
   }
 };
 
@@ -640,7 +773,6 @@ const deleteCoursePdf = async (req, res) => {
     // }
 
     return res.status(200).json({ message: "attachmet deleted successfully" })
-
   }
   catch (error) {
     console.log(error.message)

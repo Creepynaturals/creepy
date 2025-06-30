@@ -18,9 +18,9 @@ dotenv.config();
 const port = process.env.PORT || 5001;
 
 app.post(
-  '/api/users/razorpay-webhook',
-  express.raw({ type: 'application/json' }),
-  paymentStatus
+    '/api/users/razorpay-webhook',
+    express.raw({ type: 'application/json' }),
+    paymentStatus
 );
 
 const allowedOrigins = [
@@ -74,6 +74,14 @@ app.set("io", io);
         server.listen(port, "0.0.0.0", () => {
             console.log(`Server running on port ${port}`);
         });
+        server.timeout = 600000;
+        server.keepAliveTimeout = 600000;
+        server.headersTimeout = 600000;
+
+        console.log('Server timeouts set to 10 minutes');
+
+
+        console.log('Server timeouts set to 30 minutes for large uploads');
     } catch (error) {
         console.error("Failed to connect to database. Server not started.");
         process.exit(1);

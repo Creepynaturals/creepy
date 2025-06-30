@@ -135,47 +135,72 @@ const AdminBlog = () => {
 
   const handleSave = async () => {
     try {
-      setIsLoading(true);
-      const values = await form.validateFields();
-      console.log(values, 'values')
 
-      // Validate required image (keep your existing image validation logic)
+      // Custom validation first
+      if (!form.getFieldValue("title")) {
+        message.error("Please add title!");
+        return;
+      }
+
+      if (!form.getFieldValue("description")) {
+        message.error("Please add description!");
+        return;
+      }
+
+      if (!form.getFieldValue("course")) {
+        message.error("Please select course!");
+        return;
+      }
+
+      if (!imageFile) {
+        message.error("Please add an image.");
+        return;
+      }
+
+
+      if (sections.length === 0) {
+        message.error("Please add at least one subsection.");
+        return;
+      }
+
+      const hasInvalidSection = sections.some(
+        (section) =>
+          !section.subtitle?.trim() || !section.subdescription?.trim()
+      );
+      if (hasInvalidSection) {
+        message.error("Please fill in all subsection titles and descriptions.");
+        return;
+      }
+
+      // Only run Ant Design validation if your custom checks pass
+      const values = await form.validateFields();
+      console.log(values, 'val')
+
+      setIsLoading(true);
 
       const formData = new FormData();
       formData.append("title", values.title);
       formData.append("description", values.description);
-      formData.append('course', values.course)
+      formData.append("course", values.course);
       formData.append("sections", JSON.stringify(sections));
 
-      if (imageFile) {
-        formData.append("image", imageFile);
-      }
-
-      if (videoFile) {
-        formData.append("video", videoFile);
-      }
+      if (imageFile) formData.append("image", imageFile);
+      if (videoFile) formData.append("video", videoFile);
 
       if (modalMode === "edit") {
         formData.append("deleteExistingImage", deleteExistingImage);
         formData.append("deleteExistingVideo", deleteExistingVideo);
-
         if (deleteExistingVideo && !videoFile) {
           formData.append("video", "");
         }
       }
 
-      let response;
-      if (modalMode === "create") {
-        response = await createBlog(formData).unwrap();
-        message.success("Blog created successfully");
-      } else {
-        response = await updateBlog({
-          id: currentBlogId,
-          data: formData,
-        }).unwrap();
-        message.success("Blog updated successfully");
-      }
+      const response =
+        modalMode === "create"
+          ? await createBlog(formData).unwrap()
+          : await updateBlog({ id: currentBlogId, data: formData }).unwrap();
 
+      message.success(`Blog ${modalMode === "create" ? "created" : "updated"} successfully`);
       setIsModalOpen(false);
       form.resetFields();
       setImageFile(null);
@@ -188,14 +213,13 @@ const AdminBlog = () => {
       refetchBlogs();
     } catch (err) {
       console.error("Error saving blog:", err);
-      message.error(
-        `Failed to save blog: ${err.data?.message || err.message || "Unknown error"
-        }`
-      );
+      message.error(err?.message || "Failed to save blog.");
     } finally {
       setIsLoading(false);
     }
   };
+
+
 
   const showDeleteConfirm = (blog) => {
     setBlogToDelete(blog);
@@ -225,6 +249,8 @@ const AdminBlog = () => {
     setExistingVideo(null);
     setVideoFile(null);
   };
+
+  console.log(sections, 'sections')
 
   return (
     <div style={{ padding: "24px" }}>
@@ -428,16 +454,12 @@ const AdminBlog = () => {
                 accept="image/*"
                 beforeUpload={(file) => {
                   const isValidType = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type);
-                  const isLt5MB = file.size / 1024 / 1024 < 5;
 
                   if (!isValidType) {
                     message.error('You can only upload JPG/PNG/WEBP/GIF files!');
                     return Upload.LIST_IGNORE;
                   }
-                  if (!isLt5MB) {
-                    message.error('Image must be smaller than 5MB!');
-                    return Upload.LIST_IGNORE;
-                  }
+
 
                   setImageFile(file);
                   return false;
@@ -468,9 +490,7 @@ const AdminBlog = () => {
                   if (videoFile && !['video/mp4', 'video/quicktime'].includes(videoFile.type)) {
                     return Promise.reject(new Error('Only MP4/MOV videos are allowed'));
                   }
-                  if (videoFile && (videoFile.size / 1024 / 1024 > 50)) {
-                    return Promise.reject(new Error('Video must be smaller than 50MB'));
-                  }
+
                   return Promise.resolve();
                 }
               }
@@ -526,10 +546,7 @@ const AdminBlog = () => {
                     message.error('You can only upload MP4/MOV files!');
                     return Upload.LIST_IGNORE;
                   }
-                  if (!isLt50MB) {
-                    message.error('Video must be smaller than 50MB!');
-                    return Upload.LIST_IGNORE;
-                  }
+
 
                   setVideoFile(file);
                   setDeleteExistingVideo(false);
@@ -559,34 +576,47 @@ const AdminBlog = () => {
             )}
           </Form.Item>
 
-          <Form.Item label="Sub Sections">
+          <Form.Item
+            label="Sub Sections"
+          >
             {sections.map((section, index) => (
               <Space
                 key={index}
                 direction="vertical"
-                style={{ display: "block", marginBottom: 16 }}
+                style={{
+                  display: "block",
+                  marginBottom: 16,
+                  padding: "12px",
+                  border: "1px solid #d9d9d9",
+                  borderRadius: "6px",
+                  backgroundColor: "#fafafa"
+                }}
               >
                 <Input
-                  placeholder="Subtitle"
+                  placeholder="Subtitle *"
                   value={section.subtitle}
+                   maxLength={200}
                   onChange={(e) =>
                     handleSectionChange(index, "subtitle", e.target.value)
                   }
+                  status={!section.subtitle || section.subtitle.trim() === "" ? "error" : ""}
                 />
                 <Input.TextArea
-                  placeholder="Subdescription"
+                  placeholder="Subdescription *"
                   rows={2}
                   value={section.subdescription}
                   onChange={(e) =>
                     handleSectionChange(index, "subdescription", e.target.value)
                   }
-                  style={{ marginTop: 16 }}
+                  style={{ marginTop: 8 }}
+                  status={!section.subdescription || section.subdescription.trim() === "" ? "error" : ""}
                 />
                 <Button
                   danger
                   type="text"
                   icon={<DeleteOutlined />}
                   onClick={() => removeSection(index)}
+                  style={{ marginTop: 8 }}
                 >
                   Remove Section
                 </Button>
@@ -597,6 +627,7 @@ const AdminBlog = () => {
               onClick={addSection}
               icon={<PlusOutlined />}
               block
+              style={{ marginTop: sections.length > 0 ? 16 : 0 }}
             >
               Add Section
             </Button>
@@ -738,10 +769,11 @@ const BlogDetailsView = ({ blog }) => {
           Published:{" "}
           {new Date(blog.createdAt).toLocaleDateString("en-GB", {
             day: "2-digit",
-            month: "2-digit",
+            month: "long",
             year: "numeric",
           })}
         </p>
+
         {blog.updatedAt !== blog.createdAt && (
           <p>
             Updated:{" "}

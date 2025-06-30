@@ -8,6 +8,7 @@ import {
   Row,
   Col,
 } from "antd";
+import dayjs from 'dayjs'
 import { useAddCouponMutation } from "../../../../frontend/src/Slices/AdminApi";
 
 const { Option } = Select;
@@ -29,17 +30,23 @@ const AddCouponModal = ({ visible, onClose }) => {
 
       await addCoupon(couponData).unwrap();
       message.success("Coupon added successfully");
+      form.resetFields();
       onClose();
     } catch (error) {
       message.error(error?.data?.message || "Failed to add coupon");
     }
   };
 
+  const handleCancel = () => {
+    form.resetFields();
+    onClose();
+  }
+
   return (
     <Modal
       title="Create Coupon"
       open={visible}
-      onCancel={onClose}
+      onCancel={handleCancel}
       onOk={form.submit}
       confirmLoading={isLoading}
       okButtonProps={{
@@ -85,6 +92,7 @@ const AddCouponModal = ({ visible, onClose }) => {
               <DatePicker
                 style={{ width: "100%" }}
                 format="DD/MM/YYYY"
+                disabledDate={(current) => current && current < dayjs().startOf('day')}
               />
             </Form.Item>
           </Col>

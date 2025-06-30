@@ -36,7 +36,7 @@ const CourseDetails = () => {
   const [currentLessonIndex, setCurrentLessonIndex] = useState(0);
   const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
 
-    useEffect(() => {
+  useEffect(() => {
     setCurrentVideoIndex(0);
     setIsPlaying(false);
   }, [currentLessonIndex]);
@@ -71,8 +71,31 @@ const CourseDetails = () => {
 
 
   const handlePrevious = () => {
-    if (currentLessonIndex > 0) {
-      setCurrentLessonIndex((prevIndex) => prevIndex - 1);
+    // Check if we're not at the first video of current lesson
+    if (currentVideoIndex > 0) {
+      // Move to previous video in current lesson
+      setCurrentVideoIndex(prevIndex => prevIndex - 1);
+      setIsPlaying(false);
+      setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.load();
+        }
+      }, 100);
+    } else if (currentLessonIndex > 0) {
+      // Move to previous lesson (last video of that lesson)
+      const prevLessonIndex = currentLessonIndex - 1;
+      const prevLesson = course.lessons[prevLessonIndex];
+
+      // Get videos of previous lesson
+      const prevLessonVideos = Array.isArray(prevLesson.video_url)
+        ? prevLesson.video_url.filter(url => url)
+        : prevLesson.video_url
+          ? [prevLesson.video_url]
+          : [];
+
+      setCurrentLessonIndex(prevLessonIndex);
+      // Set to last video of previous lesson
+      setCurrentVideoIndex(Math.max(0, prevLessonVideos.length - 1));
     }
   };
 
@@ -86,11 +109,39 @@ const CourseDetails = () => {
     }
   };
 
+
   const handleNext = () => {
-    if (currentLessonIndex < course.lessons.length - 1) {
-      setCurrentLessonIndex((prevIndex) => prevIndex + 1);
+    const currentVideos = getCurrentLessonVideos();
+
+    // Check if there are more videos in current lesson
+    if (currentVideoIndex < currentVideos.length - 1) {
+      // Move to next video in current lesson
+      setCurrentVideoIndex(prevIndex => prevIndex + 1);
+      setIsPlaying(false);
+      setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.load();
+        }
+      }, 100);
+    } else if (currentLessonIndex < course.lessons.length - 1) {
+      // Move to next lesson (first video)
+      setCurrentLessonIndex(prevIndex => prevIndex + 1);
+      // currentVideoIndex will be reset to 0 by useEffect
     }
   };
+
+
+  const isNextDisabled = () => {
+    const currentVideos = getCurrentLessonVideos();
+    return currentLessonIndex === course.lessons.length - 1 &&
+      currentVideoIndex === currentVideos.length - 1;
+  };
+
+  const isPrevDisabled = () => {
+    return currentLessonIndex === 0 && currentVideoIndex === 0;
+  };
+
+
 
   const playSelectedLesson = (index) => {
     setCurrentLessonIndex(index);
@@ -199,7 +250,7 @@ const CourseDetails = () => {
                     <Button
                       block
                       onClick={handlePrevious}
-                      disabled={currentLessonIndex === 0}
+                      disabled={isPrevDisabled()}
                       icon={<StepBackwardOutlined />}
                     />
                   </Col>
@@ -220,9 +271,7 @@ const CourseDetails = () => {
                     <Button
                       block
                       onClick={handleNext}
-                      disabled={
-                        currentLessonIndex === course.lessons.length - 1
-                      }
+                      disabled={isNextDisabled()}
                       icon={<StepForwardOutlined />}
                     />
                   </Col>

@@ -23,6 +23,7 @@ import {
 import {
   useUpdateProfileMutation,
   useGetUserProfileQuery,
+  useDeleteProfileImageMutation
 } from "../../../../frontend/src/Slices/UserApi";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
@@ -41,6 +42,7 @@ const UserProfile = () => {
     error,
     refetch,
   } = useGetUserProfileQuery(userId);
+  const [deleteProfileImage, { isLoading: isDeleting }] = useDeleteProfileImageMutation();
 
   const [isEditing, setIsEditing] = useState(false);
   const [profileImage, setProfileImage] = useState(null);
@@ -218,7 +220,7 @@ const UserProfile = () => {
     message.success("Profile image uploaded successfully!");
   };
 
-  const handleRemove = () => {
+  const handleRemove = async () => {
     confirm({
       title: 'Remove Profile Picture',
       icon: <ExclamationCircleOutlined />,
@@ -226,16 +228,23 @@ const UserProfile = () => {
       okText: 'Yes, Remove',
       okType: 'danger',
       cancelText: 'Cancel',
-      onOk() {
-        setProfileImage(null);
-        setFileObject(null);
-        message.success("Profile picture removed successfully!");
+      confirmLoading: isDeleting,
+      async onOk() {
+        try {
+          await deleteProfileImage(profileImage).unwrap();
+          setProfileImage(null);
+          setFileObject(null);
+          message.success("Profile picture removed successfully!");
+        } catch (error) {
+          message.error(`Failed to remove profile picture: ${error.data?.message || error.message}`);
+        }
       },
       onCancel() {
         console.log('Profile picture removal cancelled');
       },
     });
   };
+
 
   const handleEdit = () => setIsEditing(true);
 
@@ -251,7 +260,7 @@ const UserProfile = () => {
 
   const handleInputChange = (key, value) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    
+
     // Real-time validation
     const validation = validateField(key, value);
     if (!validation.isValid) {
@@ -262,7 +271,7 @@ const UserProfile = () => {
   const handleSave = async () => {
     // Validate all fields before saving
     const validation = validateAllFields();
-    
+
     if (!validation.isValid) {
       // Show all validation errors
       Object.values(validation.errors).forEach(error => {
@@ -434,17 +443,17 @@ const UserProfile = () => {
                     message.error('You can only upload image files!');
                     return false;
                   }
-                  
+
                   const isLt5M = file.size / 1024 / 1024 < 5;
                   if (!isLt5M) {
                     message.error('Image must be smaller than 5MB!');
                     return false;
                   }
-                  
+
                   handleUpload({ file });
-                  return false; 
+                  return false;
                 }}
-                accept="image/*" 
+                accept="image/*"
               >
                 <Button icon={<UploadOutlined />}>Upload</Button>
               </Upload>
@@ -478,13 +487,13 @@ const UserProfile = () => {
                 onClick={handleSave}
                 icon={<SaveOutlined />}
                 loading={isUpdating}
-                style={{backgroundColor: "#006d75"}}
+                style={{ backgroundColor: "#006d75" }}
               >
                 Save
               </Button>
             </>
           ) : (
-            <Button type="primary" onClick={handleEdit} style={{backgroundColor: "#006d75"}} icon={<EditOutlined />}>
+            <Button type="primary" onClick={handleEdit} style={{ backgroundColor: "#006d75" }} icon={<EditOutlined />}>
               Edit Profile
             </Button>
           )}
