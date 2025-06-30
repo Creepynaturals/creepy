@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Modal,
   Form,
@@ -12,30 +12,37 @@ import {
 import { useEditCouponMutation } from "../../../../frontend/src/Slices/AdminApi";
 import dayjs from 'dayjs';
 
-
 const { Option } = Select;
 
 const EditCouponModal = ({ visible, coupon, onClose }) => {
   const [form] = Form.useForm();
   const [editCoupon, { isLoading }] = useEditCouponMutation();
-
-  const formattedInitialValues = {
-    ...initialValues,
-    expireDate: initialValues.expireDate ? moment(initialValues.expireDate) : null
+  const [discountType, setDiscountType] = useState('percent');
+  const today = dayjs().startOf('day');
+  const disabledDate = (current) => {
+    return current && current < today;
   };
 
   useEffect(() => {
-    if (coupon) {
-      form.setFieldsValue({
+    if (coupon && visible) {
+      form.resetFields();
+
+      setDiscountType(coupon.coupon_type || 'percent');
+
+      const formValues = {
         couponCode: coupon.coupon_code || "",
-        discountType: coupon.coupon_type,
-        discount: coupon.percentage,
-        expireDate: coupon.expiry ? moment(coupon.expiry) : null,
-        maxUsable: coupon.max_times,
-        minOrder: coupon.min_order,
-      });
+        discountType: coupon.coupon_type || 'percent',
+        discount: coupon.percentage || 0,
+        expireDate: coupon.expiry ? dayjs(coupon.expiry) : null,
+        maxUsable: coupon.max_times || 0,
+        minOrder: coupon.min_order || 0,
+      };
+
+      setTimeout(() => {
+        form.setFieldsValue(formValues);
+      }, 0);
     }
-  }, [coupon, form]);
+  }, [coupon, form, visible]);
 
   const handleUpdateCoupon = async (values) => {
     try {
@@ -44,29 +51,46 @@ const EditCouponModal = ({ visible, coupon, onClose }) => {
         return;
       }
 
+      if (values.expireDate && values.expireDate.isBefore(today)) {
+        message.error("Expire date cannot be in the past!");
+        return;
+      }
+
       const updatedData = {
         id: coupon._id,
         coupon_code: values.couponCode,
         coupon_type: values.discountType,
         percentage: values.discount,
-        expiry: values.expireDate.format("YYYY-MM-DD"),
-        max_times: values.maxUsable,
-        min_order: values.minOrder,
+        expiry: values.expireDate ? values.expireDate.format("YYYY-MM-DD") : null,
+        max_times: values.maxUsable || 0,
+        min_order: values.minOrder || 0,
       };
 
       await editCoupon(updatedData).unwrap();
       message.success("Coupon updated successfully");
+      form.resetFields();
       onClose();
     } catch (error) {
       message.error(error?.data?.message || "Failed to update coupon");
     }
   };
 
+  const handleDiscountTypeChange = (value) => {
+    setDiscountType(value);
+    form.setFieldsValue({ discount: 0 });
+  };
+
+  const handleModalClose = () => {
+    form.resetFields();
+    setDiscountType('percent');
+    onClose();
+  };
+
   return (
     <Modal
       title="Edit Coupon"
       open={visible}
-      onCancel={onClose}
+      onCancel={handleModalClose}
       onOk={form.submit}
       okButtonProps={{
         style: {
@@ -75,6 +99,8 @@ const EditCouponModal = ({ visible, coupon, onClose }) => {
         },
       }}
       confirmLoading={isLoading}
+      destroyOnClose={true}
+      maskClosable={false}
     >
       <Form form={form} layout="vertical" onFinish={handleUpdateCoupon}>
         <Row gutter={16}>
@@ -98,7 +124,7 @@ const EditCouponModal = ({ visible, coupon, onClose }) => {
                 { required: true, message: "Please select discount type!" },
               ]}
             >
-              <Select>
+              <Select onChange={handleDiscountTypeChange}>
                 <Option value="percent">Percent</Option>
                 <Option value="fixed">Fixed</Option>
               </Select>
@@ -108,9 +134,23 @@ const EditCouponModal = ({ visible, coupon, onClose }) => {
               label="Expire Date *"
               rules={[
                 { required: true, message: "Please select expire date!" },
+                {
+                  validator: (_, value) => {
+                    if (value && value.isBefore(today)) {
+                      return Promise.reject(new Error('Expire date cannot be in the past!'));
+                    }
+                    return Promise.resolve();
+                  },
+                },
               ]}
             >
-              <DatePicker style={{ width: "100%" }} />
+              <DatePicker
+                style={{ width: "100%" }}
+                disabledDate={disabledDate}
+                placeholder="Select expire date"
+                format="YYYY-MM-DD"
+                showToday={true}
+              />
             </Form.Item>
           </Col>
 
@@ -128,18 +168,24 @@ const EditCouponModal = ({ visible, coupon, onClose }) => {
                 },
                 ({ getFieldValue }) => ({
                   validator(_, value) {
-                    if (getFieldValue('discountType') === 'percent' && value > 100) {
+                    const type = getFieldValue('discountType');
+                    if (type === 'percent' && value > 100) {
                       return Promise.reject(new Error('Percentage cannot exceed 100%'));
+                    }
+                    if (type === 'fixed' && value < 0) {
+                      return Promise.reject(new Error('Fixed amount cannot be negative'));
                     }
                     return Promise.resolve();
                   },
                 }),
               ]}
             >
-              <Input 
-                type="number" 
-                addonAfter={form.getFieldValue('discountType') === 'percent' ? '%' : '$'} 
+              <Input
+                type="number"
+                addonAfter={discountType === 'percent' ? '%' : '$'}
                 min={0}
+                max={discountType === 'percent' ? 100 : undefined}
+                placeholder={`Enter ${discountType === 'percent' ? 'percentage' : 'amount'}`}
               />
             </Form.Item>
             <Form.Item
@@ -148,17 +194,21 @@ const EditCouponModal = ({ visible, coupon, onClose }) => {
               rules={[
                 {
                   type: "number",
-                  min: 0,
-                  message: "Must be a positive number!",
-                  transform: value => value ? Number(value) : 0,
+                  min: 1,
+                  message: "Must be at least 1!",
+                  transform: value => value ? Number(value) : 1,
                 },
               ]}
             >
-              <Input type="number" min={0} />
+              <Input
+                type="number"
+                min={1}
+                placeholder="Enter maximum usage times"
+              />
             </Form.Item>
             <Form.Item
               name="minOrder"
-              label="Minimum Order"
+              label="Minimum Order Amount"
               rules={[
                 {
                   type: "number",
@@ -168,7 +218,12 @@ const EditCouponModal = ({ visible, coupon, onClose }) => {
                 },
               ]}
             >
-              <Input type="number" min={0} />
+              <Input
+                type="number"
+                min={0}
+                placeholder="Enter minimum order amount"
+                addonBefore="$"
+              />
             </Form.Item>
           </Col>
         </Row>
