@@ -50,13 +50,26 @@ const EditCourseModal = ({
   const [courseImage, setCourseImage] = useState([]);
   const [coursePdf, setCoursePdf] = useState([]);
   const [lessons, setLessons] = useState([]);
-  const [editingFileName, setEditingFileName] = useState(null);
-  const [newFileName, setNewFileName] = useState("");
   const [updateCourse, { isLoading }] = useUpdateCourseMutation();
   const [deleteLesson] = useDeleteLessonMutation();
   const [deleteVideo] = useDeleteVideoFromLessonMutation();
   const [deleteAttachment] = useDeleteAttachmentFromLessonMutation();
   const [deletePdf] = useDeleteCoursePdfMutation();
+
+  // Function to truncate file names
+  const truncateFileName = (fileName, maxLength = 25) => {
+    if (!fileName || fileName.length <= maxLength) return fileName;
+
+    const extension = fileName.substring(fileName.lastIndexOf('.'));
+    const nameWithoutExt = fileName.substring(0, fileName.lastIndexOf('.'));
+
+    if (nameWithoutExt.length <= maxLength - extension.length - 6) {
+      return fileName;
+    }
+
+    const truncatedName = nameWithoutExt.substring(0, maxLength - extension.length - 6);
+    return `${truncatedName}......${extension}`;
+  };
 
   // File validation functions
   const validateVideoFile = (file) => {
@@ -512,49 +525,6 @@ const EditCourseModal = ({
     }
   };
 
-  // Edit file name functions
-  const startEditFileName = (fileId, currentName) => {
-    setEditingFileName(fileId);
-    setNewFileName(currentName);
-  };
-
-  const saveFileName = (lessonIndex, fileUid, fileType) => {
-    if (!newFileName.trim()) {
-      message.error("File name cannot be empty");
-      return;
-    }
-
-    const updatedLessons = [...lessons];
-
-    if (fileType === 'video') {
-      const videoIndex = updatedLessons[lessonIndex].videos.findIndex(video => video.uid === fileUid);
-      if (videoIndex !== -1) {
-        updatedLessons[lessonIndex].videos[videoIndex] = {
-          ...updatedLessons[lessonIndex].videos[videoIndex],
-          displayName: newFileName
-        };
-      }
-    } else if (fileType === 'pdf') {
-      const attachmentIndex = updatedLessons[lessonIndex].attachments.findIndex(attachment => attachment.uid === fileUid);
-      if (attachmentIndex !== -1) {
-        updatedLessons[lessonIndex].attachments[attachmentIndex] = {
-          ...updatedLessons[lessonIndex].attachments[attachmentIndex],
-          displayName: newFileName
-        };
-      }
-    }
-
-    setLessons(updatedLessons);
-    setEditingFileName(null);
-    setNewFileName("");
-    message.success("File name updated successfully");
-  };
-
-  const cancelEditFileName = () => {
-    setEditingFileName(null);
-    setNewFileName("");
-  };
-
 
   return (
     <Modal
@@ -741,7 +711,7 @@ const EditCourseModal = ({
                           multiple={true}
                           fileList={lesson.videos?.map((video) => ({
                             uid: video.uid,
-                            name: video.displayName || video.name,
+                            name: truncateFileName(video.displayName || video.name),
                             status: video.status || 'done',
                           })) || []}
                         >
@@ -751,7 +721,6 @@ const EditCourseModal = ({
                         </Upload>
 
                         {/* Display uploaded videos */}
-
                         {lesson.videos && lesson.videos.length > 0 && (
                           <div style={{ marginTop: '16px' }}>
                             <h4>Uploaded Videos:</h4>
@@ -762,19 +731,27 @@ const EditCourseModal = ({
                                 <List.Item key={video.uid || video.url || videoIndex}>
                                   <Card size="small" style={{ width: '100%' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                      <div style={{ display: 'flex', alignItems: 'center' }}>
-                                        <PlayCircleOutlined style={{ marginRight: '8px', color: '#1890ff' }} />
-                                        <span>{video.displayName || video.name}</span>
+                                      <div style={{ display: 'flex', alignItems: 'center', flex: 1, minWidth: 0 }}>
+                                        <PlayCircleOutlined style={{ marginRight: '8px', color: '#1890ff', flexShrink: 0 }} />
+                                        <Tooltip title={video.name}>
+                                          <span style={{
+                                            overflow: 'hidden',
+                                            textOverflow: 'ellipsis',
+                                            whiteSpace: 'nowrap',
+                                            minWidth: 0,
+                                            flex: 1
+                                          }}>
+                                            {truncateFileName(video.name)}
+                                          </span>
+                                        </Tooltip>
                                       </div>
-                                      <Space>
+                                      <Space style={{ flexShrink: 0 }}>
                                         <Tooltip title="Remove video">
                                           <Button
                                             size="small"
                                             danger
                                             icon={<DeleteOutlined />}
-                                            onClick={() =>
-                                              removeVideo(index, video.uid || video.url, lesson._id)
-                                            }
+                                            onClick={() => removeVideo(index, video.uid || video.url, lesson._id)}
                                           />
                                         </Tooltip>
                                       </Space>
@@ -796,7 +773,7 @@ const EditCourseModal = ({
                           maxCount={5}
                           fileList={lesson.attachments?.map((file, i) => ({
                             uid: file.uid || `${index}-${i}`,
-                            name: file.displayName || file.name,
+                            name: truncateFileName(file.displayName || file.name),
                             status: 'done',
                           })) || []}
                         >
@@ -815,42 +792,21 @@ const EditCourseModal = ({
                                 <List.Item>
                                   <Card size="small" style={{ width: '100%' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                      <div style={{ display: 'flex', alignItems: 'center' }}>
-                                        <FilePdfOutlined style={{ marginRight: '8px', color: '#ff4d4f' }} />
-                                        {editingFileName === `pdf-${index}-${attachmentIndex}` ? (
-                                          <Space>
-                                            <Input
-                                              size="small"
-                                              value={newFileName}
-                                              onChange={(e) => setNewFileName(e.target.value)}
-                                              style={{ width: '200px' }}
-                                            />
-                                            <Button
-                                              size="small"
-                                              type="primary"
-                                              onClick={() => saveFileName(index, attachment.uid, 'pdf')}
-                                            >
-                                              Save
-                                            </Button>
-                                            <Button
-                                              size="small"
-                                              onClick={cancelEditFileName}
-                                            >
-                                              Cancel
-                                            </Button>
-                                          </Space>
-                                        ) : (
-                                          <span>{attachment.displayName || attachment.name}</span>
-                                        )}
-                                      </div>
-                                      <Space>
-                                        <Tooltip title="Edit name">
-                                          <Button
-                                            size="small"
-                                            icon={<EditOutlined />}
-                                            onClick={() => startEditFileName(`pdf-${index}-${attachmentIndex}`, attachment.displayName || attachment.name)}
-                                          />
+                                      <div style={{ display: 'flex', alignItems: 'center', flex: 1, minWidth: 0 }}>
+                                        <FilePdfOutlined style={{ marginRight: '8px', color: '#ff4d4f', flexShrink: 0 }} />
+                                        <Tooltip title={attachment.name}>
+                                          <span style={{
+                                            overflow: 'hidden',
+                                            textOverflow: 'ellipsis',
+                                            whiteSpace: 'nowrap',
+                                            minWidth: 0,
+                                            flex: 1
+                                          }}>
+                                            {truncateFileName(attachment.name)}
+                                          </span>
                                         </Tooltip>
+                                      </div>
+                                      <Space style={{ flexShrink: 0 }}>
                                         <Tooltip title="Remove attachment">
                                           <Button
                                             size="small"
@@ -870,14 +826,16 @@ const EditCourseModal = ({
                       </Form.Item>
                     </Panel>
                   </Collapse>
-                  <Divider />
+                  {index < lessons.length - 1 && <Divider />}
                 </div>
               ))}
 
               <Button
                 type="dashed"
                 onClick={handleAddLesson}
+                block
                 icon={<PlusOutlined />}
+                style={{ marginTop: 16 }}
               >
                 Add Lesson
               </Button>
@@ -885,7 +843,7 @@ const EditCourseModal = ({
           </Collapse>
         </Form>
       </Spin>
-    </Modal >
+    </Modal>
   );
 };
 

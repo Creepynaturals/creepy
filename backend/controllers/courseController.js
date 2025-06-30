@@ -633,11 +633,11 @@ const deleteCoursePdf = async (req, res) => {
       { $unset: { course_pdf: "" } }
     );
 
-    try {
-      await deleteFileFromStorage(attachmentUrl);
-    } catch (storageError) {
-      console.error('Failed to delete attachment from storage:', storageError);
-    }
+    // try {
+    //   await deleteFileFromStorage(attachmentUrl);
+    // } catch (storageError) {
+    //   console.error('Failed to delete attachment from storage:', storageError);
+    // }
 
     return res.status(200).json({ message: "attachmet deleted successfully" })
 
