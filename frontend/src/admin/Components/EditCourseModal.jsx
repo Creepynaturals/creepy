@@ -25,6 +25,7 @@ import {
   EditOutlined,
   PlayCircleOutlined,
   FilePdfOutlined,
+  PaperClipOutlined
 } from "@ant-design/icons";
 import {
   useUpdateCourseMutation,
@@ -85,6 +86,8 @@ const EditCourseModal = ({
     return true;
   };
 
+  console.log(courseData, 'data')
+
   useEffect(() => {
     if (courseData) {
       form.setFieldsValue({
@@ -107,14 +110,14 @@ const EditCourseModal = ({
       }
 
       if (courseData.course_pdf) {
-        setCoursePdf([
-          {
-            uid: "-2",
-            name: "course_pdf",
-            status: "done",
-            url: courseData.course_pdf,
-          },
-        ]);
+        courseData.course_pdf, 'pdf'
+        const formattedPdfs = courseData.course_pdf.map((pdfUrl, index) => ({
+          uid: `pdf-${index}`,
+          name: typeof pdfUrl === "string" ? pdfUrl.split("/").pop() : `file-${index}.pdf`,
+          status: "done",
+          url: pdfUrl,
+        }));
+        setCoursePdf(formattedPdfs);
       }
 
       // Initialize lessons with proper video and attachment arrays
@@ -260,16 +263,17 @@ const EditCourseModal = ({
     }
   };
 
-  const handleDeleteCoursePdf = async (courseId) => {
+  const handleDeleteCoursePdf = async (courseId, pdfUrl) => {
     try {
-      await deletePdf(courseId).unwrap();
+      await deletePdf({ courseId, pdfUrl }).unwrap();
       message.success("Course PDF deleted successfully");
-      setCoursePdf([]);
+      setCoursePdf(prev => prev.filter(file => file.url !== pdfUrl));
     } catch (err) {
       console.error(err);
       message.error("Failed to delete PDF");
     }
   };
+
 
   const handleDeleteLesson = async (lessonId, courseId) => {
     Modal.confirm({
@@ -555,6 +559,8 @@ const EditCourseModal = ({
     setNewFileName("");
   };
 
+  console.log(coursePdf, 'PDF')
+
 
   return (
     <Modal
@@ -656,32 +662,57 @@ const EditCourseModal = ({
                 </Upload>
               </Form.Item>
 
-              <Form.Item label="Course PDF" name="course_pdf">
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Form.Item label="Course PDFs" name="course_pdf">
+                <>
+                  {/* Upload Button */}
                   <Upload
-                    maxCount={1}
+                    multiple
                     beforeUpload={() => false}
                     onChange={handlePdfChange}
                     fileList={coursePdf}
                     accept=".pdf"
+                    showUploadList={false} // hide default list
                   >
-                    <Button icon={<UploadOutlined />}>Upload PDF</Button>
+                    <Button icon={<UploadOutlined />}>Upload PDFs</Button>
                   </Upload>
 
-                  {coursePdf.length > 0 && (
-                    <Popconfirm
-                      title="Are you sure to delete this PDF?"
-                      onConfirm={() => handleDeleteCoursePdf(courseData._id)}
-                      okText="Yes"
-                      cancelText="No"
-                    >
-                      <Tooltip title="Delete PDF">
-                        <DeleteOutlined style={{ color: 'red', cursor: 'pointer', marginLeft: 'auto' }} />
-                      </Tooltip>
-                    </Popconfirm>
+                  {/* Manually render uploaded PDFs like lessons.videos */}
+                  {coursePdf && coursePdf.length > 0 && (
+                    <div style={{ marginTop: '16px' }}>
+                      <h4>Uploaded PDFs:</h4>
+                      <List
+                        size="small"
+                        dataSource={coursePdf}
+                        renderItem={(pdf, index) => (
+                          <List.Item key={pdf.uid || pdf.url || index}>
+                            <Card size="small" style={{ width: '100%' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                <div style={{ display: 'flex', alignItems: 'center' }}>
+                                  <PaperClipOutlined style={{ marginRight: '8px', color: '#fa8c16' }} />
+                                  <a href={pdf.url} target="_blank" rel="noopener noreferrer">
+                                    {pdf.name || pdf.url?.split('/').pop()}
+                                  </a>
+                                </div>
+                                <Space>
+                                  <Tooltip title="Remove PDF">
+                                    <Button
+                                      size="small"
+                                      danger
+                                      icon={<DeleteOutlined />}
+                                      onClick={() => handleDeleteCoursePdf(courseData._id, pdf.url)}
+                                    />
+                                  </Tooltip>
+                                </Space>
+                              </div>
+                            </Card>
+                          </List.Item>
+                        )}
+                      />
+                    </div>
                   )}
-                </div>
+                </>
               </Form.Item>
+
             </Panel>
 
             <Panel header="Lessons" key="lessons">

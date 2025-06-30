@@ -337,7 +337,7 @@ const editCourse = async (req, res) => {
     console.log('=== COURSE EDIT DEBUG START ===');
     console.log('Request timestamp:', new Date().toISOString());
     console.log('Files received:', req.files ? Object.keys(req.files) : 'No files');
-    
+
     if (req.files) {
       Object.keys(req.files).forEach(key => {
         console.log(`${key}: ${req.files[key].length} files`);
@@ -352,7 +352,7 @@ const editCourse = async (req, res) => {
     console.log('Lessons data length:', lessons ? (Array.isArray(lessons) ? lessons.length : 'JSON string') : 'No lessons');
 
     const course = await Course.findById(courseId)
-    console.log(course,'course')
+    console.log(course, 'course')
     if (!course) return res.status(404).json({ message: "Course not found" });
 
     console.log('Existing course found, current lessons count:', course.lessons.length);
@@ -438,13 +438,13 @@ const editCourse = async (req, res) => {
     for (let batchStart = 0; batchStart < parsedLessons.length; batchStart += BATCH_SIZE) {
       const batchEnd = Math.min(batchStart + BATCH_SIZE, parsedLessons.length);
       const currentBatch = parsedLessons.slice(batchStart, batchEnd);
-      
+
       console.log(`Processing batch ${Math.floor(batchStart / BATCH_SIZE) + 1}: lessons ${batchStart} to ${batchEnd - 1}`);
 
       for (let i = 0; i < currentBatch.length; i++) {
         const arrayIndex = batchStart + i;
         const lesson = currentBatch[i];
-        
+
         console.log(`\n--- Processing lesson ${arrayIndex} (ID: ${lesson._id || 'NEW'}) ---`);
 
         let existingLesson = null;
@@ -562,9 +562,9 @@ const editCourse = async (req, res) => {
 
     // Save with extended timeout and better error handling
     try {
-      await course.save({ 
+      await course.save({
         timeout: 300000, // 5 minutes
-        validateBeforeSave: true 
+        validateBeforeSave: true
       });
       console.log('Course saved successfully at:', new Date().toISOString());
     } catch (saveError) {
@@ -574,8 +574,8 @@ const editCourse = async (req, res) => {
 
     console.log('=== COURSE EDIT DEBUG END ===\n');
 
-    res.status(200).json({ 
-      message: "Course updated successfully", 
+    res.status(200).json({
+      message: "Course updated successfully",
       course: {
         _id: course._id,
         course_title: course.course_title,
@@ -591,8 +591,8 @@ const editCourse = async (req, res) => {
     console.error("Error message:", error.message);
     console.error("Error stack:", error.stack);
     console.error("========================");
-    
-    res.status(500).json({ 
+
+    res.status(500).json({
       message: "Failed to update course",
       error: error.message,
       timestamp: new Date().toISOString()
@@ -756,28 +756,37 @@ const deleteAttachmentFromLesson = async (req, res) => {
 const deleteCoursePdf = async (req, res) => {
   try {
     const { courseId } = req.params;
-    const course = await Course.findById(courseId)
+    const { pdfUrl } = req.body;
+
+    const course = await Course.findById(courseId);
     if (!course) {
-      return res.status(404).json({ message: 'course not found!!' })
+      return res.status(404).json({ message: 'Course not found' });
     }
 
-    await Course.findByIdAndUpdate(
-      courseId,
-      { $unset: { course_pdf: "" } }
-    );
+    if (!Array.isArray(course.course_pdf)) {
+      return res.status(400).json({ message: 'No PDF array found on course' });
+    }
+
+    const updatedPdfs = course.course_pdf.filter(url => url !== pdfUrl);
+
+    await Course.findByIdAndUpdate(courseId, {
+      course_pdf: updatedPdfs,
+    });
 
     try {
-      await deleteFileFromStorage(attachmentUrl);
+      await deleteFileFromStorage(pdfUrl);
     } catch (storageError) {
-      console.error('Failed to delete attachment from storage:', storageError);
+      console.error('Failed to delete PDF from storage:', storageError);
     }
-    return res.status(200).json({ message: "attachmet deleted successfully" })
+
+    return res.status(200).json({ message: "PDF deleted successfully" });
+
+  } catch (error) {
+    console.error(error.message);
+    return res.status(500).json({ message: error.message });
   }
-  catch (error) {
-    console.log(error.message)
-    return res.status(500).json({ message: error.message })
-  }
-}
+};
+
 
 
 const getPurchasedCourses = async (req, res) => {

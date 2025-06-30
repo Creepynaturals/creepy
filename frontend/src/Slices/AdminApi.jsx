@@ -435,12 +435,14 @@ export const adminApi = createApi({
       invalidatesTags: ["Course"],
     }),
     deleteCoursePdf: builder.mutation({
-      query: (courseId) => ({
+      query: ({ courseId, pdfUrl }) => ({
         url: `/delete-pdf/${courseId}`,
         method: 'PUT',
+        body: { pdfUrl },
       }),
       invalidatesTags: ['Course'],
     }),
+
     deleteCompanyLogo: builder.mutation({
       query: (companyId) => ({
         url: `/delete-logo/${companyId}`,
@@ -478,7 +480,7 @@ export const adminApi = createApi({
         body: data,
       }),
     }),
-     getCategoriesForParentSelection: builder.query({
+    getCategoriesForParentSelection: builder.query({
       query: (excludeId) => ({
         url: excludeId ? `/parent-selection?excludeId=${excludeId}` : '/categories/parent-selection',
         method: 'GET',

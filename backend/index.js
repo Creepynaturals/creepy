@@ -80,8 +80,6 @@ app.set("io", io);
 
         console.log('Server timeouts set to 10 minutes');
 
-
-        console.log('Server timeouts set to 30 minutes for large uploads');
     } catch (error) {
         console.error("Failed to connect to database. Server not started.");
         process.exit(1);
