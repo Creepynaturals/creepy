@@ -370,11 +370,28 @@ const editCourse = async (req, res) => {
       course.course_image = req.files.course_image[0].location;
     }
 
+    console.log(req.files, 'files')
+
     // Handle course PDF
-    if (req.files?.course_pdf?.length > 0) {
-      console.log('Updating course PDF:', req.files.course_pdf[0].location);
-      course.course_pdf = req.files.course_pdf[0].location;
+    if (req.files?.course_pdfs?.length > 0) {  // Changed to course_pdfs (plural)
+      const newPdfUrls = req.files.course_pdfs.map(file => file.location);
+
+      // Ensure course.course_pdf is initialized as an array
+      if (!Array.isArray(course.course_pdf)) {
+        course.course_pdf = course.course_pdf ? [course.course_pdf] : [];
+      }
+
+      // Avoid duplicate entries
+      newPdfUrls.forEach((url) => {
+        if (!course.course_pdf.includes(url)) {
+          course.course_pdf.push(url);
+        }
+      });
+
+      console.log(`✓ ${newPdfUrls.length} new PDF(s) added. Total now: ${course.course_pdf.length}`);
     }
+
+
 
     // Parse lessons safely
     let parsedLessons = [];

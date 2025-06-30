@@ -455,6 +455,7 @@ const CourseDetails = () => {
                 <Tag color="blue" className="category-tag">
                   {course?.category?.name}
                 </Tag>
+                
               </div>
             }
             key="1"
@@ -471,16 +472,24 @@ const CourseDetails = () => {
             <Title level={4} className="section-title">
               Course Details
             </Title>
-            {course.course_pdf && (
-              <div style={{ marginTop: 20 }}>
-                <a
-                  href={course.course_pdf}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ color: "#1890ff" }}
-                >
-                  Download Course PDF
-                </a>
+            {course.course_pdf && Array.isArray(course.course_pdf) && course.course_pdf.length > 0 && (
+              <div style={{ marginTop: '16px' }}>
+                <h4>Course PDFs:</h4>
+                <ul style={{ paddingLeft: '20px' }}>
+                  {course.course_pdf.map((pdfUrl, index) => (
+                    <li key={index} style={{ marginBottom: '8px' }}>
+                      <a
+                        href={pdfUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        download
+                        style={{ color: '#1890ff', textDecoration: 'underline' }}
+                      >
+                        {pdfUrl.split('/').pop()}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
 

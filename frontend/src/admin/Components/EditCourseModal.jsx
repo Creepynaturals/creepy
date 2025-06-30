@@ -159,6 +159,7 @@ const EditCourseModal = ({
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
+      console.log(values, 'val')
 
       if (!lessons || lessons.length === 0) {
         message.error("Please add at least one lesson");
@@ -179,13 +180,29 @@ const EditCourseModal = ({
         );
       }
 
+      // Handle course PDFs - FIXED VERSION
       if (coursePdf && coursePdf.length > 0) {
-        formData.append(
-          "course_pdf",
-          coursePdf[0].originFileObj || coursePdf[0]
-        );
-      }
+        console.log('Processing course PDFs:', coursePdf.length);
 
+        coursePdf.forEach((pdf, index) => {
+          const pdfFile = pdf.originFileObj || pdf;
+          console.log(`Appending course PDF ${index}:`, {
+            name: pdfFile.name,
+            type: pdfFile.type,
+            size: pdfFile.size,
+            isFile: pdfFile instanceof File
+          });
+
+          // Make sure it's a File object before appending
+          if (pdfFile instanceof File) {
+            formData.append("course_pdfs", pdfFile);
+          } else {
+            console.error(`PDF ${index} is not a File object:`, pdfFile);
+          }
+        });
+      } else {
+        console.log('No course PDFs to upload');
+      }
       // Process lessons with proper indexing
       lessons.forEach((lesson, index) => {
         formData.append(
@@ -316,27 +333,29 @@ const EditCourseModal = ({
     setCourseImage(info.fileList.map((file) => file.originFileObj || file));
   };
 
-  const handlePdfChange = (info) => {
-    if (info.file.status === "removed") {
-      setCoursePdf([]);
-      return;
-    }
+const handlePdfChange = (info) => {
+  console.log('PDF change info:', info);
+  
+  if (info.file.status === "removed") {
+    setCoursePdf(prev => prev.filter(pdf => pdf.uid !== info.file.uid));
+    return;
+  }
 
-    const file = info.fileList[0];
-    if (file) {
-      if (file.type !== "application/pdf") {
-        message.error("Only PDF files are allowed");
-        return;
-      }
+  // Validate file type and size
+  if (info.file.type !== "application/pdf") {
+    message.error("Only PDF files are allowed");
+    return;
+  }
 
-      if (file.size > 20 * 1024 * 1024) {
-        message.error("PDF file size should not exceed 20MB");
-        return;
-      }
-    }
+  if (info.file.size > 20 * 1024 * 1024) {
+    message.error("PDF file size should not exceed 20MB");
+    return;
+  }
 
-    setCoursePdf(info.fileList);
-  };
+  // Update the state with the current file list
+  console.log('Setting course PDFs:', info.fileList);
+  setCoursePdf(info.fileList);
+};
 
   const handleAddLesson = () => {
     setLessons([
@@ -630,7 +649,7 @@ const EditCourseModal = ({
                 </Upload>
               </Form.Item>
 
-              <Form.Item label="Course PDFs" name="course_pdf">
+              <Form.Item label="Course PDFs">
                 <>
                   {/* Upload Button */}
                   <Upload
