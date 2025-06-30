@@ -33,7 +33,7 @@ const initializeSocket = (server, corsOptions) => {
 
 const sendNotificationToAdmins = (eventType, notification) => {
     console.log(eventType, "type");
-    
+
     adminSockets.forEach((socket) => {
         if (eventType === "Course Purchase") {
             socket.emit("new_course_purchase", notification);
@@ -41,7 +41,10 @@ const sendNotificationToAdmins = (eventType, notification) => {
             socket.emit("new_user_registered", notification);
         } else if (eventType === "new_review") {
             socket.emit("new_review", notification);
-        } else {
+        } else if (eventType === 'enquiry') {
+            socket.emit('enquiry', notification)
+        }
+        else {
             console.warn("Unknown event type:", eventType);
         }
     });

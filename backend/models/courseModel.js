@@ -22,9 +22,9 @@ const courseModel = mongoose.Schema({
     course_image: {
         type: String
     },
-    course_pdf: {
+    course_pdf: [{
         type: String
-    },
+    }],
     lessons: [
         {
             _id: {

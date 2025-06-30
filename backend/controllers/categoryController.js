@@ -56,26 +56,56 @@ const editCategory = async (req, res) => {
       return res.status(404).json({ message: "Category not found!" });
     }
 
-    if (parentCategory) {
-      if (!mongoose.Types.ObjectId.isValid(parentCategory)) {
-        return res.status(400).json({ message: "Invalid parent category ID" });
-      }
-
-      if (parentCategory === categoryId) {
-        return res.status(400).json({ message: "A category cannot be its own parent" });
-      }
-
-      const parentExists = await Category.findById(parentCategory);
-      if (!parentExists) {
-        return res.status(404).json({ message: "Parent category not found" });
+    // Check if name is being changed and if it already exists
+    if (name && name !== category.name) {
+      const existingCategory = await Category.findOne({
+        name: name,
+        _id: { $ne: categoryId }
+      });
+      if (existingCategory) {
+        return res.status(400).json({ message: "Category name already exists" });
       }
     }
 
-    category.name = name || category.name;
-    category.description = description || category.description;
-    category.parentCategory = parentCategory || category.parentCategory;
+    // Handle parent category validation
+    if (parentCategory !== undefined) {
+      if (parentCategory === null || parentCategory === "") {
+        // Setting parent to null (root category)
+        category.parentCategory = null;
+      } else {
+        if (!mongoose.Types.ObjectId.isValid(parentCategory)) {
+          return res.status(400).json({ message: "Invalid parent category ID" });
+        }
+
+        if (parentCategory === categoryId) {
+          return res.status(400).json({ message: "A category cannot be its own parent" });
+        }
+
+        // Check if parent category exists
+        const parentExists = await Category.findById(parentCategory);
+        if (!parentExists) {
+          return res.status(404).json({ message: "Parent category not found" });
+        }
+
+        // Check for circular reference (prevent making a parent category a child of its descendant)
+        const isCircular = await checkCircularReference(categoryId, parentCategory);
+        if (isCircular) {
+          return res.status(400).json({
+            message: "Cannot set parent category: This would create a circular reference"
+          });
+        }
+
+        category.parentCategory = parentCategory;
+      }
+    }
+
+    // Update other fields
+    if (name) category.name = name;
+    if (description !== undefined) category.description = description;
 
     await category.save();
+
+    // Return the updated category with populated parent
     const updatedCategory = await Category.findById(category._id).populate("parentCategory");
 
     return res.status(200).json({
@@ -84,7 +114,53 @@ const editCategory = async (req, res) => {
     });
 
   } catch (error) {
-    console.error(error.message);
+    console.error("Error updating category:", error.message);
+
+    // Handle duplicate key error
+    if (error.code === 11000) {
+      return res.status(400).json({ message: "Category name already exists" });
+    }
+
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+const checkCircularReference = async (categoryId, potentialParentId) => {
+  let currentParentId = potentialParentId;
+
+  while (currentParentId) {
+    if (currentParentId.toString() === categoryId.toString()) {
+      return true;
+    }
+
+    const parentCategory = await Category.findById(currentParentId);
+    if (!parentCategory) break;
+
+    currentParentId = parentCategory.parentCategory;
+  }
+
+  return false;
+};
+
+const getCategoriesForParentSelection = async (req, res) => {
+  try {
+    const { excludeId } = req.query;
+
+    let query = {};
+    if (excludeId) {
+      query._id = { $ne: excludeId };
+    }
+
+    const categories = await Category.find(query)
+      .populate("parentCategory", "name")
+      .sort({ name: 1 });
+
+    return res.status(200).json({
+      message: "Categories retrieved successfully",
+      categories
+    });
+  } catch (error) {
+    console.error("Error getting categories:", error.message);
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
@@ -125,24 +201,24 @@ const getAllCategory = async (req, res) => {
 
 const viewCategory = async (req, res) => {
   try {
-      const { categoryId } = req.params;
+    const { categoryId } = req.params;
 
-      if (!mongoose.Types.ObjectId.isValid(categoryId)) {
-          return res.status(400).json({ message: "Invalid category ID" });
-      }
+    if (!mongoose.Types.ObjectId.isValid(categoryId)) {
+      return res.status(400).json({ message: "Invalid category ID" });
+    }
 
-      const categoryHierarchy = await getCategoryWithFullParentHierarchy(categoryId);
+    const categoryHierarchy = await getCategoryWithFullParentHierarchy(categoryId);
 
-      if (!categoryHierarchy) {
-          return res.status(404).json({ message: "Category not found!" });
-      }
+    if (!categoryHierarchy) {
+      return res.status(404).json({ message: "Category not found!" });
+    }
 
-      return res.status(200).json({ category: categoryHierarchy });
+    return res.status(200).json({ category: categoryHierarchy });
   } catch (error) {
-      console.error(error.message);
-      return res.status(500).json({ message: "Internal Server Error" });
+    console.error(error.message);
+    return res.status(500).json({ message: "Internal Server Error" });
   }
 };
 
 
-module.exports = { addCategory, editCategory, deleteCategory, getAllCategory, viewCategory }
+module.exports = { addCategory, editCategory, deleteCategory, getAllCategory, viewCategory,getCategoriesForParentSelection }

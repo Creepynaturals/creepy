@@ -4,7 +4,7 @@ const generateAdminToken = require("../authentication/generateAdminToken");
 const User = require("../models/userModal");
 const CourseProgress = require("../models/progressModel");
 const bcrypt = require("bcryptjs");
-const { upload } = require("../helper/s3Helper");
+const { upload, deleteFileFromStorage } = require("../helper/s3Helper");
 const Otp = require("../models/otpModel");
 const sendOTP = require("../helper/otpHelper");
 const mongoose = require("mongoose");
@@ -14,6 +14,16 @@ const Enquiry = require("../models/enquireyModel");
 const Course = require("../models/courseModel");
 const Notification = require("../models/notificationModel");
 const Alumni = require('../models/alumniModel')
+
+const mailjet = require('node-mailjet').apiConnect(
+  process.env.API_KEY,
+  process.env.API_SECRET
+);
+
+const generateOTP = () => {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+};
+
 
 const adminLogin = async (req, res) => {
   try {
@@ -83,6 +93,54 @@ const adminLogin = async (req, res) => {
   }
 };
 
+const updateAdminPassword = async (req, res) => {
+  try {
+    upload(req, res, async (err) => {
+      if (err) {
+        console.error(err);
+        return res
+          .status(500)
+          .json({ message: "Error uploading files: " + err.message });
+      }
+      const { oldPassword, newPassword, name } = req.body;
+      const adminId = req.admin.id;
+
+      const admin = await Admin.findById(adminId);
+      if (!admin) {
+        return res.status(404).json({ message: "Admin not found" });
+      }
+
+      if (oldPassword || newPassword) {
+        if (!oldPassword || !newPassword) {
+          return res.status(400).json({ message: "Both old and new passwords are required" });
+        }
+
+        const isValid = await bcrypt.compare(oldPassword, admin.passkey);
+        if (!isValid) {
+          return res.status(400).json({ message: "Current password is incorrect" });
+        }
+
+        const hashedNewPasskey = await bcrypt.hash(newPassword, 10);
+        admin.passkey = hashedNewPasskey;
+      }
+
+      if (req.files?.profileImage?.[0]?.location) {
+        admin.profileImage = req.files.profileImage[0].location;
+      }
+
+      if (name) {
+        admin.name = name;
+      }
+
+      await admin.save();
+
+      return res.status(200).json({ message: "Password updated successfully" });
+    })
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
 const adminLogout = async (req, res) => {
   try {
     res.cookie("adminjwt", "", {
@@ -125,37 +183,38 @@ const getProfile = async (req, res) => {
   }
 };
 
-const updateProfile = async (req, res) => {
+
+const deleteAdminImage = async (req, res) => {
   try {
-    upload(req, res, async (err) => {
-      if (err) {
-        console.error(err);
-        return res
-          .status(500)
-          .json({ message: "Error uploading files: " + err.message });
+    const adminId = req.admin._id;
+    const { profileImageUrl } = req.body;
+    const admin = await Admin.findById(adminId)
+    if (!admin) {
+      return res.status(404).json({ message: 'admin not found!!' })
+    }
+
+    await Admin.findByIdAndUpdate(
+      adminId, {
+      $unset: {
+        profileImage: ""
       }
+    })
 
-      const { name } = req.query;
-      const admin = await Admin.findOne({ name: name });
-
-      if (!admin) {
-        return res.status(404).json({ message: "Admin not found!" });
-      }
-
-      if (req.files) {
-        admin.profileImage =
-          req.files?.profileImage?.[0]?.location || admin.profileImage;
-      }
-
-      await admin.save();
-
-      return res.status(200).json({ message: "profile updated!", admin });
+    try {
+      await deleteFileFromStorage(profileImageUrl)
+    }
+    catch (error) {
+      console.log(error.message)
+    }
+    return res.status(200).json({
+      message: "Profile image deleted successfully",
+      success: true
     });
-  } catch (error) {
-    console.log(error.message);
-    return res.status(500).json({ message: error.message });
   }
-};
+  catch (error) {
+    console.log(error.message)
+  }
+}
 
 const getAllReviews = async (req, res) => {
   try {
@@ -559,7 +618,7 @@ const manageUsers = async (req, res) => {
 };
 
 
-      
+
 
 const uploadCertificate = async (req, res) => {
   try {
@@ -818,7 +877,7 @@ const deleteAlumni = async (req, res) => {
       return res.status(400).json({ message: "missing required fields" })
     }
 
-    await Alumni.deleteOne({_id:alumniId})
+    await Alumni.deleteOne({ _id: alumniId })
     return res.status(200).json({ message: "Alumni deleted successfully" });
   }
   catch (error) {
@@ -827,11 +886,125 @@ const deleteAlumni = async (req, res) => {
   }
 }
 
+const forgotPasswordAdmin = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({ message: "Email is required" });
+    }
+
+    const adminId = req.admin._id;
+    console.log(adminId)
+
+    const user = await Admin.findById(adminId)
+
+    if (!user) {
+      return res
+        .status(404)
+        .json({ message: "Admin doesn't exist" });
+    }
+
+    const otp = generateOTP();
+    const otpExpiry = Date.now() + 600000;
+    const hashedOTP = await bcrypt.hash(otp, 10);
+
+    user.resetPasswordOTP = hashedOTP;
+    user.resetPasswordExpiry = otpExpiry;
+    await user.save();
+
+    const htmlContent = `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto;">
+        <h2 style="color: #4CAF50;">Password Reset Request</h2>
+        <p>You requested a password reset. Please use the following OTP to reset your password:</p>
+        <h1 style="background: #f4f4f4; padding: 10px; text-align: center; border-radius: 5px;">${otp}</h1>
+        <p>If you didn't request this, please ignore this email.</p>
+        <p><strong>Note:</strong> This OTP will expire in 10 minutes.</p>
+      </div>
+    `;
+
+    const request = mailjet.post("send", { version: "v3.1" }).request({
+      Messages: [
+        {
+          From: {
+            Email: process.env.FROM_EMAIL,  // Verified sender email in Mailjet
+            Name: "Creepy Natural Care Academy",
+          },
+          To: [
+            {
+              Email:email,
+              Name: user.name || "User",
+            },
+          ],
+          Subject: "Password Reset OTP",
+          TextPart: `You requested a password reset. Use this OTP: ${otp}. This OTP will expire in 10 minutes.`,
+          HTMLPart: htmlContent,
+        },
+      ],
+    });
+
+    await request;
+
+    return res.status(200).json({
+      message: "OTP sent to your email",
+      success: true,
+      email: user.email,
+    });
+  } catch (error) {
+    console.log(error.message)
+    return res.status(500).json({ message: error.message })
+  }
+};
+
+const verifyOTPAndResetPassword = async (req, res) => {
+  try {
+    const { email, otp, password, confirmPassword } = req.body;
+
+    if (!email || !otp || !password || !confirmPassword) {
+      return res.status(400).json({ message: "All fields are required" });
+    }
+
+    if (password !== confirmPassword) {
+      return res.status(400).json({ message: "Passwords do not match" });
+    }
+
+    const adminId = req.admin._id;
+
+    const user = await Admin.findById({
+      _id:adminId,
+      resetPasswordExpiry: { $gt: Date.now() },
+    });
+
+    if (!user) {
+      return res.status(400).json({ message: "Invalid email or expired OTP" });
+    }
+
+    const isValidOTP = await bcrypt.compare(otp, user.resetPasswordOTP);
+    if (!isValidOTP) {
+      return res.status(400).json({ message: "Invalid OTP" });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    user.password = hashedPassword;
+    user.resetPasswordOTP = undefined;
+    user.resetPasswordExpiry = undefined;
+    await user.save();
+
+    return res.status(200).json({
+      message: "Password reset successful",
+      success: true,
+    });
+  } catch (error) {
+    console.error("Reset password error:", error);
+    return res.status(500).json({ message: "Error processing your request" });
+  }
+};
+
 module.exports = {
   adminLogin,
   adminLogout,
   getAllusers,
-  updateProfile,
   getProfile,
   getAllReviews,
   replyReview,
@@ -852,5 +1025,9 @@ module.exports = {
   addAlumni,
   getAlumni,
   editAlumni,
-  deleteAlumni
+  deleteAlumni,
+  updateAdminPassword,
+  deleteAdminImage,
+  forgotPasswordAdmin,
+  verifyOTPAndResetPassword
 };

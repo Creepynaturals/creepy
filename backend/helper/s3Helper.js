@@ -50,7 +50,7 @@ const upload = multer({
         folder = "lms-videos";
       } else if (
         file.fieldname === "lesson_pdfs" ||
-        file.fieldname === "course_pdf"
+        file.fieldname === "course_pdfs"
       ) {
         folder = "lms-pdfs";
       } else if (file.fieldname === "credentialsImage") {
@@ -78,12 +78,89 @@ const upload = multer({
   { name: "coverImage", maxCount: 10 },
   { name: "lesson_videos", maxCount: 100 },
   { name: "lesson_pdfs", maxCount: 50 },
-  { name: "course_pdf", maxCount: 1 },
+  { name: "course_pdfs", maxCount: 10 },
   { name: "logo", maxCount: 1 },
   { name: "credentialsImage", maxCount: 1 },
   { name: "policyPdf", maxCount: 1 },
   { name: "founderProfilePdf", maxCount: 1 },
 ]);
+
+const handleMulterError = (error, req, res, next) => {
+  console.error("Multer Error Details:", {
+    message: error.message,
+    code: error.code,
+    field: error.field,
+    timestamp: new Date().toISOString()
+  });
+
+  if (error instanceof multer.MulterError) {
+    switch (error.code) {
+      case 'LIMIT_FILE_SIZE':
+        return res.status(400).json({
+          message: "File too large",
+          error: `Maximum file size is ${(5 * 1024 * 1024 * 1024 / 1024 / 1024).toFixed(0)}MB`,
+          field: error.field
+        });
+      case 'LIMIT_FILE_COUNT':
+        return res.status(400).json({
+          message: "Too many files",
+          error: `Maximum number of files exceeded for field: ${error.field}`,
+          field: error.field
+        });
+      case 'LIMIT_FIELD_COUNT':
+        return res.status(400).json({
+          message: "Too many fields",
+          error: "Maximum number of form fields exceeded"
+        });
+      case 'LIMIT_UNEXPECTED_FILE':
+        return res.status(400).json({
+          message: "Unexpected file field",
+          error: `Unexpected field: ${error.field}`,
+          field: error.field
+        });
+      default:
+        return res.status(400).json({
+          message: "File upload error",
+          error: error.message
+        });
+    }
+  }
+
+  if (error.message.includes('Invalid') && error.message.includes('file type')) {
+    return res.status(400).json({
+      message: "Invalid file type",
+      error: error.message
+    });
+  }
+
+  next(error);
+};
+
+const setCourseEditTimeout = (req, res, next) => {
+  const timeoutDuration = 600000;
+
+  req.setTimeout(timeoutDuration);
+  res.setTimeout(timeoutDuration);
+
+  if (req.connection) {
+    req.connection.setTimeout(timeoutDuration);
+  }
+
+  console.log(`⏱️ Course edit timeout set to ${timeoutDuration / 1000 / 60} minutes`);
+  next();
+};
+
+
+const memoryMonitor = (req, res, next) => {
+  const used = process.memoryUsage();
+  console.log("🧠 Memory Usage:", {
+    rss: `${Math.round(used.rss / 1024 / 1024 * 100) / 100} MB`,
+    heapTotal: `${Math.round(used.heapTotal / 1024 / 1024 * 100) / 100} MB`,
+    heapUsed: `${Math.round(used.heapUsed / 1024 / 1024 * 100) / 100} MB`,
+    external: `${Math.round(used.external / 1024 / 1024 * 100) / 100} MB`,
+  });
+  next();
+};
 
 const deleteFileFromStorage = async (fileUrl) => {
   try {
@@ -92,10 +169,12 @@ const deleteFileFromStorage = async (fileUrl) => {
     const folderPath = urlParts.slice(-2, -1)[0]; // e.g., 'lms-attachments'
     const key = `${folderPath}/${fileName}`;
 
-    await s3Client.deleteObject({
+    const command = new DeleteObjectCommand({
       Bucket: process.env.DIGITAL_OCEAN_s3_BUCKET_NAME,
-      Key: key
-    }).promise();
+      Key: key,
+    });
+
+    await s3Client.send(command); // use send()
 
     console.log('File deleted from storage:', key);
   } catch (error) {
@@ -103,6 +182,7 @@ const deleteFileFromStorage = async (fileUrl) => {
     throw error;
   }
 };
+
 
 const deleteVideoFromStorage = async (videoUrls) => {
   try {
@@ -167,7 +247,11 @@ const deleteLessonFromStorage = async (videoUrls) => {
 
 
 
-module.exports = { upload, deleteFileFromStorage, deleteVideoFromStorage,deleteLessonFromStorage };
+module.exports = {
+  upload, deleteFileFromStorage, deleteVideoFromStorage, deleteLessonFromStorage, setCourseEditTimeout,
+  memoryMonitor,handleMulterError,
+  s3Client
+};
 
 // const getSignedVideoUrl = async (req, res) => {
 //     try {

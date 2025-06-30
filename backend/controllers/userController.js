@@ -762,6 +762,14 @@ const sendMessage = async (req, res) => {
 
     await newEnquiry.save();
 
+    const adminNotification = new Notification({
+      recipientType: "Admin",
+      message: `New Enquiry, ${name} (${email})`,
+      type: "enquiry",
+    });
+    await adminNotification.save();
+
+
     res.status(200).json({ message: "Message sent successfully!" });
   } catch (error) {
     console.error("Error sending email:", error.response ? error.response.body : error);
@@ -845,6 +853,38 @@ const getAllAlumni = async (req, res) => {
   }
 }
 
+const deleteProfileImage = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const { profileImageUrl } = req.body;
+    const user = await User.findById(userId)
+    if (!user) {
+      return res.status(404).json({ message: "user not found!!" })
+    }
+
+    await User.findByIdAndUpdate(
+      userId,
+      { $unset: { profileImage: "" } }
+    );
+
+    try {
+      await deleteFileFromStorage(profileImageUrl);
+    } catch (storageError) {
+      console.error('Failed to delete attachment from storage:', storageError);
+    }
+
+    return res.status(200).json({
+      message: "Profile image deleted successfully",
+      success: true
+    });
+
+  }
+  catch (error) {
+    console.log(error.message)
+    return res.status(500).json({ message: error.message })
+  }
+}
+
 
 
 module.exports = {
@@ -867,5 +907,6 @@ module.exports = {
   forgotPassword,
   verifyOTPAndResetPassword,
   markRead,
-  getAllAlumni
+  getAllAlumni,
+  deleteProfileImage
 };

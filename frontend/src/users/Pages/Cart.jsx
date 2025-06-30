@@ -96,6 +96,7 @@ const Cart = () => {
     return Math.max(totalPrice - discount, 0);
   }, [appliedCoupon, totalPrice]);
   console.log("Discount Type:", appliedCoupon?.coupon_type);
+  console.log(appliedCoupon,'coupom')
 
   useEffect(() => {
     console.log("Applied Coupon Updated:", appliedCoupon);

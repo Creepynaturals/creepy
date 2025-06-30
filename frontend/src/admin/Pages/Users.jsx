@@ -20,6 +20,8 @@ const formatDateTime = (dateString) => {
 };
 
 import React, { useState, useEffect, useMemo } from "react";
+import dayjs from 'dayjs';
+
 import {
   Table,
   Spin,
@@ -39,6 +41,7 @@ import {
   Select,
   Dropdown,
   Menu,
+  DatePicker,
 } from "antd";
 import {
   EyeOutlined,
@@ -73,6 +76,8 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
 
 const { TabPane } = Tabs;
 const { Option } = Select;
+const { RangePicker } = DatePicker;
+
 
 const User = () => {
   const { data, isLoading, isError, refetch } = useGetAllUsersQuery();
@@ -91,6 +96,7 @@ const User = () => {
   const [replyReview] = useReplyreviewMutation();
   const [downloadCertificate] = useDownloadCertificateMutation();
   const { data: completedUsers } = useGetCompleteUsersQuery();
+  const [dateRange, setDateRange] = useState(null);
   console.log(completedUsers, "users-completed");
 
   // Search and Filter States
@@ -287,8 +293,16 @@ const User = () => {
       filtered = filtered.filter((user) => user.user_type === filterUserType);
     }
 
+    if (dateRange && dateRange.length === 2) {
+    const [start, end] = dateRange;
+    filtered = filtered.filter((user) => {
+      const created = dayjs(user.createdAt);
+      return created.isAfter(start.startOf('day')) && created.isBefore(end.endOf('day'));
+    });
+  }
+
     return filtered;
-  }, [getBaseUsers, searchText, filterUserType, activeTab]);
+  }, [getBaseUsers, searchText, filterUserType, activeTab, dateRange]);
 
   // Get current pagination state for active tab
   const currentPagination = paginationStates[activeTab];
@@ -610,6 +624,21 @@ const User = () => {
         ]),
   ];
 
+  const filterUsersByDate = (start, end) => {
+    const filtered = users.filter(user => {
+      const created = dayjs(user.createdAt);
+      return created.isAfter(start) && created.isBefore(end);
+    });
+
+    setUsers(filtered);
+  };
+
+
+const handleDateChange = (dates) => {
+  setDateRange(dates);
+};
+
+
   return (
     <div style={{ padding: "16px" }}>
       <Row gutter={[16, 16]} justify="center">
@@ -617,9 +646,14 @@ const User = () => {
       </Row>
 
       {/* Search and Filter Section */}
-      <Row gutter={[16, 16]} align="middle" style={{ marginTop: 20, marginBottom: 16 }}>
+      <Row
+        gutter={[16, 16]}
+        align="middle"
+        justify="space-between"
+        style={{ marginTop: 20, marginBottom: 16, flexWrap: "wrap" }}
+      >
         {/* Search Input */}
-        <Col xs={24} sm={12} md={8} lg={6}>
+        <Col xs={24} sm={12} md={6} lg={5}>
           <Input
             placeholder="Search by username, email, phone..."
             prefix={<SearchOutlined />}
@@ -630,9 +664,9 @@ const User = () => {
           />
         </Col>
 
-        {/* Filter Dropdown with Clear Option - Only for All Users tab */}
+        {/* Filter Dropdown - Only for All Users tab */}
         {activeTab === "all" && (
-          <Col xs={24} sm={12} md={4} lg={3}>
+          <Col xs={24} sm={8} md={4} lg={3}>
             <Dropdown overlay={filterMenu} trigger={['click']}>
               <Button style={{ width: "100%", position: 'relative' }}>
                 <FilterOutlined />
@@ -645,7 +679,7 @@ const User = () => {
                       right: 24,
                       top: '50%',
                       transform: 'translateY(-50%)',
-                      cursor: 'pointer'
+                      cursor: 'pointer',
                     }}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -660,23 +694,33 @@ const User = () => {
           </Col>
         )}
 
+        {/* Additional Search Input */}
+        <Col xs={24} sm={12} md={6} lg={5}>
+          <RangePicker allowClear
+            value={dateRange}
+            onChange={handleDateChange}
+          />
+        </Col>
+
+        {/* Spacer to push Add User to the end */}
+        <Col flex="auto" />
+
         {/* Add User Button */}
-        <Col xs={24} sm={12} md={activeTab === "all" ? 12 : 16} lg={activeTab === "all" ? 15 : 18}>
-          <div style={{ display: "flex", justifyContent: "flex-end", width: "100%" }}>
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              onClick={handleAdd}
-              style={{
-                backgroundColor: "#006d75",
-                borderColor: "#006d75",
-              }}
-            >
-              Add User
-            </Button>
-          </div>
+        <Col>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={handleAdd}
+            style={{
+              backgroundColor: "#006d75",
+              borderColor: "#006d75",
+            }}
+          >
+            Add User
+          </Button>
         </Col>
       </Row>
+
 
       <Tabs
         activeKey={activeTab}

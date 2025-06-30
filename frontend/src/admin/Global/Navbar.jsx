@@ -116,10 +116,16 @@ const Navbar = ({ collapsed, isSidebarCollapsed, setCollapsed, setDrawerVisible 
       setNotifications((prev) => [notification, ...prev]);
     });
 
+    socket.on("enquiry", (notification) => {
+      console.log("enquiry", notification);
+      setNotifications((prev) => [notification, ...prev]);
+    });
+
     return () => {
       socket.off("new_course_purchase");
       socket.off("new_user_registered");
       socket.off("new_review");
+      socket.off("enquiry")
     };
   }, [socket]);
 

@@ -11,17 +11,21 @@ import {
   Row,
   Col,
   Card,
+  Popconfirm,
+  Tooltip
 } from "antd";
-import { UploadOutlined, EditOutlined } from "@ant-design/icons";
+import { UploadOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import {
   useGetCompanyDetailsQuery,
   useUpdateCompanyDetailsMutation,
+  useDeleteCompanyLogoMutation
 } from "../../../../frontend/src/Slices/AdminApi";
 
 const { Title, Text } = Typography;
 
 const CompanyDetails = () => {
   const { data: companyDetails, isLoading } = useGetCompanyDetailsQuery();
+  const [deleteLogo, { isLoading: isDeletingLogo }] = useDeleteCompanyLogoMutation();
   const [updateCompanyDetails, { isLoading: isUpdating }] =
     useUpdateCompanyDetailsMutation();
   const [form] = Form.useForm();
@@ -89,6 +93,16 @@ const CompanyDetails = () => {
     });
     setLogoFile(null);
     setIsEditing(false);
+  };
+
+  const handleDeleteLogo = async () => {
+    try {
+      await deleteLogo(companyDetails._id).unwrap();
+      message.success("Logo deleted successfully");
+    } catch (error) {
+      console.error("Delete logo failed:", error);
+      message.error(error?.data?.message || "Failed to delete logo");
+    }
   };
 
   const renderDetailsView = () => {
@@ -163,15 +177,15 @@ const CompanyDetails = () => {
         <div className="mobile-layout">
           {/* Logo Section */}
           {companyDetails.logo_url && (
-            <div style={{ 
-              textAlign: 'center', 
+            <div style={{
+              textAlign: 'center',
               marginBottom: 20
             }}>
               <img
                 src={companyDetails.logo_url}
                 alt="Company Logo"
-                style={{ 
-                  maxWidth: 120, 
+                style={{
+                  maxWidth: 120,
                   maxHeight: 120,
                   objectFit: 'contain'
                 }}
@@ -184,8 +198,8 @@ const CompanyDetails = () => {
             {/* Address */}
             <div style={{ marginBottom: 16 }}>
               <Text strong>Address:</Text>
-              <div style={{ 
-                whiteSpace: "pre-line", 
+              <div style={{
+                whiteSpace: "pre-line",
                 marginTop: 8,
                 wordBreak: 'break-word',
                 overflowWrap: 'break-word'
@@ -197,8 +211,8 @@ const CompanyDetails = () => {
             {/* Description */}
             <div style={{ marginBottom: 16 }}>
               <Text strong>Description:</Text>
-              <div style={{ 
-                whiteSpace: "pre-line", 
+              <div style={{
+                whiteSpace: "pre-line",
                 marginTop: 8,
                 wordBreak: 'break-word',
                 overflowWrap: 'break-word'
@@ -210,9 +224,9 @@ const CompanyDetails = () => {
             {/* Mobile Number */}
             <div style={{ marginBottom: 12 }}>
               <Text strong>Mobile Number:</Text>
-              <span style={{ 
+              <span style={{
                 marginLeft: 8,
-                wordBreak: 'break-all' 
+                wordBreak: 'break-all'
               }}>
                 {companyDetails.mobile_number}
               </span>
@@ -221,9 +235,9 @@ const CompanyDetails = () => {
             {/* Primary Email */}
             <div style={{ marginBottom: 12 }}>
               <Text strong>Primary Email:</Text>
-              <span style={{ 
+              <span style={{
                 marginLeft: 8,
-                wordBreak: 'break-all' 
+                wordBreak: 'break-all'
               }}>
                 {companyDetails.primary_email}
               </span>
@@ -233,9 +247,9 @@ const CompanyDetails = () => {
             {companyDetails.secondary_email && (
               <div style={{ marginBottom: 12 }}>
                 <Text strong>Secondary Email:</Text>
-                <span style={{ 
+                <span style={{
                   marginLeft: 8,
-                  wordBreak: 'break-all' 
+                  wordBreak: 'break-all'
                 }}>
                   {companyDetails.secondary_email}
                 </span>
@@ -285,19 +299,42 @@ const CompanyDetails = () => {
             accept="image/*"
             maxCount={1}
             showUploadList={true}
+            onRemove={() => setLogoFile(null)}
           >
             <Button icon={<UploadOutlined />}>Select Logo</Button>
           </Upload>
+
           {companyDetails?.logo_url && !logoFile && (
-            <div style={{ marginTop: 10 }}>
+            <div style={{ marginTop: 10, textAlign: "center" }}>
               <img
                 src={companyDetails.logo_url}
                 alt="Company Logo"
                 style={{ maxWidth: 150, maxHeight: 150 }}
               />
+
+              <div style={{ marginTop: 8 }}>
+                <Popconfirm
+                  title="Are you sure to delete the company logo?"
+                  onConfirm={handleDeleteLogo}
+                  okText="Yes"
+                  cancelText="No"
+                >
+                  <Tooltip title="Delete Company Logo">
+                    <Button
+                      icon={<DeleteOutlined />}
+                      loading={isDeletingLogo}
+                      size="small"
+                    >
+                
+                    </Button>
+                  </Tooltip>
+                </Popconfirm>
+              </div>
             </div>
           )}
         </Form.Item>
+
+
 
         <Form.Item
           label="Address"
@@ -357,7 +394,7 @@ const CompanyDetails = () => {
             <Button onClick={handleCancelClick}>Cancel</Button>
           </Col>
         </Row>
-        
+
         <style jsx>{`
           @media (max-width: 768px) {
             .ant-form {
@@ -394,7 +431,7 @@ const CompanyDetails = () => {
       ) : (
         renderDetailsView()
       )}
-      
+
       <style jsx global>{`
         @media (max-width: 768px) {
           .ant-card {

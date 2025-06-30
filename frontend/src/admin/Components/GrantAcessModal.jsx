@@ -108,13 +108,26 @@ const GrantAccessModal = ({ open, onCancel, user }) => {
             rules={[{ required: true }]}
           >
             <Select placeholder="Select a course" onChange={handleCourseChange}>
-              {coursesData?.courses.map((course) => (
-                <Option key={course._id} value={course._id}>
-                  {course.course_title}
-                </Option>
-              ))}
+              {coursesData?.courses.map((course) => {
+                // Only check if granted lessons data is loaded
+                const allLessonsGranted = !grantedLessonsLoading && grantedLessonIds
+                  ? course.lessons.every(lesson => grantedLessonIds.includes(lesson._id))
+                  : false;
+
+                return (
+                  <Option
+                    key={course._id}
+                    value={course._id}
+                    disabled={allLessonsGranted}
+                  >
+                    {course.course_title}
+                    {allLessonsGranted && " (All Lessons Already Granted)"}
+                  </Option>
+                );
+              })}
             </Select>
           </Form.Item>
+
 
           {selectedCourse && (
             <Form.Item

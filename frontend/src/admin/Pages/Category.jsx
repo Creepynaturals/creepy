@@ -26,6 +26,7 @@ import {
   useDeleteCategoryMutation,
   useGetCategoryByIdQuery,
   useEditCategoryMutation,
+  useGetCategoriesForParentSelectionQuery
 } from "../../../../frontend/src/Slices/AdminApi";
 
 const { Title } = Typography;
@@ -43,6 +44,7 @@ const Category = () => {
   const [addCategory, { isLoading: isAddingCategory }] = useAddCategoryMutation();
   const [deleteCategory] = useDeleteCategoryMutation();
   const [editCategory, { isLoading: isEditingCategory }] = useEditCategoryMutation();
+
   const [selectedCategoryId, setSelectedCategoryId] = useState(null);
   const [isAddModalVisible, setIsAddModalVisible] = useState(false);
   const [isViewModalVisible, setIsViewModalVisible] = useState(false);
@@ -63,6 +65,22 @@ const Category = () => {
   } = useGetCategoryByIdQuery(selectedCategoryId, {
     skip: !selectedCategoryId,
   });
+
+  const { data: parentCategoriesData, isLoading: isLoadingParentCategories } = useGetCategoriesForParentSelectionQuery(
+    selectedCategoryId,
+    { skip: !selectedCategoryId }
+  );
+
+  const isChildOfCategory = (categoryId, potentialParentId) => {
+    const category = categories?.find(cat => cat._id === categoryId);
+    if (!category || !category.parentCategory) return false;
+
+    if (category.parentCategory._id === potentialParentId) return true;
+
+    // Recursively check if parent is a child of the potential parent
+    return isChildOfCategory(category.parentCategory._id, potentialParentId);
+  };
+
 
   // Clear form data when modal is closed
   const handleAddModalClose = () => {
@@ -98,12 +116,25 @@ const Category = () => {
     }
   };
 
+
+
   const handleEditCategory = async (values) => {
     try {
-      await editCategory({
+      const payload = {
         categoryId: selectedCategoryId,
-        ...values,
-      }).unwrap();
+        name: values.name,
+        description: values.description,
+      };
+
+      // Only include parentCategory if it's selected
+      if (values.parentCategory) {
+        payload.parentCategory = values.parentCategory;
+      } else {
+        // Explicitly set to null if no parent is selected
+        payload.parentCategory = null;
+      }
+
+      await editCategory(payload).unwrap();
       message.success("Category updated successfully!");
       setIsEditModalVisible(false);
       editForm.resetFields();
@@ -170,6 +201,19 @@ const Category = () => {
     },
   };
 
+  const handleEditModalOpen = (category) => {
+    setSelectedCategoryId(category._id);
+
+    editForm.setFieldsValue({
+      name: category.name,
+      description: category.description,
+      parentCategory: category.parentCategory?._id || null
+    });
+
+    setIsEditModalVisible(true);
+  };
+
+
   const columns = [
     {
       title: "S.No",
@@ -223,11 +267,7 @@ const Category = () => {
           <Col>
             <Button
               icon={<EditOutlined />}
-              onClick={() => {
-                setSelectedCategoryId(record._id);
-                setIsEditModalVisible(true);
-                refetchCategoryDetails();
-              }}
+              onClick={() => handleEditModalOpen(record)}
             >
               Edit
             </Button>
@@ -300,9 +340,10 @@ const Category = () => {
             name="name"
             rules={[
               { required: true, message: "Please enter the category name" },
+              { max: 150, message: "category cannot exceed 150 characters" },
             ]}
           >
-            <Input />
+            <Input maxLength={150} showCount />
           </Form.Item>
           <Form.Item
             label="Description"
@@ -398,6 +439,28 @@ const Category = () => {
             ]}
           >
             <Input.TextArea rows={3} />
+          </Form.Item>
+
+          <Form.Item
+            label="Parent Category"
+            name="parentCategory"
+            help="Select a parent category or leave empty for root category"
+          >
+            <Select
+              placeholder="Select parent category (optional)"
+              allowClear
+              showSearch
+              loading={isLoadingParentCategories}
+              filterOption={(input, option) =>
+                option?.children?.toLowerCase().indexOf(input.toLowerCase()) >= 0
+              }
+            >
+              {parentCategoriesData?.categories?.map((category) => (
+                <Select.Option key={category._id} value={category._id}>
+                  {category.name}
+                </Select.Option>
+              ))}
+            </Select>
           </Form.Item>
           <Button
             type="primary"

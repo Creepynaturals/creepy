@@ -105,14 +105,19 @@ const CourseModal = ({
 
   const handlePdfChange = (info) => {
     if (info.file.status === "removed") {
-      setCoursePdf([]);
+      // Filter out the removed file instead of clearing all
+      const updatedFileList = info.fileList.filter(file => file.uid !== info.file.uid);
+      setCoursePdf(updatedFileList);
       return;
     }
 
-    const file = info.fileList[0];
-    if (file && validatePdfFile(file, 10)) {
-      setCoursePdf(info.fileList);
-    }
+    // Validate each file in the list
+    const validFiles = info.fileList.filter(file => {
+      if (file.status === 'removed') return false;
+      return validatePdfFile(file, 10); // Assuming 10MB limit
+    });
+
+    setCoursePdf(validFiles);
   };
 
   const handleAddLesson = () => {
@@ -186,38 +191,38 @@ const CourseModal = ({
     }
   };
 
-const handlePdfUpload = (index, { file, fileList }) => {
-  if (file.status === 'removed') {
-    // Filter out the removed file by uid
-    const updatedList = lessons[index].attachments?.filter(
-      (f) => f.uid !== file.uid
-    ) || [];
+  const handlePdfUpload = (index, { file, fileList }) => {
+    if (file.status === 'removed') {
+      // Filter out the removed file by uid
+      const updatedList = lessons[index].attachments?.filter(
+        (f) => f.uid !== file.uid
+      ) || [];
 
-    handleLessonChange(index, "attachments", updatedList);
-    return;
-  }
-
-  if (validatePdfFile(file, 20)) {
-    const currentAttachments = lessons[index].attachments || [];
-
-    // Check if adding exceeds limit
-    if (currentAttachments.length >= 5) {
-      message.error("Maximum 5 PDFs are allowed per lesson");
+      handleLessonChange(index, "attachments", updatedList);
       return;
     }
 
-    const newAttachment = {
-      uid: file.uid,
-      name: file.name,
-      status: 'done',
-      originFileObj: file,
-    };
+    if (validatePdfFile(file, 20)) {
+      const currentAttachments = lessons[index].attachments || [];
 
-    const updatedAttachments = [...currentAttachments, newAttachment];
+      // Check if adding exceeds limit
+      if (currentAttachments.length >= 5) {
+        message.error("Maximum 5 PDFs are allowed per lesson");
+        return;
+      }
 
-    handleLessonChange(index, "attachments", updatedAttachments);
-  }
-};
+      const newAttachment = {
+        uid: file.uid,
+        name: file.name,
+        status: 'done',
+        originFileObj: file,
+      };
+
+      const updatedAttachments = [...currentAttachments, newAttachment];
+
+      handleLessonChange(index, "attachments", updatedAttachments);
+    }
+  };
 
 
   const removeVideo = (lessonIndex, videoUid) => {
@@ -297,11 +302,19 @@ const handlePdfUpload = (index, { file, fileList }) => {
         message.error("Please upload a course PDF");
         return;
       }
-
-      if (lessons.length === 0) {
-        message.error("Please add at least one lesson");
+      if (
+        !lessons.length ||
+        lessons.every(
+          (lesson) =>
+            !lesson.title?.trim() &&
+            !lesson.description?.trim() &&
+            (!lesson.videos || lesson.videos.length === 0)
+        )
+      ) {
+        message.error("Course must contain at least one valid lesson with title or video");
         return;
       }
+
 
       const formData = new FormData();
       formData.append("course_title", values.name);
@@ -315,9 +328,14 @@ const handlePdfUpload = (index, { file, fileList }) => {
       }
 
       if (coursePdf && coursePdf.length > 0) {
-        formData.append("course_pdf", coursePdf[0].originFileObj || coursePdf[0]);
-      }
+        coursePdf.forEach((pdf, index) => {
+          const fileObj = pdf.originFileObj || pdf;
+          formData.append("course_pdfs", fileObj); // Changed from course_pdf to course_pdfs
 
+          // Optionally add PDF names/descriptions for identification
+          formData.append(`course_pdf_names[${index}]`, pdf.name || `Course PDF ${index + 1}`);
+        });
+      }
       // Process lessons with proper indexing
       lessons.forEach((lesson, index) => {
         formData.append(
@@ -435,7 +453,7 @@ const handlePdfUpload = (index, { file, fileList }) => {
               { max: 60, message: "Course name must be less than 60 characters" }
             ]}
           >
-            <Input placeholder="Enter course name" />
+            <Input placeholder="Enter course name" maxLength={60} showCount />
           </Form.Item>
 
           <Form.Item
@@ -446,7 +464,7 @@ const handlePdfUpload = (index, { file, fileList }) => {
               { max: 300, message: "Description must be less than 300 characters" }
             ]}
           >
-            <Input.TextArea placeholder="Enter course description" />
+            <Input.TextArea placeholder="Enter course description" maxLength={300} showCount />
           </Form.Item>
 
           <Form.Item
@@ -466,17 +484,35 @@ const handlePdfUpload = (index, { file, fileList }) => {
           <Form.Item
             label="Price"
             name="price"
-            rules={[{ required: true, message: "Please enter price" }]}
+            rules={[
+              { required: true, message: "Please enter price" },
+              {
+                type: 'number',
+                min: 0,
+                message: "Price cannot be negative",
+                transform: (value) => Number(value),
+              },
+            ]}
+
           >
-            <Input type="number" placeholder="Enter price" />
+            <Input type="number" placeholder="Enter price" min={0} />
           </Form.Item>
 
           <Form.Item
             label="Duration (in minutes)"
             name="duration"
-            rules={[{ required: true, message: "Please enter duration" }]}
+            rules={[
+              { required: true, message: "Please enter duration" },
+              {
+                type: 'number',
+                min: 1,
+                max: 10000,
+                message: "Duration must be between 1 and 10,000 minutes",
+                transform: (value) => Number(value),
+              },
+            ]}
           >
-            <Input type="number" placeholder="Enter course duration" />
+            <Input type="number" placeholder="Enter course duration" min={1} max={10000} />
           </Form.Item>
 
           <Form.Item
@@ -510,7 +546,8 @@ const handlePdfUpload = (index, { file, fileList }) => {
               accept=".pdf,application/pdf"
               beforeUpload={() => false}
               onChange={handlePdfChange}
-              maxCount={1}
+              maxCount={5}
+              multiple={true}
               fileList={coursePdf}
             >
               <Button icon={<UploadOutlined />}>Upload PDF</Button>
@@ -597,6 +634,8 @@ const handlePdfUpload = (index, { file, fileList }) => {
                           handleLessonChange(index, "description", e.target.value)
                         }
                         rows={3}
+                        maxLength={1500}
+                        showCount
                       />
                     </Form.Item>
 

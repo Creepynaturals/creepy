@@ -90,7 +90,34 @@ const updateCompanyDetails = async (req, res) => {
     });
   }
 };
+
+const deleteLogo = async (req, res) => {
+  try {
+    const { companyId } = req.params;
+
+    const company = await CompanyDetails.findById(companyId);
+    if (!company) {
+      return res.status(404).json({ message: "Company not found" });
+    }
+
+    if (!company.logo_key) {
+      return res.status(400).json({ message: "No logo to delete" });
+    }
+
+    company.logo_url = null;
+    company.logo_key = null;
+    await company.save();
+
+    return res.status(200).json({ message: "Logo deleted successfully" });
+  } catch (error) {
+    console.error("Error deleting logo:", error.message);
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+
 module.exports = {
   getCompanyDetails,
   updateCompanyDetails,
+  deleteLogo
 };
