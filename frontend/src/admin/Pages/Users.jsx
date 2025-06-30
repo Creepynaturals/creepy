@@ -189,6 +189,7 @@ const User = () => {
   const handleCancelAcess = () => {
     setIsModalOpenAccess(false);
     setSelectedUser(null);
+    
   };
 
   // Clear all filters and reset pagination for current tab
