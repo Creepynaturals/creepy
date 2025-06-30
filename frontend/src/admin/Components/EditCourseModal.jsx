@@ -644,7 +644,6 @@ const EditCourseModal = ({
                     <Button icon={<UploadOutlined />}>Upload PDFs</Button>
                   </Upload>
 
-                  {/* Manually render uploaded PDFs like lessons.videos */}
                   {coursePdf && coursePdf.length > 0 && (
                     <div style={{ marginTop: '16px' }}>
                       <h4>Uploaded PDFs:</h4>
@@ -662,14 +661,19 @@ const EditCourseModal = ({
                                   </a>
                                 </div>
                                 <Space>
-                                  <Tooltip title="Remove PDF">
+                                  <Popconfirm
+                                    title="Are you sure you want to delete this PDF?"
+                                    onConfirm={() => handleDeleteCoursePdf(courseData._id, pdf.url)}
+                                    okText="Yes"
+                                    cancelText="No"
+                                  >
                                     <Button
                                       size="small"
                                       danger
                                       icon={<DeleteOutlined />}
-                                      onClick={() => handleDeleteCoursePdf(courseData._id, pdf.url)}
                                     />
-                                  </Tooltip>
+                                  </Popconfirm>
+
                                 </Space>
                               </div>
                             </Card>
