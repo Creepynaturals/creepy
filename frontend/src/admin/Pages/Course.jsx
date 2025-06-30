@@ -350,16 +350,6 @@ const AdminCourse = () => {
           ))}
         </Select>
       </Col>
-      <Col xs={24} sm={24} md={4} lg={8} xl={12}>
-        <div style={{
-          textAlign: screenSize === 'mobile' ? "center" : "right",
-          color: "#666",
-          fontSize: screenSize === 'mobile' ? '12px' : '14px',
-          marginTop: screenSize === 'mobile' ? '5px' : '0'
-        }}>
-          Total: {filteredCourses.length} courses
-        </div>
-      </Col>
     </Row>
   );
 
@@ -373,7 +363,7 @@ const AdminCourse = () => {
       <div style={{ marginBottom: screenSize === 'mobile' ? "12px" : "20px" }}>
         <Title level={screenSize === 'mobile' ? 4 : 3} style={{ margin: 0, marginBottom: '16px' }}>
           <LaptopOutlined style={{ marginRight: '8px', color: '#006d75' }} />
-          Online Courses
+          Courses
         </Title>
       </div>
 

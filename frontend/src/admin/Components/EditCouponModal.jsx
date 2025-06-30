@@ -82,7 +82,9 @@ const EditCouponModal = ({ visible, coupon, onClose }) => {
             <Form.Item
               name="couponCode"
               label="Coupon Code *"
-              rules={[{ required: true }]}
+              rules={[
+                { required: true, message: "Please input coupon code!" },
+              ]}
             >
               <Input
                 readOnly
@@ -92,7 +94,9 @@ const EditCouponModal = ({ visible, coupon, onClose }) => {
             <Form.Item
               name="discountType"
               label="Discount Type *"
-              rules={[{ required: true }]}
+              rules={[
+                { required: true, message: "Please select discount type!" },
+              ]}
             >
               <Select>
                 <Option value="percent">Percent</Option>
@@ -102,7 +106,9 @@ const EditCouponModal = ({ visible, coupon, onClose }) => {
             <Form.Item
               name="expireDate"
               label="Expire Date *"
-              rules={[{ required: true }]}
+              rules={[
+                { required: true, message: "Please select expire date!" },
+              ]}
             >
               <DatePicker style={{ width: "100%" }} />
             </Form.Item>
@@ -111,20 +117,62 @@ const EditCouponModal = ({ visible, coupon, onClose }) => {
           <Col span={12}>
             <Form.Item
               name="discount"
-              label="Discount Percentage *"
-              rules={[{ required: true }]}
+              label="Discount *"
+              rules={[
+                { required: true, message: "Please input discount value!" },
+                {
+                  type: "number",
+                  min: 0,
+                  message: "Discount must be a positive number!",
+                  transform: value => Number(value),
+                },
+                ({ getFieldValue }) => ({
+                  validator(_, value) {
+                    if (getFieldValue('discountType') === 'percent' && value > 100) {
+                      return Promise.reject(new Error('Percentage cannot exceed 100%'));
+                    }
+                    return Promise.resolve();
+                  },
+                }),
+              ]}
             >
-              <Input type="number" addonAfter="%" />
+              <Input 
+                type="number" 
+                addonAfter={form.getFieldValue('discountType') === 'percent' ? '%' : '$'} 
+                min={0}
+              />
             </Form.Item>
-            <Form.Item name="maxUsable" label="Max Usable Times">
-              <Input type="number" />
+            <Form.Item
+              name="maxUsable"
+              label="Max Usable Times"
+              rules={[
+                {
+                  type: "number",
+                  min: 0,
+                  message: "Must be a positive number!",
+                  transform: value => value ? Number(value) : 0,
+                },
+              ]}
+            >
+              <Input type="number" min={0} />
             </Form.Item>
-            <Form.Item name="minOrder" label="Minimum Order">
-              <Input type="number" />
+            <Form.Item
+              name="minOrder"
+              label="Minimum Order"
+              rules={[
+                {
+                  type: "number",
+                  min: 0,
+                  message: "Must be a positive number!",
+                  transform: value => value ? Number(value) : 0,
+                },
+              ]}
+            >
+              <Input type="number" min={0} />
             </Form.Item>
           </Col>
         </Row>
-      </Form>{" "}
+      </Form>
     </Modal>
   );
 };
