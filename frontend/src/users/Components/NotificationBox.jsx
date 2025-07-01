@@ -123,7 +123,7 @@ const NotificationBox = ({ notifications: initialNotifications }) => {
       trigger={["click"]}
       arrow
     >
-      <Badge count={unreadNotifications.filter(n => !n.isRead).length} offset={[5, 0]}>
+      <Badge count={latestNotifications.filter(n => !n.isRead).length} offset={[5, 0]}>
         <Button
           type="text"
           shape="circle"
