@@ -333,29 +333,29 @@ const EditCourseModal = ({
     setCourseImage(info.fileList.map((file) => file.originFileObj || file));
   };
 
-const handlePdfChange = (info) => {
-  console.log('PDF change info:', info);
-  
-  if (info.file.status === "removed") {
-    setCoursePdf(prev => prev.filter(pdf => pdf.uid !== info.file.uid));
-    return;
-  }
+  const handlePdfChange = (info) => {
+    console.log('PDF change info:', info);
 
-  // Validate file type and size
-  if (info.file.type !== "application/pdf") {
-    message.error("Only PDF files are allowed");
-    return;
-  }
+    if (info.file.status === "removed") {
+      setCoursePdf(prev => prev.filter(pdf => pdf.uid !== info.file.uid));
+      return;
+    }
 
-  if (info.file.size > 20 * 1024 * 1024) {
-    message.error("PDF file size should not exceed 20MB");
-    return;
-  }
+    // Validate file type and size
+    if (info.file.type !== "application/pdf") {
+      message.error("Only PDF files are allowed");
+      return;
+    }
 
-  // Update the state with the current file list
-  console.log('Setting course PDFs:', info.fileList);
-  setCoursePdf(info.fileList);
-};
+    if (info.file.size > 20 * 1024 * 1024) {
+      message.error("PDF file size should not exceed 20MB");
+      return;
+    }
+
+    // Update the state with the current file list
+    console.log('Setting course PDFs:', info.fileList);
+    setCoursePdf(info.fileList);
+  };
 
   const handleAddLesson = () => {
     setLessons([
@@ -611,9 +611,10 @@ const handlePdfChange = (info) => {
                     required: true,
                     message: "Please enter course description",
                   },
+                  { max: 300, message: "Description must be less than 300 characters" }
                 ]}
               >
-                <TextArea rows={4} placeholder="Enter course description" />
+                <Input.TextArea placeholder="Enter course description" maxLength={300} showCount />
               </Form.Item>
 
               <Form.Item
@@ -741,6 +742,8 @@ const handlePdfChange = (info) => {
                             )
                           }
                           rows={3}
+                          maxLength={1500}
+                          showCount
                         />
                       </Form.Item>
 
