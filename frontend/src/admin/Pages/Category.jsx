@@ -427,18 +427,28 @@ const Category = () => {
             name="name"
             rules={[
               { required: true, message: "Please enter the category name" },
+              { max: 150, message: "Category name cannot exceed 150 characters" }
             ]}
           >
-            <Input />
+            <Input
+              showCount
+              maxLength={150}
+            />
           </Form.Item>
+
           <Form.Item
             label="Description"
             name="description"
             rules={[
               { required: true, message: "Please enter the description" },
+              { max: 300, message: "Description cannot exceed 300 characters" }
             ]}
           >
-            <Input.TextArea rows={3} />
+            <Input.TextArea
+              rows={3}
+              showCount
+              maxLength={300}
+            />
           </Form.Item>
 
           <Form.Item
