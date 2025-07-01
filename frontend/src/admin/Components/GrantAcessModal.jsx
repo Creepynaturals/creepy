@@ -31,6 +31,12 @@ const GrantAccessModal = ({ open, onCancel, user }) => {
   }, [user, form]);
 
   useEffect(() => {
+    if (!open) {
+      form.resetFields();
+    }
+  }, [open]);
+
+  useEffect(() => {
     if (grantedLessonsData?.accessRecord?.grantedLessons) {
       setGrantedLessonIds(
         grantedLessonsData.accessRecord.grantedLessons.map(
@@ -76,7 +82,10 @@ const GrantAccessModal = ({ open, onCancel, user }) => {
   };
 
   return (
-    <Modal title="Grant Access" open={open} onCancel={onCancel} footer={null}>
+    <Modal title="Grant Access" open={open} onCancel={() => {
+      form.resetFields(); // optional here too
+      onCancel();         // this closes the modal & resets `selectedUser`
+    }} footer={null}>
       {coursesLoading || grantedLessonsLoading ? (
         <Spin size="large" />
       ) : (

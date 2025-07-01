@@ -134,6 +134,19 @@ const Coupons = () => {
       align: "center",
     },
     {
+      title: "Status",
+      key: "status",
+      align: "center",
+      render: (_, record) => {
+        const isExpired = new Date(record.expiry) < new Date();
+        return (
+          <span style={{ color: isExpired ? "red" : "green", fontWeight: 500 }}>
+            {isExpired ? "Inactive" : "Active"}
+          </span>
+        );
+      },
+    },
+    {
       title: "Actions",
       key: "actions",
       align: "center",
