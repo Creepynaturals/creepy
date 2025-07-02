@@ -305,7 +305,7 @@ const UserCourseDetails = () => {
 
 
   const hasAccessInfo = !!course?.access;
-  console.log(hasAccessInfo,'INFO')
+  console.log(hasAccessInfo, 'INFO')
 
   console.log(hasAccessInfo, "info");
   const accessInfo = course?.access;
@@ -362,7 +362,17 @@ const UserCourseDetails = () => {
                       controlsList="nodownload"
                       poster={course.course_image}
                       style={{ objectFit: "cover" }}
-                      onPlay={handleVideoPlay}
+                      onPlay={(e) => {
+                        if (
+                          currentPlayingVideoRef.current &&
+                          currentPlayingVideoRef.current !== e.target
+                        ) {
+                          currentPlayingVideoRef.current.pause();
+                        }
+                        currentPlayingVideoRef.current = e.target;
+                        handleVideoPlay();
+                      }}
+
                     >
                       {/* Access the first URL in the array for the main player */}
                       <source

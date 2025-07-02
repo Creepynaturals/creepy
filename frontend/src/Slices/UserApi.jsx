@@ -1,16 +1,51 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { setBlockedUser,Userlogout } from "../../../frontend/src/Slices/UserSlice";
+import { message } from "antd";
 
 const baseUrl =
   import.meta.env.MODE === "development"
     ? "http://localhost:5001/api/users"
     : import.meta.env.VITE_BACKEND_URL;
 
+const baseQueryWithErrorHandling = fetchBaseQuery({
+  baseUrl,
+  credentials: "include",
+});
+
+const baseQueryWithReauth = async (args, api, extraOptions) => {
+  let result = await baseQueryWithErrorHandling(args, api, extraOptions);
+
+  if (result.error) {
+    const { status, data } = result.error;
+
+    if (status === 403 && data?.blocked) {
+      console.log(data,'data-blocked')
+      console.log(status, 'status');
+      console.log('User is blocked, redirecting to login');
+
+      api.dispatch(setBlockedUser(data.message));
+      api.dispatch(Userlogout());
+
+      document.cookie = 'userjwt=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+      localStorage.removeItem('userInfo');
+
+      message.error('Your account has been blocked. Please contact support.');
+
+      setTimeout(() => {
+        window.location.href = '/login';
+      }, 1000);
+
+      return result;
+    }
+  }
+
+  return result;
+};
+
 export const userApi = createApi({
   reducerPath: "userApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl,
-    credentials: "include",
-  }),
+  baseQuery: baseQueryWithReauth,
+  tagTypes: ["User"],
   endpoints: (builder) => ({
     registerUser: builder.mutation({
       query: (userData) => ({
