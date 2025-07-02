@@ -164,6 +164,11 @@ const userRegister = async (req, res) => {
       return res.status(400).json({ message: "Email already in use!" });
     }
 
+    const existingUserWithPhone = await User.findOne({ mobile })
+    if (existingUserWithPhone) {
+      return res.status(400).json({ message: "user already exists with this phone number!" })
+    }
+
     const existingPending = await UnverifiedUsers.findOne({ email });
     if (existingPending) {
       console.log('heyy')
@@ -209,6 +214,10 @@ const userLogin = async (req, res) => {
 
     if (!userExist) {
       return res.status(402).json({ message: "User doesn't exist" });
+    }
+
+    if(userExist.is_blocked){
+      return res.status(400).json({message:"Account Blocked!, Please Contact the Support."})
     }
 
     if (userExist.isGoogle === true) {
@@ -799,7 +808,17 @@ const getCertificate = async (req, res) => {
 
 const getNotifications = async (req, res) => {
   try {
-    const notifications = await Notification.find({ recipientType: "User" })
+    const userId = req.user._id;
+    const user = await User.findById(userId);
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found!" });
+    }
+
+    const notifications = await Notification.find({
+      recipientType: "User",
+      createdAt: { $gte: user.createdAt },
+    })
       .populate("recipient", "name")
       .sort({ createdAt: -1 });
 
@@ -820,6 +839,7 @@ const getNotifications = async (req, res) => {
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
+
 
 const markRead = async (req, res) => {
   try {

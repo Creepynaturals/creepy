@@ -19,7 +19,7 @@ import {
 import Header from "../../../../frontend/src/users/Global/Header";
 import CustomFooter from "../../../../frontend/src/users/Global/Footer";
 import { useDispatch } from "react-redux";
-import { setUserCredentials } from "../../../../frontend/src/Slices/UserSlice";
+import { setUserCredentials, clearBlockedState } from "../../../../frontend/src/Slices/UserSlice";
 
 const { Title, Text } = Typography;
 
@@ -38,12 +38,12 @@ const LoginForm = () => {
 
   const onFinish = async (values) => {
     try {
+      dispatch(clearBlockedState());
       const response = await login(values).unwrap();
       const { username, email, mobile, profileImage, user_type } =
         response.user;
 
       const userData = { username, email, mobile, profileImage, user_type };
-
       dispatch(setUserCredentials(userData));
       localStorage.setItem("userInfo", JSON.stringify(userData));
       navigate("/dashboard");
@@ -156,7 +156,7 @@ const LoginForm = () => {
 
             {/* Remember Me & Forgot Password */}
             <Form.Item>
-              <Row justify="space-between" align="middle" gutter={[8, 8]}> 
+              <Row justify="space-between" align="middle" gutter={[8, 8]}>
                 <Col xs={24} sm={12}></Col>
                 <Col xs={24} sm={12} style={{ textAlign: "right" }}>
                   <Button

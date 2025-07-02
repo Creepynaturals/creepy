@@ -594,25 +594,32 @@ const manageUsers = async (req, res) => {
   try {
     const { userId } = req.params;
     const id = new mongoose.Types.ObjectId(userId);
-    const user = await User.findById({ _id: id });
 
+    const user = await User.findById(id);
     if (!user) {
-      return res.status(400).json({ message: "user not found" });
+      return res.status(400).json({ message: "User not found" });
     }
 
-    const updatedUser = await User.findByIdAndUpdate(
-      id,
-      { is_blocked: !user.is_blocked },
-      { new: true }
-    );
+    const isBlocking = !user.is_blocked; 
+
+    const updateFields = {
+      is_blocked: isBlocking,
+    };
+
+    if (isBlocking) {
+      updateFields.activeDevice = ""; 
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(id, updateFields, {
+      new: true,
+    });
 
     return res.status(200).json({
-      message: `User ${updatedUser.is_blocked ? "blocked" : "unblocked"
-        } successfully`,
+      message: `User ${updatedUser.is_blocked ? "blocked" : "unblocked"} successfully`,
       user: updatedUser,
     });
   } catch (error) {
-    console.error(error.message);
+    console.error("Error in manageUsers:", error.message);
     return res.status(500).json({ message: error.message });
   }
 };
@@ -932,7 +939,7 @@ const forgotPasswordAdmin = async (req, res) => {
           },
           To: [
             {
-              Email:email,
+              Email: email,
               Name: user.name || "User",
             },
           ],
@@ -971,7 +978,7 @@ const verifyOTPAndResetPassword = async (req, res) => {
     const adminId = req.admin._id;
 
     const user = await Admin.findById({
-      _id:adminId,
+      _id: adminId,
       resetPasswordExpiry: { $gt: Date.now() },
     });
 
