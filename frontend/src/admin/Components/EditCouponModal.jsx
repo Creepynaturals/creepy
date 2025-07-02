@@ -86,12 +86,22 @@ const EditCouponModal = ({ visible, coupon, onClose }) => {
     onClose();
   };
 
+  const handleFormSubmit = async () => {
+    try {
+      await form.validateFields();
+      form.submit();
+    } catch (error) {
+      message.error("Please fill all required fields correctly!");
+      console.log('Validation failed:', error);
+    }
+  };
+
   return (
     <Modal
       title="Edit Coupon"
       open={visible}
       onCancel={handleModalClose}
-      onOk={form.submit}
+      onOk={handleFormSubmit}
       okButtonProps={{
         style: {
           backgroundColor: "#006d75",
@@ -110,6 +120,7 @@ const EditCouponModal = ({ visible, coupon, onClose }) => {
               label="Coupon Code *"
               rules={[
                 { required: true, message: "Please input coupon code!" },
+                { whitespace: true, message: "Coupon code cannot be empty!" }
               ]}
             >
               <Input
@@ -148,7 +159,7 @@ const EditCouponModal = ({ visible, coupon, onClose }) => {
                 style={{ width: "100%" }}
                 disabledDate={disabledDate}
                 placeholder="Select expire date"
-                format="YYYY-MM-DD"
+                format="DD-MM-YYYY"
                 showToday={true}
               />
             </Form.Item>
@@ -159,25 +170,22 @@ const EditCouponModal = ({ visible, coupon, onClose }) => {
               name="discount"
               label="Discount *"
               rules={[
-                { required: true, message: "Please input discount value!" },
                 {
-                  type: "number",
-                  min: 0,
-                  message: "Discount must be a positive number!",
-                  transform: value => Number(value),
-                },
-                ({ getFieldValue }) => ({
-                  validator(_, value) {
-                    const type = getFieldValue('discountType');
-                    if (type === 'percent' && value > 100) {
-                      return Promise.reject(new Error('Percentage cannot exceed 100%'));
+                  validator: (_, value) => {
+                    if (value === undefined || value === null || value === '') {
+                      return Promise.reject(new Error('Please input discount value!'));
                     }
-                    if (type === 'fixed' && value < 0) {
-                      return Promise.reject(new Error('Fixed amount cannot be negative'));
+                    const numValue = Number(value);
+                    if (isNaN(numValue) || numValue < 0) {
+                      return Promise.reject(new Error('Discount must be a positive number!'));
+                    }
+                    const type = form.getFieldValue('discountType');
+                    if (type === 'percent' && numValue > 100) {
+                      return Promise.reject(new Error('Percentage cannot exceed 100%'));
                     }
                     return Promise.resolve();
                   },
-                }),
+                },
               ]}
             >
               <Input
@@ -190,13 +198,19 @@ const EditCouponModal = ({ visible, coupon, onClose }) => {
             </Form.Item>
             <Form.Item
               name="maxUsable"
-              label="Max Usable Times"
+              label="Max Usable Times *"
               rules={[
                 {
-                  type: "number",
-                  min: 1,
-                  message: "Must be at least 1!",
-                  transform: value => value ? Number(value) : 1,
+                  validator: (_, value) => {
+                    if (value === undefined || value === null || value === '') {
+                      return Promise.reject(new Error('Please input maximum usage times!'));
+                    }
+                    const numValue = Number(value);
+                    if (isNaN(numValue) || numValue < 1) {
+                      return Promise.reject(new Error('Must be at least 1!'));
+                    }
+                    return Promise.resolve();
+                  },
                 },
               ]}
             >
@@ -208,13 +222,19 @@ const EditCouponModal = ({ visible, coupon, onClose }) => {
             </Form.Item>
             <Form.Item
               name="minOrder"
-              label="Minimum Order Amount"
+              label="Minimum Order Amount *"
               rules={[
                 {
-                  type: "number",
-                  min: 0,
-                  message: "Must be a positive number!",
-                  transform: value => value ? Number(value) : 0,
+                  validator: (_, value) => {
+                    if (value === undefined || value === null || value === '') {
+                      return Promise.reject(new Error('Please input minimum order amount!'));
+                    }
+                    const numValue = Number(value);
+                    if (isNaN(numValue) || numValue < 1) {
+                      return Promise.reject(new Error('Must be at Least 1!'));
+                    }
+                    return Promise.resolve();
+                  },
                 },
               ]}
             >

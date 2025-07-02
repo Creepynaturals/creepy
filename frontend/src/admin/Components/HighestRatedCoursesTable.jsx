@@ -50,39 +50,48 @@ const HighestRatedCoursesTable = () => {
       align: "center",
       width: 70,
       render: (text, record, index) => index + 1,
-    },
-    {
+    },{
       title: "Course",
       dataIndex: "course_image",
       key: "course_image",
       align: "center",
       width: 100,
       render: (text, record) => (
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          <img
-            src={text}
-            alt={record.course_title}
+        <Tooltip title={record.course_title}>
+          <div
             style={{
-              width: "40px",
-              height: "40px",
-              objectFit: "cover",
-              borderRadius: "8px",
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+              ":hover .title-text": {
+                display: "inline-block"
+              }
             }}
-          />
-          <Tooltip title={record.course_title}>
+          >
+            <img
+              src={text}
+              alt={record.course_title}
+              style={{
+                width: "40px",
+                height: "40px",
+                objectFit: "cover",
+                borderRadius: "8px",
+              }}
+            />
             <span
               style={{
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 maxWidth: 120,
-                display: "inline-block",
+                display: "none", // Hidden by default
               }}
+              className="title-text"
             >
               {record.course_title}
             </span>
-          </Tooltip>
-        </div>
+          </div>
+        </Tooltip>
       ),
     },
     {
