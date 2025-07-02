@@ -84,13 +84,13 @@ const Cart = () => {
   };
 
   useEffect(() => {
-  if (appliedCoupon) {
-    const isStillValid = totalPrice >= Number(appliedCoupon.min_order);
-    if (!isStillValid) {
-      setAppliedCoupon(null);
+    if (appliedCoupon) {
+      const isStillValid = totalPrice >= Number(appliedCoupon.min_order);
+      if (!isStillValid) {
+        setAppliedCoupon(null);
+      }
     }
-  }
-}, [cartItems, totalPrice]);
+  }, [cartItems, totalPrice]);
 
 
   console.log("Applying Coupon:", appliedCoupon);
@@ -320,6 +320,7 @@ const Cart = () => {
                 <Select
                   style={{ width: "100%", marginTop: "8px" }}
                   placeholder="Select a coupon"
+                  allowClear
                   onChange={(code) => {
                     const selectedCoupon = activeCoupons.find(
                       (c) => c.coupon_code === code
