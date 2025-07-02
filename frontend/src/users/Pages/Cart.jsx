@@ -106,7 +106,7 @@ const Cart = () => {
     return Math.max(totalPrice - discount, 0);
   }, [appliedCoupon, totalPrice]);
   console.log("Discount Type:", appliedCoupon?.coupon_type);
-  console.log(appliedCoupon,'coupom')
+  console.log(appliedCoupon, 'coupom')
 
   useEffect(() => {
     console.log("Applied Coupon Updated:", appliedCoupon);
@@ -322,6 +322,11 @@ const Cart = () => {
                   placeholder="Select a coupon"
                   allowClear
                   onChange={(code) => {
+                    if (!code) {
+                      setAppliedCoupon(null);
+                      return;
+                    }
+
                     const selectedCoupon = activeCoupons.find(
                       (c) => c.coupon_code === code
                     );
