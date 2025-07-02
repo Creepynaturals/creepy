@@ -54,7 +54,8 @@ const getAllBlogs = async (req, res) => {
 
 const getBlogById = async (req, res) => {
   try {
-    const blog = await Blog.findById(req.params.id);
+    const blog = await Blog.findById(req.params.id).populate('course')
+    console.log(blog,'blog')
     if (!blog) {
       return res.status(404).json({ message: "Blog not found" });
     }

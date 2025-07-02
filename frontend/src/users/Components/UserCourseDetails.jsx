@@ -305,6 +305,7 @@ const UserCourseDetails = () => {
 
 
   const hasAccessInfo = !!course?.access;
+  console.log(hasAccessInfo,'INFO')
 
   console.log(hasAccessInfo, "info");
   const accessInfo = course?.access;
@@ -654,10 +655,22 @@ const UserCourseDetails = () => {
         >
           <Result
             status="warning"
-            title="No Course Data Available"
-            subTitle="Sorry, we couldn't find the course you're looking for."
+            title={
+              !hasAccessInfo
+                ? "Your granted lesson has expired"
+                : "No Course Data Available"
+            }
+            subTitle={
+              !hasAccessInfo
+                ? "Please contact the administrator for further assistance."
+                : "Sorry, we couldn't find the course you're looking for."
+            }
             extra={
-              <Button type="primary" style={{ backgroundColor: "#006d75", borderColor: "#003a8c" }} onClick={() => navigate("/course")}>
+              <Button
+                type="primary"
+                style={{ backgroundColor: "#006d75", borderColor: "#003a8c" }}
+                onClick={() => navigate("/course")}
+              >
                 Back to Courses
               </Button>
             }

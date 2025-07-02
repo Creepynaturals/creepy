@@ -95,6 +95,7 @@ const AdminBlog = () => {
     form.setFieldsValue({
       title: blog.title,
       description: blog.description,
+      course: blog.course
     });
     setCurrentBlogId(blog._id);
     setSections(blog.sections || []);
@@ -595,7 +596,7 @@ const AdminBlog = () => {
                 <Input
                   placeholder="Subtitle *"
                   value={section.subtitle}
-                   maxLength={200}
+                  maxLength={200}
                   onChange={(e) =>
                     handleSectionChange(index, "subtitle", e.target.value)
                   }
@@ -703,6 +704,8 @@ const BlogDetailsView = ({ blog }) => {
   return (
     <div className="blog-detail-wrapper">
       <Title level={2}>{blog.title}</Title>
+      <Title level={2}>Associate course-{blog.course.course_title}</Title>
+
 
       {blog.imageUrl && (
         <div style={{ margin: "16px 0" }}>
