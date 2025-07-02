@@ -17,7 +17,7 @@ import {
   Grid,
   Input as AntInput,
 } from "antd";
-import { DownloadOutlined, PlusOutlined, SearchOutlined, FilterOutlined } from "@ant-design/icons";
+import { DownloadOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
 import {
   useGetAllCoursesQuery,
   useOfflineBookingsMutation,
@@ -45,7 +45,6 @@ const Payments = () => {
   const screens = useBreakpoint();
   const [searchText, setSearchText] = useState("");
   const [dateRange, setDateRange] = useState([]);
-  const [showDateFilter, setShowDateFilter] = useState(false);
 
   const handleCourseChange = (courseId) => {
     const selectedCourse = courses?.courses?.find(
@@ -256,23 +255,13 @@ const Payments = () => {
               allowClear
             />
 
-            {/* Date Filter Button and Picker */}
-            <Space>
-              <Button
-                icon={<FilterOutlined />}
-                onClick={() => setShowDateFilter(!showDateFilter)}
-              >
-                Filter by Date
-              </Button>
-              {showDateFilter && (
-                <DatePicker.RangePicker
-                  onChange={handleDateRangeChange}
-                  value={dateRange}
-                  style={{ width: '100%' }}
-                  disabledDate={(current) => current && current > moment().endOf('day')}
-                />
-              )}
-            </Space>
+            <DatePicker.RangePicker
+              onChange={handleDateRangeChange}
+              value={dateRange}
+              placeholder={['Start date', 'End date']}
+              style={{ width: 250 }}
+              disabledDate={(current) => current && current > moment().endOf('day')}
+            />
 
             <Button icon={<DownloadOutlined />} onClick={handleDownload}>
               Download
