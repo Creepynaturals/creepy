@@ -35,6 +35,7 @@ const CourseDetails = () => {
   const course = data?.course;
   const [currentLessonIndex, setCurrentLessonIndex] = useState(0);
   const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
+  const currentlyPlayingVideoRef = useRef(null);
 
   useEffect(() => {
     setCurrentVideoIndex(0);
@@ -393,6 +394,7 @@ const CourseDetails = () => {
                                     size="small"
                                     icon={<PlayCircleOutlined />}
                                     onClick={() => {
+                                      
                                       playSelectedLesson(index);
                                       setCurrentVideoIndex(videoIndex);
                                     }}

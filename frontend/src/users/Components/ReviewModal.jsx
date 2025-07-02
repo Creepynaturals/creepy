@@ -48,7 +48,7 @@ const ReviewModal = ({ courseId, isVisible = false, onClose }) => {
 
   const showModal = () => {
     setIsModalVisible(true);
-    refetch(); 
+    refetch();
   };
 
   const handleCancel = () => {
@@ -62,10 +62,10 @@ const ReviewModal = ({ courseId, isVisible = false, onClose }) => {
       message.success("Review submitted successfully!");
       setReviewSubmitted(true);
       setIsModalVisible(false);
-      
+
       if (onClose) onClose();
       navigate(`/course/${courseId}`);
-      
+
       refetch();
     } catch (error) {
       message.error(error?.data?.message || "Failed to submit review!");
@@ -75,8 +75,8 @@ const ReviewModal = ({ courseId, isVisible = false, onClose }) => {
   return (
     <>
       {!isVisible && (
-        <Button 
-          type="primary" 
+        <Button
+          type="primary"
           onClick={showModal}
           style={{ backgroundColor: "#006d75" }}
         >

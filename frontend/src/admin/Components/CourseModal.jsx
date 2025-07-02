@@ -293,28 +293,69 @@ const CourseModal = ({
     try {
       const values = await form.validateFields();
 
-      if (courseImage.length === 0) {
-        message.error("Please upload a course image");
-        return;
+
+      if (!values.name?.trim()) {
+        return message.error("Course title is required.");
       }
 
-      if (coursePdf.length === 0) {
-        message.error("Please upload a course PDF");
-        return;
-      }
-      if (
-        !lessons.length ||
-        lessons.every(
-          (lesson) =>
-            !lesson.title?.trim() &&
-            !lesson.description?.trim() &&
-            (!lesson.videos || lesson.videos.length === 0)
-        )
-      ) {
-        message.error("Course must contain at least one valid lesson with title or video");
-        return;
+      if (!values.description?.trim()) {
+        return message.error("Course description is required.");
       }
 
+      if (!values.category) {
+        return message.error("Course category is required.");
+      }
+
+      if (values.price === undefined || values.price === null || values.price < 1) {
+        return message.error("Please enter a valid course price (minimum ₹1).");
+      }
+
+      if (values.duration === undefined || values.duration === null || values.duration < 1) {
+        return message.error("Please enter course duration (minimum 1 minute).");
+      }
+
+      if (!courseImage || courseImage.length === 0) {
+        return message.error("Please upload a course image.");
+      }
+
+      if (!coursePdf || coursePdf.length === 0) {
+        return message.error("Please upload at least one course PDF.");
+      }
+
+      if (!lessons || lessons.length === 0) {
+        return message.error("Please add at least one lesson.");
+      }
+
+      for (let i = 0; i < lessons.length; i++) {
+        const lesson = lessons[i];
+        if (!lesson.title?.trim()) {
+          return message.error(`Lesson ${i + 1} must have a title.`);
+        }
+        if (!lesson.description?.trim()) {
+          return message.error(`Lesson ${i + 1} must have a description.`);
+        }
+        if (!lesson.duration || lesson.duration < 1) {
+          return message.error(`Lesson ${i + 1} must have a duration.`);
+        }
+        if (!lesson.videos || lesson.videos.length === 0) {
+          return message.error(`Lesson ${i + 1} must have at least one video.`);
+        }
+
+        if (!lesson.attachment || lesson.attachment.length === 0) {
+          return message.error(`Lesson ${i + 1} must have at least one pdf.`);
+        }
+
+        for (let j = 0; j < lesson.attachments.length; j++) {
+          const pdf = lesson.attachments[j];
+          const file = pdf.originFileObj || pdf;
+
+          if (!file.name.endsWith(".pdf")) {
+            return message.error(`Attachment ${j + 1} in Lesson ${i + 1} must be a PDF.`);
+          }
+
+        }
+
+      }
 
       const formData = new FormData();
       formData.append("course_title", values.name);
@@ -488,14 +529,14 @@ const CourseModal = ({
               { required: true, message: "Please enter price" },
               {
                 type: 'number',
-                min: 0,
+                min: 1,
                 message: "Price cannot be negative",
                 transform: (value) => Number(value),
               },
             ]}
 
           >
-            <Input type="number" placeholder="Enter price" min={0} />
+            <Input type="number" placeholder="Enter price" min={1} />
           </Form.Item>
 
           <Form.Item

@@ -1,9 +1,15 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import axios from "axios";
 
 const baseUrl =
   import.meta.env.MODE === "development"
     ? "http://localhost:5001/api/admin"
     : import.meta.env.VITE_BACKEND_URL_ADMIN;
+
+const axiosInstance = axios.create({
+  baseURL: baseUrl,
+   withCredentials: true, 
+});
 
 export const adminApi = createApi({
   reducerPath: "adminApi",
@@ -111,11 +117,31 @@ export const adminApi = createApi({
       }),
     }),
     updateCourse: builder.mutation({
-      query: ({ formData, courseId }) => ({
-        url: `/update-course/${courseId}`,
-        method: "PUT",
-        body: formData,
-      }),
+      async queryFn({ formData, courseId, onProgress }) {
+        try {
+          const response = await axiosInstance.put(
+            `/update-course/${courseId}`, // now baseURL is already included
+            formData,
+            {
+              onUploadProgress: (progressEvent) => {
+                const percent = Math.round(
+                  (progressEvent.loaded * 100) / progressEvent.total
+                );
+                if (onProgress) onProgress(percent);
+              },
+            }
+          );
+
+          return { data: response.data };
+        } catch (error) {
+          return {
+            error: {
+              status: error.response?.status || 500,
+              data: error.response?.data || { message: "Upload failed" },
+            },
+          };
+        }
+      },
     }),
     addUser: builder.mutation({
       query: (userData) => ({

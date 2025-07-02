@@ -611,10 +611,9 @@ const EditCourseModal = ({
                     required: true,
                     message: "Please enter course description",
                   },
-                  { max: 300, message: "Description must be less than 300 characters" }
                 ]}
               >
-                <Input.TextArea placeholder="Enter course description" maxLength={300} showCount />
+                <TextArea rows={4} placeholder="Enter course description" />
               </Form.Item>
 
               <Form.Item
@@ -742,8 +741,6 @@ const EditCourseModal = ({
                             )
                           }
                           rows={3}
-                          maxLength={1500}
-                          showCount
                         />
                       </Form.Item>
 

@@ -83,6 +83,16 @@ const Cart = () => {
     message.success(`Coupon ${coupon.coupon_code} applied successfully!`);
   };
 
+  useEffect(() => {
+  if (appliedCoupon) {
+    const isStillValid = totalPrice >= Number(appliedCoupon.min_order);
+    if (!isStillValid) {
+      setAppliedCoupon(null);
+    }
+  }
+}, [cartItems, totalPrice]);
+
+
   console.log("Applying Coupon:", appliedCoupon);
   const discountedTotal = useMemo(() => {
     if (!appliedCoupon) return totalPrice;

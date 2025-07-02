@@ -36,6 +36,7 @@ const UserCourseDetails = () => {
   const { id: courseId } = useParams();
   const navigate = useNavigate();
   const videoRef = useRef(null);
+  const currentlyPlayingVideoRef = useRef(null);
   const location = useLocation();
   const showReview = location.state?.showReview || false;
   console.log(showReview, 'review')
@@ -65,6 +66,11 @@ const UserCourseDetails = () => {
   const [courseStatus, setCourseStatus] = useState("");
 
   const { data: status } = useGetCourseStatusQuery(courseId);
+
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  const currentPlayingVideoRef = useRef(null);
+
 
 
   const lessons = course?.lessons || [];
@@ -132,6 +138,7 @@ const UserCourseDetails = () => {
 
     const handleVideoEnded = async () => {
       console.log("Video ended event triggered");
+      setIsPlaying(false); // Update state when video ends
       if (completedLessons[currentLesson._id]) return;
 
       try {
@@ -157,10 +164,19 @@ const UserCourseDetails = () => {
       }
     };
 
+    // Event listeners to update isPlaying state
+    const handlePlay = () => setIsPlaying(true);
+    const handlePause = () => setIsPlaying(false);
+
     video.addEventListener("ended", handleVideoEnded);
+    video.addEventListener("play", handlePlay);
+    video.addEventListener("pause", handlePause);
+
 
     return () => {
       video.removeEventListener("ended", handleVideoEnded);
+      video.removeEventListener("play", handlePlay);
+      video.removeEventListener("pause", handlePause);
     };
   }, [
     currentLessonIndex,
@@ -171,9 +187,13 @@ const UserCourseDetails = () => {
     user_id,
   ]);
 
+
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+
+    // Reset isPlaying state when current lesson changes
+    setIsPlaying(false); // Assume video is paused when a new lesson is loaded
 
     const handleTimeUpdate = () => {
       if (video.duration - video.currentTime < 0.5 && video.duration > 0) {
@@ -192,6 +212,10 @@ const UserCourseDetails = () => {
       video.removeEventListener("timeupdate", handleTimeUpdate);
     };
   }, [currentLessonIndex]);
+
+
+
+
 
   console.log(course, "course");
 
@@ -216,6 +240,7 @@ const UserCourseDetails = () => {
       if (videoRef.current) {
         videoRef.current.load();
         videoRef.current.play();
+        setIsPlaying(true);
       }
     }, 200);
   };
@@ -246,6 +271,7 @@ const UserCourseDetails = () => {
   };
 
   const handleVideoPlay = async () => {
+    setIsPlaying(true);
     if (!completedLessons[currentLesson._id] && status !== "Completed") {
       try {
         const response = await markLessonCompleted({
@@ -263,6 +289,20 @@ const UserCourseDetails = () => {
       }
     }
   };
+
+  const togglePlayPause = () => {
+    const video = videoRef.current;
+    if (video) {
+      if (video.paused) {
+        video.play();
+        // setIsPlaying(true); // This will be handled by the 'play' event listener
+      } else {
+        video.pause();
+        // setIsPlaying(false); // This will be handled by the 'pause' event listener
+      }
+    }
+  };
+
 
   const hasAccessInfo = !!course?.access;
 
@@ -290,6 +330,8 @@ const UserCourseDetails = () => {
     };
   };
 
+  console.log(currentLesson, 'lesson')
+
 
   return (
     <>
@@ -308,7 +350,7 @@ const UserCourseDetails = () => {
           <Row gutter={[24, 24]}>
             <Col xs={24} md={16}>
               <Card className="video-card">
-                {currentLesson.video_url ? (
+                {currentLesson.video_url && currentLesson.video_url.length > 0 ? (
                   <>
                     <video
                       ref={videoRef}
@@ -321,8 +363,9 @@ const UserCourseDetails = () => {
                       style={{ objectFit: "cover" }}
                       onPlay={handleVideoPlay}
                     >
+                      {/* Access the first URL in the array for the main player */}
                       <source
-                        src={`https://${currentLesson.video_url}`}
+                        src={`https://${currentLesson.video_url[0]}`}
                         type="video/mp4"
                       />
                       Your browser does not support the video tag.
@@ -343,25 +386,15 @@ const UserCourseDetails = () => {
                       ></Button>
 
                       <Button
-                        onClick={() =>
-                          videoRef.current.paused
-                            ? videoRef.current.play()
-                            : videoRef.current.pause()
-                        }
+                        onClick={togglePlayPause}
                         icon={
-                          videoRef.current?.paused ? (
-                            <PlayCircleOutlined />
-                          ) : (
-                            <PauseCircleOutlined />
-                          )
+                          isPlaying ? <PauseCircleOutlined /> : <PlayCircleOutlined />
                         }
                       />
 
                       <Button
                         onClick={handleNext}
-                        disabled={
-                          currentLessonIndex === course.lessons.length - 1
-                        }
+                        disabled={currentLessonIndex === course.lessons.length - 1}
                         icon={<StepForwardOutlined />}
                       ></Button>
                     </div>
@@ -392,25 +425,15 @@ const UserCourseDetails = () => {
                       ></Button>
 
                       <Button
-                        onClick={() =>
-                          videoRef.current.paused
-                            ? videoRef.current.play()
-                            : videoRef.current.pause()
-                        }
+                        onClick={togglePlayPause}
                         icon={
-                          videoRef.current?.paused ? (
-                            <PlayCircleOutlined />
-                          ) : (
-                            <PauseCircleOutlined />
-                          )
+                          isPlaying ? <PauseCircleOutlined /> : <PlayCircleOutlined />
                         }
                       />
 
                       <Button
                         onClick={handleNext}
-                        disabled={
-                          currentLessonIndex === course.lessons.length - 1
-                        }
+                        disabled={currentLessonIndex === course.lessons.length - 1}
                         icon={<StepForwardOutlined />}
                       ></Button>
                     </div>
@@ -501,6 +524,15 @@ const UserCourseDetails = () => {
                                 controls
                                 controlsList="nodownload"
                                 style={{ marginBottom: "10px" }}
+                                onPlay={(e) => {
+                                  if (
+                                    currentPlayingVideoRef.current &&
+                                    currentPlayingVideoRef.current !== e.target
+                                  ) {
+                                    currentPlayingVideoRef.current.pause();
+                                  }
+                                  currentPlayingVideoRef.current = e.target;
+                                }}
                               >
                                 <source src={url.startsWith("http") ? url : `https://${url}`} type="video/mp4" />
                                 Your browser does not support the video tag.
