@@ -134,7 +134,7 @@ const updateAdminPassword = async (req, res) => {
 
       await admin.save();
 
-      return res.status(200).json({ message: "Password updated successfully" });
+      return res.status(200).json({ message: "Profile updated successfully !" });
     })
   } catch (error) {
     return res.status(500).json({ message: error.message });

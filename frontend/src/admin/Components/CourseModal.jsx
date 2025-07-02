@@ -49,6 +49,23 @@ const CourseModal = ({
     }
   }, [isLessonsModalOpen]);
 
+  // Function to truncate long file names while preserving extension
+  const truncateFileName = (fileName, maxLength = 20) => {
+    if (!fileName) return '';
+    if (fileName.length <= maxLength) return fileName;
+    
+    const extensionIndex = fileName.lastIndexOf('.');
+    if (extensionIndex === -1) {
+      return `${fileName.substring(0, maxLength)}...`;
+    }
+    
+    const name = fileName.substring(0, extensionIndex);
+    const extension = fileName.substring(extensionIndex);
+    const truncatedName = `${name.substring(0, maxLength - extension.length - 3)}...`;
+    
+    return `${truncatedName}${extension}`;
+  };
+
   // File validation functions
   const validateImageFile = (file) => {
     const validImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
@@ -154,6 +171,7 @@ const CourseModal = ({
       const tempFile = {
         uid: file.uid,
         name: file.name,
+        displayName: truncateFileName(file.name), // Add truncated display name
         status: 'uploading',
         originFileObj: file
       };
@@ -175,6 +193,7 @@ const CourseModal = ({
         const updatedFile = {
           uid: file.uid,
           name: file.name,
+          displayName: truncateFileName(file.name), // Add truncated display name
           status: 'done',
           originFileObj: file
         };
@@ -183,6 +202,8 @@ const CourseModal = ({
         const updatedVideos = [...currentVideos];
         updatedVideos[existingIndex] = {
           ...updatedVideos[existingIndex],
+          name: file.name,
+          displayName: truncateFileName(file.name), // Add truncated display name
           status: 'done',
           originFileObj: file
         };
@@ -214,6 +235,7 @@ const CourseModal = ({
       const newAttachment = {
         uid: file.uid,
         name: file.name,
+        displayName: truncateFileName(file.name), // Add truncated display name
         status: 'done',
         originFileObj: file,
       };
@@ -234,8 +256,12 @@ const CourseModal = ({
     message.success("Video removed successfully");
   };
 
-  const removeAttachment = (lessonIndex) => {
-    handleLessonChange(lessonIndex, "attachments", []);
+  const removeAttachment = (lessonIndex, attachmentUid) => {
+    const updatedLessons = [...lessons];
+    updatedLessons[lessonIndex].attachments = updatedLessons[lessonIndex].attachments.filter(
+      attachment => attachment.uid !== attachmentUid
+    );
+    setLessons(updatedLessons);
     message.success("Attachment removed successfully");
   };
 
@@ -624,7 +650,11 @@ const CourseModal = ({
                         onChange={(e) =>
                           handleLessonChange(index, "title", e.target.value)
                         }
+                        rows={3}
+                        maxLength={500}
+                        showCount
                       />
+
                     </Form.Item>
 
                     <Form.Item label="Lesson Description">
@@ -703,7 +733,7 @@ const CourseModal = ({
                                           </Button>
                                         </Space>
                                       ) : (
-                                        <span>{video.displayName || video.name}</span>
+                                        <span>{video.displayName || truncateFileName(video.name)}</span>
                                       )}
                                     </div>
                                     <Space>
@@ -732,7 +762,7 @@ const CourseModal = ({
                       )}
                     </Form.Item>
 
-                    <Form.Item label="PDF Attachment (Single file only)">
+                    <Form.Item label="PDF Attachments">
                       <Upload
                         accept=".pdf,application/pdf"
                         beforeUpload={() => false}
@@ -753,12 +783,12 @@ const CourseModal = ({
                       {/* Display uploaded PDF */}
                       {lesson.attachments && lesson.attachments.length > 0 && (
                         <div style={{ marginTop: '16px' }}>
-                          <h4>Uploaded Attachment:</h4>
+                          <h4>Uploaded Attachments:</h4>
                           <List
                             size="small"
                             dataSource={lesson.attachments}
                             renderItem={(attachment, attachmentIndex) => (
-                              <List.Item>
+                              <List.Item key={attachment.uid}>
                                 <Card size="small" style={{ width: '100%' }}>
                                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                                     <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -786,7 +816,7 @@ const CourseModal = ({
                                           </Button>
                                         </Space>
                                       ) : (
-                                        <span>{attachment.displayName || attachment.name}</span>
+                                        <span>{attachment.displayName || truncateFileName(attachment.name)}</span>
                                       )}
                                     </div>
                                     <Space>
@@ -802,7 +832,7 @@ const CourseModal = ({
                                           size="small"
                                           danger
                                           icon={<DeleteOutlined />}
-                                          onClick={() => removeAttachment(index)}
+                                          onClick={() => removeAttachment(index, attachment.uid)}
                                         />
                                       </Tooltip>
                                     </Space>

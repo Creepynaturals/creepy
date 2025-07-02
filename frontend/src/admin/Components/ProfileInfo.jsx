@@ -23,7 +23,6 @@ const ProfileInfo = () => {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
-
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
     name: adminInfo?.name,
@@ -37,7 +36,6 @@ const ProfileInfo = () => {
   const [file, setFile] = useState('')
 
   const [editProfile] = useEditProfileMutation();
-
   const [updateAdmin, { isLoading }] = useUpdateAdminMutation();
   const [verifyOtpAndResetPassword] = useVerifyOtpAndResetPasswordMutation();
   const [sendAdminOtp] = useSendAdminOtpMutation();
@@ -50,12 +48,6 @@ const ProfileInfo = () => {
   };
 
   const validateForm = () => {
-    // Check if name is provided
-    // if (!formData.fullName || formData.fullName.trim() === '') {
-    //   message.error('Please enter your full name');
-    //   return false;
-    // }
-
     if (formData.oldPassword || formData.newPassword || formData.confirmPassword) {
       if (!formData.oldPassword) {
         message.error('Please enter your current password');
@@ -142,16 +134,34 @@ const ProfileInfo = () => {
 
   const handleCancel = () => {
     setIsEditing(false);
+    setFormData({
+      ...formData,
+      profileImage: adminInfo?.profileImage || ""
+    });
+    setFile(null);
   };
-  const handleUpload = ({ file }) => {
-    setFile(file);
 
+  const handleUpload = ({ file }) => {
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+    if (!allowedTypes.includes(file.type)) {
+      message.error('You can only upload JPG/JPEG/PNG files!');
+      return false;
+    }
+
+    const isLt2M = file.size / 1024 / 1024 < 2;
+    if (!isLt2M) {
+      message.error('Image must be smaller than 2MB!');
+      return false;
+    }
+
+    setFile(file);
     setFormData({
       ...formData,
       profileImage: URL.createObjectURL(file), // Temporary preview
     });
 
     message.success("Image selected. Click 'Save' to upload.");
+    return false; // Prevent automatic upload
   };
 
   const sendOtp = async () => {
@@ -161,10 +171,8 @@ const ProfileInfo = () => {
     }
 
     try {
-      const res = await sendAdminOtp(email).unwrap(); // sending just the email
+      const res = await sendAdminOtp(email).unwrap();
       message.success(res.message || "OTP sent successfully");
-
-      // Open next modal (OTP input)
       setIsForgotModalOpen(false);
       setIsOtpModalOpen(true);
     } catch (err) {
@@ -172,10 +180,6 @@ const ProfileInfo = () => {
       message.error(err?.data?.message || "Failed to send OTP");
     }
   };
-
-
-
-
 
   const handleRemove = async () => {
     Modal.confirm({
@@ -188,18 +192,20 @@ const ProfileInfo = () => {
       confirmLoading: isDeleting,
       onOk: async () => {
         try {
-          await deleteAdminImage(formData.profileImage).unwrap();
+          if (formData.profileImage) {
+            await deleteAdminImage(formData.profileImage).unwrap();
+          }
           setFormData((prev) => ({
             ...prev,
             profileImage: null,
           }));
-
+          setFile(null); // Clear any selected file
           message.success("Profile picture removed successfully!");
         } catch (error) {
           message.error(
             `Failed to remove profile picture: ${error?.data?.message || error?.message || "Unknown error"}`
           );
-          throw error; // Re-throw to prevent modal from closing
+          throw error;
         }
       }
     });
@@ -217,21 +223,23 @@ const ProfileInfo = () => {
         {isEditing && (
           <div style={{ marginTop: "10px" }}>
             <Upload
-              accept="image/*"
+              accept="image/jpeg,image/png,image/jpg"
               showUploadList={false}
               beforeUpload={() => false}
               onChange={handleUpload}
             >
               <Button icon={<UploadOutlined />}>Upload</Button>
             </Upload>
-            <Button
-              icon={<DeleteOutlined />}
-              onClick={handleRemove}
-              style={{ marginLeft: "10px" }}
-              danger
-            >
-              Remove
-            </Button>
+            {formData.profileImage && (
+              <Button
+                icon={<DeleteOutlined />}
+                onClick={handleRemove}
+                style={{ marginLeft: "10px" }}
+                danger
+              >
+                Remove
+              </Button>
+            )}
           </div>
         )}
       </Col>
@@ -240,12 +248,12 @@ const ProfileInfo = () => {
           {isEditing && (
             <>
               <Col span={24}>
-                <h4>Full Name *</h4>
+                <h4>User Name</h4>
                 <Input
-                  name="fullName"
+                  name="userName"
                   value={formData.name}
                   onChange={(e) => handleInputChange('name', e.target.value)}
-                  placeholder="Enter your full name"
+                  placeholder="Enter your user name"
                   style={{ width: '100%' }}
                 />
               </Col>
@@ -254,15 +262,33 @@ const ProfileInfo = () => {
         </Row>
       </Spin>
 
-      {!isEditing && (
-        <Col span={24} style={{ textAlign: 'right', marginTop: '-10px' }}>
-          <a onClick={() => setIsForgotModalOpen(true)}>Forgot Password?</a>
-        </Col>
-      )}
-
-
       <Col span={24} style={{ textAlign: "right", marginTop: "20px" }}>
-        {isEditing ? (
+        {!isEditing && (
+          <>
+            <Button
+              onClick={() => setIsForgotModalOpen(true)}
+              style={{
+                marginRight: "10px",
+                backgroundColor: "#006d75",
+                borderColor: "#006d75",
+                color: "white",
+              }}
+            >
+              Forgot Password
+            </Button>
+            <Button
+              type="primary"
+              onClick={handleEdit}
+              style={{
+                backgroundColor: "#006d75",
+                borderColor: "#006d75",
+              }}
+            >
+              Edit
+            </Button>
+          </>
+        )}
+        {isEditing && (
           <>
             <Button
               onClick={handleCancel}
@@ -283,17 +309,6 @@ const ProfileInfo = () => {
               Save
             </Button>
           </>
-        ) : (
-          <Button
-            type="primary"
-            onClick={handleEdit}
-            style={{
-              backgroundColor: "#006d75",
-              borderColor: "#006d75",
-            }}
-          >
-            Edit
-          </Button>
         )}
       </Col>
 

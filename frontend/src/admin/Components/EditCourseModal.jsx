@@ -288,7 +288,7 @@ const EditCourseModal = ({
     } catch (error) {
       console.error("Failed to update course:", error);
       message.error(
-        "Failed to update course: " + (error.data?.message || "Unknown error")
+        "Failed to update course: " + (error.data?.message || "Check all Input Fields")
       );
     }
   };
@@ -676,9 +676,11 @@ const EditCourseModal = ({
                               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                                 <div style={{ display: 'flex', alignItems: 'center' }}>
                                   <PaperClipOutlined style={{ marginRight: '8px', color: '#fa8c16' }} />
-                                  <a href={pdf.url} target="_blank" rel="noopener noreferrer">
-                                    {pdf.name || pdf.url?.split('/').pop()}
-                                  </a>
+                                  <Tooltip title={pdf.name}>
+                                    <a href={pdf.url} target="_blank" rel="noopener noreferrer" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '200px' }}>
+                                      {truncateFileName(pdf.name || pdf.url?.split('/').pop())}
+                                    </a>
+                                  </Tooltip>
                                 </div>
                                 <Space>
                                   <Popconfirm
@@ -693,7 +695,6 @@ const EditCourseModal = ({
                                       icon={<DeleteOutlined />}
                                     />
                                   </Popconfirm>
-
                                 </Space>
                               </div>
                             </Card>
