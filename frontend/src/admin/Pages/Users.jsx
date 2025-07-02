@@ -21,6 +21,7 @@ const formatDateTime = (dateString) => {
 
 import React, { useState, useEffect, useMemo } from "react";
 import dayjs from 'dayjs';
+import moment from 'moment';
 
 import {
   Table,
@@ -189,7 +190,7 @@ const User = () => {
   const handleCancelAcess = () => {
     setIsModalOpenAccess(false);
     setSelectedUser(null);
-    
+
   };
 
   // Clear all filters and reset pagination for current tab
@@ -295,12 +296,12 @@ const User = () => {
     }
 
     if (dateRange && dateRange.length === 2) {
-    const [start, end] = dateRange;
-    filtered = filtered.filter((user) => {
-      const created = dayjs(user.createdAt);
-      return created.isAfter(start.startOf('day')) && created.isBefore(end.endOf('day'));
-    });
-  }
+      const [start, end] = dateRange;
+      filtered = filtered.filter((user) => {
+        const created = dayjs(user.createdAt);
+        return created.isAfter(start.startOf('day')) && created.isBefore(end.endOf('day'));
+      });
+    }
 
     return filtered;
   }, [getBaseUsers, searchText, filterUserType, activeTab, dateRange]);
@@ -635,9 +636,9 @@ const User = () => {
   };
 
 
-const handleDateChange = (dates) => {
-  setDateRange(dates);
-};
+  const handleDateChange = (dates) => {
+    setDateRange(dates);
+  };
 
 
   return (
@@ -697,9 +698,13 @@ const handleDateChange = (dates) => {
 
         {/* Additional Search Input */}
         <Col xs={24} sm={12} md={6} lg={5}>
-          <RangePicker allowClear
+          <RangePicker
+            allowClear
             value={dateRange}
             onChange={handleDateChange}
+            disabledDate={(current) => {
+              return current && current > moment().endOf('day');
+            }}
           />
         </Col>
 

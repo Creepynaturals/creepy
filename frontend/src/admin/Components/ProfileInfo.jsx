@@ -25,7 +25,7 @@ const ProfileInfo = () => {
 
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
-    name: adminInfo?.name,
+    name: adminInfo?.name || '',
     profileImage: adminInfo?.profileImage || "",
     newPassword: "",
     oldPassword: "",
@@ -135,8 +135,11 @@ const ProfileInfo = () => {
   const handleCancel = () => {
     setIsEditing(false);
     setFormData({
-      ...formData,
-      profileImage: adminInfo?.profileImage || ""
+      name: adminInfo?.name || '',
+      profileImage: adminInfo?.profileImage || "",
+      newPassword: "",
+      oldPassword: "",
+      confirmPassword: ""
     });
     setFile(null);
   };
