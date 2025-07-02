@@ -53,16 +53,16 @@ const CourseModal = ({
   const truncateFileName = (fileName, maxLength = 20) => {
     if (!fileName) return '';
     if (fileName.length <= maxLength) return fileName;
-    
+
     const extensionIndex = fileName.lastIndexOf('.');
     if (extensionIndex === -1) {
       return `${fileName.substring(0, maxLength)}...`;
     }
-    
+
     const name = fileName.substring(0, extensionIndex);
     const extension = fileName.substring(extensionIndex);
     const truncatedName = `${name.substring(0, maxLength - extension.length - 3)}...`;
-    
+
     return `${truncatedName}${extension}`;
   };
 
@@ -320,6 +320,8 @@ const CourseModal = ({
       const values = await form.validateFields();
 
 
+
+
       if (!values.name?.trim()) {
         return message.error("Course title is required.");
       }
@@ -354,6 +356,8 @@ const CourseModal = ({
 
       for (let i = 0; i < lessons.length; i++) {
         const lesson = lessons[i];
+        console.log(lesson, 'lesson')
+
         if (!lesson.title?.trim()) {
           return message.error(`Lesson ${i + 1} must have a title.`);
         }
@@ -367,7 +371,8 @@ const CourseModal = ({
           return message.error(`Lesson ${i + 1} must have at least one video.`);
         }
 
-        if (!lesson.attachment || lesson.attachment.length === 0) {
+
+        if (!lesson.attachments || lesson.attachments.length === 0) {
           return message.error(`Lesson ${i + 1} must have at least one pdf.`);
         }
 
@@ -375,7 +380,7 @@ const CourseModal = ({
           const pdf = lesson.attachments[j];
           const file = pdf.originFileObj || pdf;
 
-          if (!file.name.endsWith(".pdf")) {
+          if (!file.name.endsWith(".pdf" || "application/pd")) {
             return message.error(`Attachment ${j + 1} in Lesson ${i + 1} must be a PDF.`);
           }
 
