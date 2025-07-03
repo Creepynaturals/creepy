@@ -1,6 +1,6 @@
 export const courseQuestionnaires = {
-  "Washes and Toner Formulations Session": {
-    title: "Washes and Toner Formulations Session",
+  "Washes & Toner Formulation – Separate Session": {
+    title: "Washes & Toner Formulation – Separate Session",
     questions: [
       {
         id: "q1",
@@ -91,8 +91,8 @@ export const courseQuestionnaires = {
       },
     ],
   },
-  "Skin & Body Glow Oils Formulation Session": {
-    title: "Skin & Body Glow Oils Formulation Session",
+  "Skin & Body Glow Oil Formulation – Separate Session": {
+    title: "Skin & Body Glow Oil Formulation – Separate Session",
     questions: [
       {
         id: "q1",
@@ -195,8 +195,8 @@ export const courseQuestionnaires = {
       },
     ],
   },
-  "Serums Formulation Session": {
-    title: "Serum Formulation Sessions",
+  "Serum Formulation – Separate Session": {
+    title: "Serum Formulation – Separate Session",
     questions: [
       {
         id: "q1",
@@ -301,7 +301,7 @@ export const courseQuestionnaires = {
       },
     ],
   },
-  "Perfumes Formulation Session": {
+  "Perfume Formulation – Separate Session": {
     title: "Perfume Formulation Sessions",
     questions: [
       {
@@ -388,7 +388,7 @@ export const courseQuestionnaires = {
       },
     ],
   },
-  "Creams Formulation Session": {
+  "Creams Formulation – Separate Session": {
     title: "Creams Formulation Session",
     questions: [
       {
@@ -484,7 +484,7 @@ export const courseQuestionnaires = {
       },
     ],
   },
-  "Face and Body Gels Formulation Session": {
+  "Face and Body Gels Formulation – Separate Session": {
     title: "Face and Body Gels Formulation Session ",
     questions: [
       {
@@ -591,8 +591,8 @@ export const courseQuestionnaires = {
       },
     ],
   },
-  "Lipcare & Kajal Formulation Session": {
-    title: "Lipcare & Kajal Formulation Session",
+  "Lip care & Kajal Formulation – Separate Session": {
+    title: "Lip care & Kajal Formulation – Separate Session",
     questions: [
       {
         id: "q1",
@@ -709,7 +709,7 @@ export const courseQuestionnaires = {
       },
     ],
   },
-  "Facial Kit Formulation Session": {
+  "Facial Kit Formulation – Separate Session": {
     title: "Facial Kit Formulation Session",
     questions: [
       {
@@ -826,6 +826,241 @@ export const courseQuestionnaires = {
       },
     ],
   },
+  "Certified in Soap Formulation": {
+    title: "Certified in Soap Formulation",
+    questions: [
+      {
+        id: "q1",
+        question:
+          "What is the primary alkali used in cold process soap making?",
+        options: [
+          "Potassium hydroxide",
+          "Sodium hydroxide",
+          "Calcium carbonate",
+          "Magnesium oxide",
+        ],
+        correctAnswer: "Sodium hydroxide",
+      },
+      {
+        id: "q2",
+        question: "What is trace in soap making?",
+        options: [
+          "A safety test",
+          "A stage when oils and lye have emulsified and thicken",
+          "Curing of the soap",
+          "Heating of oils",
+        ],
+        correctAnswer: "A stage when oils and lye have emulsified and thicken",
+      },
+      {
+        id: "q3",
+        question:
+          "Super fatting in soap means:",
+        options: [
+          "Adding extra water",
+          "Adding extra oils",
+          "Using less lye",
+          "Removing glycerin",
+        ],
+        correctAnswer: "Adding extra oils",
+      },
+      {
+        id: "q4",
+        question: "Why do we wear gloves and goggles during soap making?",
+        options: [
+          "To look professional",
+          "To prevent caustic burns from lye",
+          "To keep hands soft",
+          "To smell the soap better",
+        ],
+        correctAnswer: "To prevent caustic burns from lye",
+      },
+      {
+        id: "q5",
+        question:
+          "The recommended curing period for cold process soap is:",
+        options: [
+          "24 hours",
+          "3-7 days",
+          "4-6 weeks",
+          "12 months",
+        ],
+        correctAnswer: "4-6 weeks",
+      },
+      {
+        id: "q6",
+        question:
+          "What happens if too much water is added to a soap recipe?",
+        options: [
+          "It cures faster",
+          "It becomes too soft and takes longer to cure & hard",
+          "It becomes transparent",
+          "It will harden too quickly",
+        ],
+        correctAnswer: "It becomes too soft and takes longer to cure & hard",
+      },
+      {
+        id: "q7",
+        question:
+          "Which of these is a natural colorant often used in handmade soaps?",
+        options: ["FD&C Red 40", "Turmeric powder", "Synthetic dye", "Glitter powder"],
+        correctAnswer: "Turmeric powder",
+      },
+      {
+        id: "q8",
+        question: "Sodium lactate is added to cold process soap to:",
+        options: [
+          "Improve fragrance",
+          "Adds color",
+          "Hydrates and soothes skin",
+          "Increases pH",
+        ],
+        correctAnswer: "Hydrates and soothes skin",
+      },
+      {
+        id: "q9",
+        question:
+          "Saponification is the process of:",
+        options: [
+          "Adding fragrance oils",
+          "Turning fats/oils and lye into form a soap",
+          "Hardening the soap",
+          "Melting soap base",
+        ],
+        correctAnswer: "Turning fats/oils and lye into form a soap",
+      },
+      {
+        id: "q10",
+        question:
+          "What is the purpose of Essential oils are using in the soap:",
+        options: [
+          "Saponification",
+          "Before mixing the oils and lye",
+          "Natural fragrance and therapeutic benefits",
+          "After full cure",
+        ],
+        correctAnswer: "Natural fragrance and therapeutic benefits",
+      },
+    ],
+  },
+  "Diploma in Haircare Formulation": {
+    title: "Diploma in Haircare Formulation",
+    questions: [
+      {
+        id: "q1",
+        question:
+          "What is the primary purpose of hair oils?",
+        options: [
+          "Cleanse the scalp",
+          "Nourish the hair and improve strength",
+          "Color the hair",
+          "Straighten the hair",
+        ],
+        correctAnswer: "Nourish the hair and improve strength",
+      },
+      {
+        id: "q2",
+        question: "Which ingredient is commonly used to reduce dandruff?",
+        options: [
+          "Henna",
+          "Tea tree oil",
+          "Honey",
+          "Rose water",
+        ],
+        correctAnswer: "Tea tree oil",
+      },
+      {
+        id: "q3",
+        question:
+          "A hair serum is mainly used for:",
+        options: [
+          "Deep cleansing the scalp",
+          "Providing smoothness and reducing frizz",
+          "Strengthening hair roots",
+          "Removing lice",
+        ],
+        correctAnswer: "Providing smoothness and reducing frizz",
+      },
+      {
+        id: "q4",
+        question: "Which vitamin is most beneficial for hair Strengthening and Soothing?",
+        options: [
+          "Vitamin D",
+          "Vitamin B5 (D-Panthenol",
+          "Vitamin C",
+          "Vitamin K",
+        ],
+        correctAnswer: "Vitamin B5 (D-Panthenol",
+      },
+      {
+        id: "q5",
+        question:
+          "What is the ideal pH range of hair care products?",
+        options: [
+          "2.0–3.0",
+          "5.5–6.5",
+          "7.0–8.0",
+          "9.0–10.0",
+        ],
+        correctAnswer: "4-6 weeks",
+      },
+      {
+        id: "q6",
+        question:
+          "Herbal hair masks help to:",
+        options: [
+          "Remove makeup",
+          "Deep condition and repair damaged hair",
+          "Curl the hair permanently",
+          "Straighten hair strands",
+        ],
+        correctAnswer: "Deep condition and repair damaged hair",
+      },
+      {
+        id: "q7",
+        question:
+          "Why is a conditioner used after shampooing?",
+        options: ["To remove oil", "To seal hair cuticles and add smoothness", "To lighten hair color", "To dry the hair faster"],
+        correctAnswer: "To seal hair cuticles and add smoothness",
+      },
+      {
+        id: "q8",
+        question: "Which of the following is a carrier oil commonly used for haircare?",
+        options: [
+          "Argan oil",
+          "Peppermint oil",
+          "Lemon oil",
+          "Eucalyptus oil",
+        ],
+        correctAnswer: "Argan oil",
+      },
+      {
+        id: "q9",
+        question:
+          "Hair gels mainly help to:",
+        options: [
+          "Deep clean the scalp",
+          "Style and hold hair in place",
+          "Lighten hair color",
+          "Increase hair volume permanently",
+        ],
+        correctAnswer: "Style and hold hair in place",
+      },
+      {
+        id: "q10",
+        question:
+          "What is a common cause of hair breakage?",
+        options: [
+          "Excessive brushing and heat styling",
+          "Applying hair oil regularly",
+          "Washing hair with mild shampoo",
+          "Scalp massage",
+        ],
+        correctAnswer: "Excessive brushing and heat styling",
+      },
+    ],
+  },
+
 };
 
 export const getQuestionnaireForCourse = (courseName) => {

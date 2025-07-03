@@ -18,7 +18,8 @@ import {
   StepBackwardOutlined,
   StepForwardOutlined,
   ClockCircleOutlined,
-  PaperClipOutlined
+  PaperClipOutlined,
+  LockOutlined
 } from "@ant-design/icons";
 import {
   useGetAllUserCoursesQuery,
@@ -61,6 +62,8 @@ const UserCourseDetails = () => {
 
   const [currentLessonIndex, setCurrentLessonIndex] = useState(0);
 
+  const [currentVideoInLessonIndex, setCurrentVideoInLessonIndex] = useState(0);
+
   const [completedLessons, setCompletedLessons] = useState({});
 
   const [courseStatus, setCourseStatus] = useState("");
@@ -75,6 +78,7 @@ const UserCourseDetails = () => {
 
   const lessons = course?.lessons || [];
   const currentLesson = lessons[currentLessonIndex];
+  const currentVideoUrl = currentLesson?.video_url?.[currentVideoInLessonIndex];
 
   const [selectedPdf, setSelectedPdf] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -139,28 +143,45 @@ const UserCourseDetails = () => {
     const handleVideoEnded = async () => {
       console.log("Video ended event triggered");
       setIsPlaying(false); // Update state when video ends
-      if (completedLessons[currentLesson._id]) return;
 
-      try {
-        const response = await markLessonCompleted({
-          userId: user_id,
-          courseId,
-          lessonId: currentLesson._id,
-          action: "complete",
-        }).unwrap();
+      // Check if there are more videos in the current lesson
+      if (
+        currentLesson &&
+        currentVideoInLessonIndex < currentLesson.video_url.length - 1
+      ) {
+        setCurrentVideoInLessonIndex((prevIndex) => prevIndex + 1);
+        setTimeout(() => {
+          if (videoRef.current) {
+            videoRef.current.load();
+            videoRef.current.play();
+            setIsPlaying(true);
+          }
+        }, 200);
+      } else {
+        // All videos in the current lesson are completed
+        if (completedLessons[currentLesson._id]) return;
 
-        message.success("Lesson marked as completed!");
-        setCompletedLessons((prev) => ({
-          ...prev,
-          [currentLesson._id]: true,
-        }));
+        try {
+          const response = await markLessonCompleted({
+            userId: user_id,
+            courseId,
+            lessonId: currentLesson._id,
+            action: "complete",
+          }).unwrap();
 
-        setCourseStatus(response.progress.status);
-      } catch (error) {
-        console.error("Error marking lesson as completed:", error);
-        message.error(
-          error.data?.message || "Failed to mark lesson as completed!"
-        );
+          message.success("Lesson marked as completed!");
+          setCompletedLessons((prev) => ({
+            ...prev,
+            [currentLesson._id]: true,
+          }));
+
+          setCourseStatus(response.progress.status);
+        } catch (error) {
+          console.error("Error marking lesson as completed:", error);
+          message.error(
+            error.data?.message || "Failed to mark lesson as completed!"
+          );
+        }
       }
     };
 
@@ -172,7 +193,6 @@ const UserCourseDetails = () => {
     video.addEventListener("play", handlePlay);
     video.addEventListener("pause", handlePause);
 
-
     return () => {
       video.removeEventListener("ended", handleVideoEnded);
       video.removeEventListener("play", handlePlay);
@@ -181,10 +201,12 @@ const UserCourseDetails = () => {
   }, [
     currentLessonIndex,
     currentLesson?._id,
+    currentVideoInLessonIndex, // Add to dependency array
     completedLessons,
     markLessonCompleted,
     courseId,
     user_id,
+    currentLesson?.video_url?.length, // Add to dependency array
   ]);
 
 
@@ -192,8 +214,9 @@ const UserCourseDetails = () => {
     const video = videoRef.current;
     if (!video) return;
 
-    // Reset isPlaying state when current lesson changes
+    // Reset isPlaying state and current video in lesson index when current lesson changes
     setIsPlaying(false); // Assume video is paused when a new lesson is loaded
+    setCurrentVideoInLessonIndex(0); // Reset video index for new lesson
 
     const handleTimeUpdate = () => {
       if (video.duration - video.currentTime < 0.5 && video.duration > 0) {
@@ -223,14 +246,64 @@ const UserCourseDetails = () => {
 
 
   const handlePrevious = () => {
-    if (currentLessonIndex > 0) {
-      setCurrentLessonIndex((prevIndex) => prevIndex - 1);
+    // If there's a previous video in the current lesson, play that
+    if (currentVideoInLessonIndex > 0) {
+      setCurrentVideoInLessonIndex((prevIndex) => prevIndex - 1);
+      setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.load();
+          videoRef.current.play();
+          setIsPlaying(true);
+        }
+      }, 200);
+    } else if (currentLessonIndex > 0) {
+      // If no previous video in current lesson, go to the last video of the previous lesson
+      setCurrentLessonIndex((prevIndex) => {
+        const newIndex = prevIndex - 1;
+        const previousLesson = lessons[newIndex];
+        if (previousLesson && previousLesson.video_url) {
+          setCurrentVideoInLessonIndex(previousLesson.video_url.length - 1);
+        } else {
+          setCurrentVideoInLessonIndex(0); // Default to first video if no video_url
+        }
+        return newIndex;
+      });
+      setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.load();
+          videoRef.current.play();
+          setIsPlaying(true);
+        }
+      }, 200);
     }
   };
 
+
   const handleNext = () => {
-    if (currentLessonIndex < course.lessons.length - 1) {
+    if (
+      currentLesson &&
+      currentLesson.video_url &&
+      currentVideoInLessonIndex < currentLesson.video_url.length - 1
+    ) {
+      setCurrentVideoInLessonIndex((prevIndex) => prevIndex + 1);
+      setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.load();
+          videoRef.current.play();
+          setIsPlaying(true);
+        }
+      }, 200);
+    } else if (currentLessonIndex < course.lessons.length - 1) {
+      // If no more videos in current lesson, go to the next lesson
       setCurrentLessonIndex((prevIndex) => prevIndex + 1);
+      setCurrentVideoInLessonIndex(0); // Reset video index for the new lesson
+      setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.load();
+          videoRef.current.play();
+          setIsPlaying(true);
+        }
+      }, 200);
     }
   };
 
@@ -272,7 +345,13 @@ const UserCourseDetails = () => {
 
   const handleVideoPlay = async () => {
     setIsPlaying(true);
-    if (!completedLessons[currentLesson._id] && status !== "Completed") {
+    // Only mark lesson as started if it's not already completed
+    if (
+      currentLesson &&
+      currentLesson._id &&
+      !completedLessons[currentLesson._id] &&
+      status !== "Completed"
+    ) {
       try {
         const response = await markLessonCompleted({
           userId: user_id,
@@ -339,7 +418,6 @@ const UserCourseDetails = () => {
       {course && course.lessons && course.lessons.length > 0 ? (
         <div className="course-details-container" style={{ padding: "20px" }}>
 
-          {/* Back Button */}
           <Button
             type="default"
             className="back-button"
@@ -355,7 +433,7 @@ const UserCourseDetails = () => {
                   <>
                     <video
                       ref={videoRef}
-                      key={currentLessonIndex}
+                      key={`${currentLessonIndex}-${currentVideoInLessonIndex}`}
                       width="100%"
                       height="350px"
                       controls
@@ -376,7 +454,7 @@ const UserCourseDetails = () => {
                     >
                       {/* Access the first URL in the array for the main player */}
                       <source
-                        src={`https://${currentLesson.video_url[0]}`}
+                        src={`https://${currentVideoUrl}`}
                         type="video/mp4"
                       />
                       Your browser does not support the video tag.
@@ -392,7 +470,10 @@ const UserCourseDetails = () => {
                     >
                       <Button
                         onClick={handlePrevious}
-                        disabled={currentLessonIndex === 0}
+                        disabled={
+                          currentLessonIndex === 0 &&
+                          currentVideoInLessonIndex === 0
+                        } // Disab
                         icon={<StepBackwardOutlined />}
                       ></Button>
 
@@ -405,7 +486,11 @@ const UserCourseDetails = () => {
 
                       <Button
                         onClick={handleNext}
-                        disabled={currentLessonIndex === course.lessons.length - 1}
+                        disabled={
+                          currentLessonIndex === course.lessons.length - 1 &&
+                          currentVideoInLessonIndex ===
+                          (currentLesson?.video_url?.length || 1) - 1
+                        }
                         icon={<StepForwardOutlined />}
                       ></Button>
                     </div>
@@ -431,7 +516,10 @@ const UserCourseDetails = () => {
                     >
                       <Button
                         onClick={handlePrevious}
-                        disabled={currentLessonIndex === 0}
+                        disabled={
+                          currentLessonIndex === 0 &&
+                          currentVideoInLessonIndex === 0
+                        }
                         icon={<StepBackwardOutlined />}
                       ></Button>
 
@@ -444,7 +532,11 @@ const UserCourseDetails = () => {
 
                       <Button
                         onClick={handleNext}
-                        disabled={currentLessonIndex === course.lessons.length - 1}
+                        disabled={
+                          currentLessonIndex === course.lessons.length - 1 &&
+                          currentVideoInLessonIndex ===
+                          (currentLesson?.video_url?.length || 1) - 1
+                        }
                         icon={<StepForwardOutlined />}
                       ></Button>
                     </div>
@@ -493,7 +585,10 @@ const UserCourseDetails = () => {
                                 display: "flex",
                                 alignItems: "center",
                               }}
-                              onClick={() => playSelectedLesson(index)}
+                              onClick={(e) => {
+                                e.stopPropagation(); // Prevent collapse from toggling
+                                playSelectedLesson(index);
+                              }}
                             >
                               <PlayCircleOutlined
                                 style={{
@@ -527,27 +622,20 @@ const UserCourseDetails = () => {
                             .flatMap((url) => (typeof url === "string" ? url.split(",") : []))
                             .filter(Boolean)
                             .map((url, idx) => (
-                              <video
+                              <div
                                 key={idx}
-                                width="100%"
-                                height="200px"
-                                poster={course.course_image}
-                                controls
-                                controlsList="nodownload"
-                                style={{ marginBottom: "10px" }}
-                                onPlay={(e) => {
-                                  if (
-                                    currentPlayingVideoRef.current &&
-                                    currentPlayingVideoRef.current !== e.target
-                                  ) {
-                                    currentPlayingVideoRef.current.pause();
-                                  }
-                                  currentPlayingVideoRef.current = e.target;
-                                }}
+                                style={{ marginBottom: "10px", cursor: 'pointer' }}
+                                onClick={() => playSelectedLesson(index, idx)} // Play specific video in lesson
                               >
-                                <source src={url.startsWith("http") ? url : `https://${url}`} type="video/mp4" />
-                                Your browser does not support the video tag.
-                              </video>
+                                <PlayCircleOutlined style={{ marginRight: 8, color: currentLessonIndex === index && currentVideoInLessonIndex === idx ? "blue" : "black" }} />
+                                <Button
+                                  size="small"
+                                  icon={<PlayCircleOutlined />}
+                                >
+                                  Video {idx + 1}
+                                </Button>
+                              </div>
+
                             ))}
 
                         <Text strong>Description:</Text>
