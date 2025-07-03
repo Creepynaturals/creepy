@@ -111,6 +111,18 @@ const AdminBlog = () => {
 
   const handleCancel = () => {
     setIsModalOpen(false);
+
+    // Reset image and video states when canceling
+    if (modalMode === "edit") {
+      const currentBlog = blogs.find(blog => blog._id === currentBlogId);
+      setExistingImage(currentBlog?.imageUrl || null);
+      setExistingVideo(currentBlog?.videoUrl || null);
+      setDeleteExistingImage(false);
+      setDeleteExistingVideo(false);
+    }
+
+    setImageFile(null);
+    setVideoFile(null);
   };
 
   const showViewModal = (blog) => {
@@ -136,7 +148,6 @@ const AdminBlog = () => {
 
   const handleSave = async () => {
     try {
-
       // Custom validation first
       if (!form.getFieldValue("title")) {
         message.error("Please add title!");
@@ -153,11 +164,19 @@ const AdminBlog = () => {
         return;
       }
 
-      if (!imageFile) {
+      // Modified image validation
+      if (modalMode === "create" && !imageFile) {
         message.error("Please add an image.");
         return;
       }
-
+      if (modalMode === "edit" && !imageFile && !existingImage) {
+        message.error("Please add an image.");
+        return;
+      }
+      if (modalMode === "edit" && deleteExistingImage && !imageFile) {
+        message.error("Please add an image.");
+        return;
+      }
 
       if (sections.length === 0) {
         message.error("Please add at least one subsection.");
@@ -596,21 +615,39 @@ const AdminBlog = () => {
                 <Input
                   placeholder="Subtitle *"
                   value={section.subtitle}
-                  maxLength={200}
+                  maxLength={300}
                   onChange={(e) =>
                     handleSectionChange(index, "subtitle", e.target.value)
                   }
-                  status={!section.subtitle || section.subtitle.trim() === "" ? "error" : ""}
+                  status={
+                    !section.subtitle || section.subtitle.trim() === "" ? "error" :
+                      section.subtitle.length >= 300 ? "warning" : ""
+                  }
+                  showCount={{
+                    formatter: ({ count, maxLength }) => `${count}/${maxLength}`,
+                    max: 300
+                  }}
                 />
                 <Input.TextArea
                   placeholder="Subdescription *"
                   rows={2}
                   value={section.subdescription}
-                  onChange={(e) =>
-                    handleSectionChange(index, "subdescription", e.target.value)
-                  }
+                  onChange={(e) => {
+                    if (e.target.value.length <= 500) {
+                      handleSectionChange(index, "subdescription", e.target.value);
+                    }
+                  }}
                   style={{ marginTop: 8 }}
-                  status={!section.subdescription || section.subdescription.trim() === "" ? "error" : ""}
+                  status={
+                    !section.subdescription ||
+                      section.subdescription.trim() === "" ? "error" :
+                      section.subdescription.length >= 500 ? "warning" : ""
+                  }
+                  showCount={{
+                    formatter: ({ count, maxLength }) => `${count}/${maxLength}`,
+                    max: 500
+                  }}
+                  maxLength={500}
                 />
                 <Button
                   danger

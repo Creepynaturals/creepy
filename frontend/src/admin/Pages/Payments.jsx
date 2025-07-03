@@ -15,8 +15,9 @@ import {
   Empty,
   Tabs,
   Grid,
+  Input as AntInput,
 } from "antd";
-import { DownloadOutlined, PlusOutlined } from "@ant-design/icons";
+import { DownloadOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
 import {
   useGetAllCoursesQuery,
   useOfflineBookingsMutation,
@@ -24,7 +25,6 @@ import {
   useManagedownloadCsvMutation,
 } from "../../../../frontend/src/Slices/AdminApi";
 import moment from "moment";
-import * as XLSX from "xlsx";
 import PaymentStatusCards from "../../../../frontend/src/admin/Components/PaymentStatusCard";
 
 const { Title } = Typography;
@@ -43,6 +43,8 @@ const Payments = () => {
   const [selectedPrice, setSelectedPrice] = useState("");
   const [downloadCsv, { isLoading }] = useManagedownloadCsvMutation();
   const screens = useBreakpoint();
+  const [searchText, setSearchText] = useState("");
+  const [dateRange, setDateRange] = useState([]);
 
   const handleCourseChange = (courseId) => {
     const selectedCourse = courses?.courses?.find(
@@ -84,6 +86,14 @@ const Payments = () => {
     }
   };
 
+  const handleSearch = (e) => {
+    setSearchText(e.target.value);
+  };
+
+  const handleDateRangeChange = (dates) => {
+    setDateRange(dates);
+  };
+
   const handleDownload = async () => {
     try {
       const fileBlob = await downloadCsv().unwrap();
@@ -107,12 +117,34 @@ const Payments = () => {
 
   const filteredPayments = paymentData?.payments?.filter((p) => {
     const paymentStatus = p?.payment?.status || p?.offline_payment?.status;
+    const paymentDate = moment(p.paymentDate);
 
-    console.log("Payment Record:", p);
-    console.log("Extracted Status:", paymentStatus);
+    // Search filter
+    const matchesSearch =
+      p.user?.username?.toLowerCase().includes(searchText.toLowerCase()) ||
+      p.user?.email?.toLowerCase().includes(searchText.toLowerCase()) ||
+      p.amount?.toString().includes(searchText) ||
+      p.bookingType?.toLowerCase().includes(searchText.toLowerCase()) ||
+      (p.bookingType === "Online"
+        ? p.payment?.method?.toLowerCase().includes(searchText.toLowerCase())
+        : p.offline_payment?.method?.toLowerCase().includes(searchText.toLowerCase())) ||
+      (p.bookingType === "Offline"
+        ? p.offline_payment?.transactionId?.toLowerCase().includes(searchText.toLowerCase())
+        : p.payment?.razorpayPaymentId?.toLowerCase().includes(searchText.toLowerCase()));
 
-    return activeTab === "all" || paymentStatus?.toLowerCase() === activeTab;
-  });
+    // Date range filter - handle cases where dateRange is null/undefined/empty
+    const matchesDateRange =
+      !dateRange ||
+      dateRange.length === 0 ||
+      (dateRange[0] && dateRange[1] &&
+        paymentDate.isSameOrAfter(dateRange[0], 'day') &&
+        paymentDate.isSameOrBefore(dateRange[1], 'day'));
+
+    return (activeTab === "all" || paymentStatus?.toLowerCase() === activeTab) &&
+      (searchText === "" || matchesSearch) &&
+      matchesDateRange;
+  }) || [];
+
 
   console.log(filteredPayments, "pay");
   const columns = [
@@ -203,7 +235,6 @@ const Payments = () => {
 
   return (
     <div style={{ width: "100%", padding: "20px" }}>
-
       <PaymentStatusCards />
 
       {/* Buttons Section */}
@@ -214,7 +245,24 @@ const Payments = () => {
       >
         <Col></Col>
         <Col>
-          <Space direction={screens.xs ? "vertical" : "horizontal"}>
+          <Space direction={screens.xs ? "vertical" : "horizontal"} size="middle">
+            {/* Search Input */}
+            <AntInput
+              placeholder="Search payments..."
+              prefix={<SearchOutlined />}
+              onChange={handleSearch}
+              style={{ width: 200 }}
+              allowClear
+            />
+
+            <DatePicker.RangePicker
+              onChange={handleDateRangeChange}
+              value={dateRange}
+              placeholder={['Start date', 'End date']}
+              style={{ width: 250 }}
+              disabledDate={(current) => current && current > moment().endOf('day')}
+            />
+
             <Button icon={<DownloadOutlined />} onClick={handleDownload}>
               Download
             </Button>
@@ -232,7 +280,6 @@ const Payments = () => {
           </Space>
         </Col>
       </Row>
-
       <Tabs activeKey={activeTab} onChange={setActiveTab}>
         <TabPane tab="All Payments" key="all" />
         <TabPane tab="Completed" key="completed" />

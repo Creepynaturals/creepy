@@ -228,7 +228,7 @@ const CourseDescription = () => {
                   <Space size="middle">
                     <Typography.Text style={{ color: "#666" }}>
                       <ClockCircleOutlined /> {course.course_duration || 0}{" "}
-                      hours
+                      Mins
                     </Typography.Text>
                     <Typography.Text style={{ color: "#666" }}>
                       <BookOutlined /> {course.lessons?.length || 0} lessons
@@ -303,7 +303,7 @@ const CourseDescription = () => {
                               icon: <ClockCircleOutlined />,
                               text: `${
                                 course.course_duration || 0
-                              } hours on-demand video`,
+                              } Mins on-demand video`,
                             },
                             {
                               icon: <BookOutlined />,
@@ -553,7 +553,7 @@ const CourseDescription = () => {
                   <Typography.Title level={4}>Course Content</Typography.Title>
                   <Typography.Text>
                     {course.lessons?.length || 0} lessons •{" "}
-                    {course.course_duration || 0} hours total
+                    {course.course_duration || 0} Mins total
                   </Typography.Text>
                 </div>
 
@@ -567,7 +567,7 @@ const CourseDescription = () => {
                           </Typography.Title>
                           <Typography.Text type="secondary">
                             {course.lessons.length} lessons •{" "}
-                            {course.course_duration} hours
+                            {course.course_duration} Mins
                           </Typography.Text>
                         </div>
                       }
