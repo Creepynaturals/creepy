@@ -374,7 +374,7 @@ const Course = (courseId) => {
                             <strong style={{ color: "#006d75" }}>
                               Duration:
                             </strong>{" "}
-                            {course.course_duration} hrs
+                            {course.course_duration} mins
                           </Typography.Text>
                           <Typography.Text>
                             <strong style={{ color: "#006d75" }}>
