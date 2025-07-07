@@ -44,7 +44,8 @@ const {
   updateQA,
   getOffline,
   viewCourse,
-  addCourse
+  getCourseWithProgress,
+  getLessonStatuses
 } = require("../controllers/courseController");
 const { getCoupon } = require("../controllers/couponController");
 
@@ -91,6 +92,8 @@ userroute.get("/about", getAboutContent);
 userroute.get('/alumni', getAllAlumni);
 userroute.get('/offline', getOffline)
 userroute.get('/courses/:courseId', viewCourse)
+userroute.get('/lesson-status/:courseId',authenticateUser,getLessonStatuses)
+userroute.get('/lesson-progress/:courseId',authenticateAdmin,getCourseWithProgress)
 
 // POST Routes
 userroute.post("/register", userRegister);

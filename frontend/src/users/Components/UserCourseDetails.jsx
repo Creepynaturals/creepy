@@ -26,7 +26,8 @@ import {
   useGetCourseByIdQuery,
   useMarkLessonAsCompletedMutation,
   useGetCourseStatusQuery,
-  useGetReviewQuery
+  useGetReviewQuery,
+  useGetLessonStatusesQuery
 } from "../../../../frontend/src/Slices/UserApi"; // Import mutation
 import { useSelector } from "react-redux";
 
@@ -52,7 +53,10 @@ const UserCourseDetails = () => {
   console.log(user_id);
 
   const { data, isLoading } = useGetCourseByIdQuery(courseId);
-  const { data: reviewData } = useGetReviewQuery();
+  const { data: reviewData } = useGetReviewQuery(courseId);
+  const { data: lessonstatus, error, } = useGetLessonStatusesQuery({
+    courseId,
+  });
 
   console.log(data, "daaa");
   const [markLessonCompleted] = useMarkLessonAsCompletedMutation();
@@ -67,6 +71,8 @@ const UserCourseDetails = () => {
   const [completedLessons, setCompletedLessons] = useState({});
 
   const [courseStatus, setCourseStatus] = useState("");
+
+  const [lessonStatuses, setLessonStatuses] = useState({});
 
   const { data: status } = useGetCourseStatusQuery(courseId);
 
@@ -123,13 +129,24 @@ const UserCourseDetails = () => {
   };
 
   useEffect(() => {
+    if (lessonstatus) {
+      setLessonStatuses(data.lessonStatuses || {});
+      setCourseStatus(data.courseStatus || "Not Started");
+    }
+  }, [data]);
+
+  useEffect(() => {
     if (status?.status) {
       setCourseStatus(status.status);
     }
   }, [status?.status]);
+  console.log(courseStatus,'status')
+  console.log(reviewData,'data-review')
 
   useEffect(() => {
-    if (course && courseStatus === 'Completed' && !reviewData) {
+    console.log('hey')
+    if (course && courseStatus === 'Completed' && reviewData?.review === null) {
+      console.log('hello')
       navigate(`/course/questionnaire/${course._id}`, {
         state: { courseName: course.course_title }
       });
@@ -157,8 +174,35 @@ const UserCourseDetails = () => {
             setIsPlaying(true);
           }
         }, 200);
-      } else {
-        // All videos in the current lesson are completed
+      } else if (currentLesson && currentLessonIndex === 0) {
+        if (completedLessons[currentLesson._id]) return;
+
+        try {
+          const response = await markLessonCompleted({
+            userId: user_id,
+            courseId,
+            lessonId: currentLesson._id,
+            action: "complete",
+          }).unwrap();
+
+          message.success("Lesson marked as completed!");
+          setCompletedLessons((prev) => ({
+            ...prev,
+            [currentLesson._id]: true,
+          }));
+
+          setCourseStatus(response.progress.status);
+        } catch (error) {
+          console.error("Error marking lesson as completed:", error);
+          message.error(
+            error.data?.message || "Failed to mark lesson as completed!"
+          );
+        }
+      }
+
+
+
+      else {
         if (completedLessons[currentLesson._id]) return;
 
         try {
@@ -185,8 +229,20 @@ const UserCourseDetails = () => {
       }
     };
 
-    // Event listeners to update isPlaying state
-    const handlePlay = () => setIsPlaying(true);
+    const handlePlay = () => {
+      setIsPlaying(true);
+
+      const currentLessonStatus = lessonStatuses[currentLesson._id] || "not_started";
+
+      if (
+        video.currentTime === 0 &&
+        currentLesson &&
+        currentLessonStatus === "not_started"
+      ) {
+        handleVideoPlay();
+      }
+    };
+
     const handlePause = () => setIsPlaying(false);
 
     video.addEventListener("ended", handleVideoEnded);
@@ -237,7 +293,7 @@ const UserCourseDetails = () => {
   }, [currentLessonIndex]);
 
 
-
+console.log(completedLessons,'completed-lesson')
 
 
   console.log(course, "course");
@@ -318,40 +374,53 @@ const UserCourseDetails = () => {
     }, 200);
   };
 
-  const handleVideoEnd = async () => {
-    if (completedLessons[currentLesson._id]) return;
+ const handleVideoEnded = async () => {
+  setIsPlaying(false);
+  
+  const currentLessonStatus = lessonStatuses[currentLesson._id] || "not_started";
+  
+  // Check if there are more videos in the current lesson
+  if (
+    currentLesson &&
+    currentVideoInLessonIndex < currentLesson.video_url.length - 1
+  ) {
+    setCurrentVideoInLessonIndex((prevIndex) => prevIndex + 1);
+    // Continue to next video...
+  } else {
+    // Mark lesson as completed only if not already completed
+    if (currentLesson && currentLessonStatus !== "completed") {
+      try {
+        const response = await markLessonCompleted({
+          userId: user_id,
+          courseId,
+          lessonId: currentLesson._id,
+          action: "complete",
+        }).unwrap();
 
-    try {
-      const response = await markLessonCompleted({
-        userId: user_id,
-        courseId,
-        lessonId: currentLesson._id,
-        action: "complete",
-      }).unwrap();
-
-      message.success("Lesson marked as completed!");
-      setCompletedLessons((prev) => ({
-        ...prev,
-        [currentLesson._id]: true,
-      }));
-
-      setCourseStatus(response.progress.status);
-    } catch (error) {
-      message.error(
-        error.data?.message || "Failed to mark lesson as completed!"
-      );
+        // Update local lesson status
+        setLessonStatuses(prev => ({
+          ...prev,
+          [currentLesson._id]: "completed"
+        }));
+        
+        setCourseStatus(response.progress.status);
+        message.success("Lesson completed!");
+        
+      } catch (error) {
+        console.error("Error marking lesson as completed:", error);
+      }
     }
-  };
+  }
+};
 
   const handleVideoPlay = async () => {
     setIsPlaying(true);
-    // Only mark lesson as started if it's not already completed
-    if (
-      currentLesson &&
-      currentLesson._id &&
-      !completedLessons[currentLesson._id] &&
-      status !== "Completed"
-    ) {
+
+    if (!currentLesson || !currentLesson._id) return;
+
+    const currentLessonStatus = lessonStatuses[currentLesson._id] || "not_started";
+
+    if (currentLessonStatus === "not_started") {
       try {
         const response = await markLessonCompleted({
           userId: user_id,
@@ -360,14 +429,19 @@ const UserCourseDetails = () => {
           action: "start",
         }).unwrap();
 
-        if (response.progress.status === "Ongoing") {
-          setCourseStatus("Ongoing");
-        }
+        setLessonStatuses(prev => ({
+          ...prev,
+          [currentLesson._id]: "ongoing"
+        }));
+
+        setCourseStatus(response.progress.status);
+
       } catch (error) {
-        message.error(error.data?.message || "Failed to update progress");
+        console.error("Error updating progress:", error);
       }
     }
   };
+
 
   const togglePlayPause = () => {
     const video = videoRef.current;

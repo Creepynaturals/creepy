@@ -18,7 +18,7 @@ const Questionnare = () => {
   const navigate = useNavigate();
   const courseName = location.state?.courseName || "Unknown Course";
   const [updateQA] = useUpdateQaMutation();
-  const { data : reviewData } = useGetReviewQuery();
+  const { data: reviewData } = useGetReviewQuery();
   const [showReviewModal, setShowReviewModal] = useState(false);
   console.log(courseId, 'courses-id');
 
@@ -55,7 +55,9 @@ const Questionnare = () => {
     try {
       const res = await updateQA({ courseId }).unwrap();
       message.success(res.message || "QA submitted!");
-      setShowReviewModal(true);
+      setTimeout(() => {
+        setShowReviewModal(true);
+      }, 30000)
     } catch (err) {
       console.error("QA submit failed:", err);
       message.error(err?.data?.message || "Failed to submit QA");

@@ -853,79 +853,121 @@ const getPurchasedCourses = async (req, res) => {
 
 
 const markLessonAsCompleted = async (req, res) => {
-  try {
-    const { userId, courseId, lessonId, action } = req.body;
+  const maxRetries = 3;
 
-    let progress = await CourseProgress.findOne({
-      user: userId,
-      course: courseId,
-    });
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    try {
+      const { userId, courseId, lessonId, action } = req.body;
 
-    if (!progress) {
-      progress = new CourseProgress({
+      let courseProgress = await CourseProgress.findOne({
         user: userId,
-        course: courseId,
-        completedLessons: [],
-        status: "Not Started",
+        course: courseId
       });
-    }
 
-    if (action === "start") {
-      if (progress.status === "Not Started") {
-        progress.status = "Ongoing";
-        await progress.save();
+      if (!courseProgress) {
+        courseProgress = new CourseProgress({
+          user: userId,
+          course: courseId,
+          completedLessons: [],
+          status: "Not Started"
+        });
       }
-      return res.status(200).json({ progress });
-    }
-
-    if (action === "complete") {
-      const isLessonAlreadyCompleted = progress.completedLessons.some(
-        (lesson) => lesson.lessonId.toString() === lessonId && lesson.watched
-      );
-
-      if (isLessonAlreadyCompleted) {
-        return res.status(400).json({ message: "Lesson already completed!" });
-      }
-
-      progress.completedLessons.push({
-        lessonId,
-        watched: true,
-        watchedAt: new Date(),
-      });
 
       const course = await Course.findById(courseId);
 
-      if (!course) {
-        return res.status(404).json({ message: "Course not found" });
+      const uniqueLessons = [];
+      const seenLessons = new Set();
+
+      for (const lesson of courseProgress.completedLessons) {
+        const lessonIdStr = lesson.lessonId.toString();
+        if (!seenLessons.has(lessonIdStr)) {
+          seenLessons.add(lessonIdStr);
+          uniqueLessons.push(lesson);
+        }
       }
 
-      const allLessonsCompleted = course.lessons.every((lesson) =>
-        progress.completedLessons.some(
-          (completed) => completed.lessonId.toString() === lesson._id.toString()
-        )
+      courseProgress.completedLessons = uniqueLessons;
+
+      let lessonProgress = courseProgress.completedLessons.find(
+        lesson => lesson.lessonId.toString() === lessonId.toString()
       );
 
-      if (allLessonsCompleted) {
-        progress.status = "Completed";
-      } else if (progress.status !== "Completed") {
-        progress.status = "Ongoing";
+      if (!lessonProgress) {
+        lessonProgress = {
+          lessonId: lessonId,
+          status: "not_started",
+          watched: false,
+          watchedAt: null,
+          startedAt: null,
+          videoProgress: {
+            currentVideoIndex: 0,
+            watchedVideos: []
+          }
+        };
+        courseProgress.completedLessons.push(lessonProgress);
       }
 
-      await progress.save();
+      const now = new Date();
 
-      return res.status(200).json({
-        message: "Lesson marked as completed!",
-        progress,
+      switch (action) {
+        case "start":
+          if (lessonProgress.status === "not_started") {
+            lessonProgress.status = "ongoing";
+            lessonProgress.startedAt = now;
+            if (courseProgress.status === "Not Started") {
+              courseProgress.status = "Ongoing";
+            }
+          }
+          break;
+
+        case "complete":
+          lessonProgress.status = "completed";
+          lessonProgress.watched = true;
+          lessonProgress.watchedAt = now;
+
+          const totalLessons = course.lessons.length;
+          const completedLessonsCount = courseProgress.completedLessons.filter(
+            lesson => lesson.status === "completed"
+          ).length;
+
+          if (completedLessonsCount === totalLessons) {
+            courseProgress.status = "Completed";
+          } else {
+            courseProgress.status = "Ongoing";
+          }
+          break;
+
+        default:
+          return res.status(400).json({ message: "Invalid action" });
+      }
+
+      await courseProgress.save();
+
+      res.json({
+        message: "Lesson status updated successfully",
+        progress: {
+          status: courseProgress.status,
+          lessonStatus: lessonProgress.status,
+          completedLessons: courseProgress.completedLessons.filter(
+            lesson => lesson.status === "completed"
+          ).length,
+          totalLessons: course?.lessons?.length || 0
+        }
       });
-    }
 
-    return res.status(400).json({ message: "Invalid action type" });
-  } catch (error) {
-    console.error("Error marking lesson as completed:", error);
-    return res.status(500).json({
-      message: "Internal server error",
-      error: error.message,
-    });
+      return; // Success, exit the retry loop
+
+    } catch (error) {
+      if (error.name === 'VersionError' && attempt < maxRetries - 1) {
+        console.log(`Retry attempt ${attempt + 1} due to version conflict`);
+        await new Promise(resolve => setTimeout(resolve, 100)); // Wait 100ms before retry
+        continue;
+      }
+
+      console.error("Error updating lesson status:", error);
+      res.status(500).json({ message: "Internal server error" });
+      return;
+    }
   }
 };
 
@@ -1272,6 +1314,84 @@ const editOfflineCourse = async (req, res) => {
   }
 };
 
+const getLessonStatuses = async (req, res) => {
+  try {
+    const { courseId } = req.params;
+    const { userId } = req.user._id;
+
+    const courseProgress = await CourseProgress.findOne({
+      user: userId,
+      course: courseId
+    });
+
+    if (!courseProgress) {
+      return res.json({ lessonStatuses: {} });
+    }
+
+    const lessonStatuses = {};
+    courseProgress.completedLessons.forEach(lesson => {
+      lessonStatuses[lesson.lessonId.toString()] = lesson.status;
+    });
+
+    res.json({
+      lessonStatuses,
+      courseStatus: courseProgress.status
+    });
+
+  } catch (error) {
+    console.error("Error fetching lesson statuses:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+const getCourseWithProgress = async (req, res) => {
+  try {
+    const { courseId } = req.params;
+    const { userId } = req.query;
+
+    const course = await Course.findById(courseId);
+    const courseProgress = await CourseProgress.findOne({
+      user: userId,
+      course: courseId
+    });
+
+    const lessonsWithProgress = course.lessons.map(lesson => {
+      const lessonProgress = courseProgress?.completedLessons.find(
+        progress => progress.lessonId.toString() === lesson._id.toString()
+      );
+
+      return {
+        ...lesson.toObject(),
+        progress: {
+          status: lessonProgress?.status || "not_started",
+          watchedAt: lessonProgress?.watchedAt,
+          startedAt: lessonProgress?.startedAt,
+          videoProgress: lessonProgress?.videoProgress
+        }
+      };
+    });
+
+    res.json({
+      course: {
+        ...course.toObject(),
+        lessons: lessonsWithProgress
+      },
+      progress: {
+        status: courseProgress?.status,
+        completedLessons: courseProgress?.completedLessons.length || 0,
+        totalLessons: course.lessons.length
+      }
+    });
+
+  } catch (error) {
+    console.error("Error fetching course with progress:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+
+
+
 
 module.exports = {
   getAllcourses,
@@ -1299,5 +1419,7 @@ module.exports = {
   deleteLessonVideos,
   deleteAttachmentFromLesson,
   deleteCoursePdf,
-  deleteLessons
+  deleteLessons,
+  getLessonStatuses,
+  getCourseWithProgress
 };

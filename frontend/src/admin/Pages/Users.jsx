@@ -80,6 +80,25 @@ const { Option } = Select;
 const { RangePicker } = DatePicker;
 
 
+async function loadImageBytes(url) {
+  if (!url) {
+    console.warn("loadImageBytes: URL is null or undefined.");
+    return null;
+  }
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status} from URL: ${url}`);
+    }
+    const buffer = await response.arrayBuffer();
+    return buffer;
+  } catch (error) {
+    console.error(`Error fetching image from ${url}:`, error);
+    return null;
+  }
+}
+
+
 const User = () => {
   const { data, isLoading, isError, refetch } = useGetAllUsersQuery();
   const { data: review } = useGetReviewsQuery();
@@ -321,11 +340,13 @@ const User = () => {
     }));
   };
 
+
+
   const generateCertificate = async (record) => {
     console.log(record, "record");
     setLoading(true);
     try {
-      const templateUrl = "/Creepys certificate.pdf.pdf";
+      const templateUrl = "/Creepys certificate.pdf (1).pdf";
       const existingPdfBytes = await fetch(templateUrl).then((res) =>
         res.arrayBuffer()
       );
@@ -334,6 +355,9 @@ const User = () => {
       const firstPage = pages[0];
 
       const font = await pdfDoc.embedFont(StandardFonts.TimesRomanItalic);
+
+      const profileImage = record?.profileImage
+      console.log(profileImage, 'img')
 
       firstPage.drawText(record.username, {
         x: 300,
@@ -357,7 +381,82 @@ const User = () => {
         })}`,
         { x: 100, y: 144, size: 14, font, color: rgb(0, 0, 0) }
       );
+      const profileImageUrl = record?.profileImage;
+      console.log(profileImageUrl, 'Profile Image URL before processing');
 
+      if (profileImageUrl) {
+        const imageBytes = await loadImageBytes(profileImageUrl);
+        console.log(imageBytes, 'imageBytes loaded');
+
+        if (imageBytes) {
+          let embeddedImage = null;
+          try {
+            const lowerCaseUrl = profileImageUrl.toLowerCase();
+            if (lowerCaseUrl.endsWith('.png')) {
+              embeddedImage = await pdfDoc.embedPng(imageBytes);
+            } else if (lowerCaseUrl.endsWith('.jpg') || lowerCaseUrl.endsWith('.jpeg')) {
+              embeddedImage = await pdfDoc.embedJpg(imageBytes);
+            } else {
+              console.warn(`Unsupported image format for ${profileImageUrl}.`);
+            }
+
+            if (embeddedImage) {
+              // Get original image dimensions
+              const imageWidth = embeddedImage.width;
+              const imageHeight = embeddedImage.height;
+
+              // --- REFINED COORDINATES FOR THE TOP-RIGHT IMAGE BOX ---
+              // Based on image_827d3f.png:
+              // The box seems to start around x=695, y=695 (bottom-left of the box)
+              // And appears to be roughly 100x100 points
+              const boxX = 684;   // Estimated left edge based on image 80a820.png and 818ce4.jpg
+              const boxY = 348;   // Estimated bottom edge based on image 80a786.png and 818ce4.jpg
+              const boxWidth = 82; // From image_80a820.png
+              const boxHeight = 90; // Estimated bottom edge of the image box
+
+
+              // Calculate scale to fit within the box while maintaining aspect ratio
+              const aspectRatio = imageWidth / imageHeight;
+              let drawWidth = boxWidth;
+              let drawHeight = boxHeight;
+
+              // Adjust dimensions to fit while maintaining aspect ratio
+              if (imageWidth / boxWidth > imageHeight / boxHeight) {
+                // Image is wider relative to the box, scale by width
+                drawHeight = boxWidth / aspectRatio;
+              } else {
+                // Image is taller relative to the box, scale by height
+                drawWidth = boxHeight * aspectRatio;
+              }
+
+              // Center the image within the box
+              const centerX = boxX + (boxWidth / 2);
+              const centerY = boxY + (boxHeight / 2);
+
+              const finalX = centerX - (drawWidth / 2);
+              const finalY = centerY - (drawHeight / 2);
+
+              firstPage.drawImage(embeddedImage, {
+                x: finalX,
+                y: finalY,
+                width: drawWidth,
+                height: drawHeight,
+              });
+              console.log('Image drawn successfully at:', { x: finalX, y: finalY, width: drawWidth, height: drawHeight });
+            } else {
+              console.error("embeddedImage is null after embedding attempt, cannot draw image.");
+            }
+          } catch (error) {
+            console.error("Error during image embedding or drawing:", error);
+            message.error("Failed to add profile image to certificate due to internal image processing error.");
+          }
+        } else {
+          console.warn("Image bytes are null, cannot embed or draw image.");
+          message.warning("Profile image data could not be processed for certificate.");
+        }
+      } else {
+        console.warn("No profile image URL found in record for certificate.");
+      }
       const pdfBytes = await pdfDoc.save();
       const pdfBlob = new Blob([pdfBytes], { type: "application/pdf" });
 

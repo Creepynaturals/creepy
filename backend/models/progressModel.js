@@ -12,9 +12,9 @@ const courseProgressSchema = new mongoose.Schema(
             ref: "Course",
             required: true,
         },
-        qaSubmit:{
-            type:Boolean,
-            default:false
+        qaSubmit: {
+            type: Boolean,
+            default: false
         },
         completedLessons: [
             {
@@ -30,6 +30,16 @@ const courseProgressSchema = new mongoose.Schema(
                     type: Date,
                     default: null,
                 },
+                startedAt: {
+                    type: Date,
+                    default: null,
+                },
+                status: {
+                    type: String,
+                    enum: ["not_started", "ongoing", "completed"],
+                    default: "not_started",
+                },
+
             }
         ],
         status: {
@@ -40,6 +50,8 @@ const courseProgressSchema = new mongoose.Schema(
     },
     { timestamps: true }
 );
+
+courseProgressSchema.index({ user: 1, course: 1 }, { unique: true });
 
 const CourseProgress = mongoose.model("CourseProgress", courseProgressSchema);
 module.exports = CourseProgress;

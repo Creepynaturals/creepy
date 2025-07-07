@@ -167,6 +167,8 @@ const CourseDetails = () => {
   const handleVideoPlay = () => setIsPlaying(true);
   const handleVideoPause = () => setIsPlaying(false);
 
+  console.log(course.course_title.length, 'course title length');
+
   return (
     <div className="course-details-container" style={{ padding: "20px" }}>
       {/* Back Button */}

@@ -1,5 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { setBlockedUser,Userlogout } from "../../../frontend/src/Slices/UserSlice";
+import { setBlockedUser, Userlogout } from "../../../frontend/src/Slices/UserSlice";
 import { message } from "antd";
 
 const baseUrl =
@@ -19,7 +19,7 @@ const baseQueryWithReauth = async (args, api, extraOptions) => {
     const { status, data } = result.error;
 
     if (status === 403 && data?.blocked) {
-      console.log(data,'data-blocked')
+      console.log(data, 'data-blocked')
       console.log(status, 'status');
       console.log('User is blocked, redirecting to login');
 
@@ -298,6 +298,10 @@ export const userApi = createApi({
     getAlumniDetails: builder.query({
       query: () => "/alumni",
     }),
+    getLessonStatuses: builder.query({
+      query: ({ courseId, userId }) =>
+        `/lesson-status/${courseId}?`,
+    }),
     deleteProfileImage: builder.mutation({
       query: (profileImageUrl) => ({
         url: '/delete-profile',
@@ -353,5 +357,6 @@ export const {
   useMarkNotificationAsReadMutation,
   useGetAlumniDetailsQuery,
   useViewCourseByIdQuery,
-  useDeleteProfileImageMutation
+  useDeleteProfileImageMutation,
+  useGetLessonStatusesQuery
 } = userApi;
