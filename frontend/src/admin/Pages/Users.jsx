@@ -402,7 +402,7 @@ const User = () => {
 
             if (embeddedImage) {
               // Get original image dimensions
-              const imageWidth = embeddedImage.width;
+              const imageWidth = embeddedImage.width;     
               const imageHeight = embeddedImage.height;
 
               // --- REFINED COORDINATES FOR THE TOP-RIGHT IMAGE BOX ---
