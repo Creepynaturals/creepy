@@ -79,6 +79,24 @@ const { TabPane } = Tabs;
 const { Option } = Select;
 const { RangePicker } = DatePicker;
 
+async function loadImageBytes(url) {
+  if (!url) {
+    console.warn("loadImageBytes: URL is null or undefined.");
+    return null;
+  }
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status} from URL: ${url}`);
+    }
+    const buffer = await response.arrayBuffer();
+    return buffer;
+  } catch (error) {
+    console.error(`Error fetching image from ${url}:`, error);
+    return null;
+  }
+}
+
 
 async function loadImageBytes(url) {
   if (!url) {
