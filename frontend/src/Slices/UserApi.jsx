@@ -357,6 +357,6 @@ export const {
   useMarkNotificationAsReadMutation,
   useGetAlumniDetailsQuery,
   useViewCourseByIdQuery,
-  useDeleteProfileImageMutation,
+  useDeleteProfileImageMutation,     
   useGetLessonStatusesQuery
 } = userApi;

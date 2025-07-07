@@ -401,35 +401,25 @@ const User = () => {
             }
 
             if (embeddedImage) {
-              // Get original image dimensions
               const imageWidth = embeddedImage.width;     
               const imageHeight = embeddedImage.height;
 
-              // --- REFINED COORDINATES FOR THE TOP-RIGHT IMAGE BOX ---
-              // Based on image_827d3f.png:
-              // The box seems to start around x=695, y=695 (bottom-left of the box)
-              // And appears to be roughly 100x100 points
               const boxX = 684;   // Estimated left edge based on image 80a820.png and 818ce4.jpg
               const boxY = 348;   // Estimated bottom edge based on image 80a786.png and 818ce4.jpg
               const boxWidth = 82; // From image_80a820.png
               const boxHeight = 90; // Estimated bottom edge of the image box
 
 
-              // Calculate scale to fit within the box while maintaining aspect ratio
               const aspectRatio = imageWidth / imageHeight;
               let drawWidth = boxWidth;
               let drawHeight = boxHeight;
 
-              // Adjust dimensions to fit while maintaining aspect ratio
               if (imageWidth / boxWidth > imageHeight / boxHeight) {
-                // Image is wider relative to the box, scale by width
                 drawHeight = boxWidth / aspectRatio;
               } else {
-                // Image is taller relative to the box, scale by height
                 drawWidth = boxHeight * aspectRatio;
               }
 
-              // Center the image within the box
               const centerX = boxX + (boxWidth / 2);
               const centerY = boxY + (boxHeight / 2);
 
