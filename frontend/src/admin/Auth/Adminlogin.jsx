@@ -20,18 +20,18 @@ const LoginPage = () => {
 
   const onFinish = async (values) => {
     setLoading(true);
-    const { username, password } = values;
+    const { email, password } = values;
 
     try {
       const response = await loginAdmin({
-        name: username,
+        email: email,
         passkey: password,
       }).unwrap();
 
       if (response.admin) {
         dispatch(
           setCredentials({
-            name: response.admin.name,
+            name: response.admin.email,
             profileImage: response.admin.profileImage,
           })
         );
@@ -80,10 +80,10 @@ const LoginPage = () => {
         {/* Login Form */}
         <Form name="login" onFinish={onFinish} layout="vertical">
           <Form.Item
-            name="username"
-            rules={[{ required: true, message: "Please enter your username!" }]}
+            name="email"
+            rules={[{ required: true, message: "Please enter your email!" }]}
           >
-            <Input prefix={<UserOutlined />} placeholder="Username" />
+            <Input prefix={<UserOutlined />} placeholder="email" />
           </Form.Item>
 
           <Form.Item

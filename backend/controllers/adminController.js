@@ -27,13 +27,13 @@ const generateOTP = () => {
 
 const adminLogin = async (req, res) => {
   try {
-    const { name, passkey } = req.body;
+    const { email, passkey } = req.body;
 
-    if (!name || !passkey) {
+    if (!email || !passkey) {
       return res.status(400).json({ message: "Missing required fields!" });
     }
 
-    const admin = await Admin.findOne({ name });
+    const admin = await Admin.findOne({ email });
     console.log(admin, "admin");
 
     if (admin) {
@@ -58,7 +58,7 @@ const adminLogin = async (req, res) => {
       });
     } else {
       if (
-        name !== process.env.ADMIN_NAME ||
+        email !== process.env.ADMIN_EMAIL ||
         passkey !== process.env.ADMIN_PASSKEY
       ) {
         return res
@@ -71,7 +71,7 @@ const adminLogin = async (req, res) => {
       const hashedPasskey = await bcrypt.hash(passkey, 10);
 
       const newAdmin = new Admin({
-        name: name,
+        email: email,
         passkey: hashedPasskey,
         lastLogin: new Date(),
       });
