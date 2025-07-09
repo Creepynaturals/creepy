@@ -359,7 +359,11 @@ const editCourse = async (req, res) => {
 
     // Update basic course fields
     course.course_title = course_title || course.course_title;
-    course.category = category || course.category;
+    course.category =
+      category && mongoose.Types.ObjectId.isValid(category)
+        ? category
+        : course.category;
+
     course.price = price || course.price;
     course.course_description = course_description || course.course_description;
     course.course_duration = duration || course.course_duration;

@@ -100,7 +100,7 @@ async function loadImageBytes(url) {
 
 
 const User = () => {
-  const { data, isLoading, isError, refetch } = useGetAllUsersQuery();  
+  const { data, isLoading, isError, refetch } = useGetAllUsersQuery();
   const { data: review } = useGetReviewsQuery();
   console.log(review, "review");
   const users = data?.users || [];
@@ -286,6 +286,7 @@ const User = () => {
             courseId: completedUser?.course?._id,
             completionDate: completedUser.createdAt,
             createdAt: completedUser.createdAt,
+            duration: completedUser.course.course_duration
           })) || []
         );
 
@@ -346,7 +347,7 @@ const User = () => {
     console.log(record, "record");
     setLoading(true);
     try {
-      const templateUrl = "/Creepys certificate.pdf (1).pdf";
+      const templateUrl = "/Creepys certificate.pdf (5).pdf";
       const existingPdfBytes = await fetch(templateUrl).then((res) =>
         res.arrayBuffer()
       );
@@ -357,22 +358,29 @@ const User = () => {
       const font = await pdfDoc.embedFont(StandardFonts.TimesRomanItalic);
 
       const profileImage = record?.profileImage
-      console.log(profileImage, 'img')
 
       firstPage.drawText(record.username, {
         x: 300,
-        y: 307,
+        y: 300,
         size: 24,
         font,
         color: rgb(0, 0, 0),
       });
       firstPage.drawText(record.courseTitle, {
-        x: 530,
-        y: 268,
+        x: 405,
+        y: 260,
         size: 18,
         font,
         color: rgb(0, 0, 0),
       });
+      firstPage.drawText(String(record.duration) + " " + "minutes", {
+        x: 530,
+        y: 215,
+        size: 18,
+        font,
+        color: rgb(0, 0, 0),
+      });
+
       firstPage.drawText(
         `${new Date(record.completionDate).toLocaleDateString("en-GB", {
           year: "numeric",
@@ -401,38 +409,17 @@ const User = () => {
             }
 
             if (embeddedImage) {
-              const imageWidth = embeddedImage.width;     
-              const imageHeight = embeddedImage.height;
-
-              const boxX = 684;   // Estimated left edge based on image 80a820.png and 818ce4.jpg
-              const boxY = 348;   // Estimated bottom edge based on image 80a786.png and 818ce4.jpg
-              const boxWidth = 82; // From image_80a820.png
-              const boxHeight = 90; // Estimated bottom edge of the image box
-
-
-              const aspectRatio = imageWidth / imageHeight;
-              let drawWidth = boxWidth;
-              let drawHeight = boxHeight;
-
-              if (imageWidth / boxWidth > imageHeight / boxHeight) {
-                drawHeight = boxWidth / aspectRatio;
-              } else {
-                drawWidth = boxHeight * aspectRatio;
-              }
-
-              const centerX = boxX + (boxWidth / 2);
-              const centerY = boxY + (boxHeight / 2);
-
-              const finalX = centerX - (drawWidth / 2);
-              const finalY = centerY - (drawHeight / 2);
+              const boxX = 684;
+              const boxY = 310;
+              const boxWidth = 82;
+              const boxHeight = 110;
 
               firstPage.drawImage(embeddedImage, {
-                x: finalX,
-                y: finalY,
-                width: drawWidth,
-                height: drawHeight,
+                x: boxX,
+                y: boxY,
+                width: boxWidth,
+                height: boxHeight,
               });
-              console.log('Image drawn successfully at:', { x: finalX, y: finalY, width: drawWidth, height: drawHeight });
             } else {
               console.error("embeddedImage is null after embedding attempt, cannot draw image.");
             }

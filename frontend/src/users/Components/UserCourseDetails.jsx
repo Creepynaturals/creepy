@@ -140,8 +140,8 @@ const UserCourseDetails = () => {
       setCourseStatus(status.status);
     }
   }, [status?.status]);
-  console.log(courseStatus,'status')
-  console.log(reviewData,'data-review')
+  console.log(courseStatus, 'status')
+  console.log(reviewData, 'data-review')
 
   useEffect(() => {
     console.log('hey')
@@ -293,7 +293,7 @@ const UserCourseDetails = () => {
   }, [currentLessonIndex]);
 
 
-console.log(completedLessons,'completed-lesson')
+  console.log(completedLessons, 'completed-lesson')
 
 
   console.log(course, "course");
@@ -374,44 +374,44 @@ console.log(completedLessons,'completed-lesson')
     }, 200);
   };
 
- const handleVideoEnded = async () => {
-  setIsPlaying(false);
-  
-  const currentLessonStatus = lessonStatuses[currentLesson._id] || "not_started";
-  
-  // Check if there are more videos in the current lesson
-  if (
-    currentLesson &&
-    currentVideoInLessonIndex < currentLesson.video_url.length - 1
-  ) {
-    setCurrentVideoInLessonIndex((prevIndex) => prevIndex + 1);
-    // Continue to next video...
-  } else {
-    // Mark lesson as completed only if not already completed
-    if (currentLesson && currentLessonStatus !== "completed") {
-      try {
-        const response = await markLessonCompleted({
-          userId: user_id,
-          courseId,
-          lessonId: currentLesson._id,
-          action: "complete",
-        }).unwrap();
+  const handleVideoEnded = async () => {
+    setIsPlaying(false);
 
-        // Update local lesson status
-        setLessonStatuses(prev => ({
-          ...prev,
-          [currentLesson._id]: "completed"
-        }));
-        
-        setCourseStatus(response.progress.status);
-        message.success("Lesson completed!");
-        
-      } catch (error) {
-        console.error("Error marking lesson as completed:", error);
+    const currentLessonStatus = lessonStatuses[currentLesson._id] || "not_started";
+
+    // Check if there are more videos in the current lesson
+    if (
+      currentLesson &&
+      currentVideoInLessonIndex < currentLesson.video_url.length - 1
+    ) {
+      setCurrentVideoInLessonIndex((prevIndex) => prevIndex + 1);
+      // Continue to next video...
+    } else {
+      // Mark lesson as completed only if not already completed
+      if (currentLesson && currentLessonStatus !== "completed") {
+        try {
+          const response = await markLessonCompleted({
+            userId: user_id,
+            courseId,
+            lessonId: currentLesson._id,
+            action: "complete",
+          }).unwrap();
+
+          // Update local lesson status
+          setLessonStatuses(prev => ({
+            ...prev,
+            [currentLesson._id]: "completed"
+          }));
+
+          setCourseStatus(response.progress.status);
+          message.success("Lesson completed!");
+
+        } catch (error) {
+          console.error("Error marking lesson as completed:", error);
+        }
       }
     }
-  }
-};
+  };
 
   const handleVideoPlay = async () => {
     setIsPlaying(true);
@@ -514,6 +514,7 @@ console.log(completedLessons,'completed-lesson')
                       controlsList="nodownload"
                       poster={course.course_image}
                       style={{ objectFit: "cover" }}
+                      crossOrigin="anonymous" // Required for subtitle tracks
                       onPlay={(e) => {
                         if (
                           currentPlayingVideoRef.current &&
@@ -524,13 +525,38 @@ console.log(completedLessons,'completed-lesson')
                         currentPlayingVideoRef.current = e.target;
                         handleVideoPlay();
                       }}
-
                     >
-                      {/* Access the first URL in the array for the main player */}
+                      {/* Main video source */}
                       <source
                         src={`https://${currentVideoUrl}`}
                         type="video/mp4"
                       />
+
+                      {/* Caption tracks - add multiple languages if needed */}
+                      <track
+                        kind="captions"
+                        src={`https://${currentVideoUrl.replace('.mp4', '.vtt')}`} // Assuming VTT file has same name
+                        srcLang="en"
+                        label="English"
+                        default
+                      />
+
+                      {/* Additional caption tracks for other languages */}
+                      <track
+                        kind="captions"
+                        src={`https://${currentVideoUrl.replace('.mp4', '_es.vtt')}`}
+                        srcLang="es"
+                        label="Tamil"
+                      />
+
+                      {/* Subtitles (if different from captions) */}
+                      <track
+                        kind="subtitles"
+                        src={`https://${currentVideoUrl.replace('.mp4', '_subtitles.vtt')}`}
+                        srcLang="en"
+                        label="English Subtitles"
+                      />
+
                       Your browser does not support the video tag.
                     </video>
 

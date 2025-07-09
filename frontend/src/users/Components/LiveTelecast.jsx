@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import {
   useFetchLiveVideoMutation,
   useFetchYoutubeUrlMutation,
+  useGetPaymentStatusQuery
 } from "../../../../frontend/src/Slices/UserApi";
 import { useSelector } from "react-redux";
 
@@ -18,6 +19,7 @@ const LiveTelecast = () => {
   const [error, setError] = useState("");
   const [fetchLiveVideo, { isLoading }] = useFetchLiveVideoMutation();
   const [youtubeUrl] = useFetchYoutubeUrlMutation();
+  const { data:payment } = useGetPaymentStatusQuery();
 
   const { userInfo } = useSelector((state) => state.userAuth);
 
@@ -43,6 +45,11 @@ const LiveTelecast = () => {
   const handleWatchVideo = async () => {
     if (!userInfo) {
       navigate("/login");
+      return;
+    }
+
+    if(userInfo && payment.payment === null){
+      navigate('/cart')
       return;
     }
 

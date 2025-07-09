@@ -30,6 +30,7 @@ const {
   getPaymentHistory,
   createPayment,
   verifyPayment,
+  checkPayment,
   paymentStatus
 } = require("../controllers/paymentController");
 
@@ -94,6 +95,7 @@ userroute.get('/offline', getOffline)
 userroute.get('/courses/:courseId', viewCourse)
 userroute.get('/lesson-status/:courseId',authenticateUser,getLessonStatuses)
 userroute.get('/lesson-progress/:courseId',authenticateAdmin,getCourseWithProgress)
+userroute.get('/check-payment',authenticateUser,checkPayment)
 
 // POST Routes
 userroute.post("/register", userRegister);

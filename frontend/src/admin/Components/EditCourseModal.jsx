@@ -388,7 +388,6 @@ const EditCourseModal = ({
     }
 
     if (file.status === 'uploading') {
-      // Add temporary file while uploading
       const tempFile = {
         uid: file.uid,
         name: file.name,
@@ -590,9 +589,6 @@ const EditCourseModal = ({
               <Form.Item
                 name="category"
                 label="Category"
-                rules={[
-                  { required: true, message: "Please select a category" },
-                ]}
               >
                 <Select placeholder="Select category">
                   {categories?.map((cat) => (

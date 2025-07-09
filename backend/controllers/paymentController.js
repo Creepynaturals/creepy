@@ -31,11 +31,12 @@ const createPayment = async (req, res) => {
       amount: amount * 100,
       currency: "INR",
       receipt: `receipt_${Date.now()}`,
-      
+      payment_capture: 1
+
     };
 
     const order = await razorpay.orders.create(options);
-    console.log(order,'order-id')
+    console.log(order, 'order-id')
     const coursesArray = courseId.map((id) => ({ course: id }));
 
     const purchase = new Purchase({
@@ -80,7 +81,7 @@ const paymentStatus = async (req, res) => {
     const event = JSON.parse(rawBody);
     console.log('Webhook event:', event.event, 'at', new Date().toISOString());
 
-    const eventTime = event.created_at * 1000; 
+    const eventTime = event.created_at * 1000;
     const currentTime = Date.now();
     const timeDifference = currentTime - eventTime;
     const maxAllowedDelay = 10 * 60 * 1000;
@@ -97,8 +98,8 @@ const paymentStatus = async (req, res) => {
 
       console.log(`Processing payment failure for order: ${orderId}`);
 
-      const existingPurchase = await Purchase.findOne({ 
-        "payment.razorpayOrderId": orderId 
+      const existingPurchase = await Purchase.findOne({
+        "payment.razorpayOrderId": orderId
       });
 
       if (!existingPurchase) {
@@ -112,7 +113,7 @@ const paymentStatus = async (req, res) => {
       }
 
       const updateResult = await Purchase.updateOne(
-        { 
+        {
           "payment.razorpayOrderId": orderId,
           "payment.status": { $ne: "Failed" }
         },
@@ -142,7 +143,7 @@ const paymentStatus = async (req, res) => {
       console.log(`Processing payment success for order: ${orderId}`);
 
       const updateResult = await Purchase.updateOne(
-        { 
+        {
           "payment.razorpayOrderId": orderId,
           "payment.status": "Pending"
         },
@@ -426,6 +427,24 @@ const downloadPayments = async (req, res) => {
   }
 };
 
+const checkPayment = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const user = await User.findById(userId)
+    if (!user) {
+      return res.status(404).json({ message: "user not found!!" })
+    }
+
+    const payment = await Purchase.findOne({ user:userId,status:"Completed" })
+    
+    return res.status(200).json({payment})
+  }
+  catch (error) {
+    console.log(error.message)
+    return res.status(500).json({ message: error.message })
+  }
+}
+
 module.exports = {
   createPayment,
   verifyPayment,
@@ -433,5 +452,6 @@ module.exports = {
   getPaymentHistory,
   offlineBookings,
   downloadPayments,
-  paymentStatus
+  paymentStatus,
+  checkPayment
 };

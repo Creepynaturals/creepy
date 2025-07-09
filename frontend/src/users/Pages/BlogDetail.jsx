@@ -133,6 +133,7 @@ const BlogDetail = () => {
     );
   }
 
+
   return (
     <>
       <Header />
@@ -359,7 +360,7 @@ const BlogDetail = () => {
                         level={3}
                         onClick={() => {
                           if (blog.course) {
-                            navigate(`/course-details/${blog.course}`);
+                            navigate(`/course-details/${blog.course._id}`);
                           }
                         }}
                         style={{

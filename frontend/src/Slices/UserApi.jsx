@@ -286,6 +286,9 @@ export const userApi = createApi({
     getUserHeroSection: builder.query({
       query: () => "/home",
     }),
+    getPaymentStatus: builder.query({
+      query: () => "/check-payment",
+    }),
     getUserAboutContent: builder.query({
       query: () => "/about",
     }),
@@ -357,6 +360,7 @@ export const {
   useMarkNotificationAsReadMutation,
   useGetAlumniDetailsQuery,
   useViewCourseByIdQuery,
-  useDeleteProfileImageMutation,     
-  useGetLessonStatusesQuery
+  useDeleteProfileImageMutation,
+  useGetLessonStatusesQuery,
+  useGetPaymentStatusQuery
 } = userApi;
