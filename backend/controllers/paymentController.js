@@ -435,7 +435,7 @@ const checkPayment = async (req, res) => {
       return res.status(404).json({ message: "user not found!!" })
     }
 
-    const payment = await Purchase.findOne({ user:userId,status:"Completed" })
+    const payment = await Purchase.findOne({ user:userId,isPaid:true})
     
     return res.status(200).json({payment})
   }
