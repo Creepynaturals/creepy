@@ -21,6 +21,7 @@ import {
 } from "antd";
 import {
   PlayCircleOutlined,
+  FilePdfOutlined,
   CheckCircleOutlined,
   LockOutlined,
   ShoppingCartOutlined,
@@ -46,6 +47,8 @@ import { motion } from "framer-motion";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+
+
 
 const CourseDescription = () => {
   const { id } = useParams();
@@ -108,6 +111,45 @@ const CourseDescription = () => {
       navigate("/cart");
     } catch (error) {
       message.error(error?.data?.message || "Error adding course to cart");
+    }
+  };
+
+  const openPdfInNewWindow = (pdfUrl) => {
+    const newWindow = window.open("", "_blank", "width=800,height=600");
+    if (newWindow) {
+      newWindow.document.write(`
+        <html>
+          <head>
+            <title>View PDF</title>
+            <style>
+              body {
+                margin: 0;
+                background: #f4f4f4;
+                text-align: center;
+              }
+              iframe {
+                width: 100vw;
+                height: 100vh;
+                border: none;
+              }
+            </style>
+          </head>
+          <body>
+            <iframe 
+              src="https://docs.google.com/gview?url=${pdfUrl}&embedded=true" 
+              allow="fullscreen"
+            ></iframe>
+            <script>
+              document.addEventListener('contextmenu', event => event.preventDefault());
+              document.addEventListener('keydown', event => {
+                if (event.ctrlKey && (event.key === 's' || event.key === 'p')) {
+                  event.preventDefault();
+                }
+              });
+            </script>
+          </body>
+        </html>
+      `);
     }
   };
 
@@ -301,9 +343,8 @@ const CourseDescription = () => {
                           dataSource={[
                             {
                               icon: <ClockCircleOutlined />,
-                              text: `${
-                                course.course_duration || 0
-                              } Mins on-demand video`,
+                              text: `${course.course_duration || 0
+                                } Mins on-demand video`,
                             },
                             {
                               icon: <BookOutlined />,
@@ -340,7 +381,6 @@ const CourseDescription = () => {
           </div>
         </motion.div>
 
-        {/* Course Content */}
         <motion.div
           initial="hidden"
           animate="visible"
@@ -399,8 +439,7 @@ const CourseDescription = () => {
                         <List
                           itemLayout="horizontal"
                           dataSource={[
-                            `Gain expertise in ${
-                              course.category?.name || "this field"
+                            `Gain expertise in ${course.category?.name || "this field"
                             }`,
                             "Understand best practices and methodologies",
                             "Prepare for certification examinations",
@@ -566,8 +605,7 @@ const CourseDescription = () => {
                             Course Lessons
                           </Typography.Title>
                           <Typography.Text type="secondary">
-                            {course.lessons.length} lessons •{" "}
-                            {course.course_duration} Mins
+                            {course.lessons.length} lessons • {course.course_duration} Mins
                           </Typography.Text>
                         </div>
                       }
@@ -575,34 +613,80 @@ const CourseDescription = () => {
                     >
                       <List
                         itemLayout="horizontal"
-                        dataSource={course.lessons}
-                        renderItem={(lesson, index) => (
-                          <List.Item style={{ padding: "10px 0" }}>
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                width: "100%",
-                              }}
-                            >
-                              <LockOutlined
-                                style={{
-                                  fontSize: "18px",
-                                  marginRight: "10px",
-                                  color: "#bfbfbf",
-                                }}
-                              />
+                        // Add course PDF as the last item
+                        dataSource={[...course.lessons, { isPdf: true }]}
+                        renderItem={(item, index) => {
+                          if (item.isPdf) {
+                            return (
+                              <List.Item style={{ padding: "10px 0" }}>
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    width: "100%",
+                                  }}
+                                >
+                                  <FilePdfOutlined
+                                    style={{
+                                      fontSize: "18px",
+                                      marginRight: "10px",
+                                      color: "#d32029",
+                                    }}
+                                  />
+                                  <div style={{ flex: 1 }}>
+                                    {course.course_pdf?.map((pdf, idx) => (
+                                      <Typography.Paragraph key={idx} className="course-pdf" style={{ margin: 0 }}>
+                                        <button
+                                          onClick={() =>
+                                            openPdfInNewWindow(pdf)
+                                          }
+                                          style={{
+                                            color: "#1890ff",
+                                            background: "none",
+                                            border: "none",
+                                            cursor: "pointer",
+                                            padding: 0,
+                                            fontSize: "inherit",
+                                          }}
+                                        >
+                                          {pdf.name || `View Syllabus`}
+                                        </button>
+                                      </Typography.Paragraph>
+                                    ))}
+                                  </div>
+                                </div>
+                              </List.Item>
+                            );
+                          }
 
-                              <div style={{ flex: 1 }}>
-                                <Typography.Text style={{ marginLeft: "10px" }}>
-                                  {lesson.title}
-                                </Typography.Text>
+                          return (
+                            <List.Item style={{ padding: "10px 0" }}>
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  width: "100%",
+                                }}
+                              >
+                                <LockOutlined
+                                  style={{
+                                    fontSize: "18px",
+                                    marginRight: "10px",
+                                    color: "#bfbfbf",
+                                  }}
+                                />
+                                <div style={{ flex: 1 }}>
+                                  <Typography.Text style={{ marginLeft: "10px" }}>
+                                    {item.title}
+                                  </Typography.Text>
+                                </div>
                               </div>
-                            </div>
-                          </List.Item>
-                        )}
+                            </List.Item>
+                          );
+                        }}
                       />
                     </Panel>
+
                   </Collapse>
                 ) : (
                   <Empty description="No lessons available" />

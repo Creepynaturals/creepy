@@ -151,7 +151,7 @@ const UserCourseDetails = () => {
         state: { courseName: course.course_title }
       });
     }
-  }, [courseStatus, course])
+  }, [courseStatus, course, reviewData, navigate])
 
   useEffect(() => {
     const video = videoRef.current;
