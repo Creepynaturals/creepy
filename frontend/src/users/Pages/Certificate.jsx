@@ -9,10 +9,14 @@ import {
 import { useGetAllCertificatesQuery } from "../../../../frontend/src/Slices/UserApi";
 import { useSelector } from "react-redux";
 import { DownloadOutlined } from "@ant-design/icons";
+import dayjs from "dayjs";
+
 
 const Certificate = () => {
   const { data, isLoading, error } = useGetAllCertificatesQuery();
-  const certificates = data?.certificates || [];
+  const certificates = (data?.certificates || []).sort(
+    (a, b) => new Date(b.issuedAt) - new Date(a.issuedAt)
+  );
   const { userInfo } = useSelector((state) => state.userAuth)
 
   const handleDownload = (certificateBase64, certificateName) => {
@@ -56,8 +60,9 @@ const Certificate = () => {
       title: "Issued On",
       dataIndex: "issuedAt",
       key: "issuedAt",
-      render: (date) => new Date(date).toLocaleDateString(),
+      render: (date) => dayjs(date).format("DD/MM/YY"),
     },
+
     {
       title: "Certificate",
       dataIndex: "certificate",

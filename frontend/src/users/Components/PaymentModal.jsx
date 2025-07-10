@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Modal, Button, Typography, Row, Col, Image, message, Spin } from "antd";
 import {
   useCreatePaymentMutation,
@@ -13,6 +14,7 @@ const PaymentModal = ({ isModalOpen, closeModal, cart, discountedTotal }) => {
   const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
   const [createPayment] = useCreatePaymentMutation();
   const [verifyPayment] = useVerifyPaymentMutation();
+  const navigate = useNavigate();
 
   const totalAmount = cart.courses.reduce(
     (sum, item) => sum + Number(item.price),
@@ -60,6 +62,7 @@ const PaymentModal = ({ isModalOpen, closeModal, cart, discountedTotal }) => {
             if (verificationResponse.success) {
               message.success("Payment successful!");
               closeModal();
+              navigate('/course')
             } else {
               message.error("Payment verification failed.");
             }

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Typography, Button, message } from "antd";
+import { Typography, Button, message, notification } from "antd";
 import { CheckCircleOutlined, CloseCircleOutlined } from "@ant-design/icons";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import "../../../../frontend/src/assets/scss/questionnare.scss";
@@ -55,6 +55,12 @@ const Questionnare = () => {
     try {
       const res = await updateQA({ courseId }).unwrap();
       message.success(res.message || "QA submitted!");
+      notification.info({
+        message: "What's next?",
+        description: "The review popup will appear in 30 seconds. Please stay on this page to verify your answers!",
+        placement: "topRight",
+        duration: 20,
+      });
       setTimeout(() => {
         setShowReviewModal(true);
       }, 30000)

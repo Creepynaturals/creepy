@@ -275,20 +275,24 @@ const User = () => {
 
       case "completed":
         return (
-          completedUsers?.map((completedUser, index) => ({
-            _id: completedUser.user?._id || `completed-${index}`,
-            status: completedUser.status,
-            username: completedUser.user?.username || "Unknown",
-            email: completedUser.user?.email || "N/A",
-            mobile: completedUser.user?.mobile || "N/A",
-            profileImage: completedUser.user?.profileImage || null,
-            courseTitle: completedUser.course?.course_title || "No Course",
-            courseId: completedUser?.course?._id,
-            completionDate: completedUser.createdAt,
-            createdAt: completedUser.createdAt,
-            duration: completedUser.course.course_duration
-          })) || []
+          completedUsers
+            ?.slice()
+            .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)) // Sort by recent first
+            .map((completedUser, index) => ({
+              _id: completedUser.user?._id || `completed-${index}`,
+              status: completedUser.status,
+              username: completedUser.user?.username || "Unknown",
+              email: completedUser.user?.email || "N/A",
+              mobile: completedUser.user?.mobile || "N/A",
+              profileImage: completedUser.user?.profileImage || null,
+              courseTitle: completedUser.course?.course_title || "No Course",
+              courseId: completedUser?.course?._id,
+              completionDate: completedUser.createdAt,
+              createdAt: completedUser.createdAt,
+              duration: completedUser.course.course_duration,
+            })) || []
         );
+
 
       default:
         return users;

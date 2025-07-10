@@ -218,7 +218,7 @@ const deleteAdminImage = async (req, res) => {
 
 const getAllReviews = async (req, res) => {
   try {
-    const review = await Review.find({})
+    const review = await Review.find({}).sort({ createdAt:-1 })
       .populate("user")
       .populate({
         path: "course",

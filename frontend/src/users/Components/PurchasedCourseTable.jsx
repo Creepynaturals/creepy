@@ -5,10 +5,11 @@ import { useNavigate, useParams } from "react-router-dom";
 const { Text } = Typography;
 
 const PurchasedCoursesTable = ({ purchasedCourses, courseStatus }) => {
-  console.log(courseStatus,purchasedCourses,  "status"); 
+  console.log(purchasedCourses, "status");
 
   const navigate = useNavigate();
-  
+
+
 
   const columns = [
     {
@@ -46,10 +47,12 @@ const PurchasedCoursesTable = ({ purchasedCourses, courseStatus }) => {
     },
     {
       title: "Price",
-      dataIndex: "course",
       key: "price",
-      render: (course) => <Text>₹{course?.price || "N/A"}</Text>,
+      render: (_, record) => (
+        <Text>₹{record?.amount || "N/A"}</Text>
+      ),
     },
+
     {
       title: "Purchased Date",
       dataIndex: "createdAt",
@@ -77,21 +80,21 @@ const PurchasedCoursesTable = ({ purchasedCourses, courseStatus }) => {
       key: "progress",
       render: (course) => {
         const courseId = course?._id;
-        const courseProgress = courseStatus?.[courseId] || "Not Started"; 
-    
+        const courseProgress = courseStatus?.[courseId] || "Not Started";
+
         const statusColors = {
           "Completed": "green",
-          "In Progress": "#ffc53d", 
+          "In Progress": "#ffc53d",
           "Not Started": "red"
         };
-    
+
         return (
           <Tag color={statusColors[courseProgress] || "default"}>
             {courseProgress}
           </Tag>
         );
       },
-    },    
+    },
     {
       title: "Actions",
       key: "action",
@@ -111,7 +114,7 @@ const PurchasedCoursesTable = ({ purchasedCourses, courseStatus }) => {
     <Table
       dataSource={purchasedCourses}
       columns={columns}
-      rowKey={(record) => record.course?._id || Math.random()} 
+      rowKey={(record) => record.course?._id || Math.random()}
       pagination={{ pageSize: 8 }}
       bordered
       scroll={{ x: true }}

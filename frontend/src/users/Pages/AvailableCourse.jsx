@@ -13,7 +13,7 @@ const { Title } = Typography;
 
 const AvailableCourses = () => {
   const [status, setStatus] = useState("");
-  const { data: purchasedData, isLoading: isPurchasedLoading } =
+  const { data: purchasedData, isLoading: isPurchasedLoading,refetch } =
     useGetAllUserCoursesQuery();
   console.log(purchasedData,'daa')
 
@@ -33,6 +33,11 @@ const AvailableCourses = () => {
 
   console.log("Purchased Data:", purchasedData);
   console.log(courseIds.length, "ln");
+
+  useEffect(() => {
+  refetch();
+}, []);
+
 
   useEffect(() => {
     if (
@@ -58,6 +63,7 @@ const AvailableCourses = () => {
       purchase.courses.map((course) => ({
         ...course,
         createdAt: purchase.createdAt,
+        amount: purchase.amount
       }))
     ) || [];
 
