@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { Modal, Button, Typography, Row, Col, Image, message, Spin } from "antd";
 import {
   useCreatePaymentMutation,
@@ -10,6 +11,8 @@ const PaymentModal = ({ isModalOpen, closeModal, cart, discountedTotal }) => {
   if (!cart || !cart.courses || cart.courses.length === 0) return null;
   const [loading, setLoading] = useState(false);
   console.log(discountedTotal, 'total')
+  const { userInfo } = useSelector((state)=>state.userAuth)
+  console.log(userInfo,'info')
 
   const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
   const [createPayment] = useCreatePaymentMutation();
@@ -48,7 +51,7 @@ const PaymentModal = ({ isModalOpen, closeModal, cart, discountedTotal }) => {
         key: razorpayKey,
         amount: discountedTotal * 100,
         currency: "INR",
-        name: "Your Company Name",
+        name: "Creepys Natural Care",
         description: `Payment for ${cart.courses.length} courses`,
         order_id: razorpayOrderId,
         handler: async function (paymentResponse) {
@@ -72,9 +75,9 @@ const PaymentModal = ({ isModalOpen, closeModal, cart, discountedTotal }) => {
           }
         },
         prefill: {
-          name: "User Name",
-          email: "user@example.com",
-          contact: "9999999999",
+          name:userInfo.username,
+          email:userInfo.email,
+          contact: userInfo.mobile,
         },
         theme: {
           color: "#1890ff",
