@@ -998,11 +998,11 @@ export const courseQuestionnaires = {
           "What is the ideal pH range of hair care products?",
         options: [
           "2.0–3.0",
-          "5.5–6.5",
+          "4.0–6.0",
           "7.0–8.0",
           "9.0–10.0",
         ],
-        correctAnswer: "4-6 weeks",
+        correctAnswer: "4.0–6.0",
       },
       {
         id: "q6",

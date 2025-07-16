@@ -16,13 +16,20 @@ import {
   Collapse,
   Typography,
   InputNumber,
-  Spin
+  Spin,
+  Tag,
+  Empty,
+  Row,
+  Col,
+  Switch,
+  Popconfirm
 } from "antd";
-import { PlusOutlined, UploadOutlined, DeleteOutlined, PlayCircleOutlined, EditOutlined, FilePdfOutlined } from "@ant-design/icons";
+import { PlusOutlined, UploadOutlined, DeleteOutlined, PlayCircleOutlined, EditOutlined, FilePdfOutlined, StopOutlined, QuestionCircleOutlined, CheckCircleOutlined } from "@ant-design/icons";
 import { useAddCourseMutation } from "../../../../frontend/src/Slices/AdminApi";
 
 const { Option } = Select;
 const { Step } = Steps;
+const { Text } = Typography;
 const { Panel } = Collapse;
 const { TextArea } = Input;
 
@@ -42,6 +49,19 @@ const CourseModal = ({
   const [addCourse, { isLoading }] = useAddCourseMutation();
   const [editingFileName, setEditingFileName] = useState(null);
   const [newFileName, setNewFileName] = useState("");
+  const [qanda, setQanda] = useState([]);
+
+  const addQA = () => {
+    const newQA = {
+      id: Date.now(),
+      question: '',
+      answer: '',
+      options: ["", ""],
+      category: 'General',
+      isActive: true
+    };
+    setQanda([...qanda, newQA]);
+  };
 
   useEffect(() => {
     if (isLessonsModalOpen && lessons.length === 0) {
@@ -308,19 +328,96 @@ const CourseModal = ({
     setNewFileName("");
   };
 
+
+
+  const removeQA = (id) => {
+    setQanda(qanda.filter(qa => qa.id !== id));
+  };
+
+  const updateQA = (id, field, value) => {
+    setQanda(qanda.map(qa =>
+      qa.id === id ? { ...qa, [field]: value } : qa
+    ));
+  };
+
+  const validateQA = () => {
+    for (let i = 0; i < qanda.length; i++) {
+      const qa = qanda[i];
+
+      if (!qa.question?.trim()) {
+        message.error(`Q&A item ${i + 1} is missing question`);
+        return false;
+      }
+
+      if (!qa.correctAnswer?.trim()) {
+        message.error(`Q&A item ${i + 1} is missing answer`);
+        return false;
+      }
+
+      if (qa.question.length > 500) {
+        message.error(`Q&A item ${i + 1} question exceeds 500 characters`);
+        return false;
+      }
+
+      if (qa.correctAnswer.length > 2000) {
+        message.error(`Q&A item ${i + 1} answer exceeds 2000 characters`);
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const addOption = (qaId) => {
+    setQanda(
+      qanda.map((qa) =>
+        qa.id === qaId
+          ? { ...qa, options: [...qa.options, ""] }
+          : qa
+      )
+    );
+  };
+
+  // Function to remove an option from a specific Q&A
+  const removeOption = (qaId, optionIndex) => {
+    setQanda(
+      qanda.map((qa) =>
+        qa.id === qaId
+          ? {
+            ...qa,
+            options: qa.options.filter((_, idx) => idx !== optionIndex),
+          }
+          : qa
+      )
+    );
+  };
+
+  const updateOption = (qaId, optionIndex, newValue) => {
+    setQanda(
+      qanda.map((qa) =>
+        qa.id === qaId
+          ? {
+            ...qa,
+            options: qa.options.map((opt, idx) =>
+              idx === optionIndex ? newValue : opt
+            ),
+          }
+          : qa
+      )
+    );
+  };
+
+
   const resetForm = () => {
     form.resetFields();
     setLessons([]);
     setCourseImage([]);
     setCoursePdf([]);
+
   };
 
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
-
-
-
 
       if (!values.name?.trim()) {
         return message.error("Course title is required.");
@@ -350,9 +447,15 @@ const CourseModal = ({
         return message.error("Please upload at least one course PDF.");
       }
 
+      if (qanda.length > 0 && !validateQA()) {
+        return;
+      }
+
       if (!lessons || lessons.length === 0) {
         return message.error("Please add at least one lesson.");
       }
+
+
 
       for (let i = 0; i < lessons.length; i++) {
         const lesson = lessons[i];
@@ -404,11 +507,21 @@ const CourseModal = ({
           const fileObj = pdf.originFileObj || pdf;
           formData.append("course_pdfs", fileObj); // Changed from course_pdf to course_pdfs
 
-          // Optionally add PDF names/descriptions for identification
           formData.append(`course_pdf_names[${index}]`, pdf.name || `Course PDF ${index + 1}`);
         });
       }
-      // Process lessons with proper indexing
+
+      if (qanda.length > 0) {
+        const processedQA = qanda.map(qa => ({
+          question: qa.question.trim(),
+          correctAnswer: qa.correctAnswer.trim(),
+          options: qa.options,
+          isActive: qa.isActive !== undefined ? qa.isActive : true,
+          order: qa.order || 1
+        }));
+        formData.append("qanda", JSON.stringify(processedQA));
+      }
+
       lessons.forEach((lesson, index) => {
         formData.append(
           `lessons[${index}][title]`,
@@ -420,7 +533,6 @@ const CourseModal = ({
           lesson.description || ""
         );
 
-        // Handle videos for this specific lesson
         if (lesson.videos && lesson.videos.length > 0) {
           lesson.videos.forEach((video, videoIndex) => {
             if (video.originFileObj) {
@@ -429,14 +541,12 @@ const CourseModal = ({
               formData.append("lesson_videos", video, `lesson_${index}_${video.name}`);
             }
 
-            // Add video display names
             if (video.displayName || video.name) {
               formData.append(`lesson_video_names[${index}][${videoIndex}]`, video.displayName || video.name);
             }
           });
         }
 
-        // Handle attachments (PDFs) for this specific lesson
         if (lesson.attachments && lesson.attachments.length > 0) {
           lesson.attachments.forEach((attachment, pdfIndex) => {
             if (attachment.originFileObj) {
@@ -904,6 +1014,158 @@ const CourseModal = ({
           >
             Add Lesson
           </Button>
+
+          <Collapse accordion style={{ marginTop: 20 }}>
+            <Panel
+              header={
+                <div className="flex items-center gap-2">
+                  <QuestionCircleOutlined className="text-blue-500" />
+                  <span>Q&A Section</span>
+                  <Tag color="blue" size="small">Optional</Tag>
+                </div>
+              }
+              key="qanda"
+            >
+              <div className="w-full border border-gray-200 rounded-xl p-5 bg-white">
+                <div className="flex justify-end mb-6 mt-2">
+                  <Button
+                    type="dashed"
+                    onClick={addQA}
+                    icon={<PlusOutlined />}
+                    size="middle"
+                  >
+                    Add Q&A
+                  </Button>
+                </div>
+
+                {qanda.length === 0 ? (
+                  <Empty
+                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                    description={
+                      <Text type="secondary">
+                        No Q&A items added yet. Click "Add Q&A" to get started.
+                      </Text>
+                    }
+                  />
+                ) : (
+                  <div className="flex flex-col gap-6 w-full">
+                    {qanda.map((qa, index) => (
+                      <Card
+                        key={qa.id}
+                        size="small"
+                        className="!w-full !max-w-full border border-gray-200 rounded-lg shadow-sm"
+                        bodyStyle={{ padding: "16px 16px 24px 16px" }}
+                        title={
+                          <div className="flex items-center justify-between w-full">
+                            <div>
+                              <Text strong>Q&A {index + 1}</Text>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Switch
+                                checked={qa.isActive}
+                                onChange={(checked) =>
+                                  updateQA(qa.id, "isActive", checked)
+                                }
+                                size="small"
+                              />
+                              <Popconfirm
+                                title="Are you sure you want to delete this Q&A?"
+                                onConfirm={() => removeQA(qa.id)}
+                                okText="Yes"
+                                cancelText="No"
+                              >
+                                <Button
+                                  type="text"
+                                  icon={<DeleteOutlined />}
+                                  danger
+                                  size="small"
+                                />
+                              </Popconfirm>
+                            </div>
+                          </div>
+                        }
+                      >
+                        <div className="flex flex-col gap-4 w-full mt-4">
+                          <Form.Item label="Question" required>
+                            <TextArea
+                              placeholder="Enter your question..."
+                              value={qa.question}
+                              onChange={(e) =>
+                                updateQA(qa.id, "question", e.target.value)
+                              }
+                              maxLength={500}
+                              showCount
+                              rows={2}
+                            />
+                          </Form.Item>
+
+                          <div className="w-full mb-10">
+                            <Text strong className="text-sm">
+                              Options <span className="text-red-500">*</span>
+                            </Text>
+                            {qa.options.map((option, optionIndex) => (
+                              <Space
+                                key={optionIndex}
+                                style={{ display: "flex", marginBottom: 8 }}
+                                align="baseline"
+                              >
+                                <Input
+                                  placeholder={`Option ${optionIndex + 1}`}
+                                  value={option}
+                                  onChange={(e) =>
+                                    updateOption(qa.id, optionIndex, e.target.value)
+                                  }
+                                  style={{ flexGrow: 1 }}
+                                />
+                                {qa.options.length > 1 && (
+                                  <Button
+                                    icon={<DeleteOutlined />}
+                                    onClick={() => removeOption(qa.id, optionIndex)}
+                                    danger
+                                    size="small"
+                                  />
+                                )}
+                              </Space>
+                            ))}
+                            <Button
+                              type="dashed"
+                              onClick={() => addOption(qa.id)}
+                              block
+                              icon={<PlusOutlined />}
+                              style={{ marginTop: 8 }}
+                            >
+                              Add Option
+                            </Button>
+                          </div>
+
+                          <Form.Item label="Correct Answer" required>
+                            <Select
+                              placeholder="Select correct answer"
+                              value={qa.correctAnswer}
+                              onChange={(value) =>
+                                updateQA(qa.id, "correctAnswer", value)
+                              }
+                            >
+                              {qa.options
+                                .filter((opt) => opt.trim() !== "")
+                                .map((option, optIdx) => (
+                                  <Select.Option key={optIdx} value={option}>
+                                    {option}
+                                  </Select.Option>
+                                ))}
+                            </Select>
+                          </Form.Item>
+
+                         
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </Panel>
+          </Collapse>
+
         </Spin>
       </Modal>
     </>

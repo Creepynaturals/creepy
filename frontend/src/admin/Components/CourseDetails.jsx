@@ -330,7 +330,6 @@ const CourseDetails = () => {
           </Card>
         </Col>
 
-        {/* Lessons Section (Right Side) */}
         <Col xs={24} md={8}>
           <Card title="Course Lessons" className="course-content-card">
             <Collapse accordion>
@@ -396,7 +395,7 @@ const CourseDetails = () => {
                                     size="small"
                                     icon={<PlayCircleOutlined />}
                                     onClick={() => {
-                                      
+
                                       playSelectedLesson(index);
                                       setCurrentVideoIndex(videoIndex);
                                     }}
@@ -444,7 +443,6 @@ const CourseDetails = () => {
         </Col>
       </Row>
 
-      {/* Course Details Below */}
       <Card
         className="course-info-card stylish-card"
         style={{ marginTop: "20px" }}
@@ -459,7 +457,7 @@ const CourseDetails = () => {
                 <Tag color="blue" className="category-tag">
                   {course?.category?.name}
                 </Tag>
-                
+
               </div>
             }
             key="1"

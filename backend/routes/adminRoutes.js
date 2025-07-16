@@ -201,11 +201,11 @@ adminroute.put("/edit-category/:categoryId", authenticateAdmin, editCategory);
 adminroute.put("/users/:userId", authenticateAdmin, manageUsers);
 adminroute.put("/reply-review/:reviewId", authenticateAdmin, replyReview);
 adminroute.put("/update-course/:courseId", authenticateAdmin,
-  preUploadLogger,           // Your existing logger
-  setCourseEditTimeout,      // 30-minute timeout
-  uploadProgressTracker,     // Track upload progress
+  preUploadLogger,
+  setCourseEditTimeout,
+  uploadProgressTracker,
   upload,
-  enhancedMulterError,       // Better error handling
+  enhancedMulterError,
   editCourse);
 adminroute.put("/update-blog/:id", authenticateAdmin, updateBlog);
 adminroute.put("/update-home", authenticateAdmin, updateHeroSection);

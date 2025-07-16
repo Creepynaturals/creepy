@@ -177,7 +177,8 @@ const addCourse = async (req, res) => {
       price,
       course_duration,
       category,
-      lessons
+      lessons,
+      qanda
     } = req.body;
 
     const existingCourse = await Course.findOne({ course_title });
@@ -217,8 +218,7 @@ const addCourse = async (req, res) => {
       }
     });
 
-    console.log('Video mapping:', videoMap);
-    console.log('PDF mapping:', pdfMap);
+
 
     const processedLessons = parsedLessons.map((lesson, index) => {
       const newVideos = videoMap[index] || [];
@@ -237,7 +237,7 @@ const addCourse = async (req, res) => {
         ...newVideos,
         ...existingVideoUrls,
         ...oldVideos
-      ].filter(Boolean); // Remove any null/undefined values
+      ].filter(Boolean);
 
       console.log(`Combined videos for lesson ${index}:`, combinedVideos);
 
@@ -256,12 +256,63 @@ const addCourse = async (req, res) => {
 
       return {
         title: lesson.title || `Lesson ${index + 1}`,
-        video_url: combinedVideos, // Array of video URLs
+        video_url: combinedVideos,
         duration: lessonDuration,
         description: lesson.description || "",
         attachments: attachments,
       };
     });
+
+    let processedQandA = [];
+
+    try {
+      const parsedQandA = Array.isArray(qanda) ? qanda : JSON.parse(qanda || '[]');
+
+      console.log('Parsed Q&A:', parsedQandA);
+
+      if (parsedQandA && parsedQandA.length > 0) {
+        processedQandA = parsedQandA.map((qa, index) => {
+          if (!qa.question || !qa.options || !qa.correctAnswer) {
+            throw new Error(`Q&A item ${index + 1} is missing question, answer, options, or correct answer.`);
+          }
+
+          if (!Array.isArray(qa.options) || qa.options.length < 2) {
+            throw new Error(`Q&A item ${index + 1} must have at least two options.`);
+          }
+
+          if (!qa.options.includes(qa.correctAnswer)) {
+            throw new Error(`Q&A item ${index + 1}'s correct answer is not among the provided options.`);
+          }
+
+          if (qa.question.length > 500) {
+            throw new Error(`Q&A item ${index + 1} question exceeds 500 characters`);
+          }
+
+          if (qa.correctAnswer.length > 2000) {
+            throw new Error(`Q&A item ${index + 1} answer exceeds 2000 characters`);
+          }
+
+          const trimmedOptions = qa.options.map(option => option.trim());
+          const trimmedCorrectAnswer = qa.correctAnswer.trim();
+
+          return {
+            question: qa.question,
+            options: trimmedOptions, // Store trimmed options
+            correctAnswer: trimmedCorrectAnswer, // Store trimmed correct answer
+            category: qa.category || 'General',
+            isActive: qa.isActive !== undefined ? qa.isActive : true,
+            order: qa.order || index + 1
+          };
+        });
+
+        console.log('Processed Q&A:', processedQandA);
+      }
+    } catch (parseError) {
+      console.error('Error parsing Q&A:', parseError);
+      return res.status(400).json({
+        message: `Invalid Q&A data: ${parseError.message}`
+      });
+    }
 
     const coursePdfUrls = coursePdfFiles.map(pdfFile => pdfFile.location);
 
@@ -285,7 +336,8 @@ const addCourse = async (req, res) => {
       lessons: processedLessons,
       course_image: req.files.course_image[0].location,
       course_pdf: coursePdfUrls,
-      course_type: 'Online'
+      course_type: 'Online',
+      qanda: processedQandA
     });
 
     await newCourse.save();
@@ -330,8 +382,7 @@ const listCourses = async (req, res) => {
 
 const editCourse = async (req, res) => {
   try {
-    // Set longer timeout for this specific operation
-    req.setTimeout(600000); // 10 minutes
+    req.setTimeout(600000); 
     res.setTimeout(600000);
 
     console.log('=== COURSE EDIT DEBUG START ===');
@@ -345,19 +396,15 @@ const editCourse = async (req, res) => {
     }
 
     const { courseId } = req.params;
+    console.log(req.body,'body')
 
-    const { course_title, course_description, price, category, lessons, duration } = req.body;
-
-    console.log('Course ID:', courseId);
-    console.log('Lessons data length:', lessons ? (Array.isArray(lessons) ? lessons.length : 'JSON string') : 'No lessons');
+    const { course_title, course_description, price, category, lessons, duration, qanda } = req.body;
 
     const course = await Course.findById(courseId)
     console.log(course, 'course')
     if (!course) return res.status(404).json({ message: "Course not found" });
 
-    console.log('Existing course found, current lessons count:', course.lessons.length);
 
-    // Update basic course fields
     course.course_title = course_title || course.course_title;
     course.category =
       category && mongoose.Types.ObjectId.isValid(category)
@@ -368,36 +415,83 @@ const editCourse = async (req, res) => {
     course.course_description = course_description || course.course_description;
     course.course_duration = duration || course.course_duration;
 
-    // Handle course image
     if (req.files?.course_image?.length > 0) {
-      console.log('Updating course image:', req.files.course_image[0].location);
       course.course_image = req.files.course_image[0].location;
     }
 
-    console.log(req.files, 'files')
 
-    // Handle course PDF
-    if (req.files?.course_pdfs?.length > 0) {  // Changed to course_pdfs (plural)
+    if (req.files?.course_pdfs?.length > 0) { 
       const newPdfUrls = req.files.course_pdfs.map(file => file.location);
 
-      // Ensure course.course_pdf is initialized as an array
       if (!Array.isArray(course.course_pdf)) {
         course.course_pdf = course.course_pdf ? [course.course_pdf] : [];
       }
 
-      // Avoid duplicate entries
       newPdfUrls.forEach((url) => {
         if (!course.course_pdf.includes(url)) {
           course.course_pdf.push(url);
         }
       });
+    }
 
-      console.log(`✓ ${newPdfUrls.length} new PDF(s) added. Total now: ${course.course_pdf.length}`);
+    console.log(qanda,'qanda')
+
+    if (qanda) {
+      try {
+        const parsedQandA = Array.isArray(qanda) ? qanda : JSON.parse(qanda || '[]');
+        console.log(parsedQandA,'parsedQandA')
+        console.log('Parsed Q&A for update:', parsedQandA.length);
+
+        course.qanda = parsedQandA.map((qaItem, index) => {
+          if (!qaItem.question || !qaItem.correctAnswer || !qaItem.options || !Array.isArray(qaItem.options) || qaItem.options.length < 2) {
+            throw new Error(`Q&A item ${index + 1} is missing required fields (question, answer, correct answer, or options) or they are not of the correct type.`);
+          }
+
+          if (qaItem.question.length > 500) {
+            throw new Error(`Q&A item ${index + 1} question exceeds 500 characters`);
+          }
+          if (qaItem.correctAnswer.length > 2000) {
+            throw new Error(`Q&A item ${index + 1} answer exceeds 2000 characters`);
+          }
+
+          const trimmedOptions = qaItem.options.map(option => {
+            if ( option.trim() === '') {
+              throw new Error(`Q&A item ${index + 1}: option cannot be empty or invalid type.`);
+            }
+            return option.trim();
+          });
+
+          const trimmedCorrectAnswer = qaItem.correctAnswer.trim();
+          if (!trimmedOptions.includes(trimmedCorrectAnswer)) {
+            throw new Error(`Q&A item ${index + 1}'s correct answer is not among the provided options.`);
+          }
+
+          return {
+            question: qaItem.question.trim(),
+            options: trimmedOptions,             
+            correctAnswer: trimmedCorrectAnswer,
+            isActive: qaItem.isActive !== undefined ? qaItem.isActive : true,
+            order: qaItem.order !== undefined ? qaItem.order : (index + 1)
+          };
+        });
+
+        console.log(`Final Q&A items count: ${course.qanda.length}`);
+
+      } catch (parseError) {
+        console.error('Error parsing or processing Q&A:', parseError);
+        return res.status(400).json({
+          message: `Invalid Q&A data: ${parseError.message}`
+        });
+      }
+    } else {
+      // If qanda is not provided in the request body, you might want to clear it
+      // or keep existing based on your business logic. Assuming you want to keep existing
+      // if no qanda data is sent. If you want to clear it, uncomment:
+      // course.qanda = [];
+      console.log('Q&A data not provided in request. Keeping existing Q&A.');
     }
 
 
-
-    // Parse lessons safely
     let parsedLessons = [];
     try {
       parsedLessons = Array.isArray(lessons) ? lessons : JSON.parse(lessons);
@@ -413,11 +507,9 @@ const editCourse = async (req, res) => {
     console.log('Video files to process:', videoFiles.length);
     console.log('PDF files to process:', pdfFiles.length);
 
-    // Enhanced file mapping with better error handling
     const videoMapByLessonIndex = {};
     const pdfMapByLessonIndex = {};
 
-    // Process video files
     videoFiles.forEach((file, index) => {
       console.log(`Processing video file ${index + 1}/${videoFiles.length}: ${file.originalname}`);
       const match = file.originalname.match(/lesson_(\d+)_/);
@@ -433,7 +525,6 @@ const editCourse = async (req, res) => {
       }
     });
 
-    // Process PDF files
     pdfFiles.forEach((pdf, index) => {
       console.log(`Processing PDF file ${index + 1}/${pdfFiles.length}: ${pdf.originalname}`);
       const match = pdf.originalname.match(/lesson_(\d+)_/);
@@ -452,7 +543,6 @@ const editCourse = async (req, res) => {
     console.log('Video mapping summary:', Object.keys(videoMapByLessonIndex).map(key => `Lesson ${key}: ${videoMapByLessonIndex[key].length} videos`));
     console.log('PDF mapping summary:', Object.keys(pdfMapByLessonIndex).map(key => `Lesson ${key}: ${pdfMapByLessonIndex[key].length} PDFs`));
 
-    // Process lessons in smaller batches to avoid memory issues
     const BATCH_SIZE = 3;
     console.log(`Processing ${parsedLessons.length} lessons in batches of ${BATCH_SIZE}`);
 
@@ -581,7 +671,6 @@ const editCourse = async (req, res) => {
     console.log('Total lessons after processing:', course.lessons.length);
     console.log('Save started at:', new Date().toISOString());
 
-    // Save with extended timeout and better error handling
     try {
       await course.save({
         timeout: 300000, // 5 minutes

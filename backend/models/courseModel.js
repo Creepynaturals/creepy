@@ -57,6 +57,40 @@ const courseModel = mongoose.Schema({
             ]
         }
     ],
+    qanda: [
+        {
+            _id: {
+                type: mongoose.Schema.Types.ObjectId,
+                auto: true
+            },
+            question: {
+                type: String,
+                required: true,
+            },
+            options: { 
+                type: [String],
+                required: true,
+                validate: {
+                    validator: function (v) {
+                        return v && v.length > 1; 
+                    },
+                    message: 'A question must have at least two options.',
+                },
+            },
+            correctAnswer: {
+                type: String,
+                required: true,
+            },
+            isActive: {
+                type: Boolean,
+                default: true
+            },
+            order: {
+                type: Number,
+                default: 0
+            }
+        }
+    ],
     course_link: {
         type: String
     },
