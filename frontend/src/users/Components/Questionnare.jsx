@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
-import { Typography, Button, message, notification } from "antd";
+import { Typography, Button, message, notification, Spin } from "antd";
 import { CheckCircleOutlined, CloseCircleOutlined } from "@ant-design/icons";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import "../../../../frontend/src/assets/scss/questionnare.scss";
 import { getQuestionnaireForCourse } from "../../../../frontend/src/data/QaData";
-import { useUpdateQaMutation, useGetReviewQuery } from '../../../../frontend/src/Slices/UserApi';
+import { useUpdateQaMutation, useGetReviewQuery,useGetCourseByIdQuery } from '../../../../frontend/src/Slices/UserApi';
 import ReviewModal from "../../../../frontend/src/users/Components/ReviewModal";
 
 const { Title } = Typography;
@@ -21,21 +21,22 @@ const Questionnare = () => {
   const { data: reviewData } = useGetReviewQuery();
   const [showReviewModal, setShowReviewModal] = useState(false);
   
-  // Fetch course data including Q&A
   const { data: courseData, isLoading, error } = useGetCourseByIdQuery(courseId);
+  const course = courseData?.course || {};
 
   useEffect(() => {
-    if (courseData) {
-      // Check if course has Q&A data
-      if (courseData.qanda && courseData.qanda.length > 0) {
-        // Filter only active Q&A items and sort by order
-        const activeQuestions = courseData.qanda
+    if (course) {
+      if (course.qanda && course.qanda.length > 0) {
+        console.log('helloooo')
+        const activeQuestions = course.qanda
           .filter(qa => qa.isActive)
           .sort((a, b) => (a.order || 0) - (b.order || 0));
 
+        console.log(activeQuestions,'quest')
+
         if (activeQuestions.length > 0) {
           const formattedQuestionnaire = {
-            title: `${courseData.title} - Questionnaire`,
+            title: `${course.title} - Questionnaire`,
             questions: activeQuestions.map(qa => ({
               id: qa._id,
               question: qa.question,
