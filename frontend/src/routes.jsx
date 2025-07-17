@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Routes, Route, useLocation, Router } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import ProtectedAdmin from "../../frontend/src/admin/Global/ProtectedAdmin";
 import LoginPage from "../../frontend/src/admin/Auth/Adminlogin";
 import AdminHome from "../../frontend/src/admin/Pages/Home";
@@ -46,9 +47,124 @@ import TermsandCondition from "./users/Pages/TermsandCondition";
 import PrivacyPolicy from "./users/Pages/PrivacyPolicy";
 import RefundPolicy from "./users/Pages/RefundPolicy";
 
+
+const seoConfig = {
+  defaultTitle: "Creepy's Natural Care - Master Natural Cosmetics Formulation",
+  defaultDescription: "Learn to create unique organic cosmetics and build your skincare entrepreneur business with Creepy's Natural Care Academy. International accreditation available.",
+  defaultKeywords: "natural cosmetics, organic skincare, cosmetics formulation, skincare entrepreneur, natural beauty, organic cosmetics course",
+  siteUrl: "https://creepysnaturalcareacademy.com",
+  defaultImage: "/image-5.png",
+  twitterHandle: "@creepysnaturalcare",
+  fbAppId: "1061686022754216"
+};
+
+// Page-specific SEO data
+const pagesSEO = {
+  "/": {
+    title: "Creepy's Natural Care - Master Natural Cosmetics Formulation",
+    description: "Master the art of natural handmade cosmetics formulation. Build your skincare business, become an organic entrepreneur, and create unique organic cosmetics.",
+    keywords: "natural cosmetics formulation, organic skincare course, handmade cosmetics, skincare entrepreneur, natural beauty training"
+  },
+  "/about": {
+    title: "About Creepy's Natural Care Academy - Natural Cosmetics Training",
+    description: "Learn about Creepy's Natural Care Academy - A Central Government affiliated vocational service providing international accreditation in natural cosmetics formulation.",
+    keywords: "natural cosmetics academy, organic skincare training, cosmetics formulation course, international accreditation"
+  },
+  "/courses": {
+    title: "Natural Cosmetics Courses - Organic Skincare Training Programs",
+    description: "Explore our comprehensive natural cosmetics formulation courses. Learn to create organic skincare products with international certification.",
+    keywords: "natural cosmetics course, organic skincare training, cosmetics formulation program, skincare certification"
+  },
+  "/gallery": {
+    title: "Gallery - Natural Cosmetics Creations | Creepy's Natural Care",
+    description: "View our gallery of natural cosmetics creations, student work, and organic skincare products made by our academy graduates.",
+    keywords: "natural cosmetics gallery, organic skincare products, handmade cosmetics, student creations"
+  },
+  "/blog": {
+    title: "Natural Cosmetics Blog - Tips, Recipes & Industry Insights",
+    description: "Read our latest blog posts about natural cosmetics formulation, organic skincare tips, industry trends, and entrepreneurship advice.",
+    keywords: "natural cosmetics blog, organic skincare tips, cosmetics formulation tips, skincare entrepreneur advice"
+  },
+  "/contact": {
+    title: "Contact Us - Creepy's Natural Care Academy",
+    description: "Get in touch with Creepy's Natural Care Academy for natural cosmetics training, course inquiries, and organic skincare education.",
+    keywords: "contact natural cosmetics academy, cosmetics training inquiry, organic skincare course contact"
+  },
+  "/syllabus": {
+    title: "Course Syllabus - Natural Cosmetics Formulation Training",
+    description: "View detailed syllabus for our natural cosmetics formulation courses, including organic skincare training modules and certification details.",
+    keywords: "natural cosmetics syllabus, organic skincare course curriculum, cosmetics formulation training program"
+  }
+};
+
+const SEOHead = ({ path }) => {
+  const seo = pagesSEO[path] || {};
+  const title = seo.title || seoConfig.defaultTitle;
+  const description = seo.description || seoConfig.defaultDescription;
+  const keywords = seo.keywords || seoConfig.defaultKeywords;
+  const canonicalUrl = `${seoConfig.siteUrl}${path}`;
+
+  return (
+    <Helmet>
+      {/* Basic Meta Tags */}
+      <title>{title}</title>
+      <meta name="description" content={description} />
+      <meta name="keywords" content={keywords} />
+      <meta name="robots" content="index, follow" />
+      <link rel="canonical" href={canonicalUrl} />
+      
+      {/* Open Graph Tags */}
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta property="og:type" content="website" />
+      <meta property="og:url" content={canonicalUrl} />
+      <meta property="og:image" content={`${seoConfig.siteUrl}${seoConfig.defaultImage}`} />
+      <meta property="og:site_name" content="Creepy's Natural Care Academy" />
+      <meta property="fb:app_id" content={seoConfig.fbAppId} />
+      
+      {/* Twitter Card Tags */}
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={title} />
+      <meta name="twitter:description" content={description} />
+      <meta name="twitter:image" content={`${seoConfig.siteUrl}${seoConfig.defaultImage}`} />
+      <meta name="twitter:site" content={seoConfig.twitterHandle} />
+      
+      {/* Additional SEO Tags */}
+      <meta name="author" content="Creepy's Natural Care Academy" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <meta httpEquiv="Content-Type" content="text/html; charset=utf-8" />
+      <meta name="language" content="English" />
+      <meta name="revisit-after" content="7 days" />
+      
+      {/* Structured Data */}
+      <script type="application/ld+json">
+        {JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "EducationalOrganization",
+          "name": "Creepy's Natural Care Academy",
+          "description": description,
+          "url": seoConfig.siteUrl,
+          "logo": `${seoConfig.siteUrl}${seoConfig.defaultImage}`,
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "Customer Service",
+            "url": `${seoConfig.siteUrl}/contact`
+          },
+          "sameAs": [
+            "https://www.facebook.com/creepysnaturalcare",
+            "https://www.instagram.com/creepysnaturalcare"
+          ]
+        })}
+      </script>
+    </Helmet>
+  );
+};
+
 const AppRoutes = () => {
   const [loading, setLoading] = useState(false);
   const location = useLocation();
+
+
 
   const preloaderRoutes = [
     "/",
@@ -73,7 +189,7 @@ const AppRoutes = () => {
     }
   }, [location]);
 
-   useEffect(() => {
+  useEffect(() => {
     const trackPageView = () => {
       const pagePath = location.pathname + location.search;
       const pageTitle = document.title;
@@ -101,7 +217,9 @@ const AppRoutes = () => {
   return loading ? (
     <Preloader />
   ) : (
+    
     <Routes>
+       <SEOHead path={location.pathname} />
       <Route path="/" element={<Home />} />
       <Route path="/about" element={<About />} />
       <Route path="/gallery" element={<Gallery />} />

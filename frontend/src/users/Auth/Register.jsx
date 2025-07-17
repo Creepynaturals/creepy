@@ -342,7 +342,7 @@ const RegisterForm = () => {
       >
         <div style={{ padding: "10px 0" }}>
           <p style={{ marginBottom: "20px", fontSize: "14px", color: "#666"}}>
-            A verification OTP has been sent to your email address.
+            A verification OTP has been sent to your email address,Please Check in Your Spam Folder
           </p>
           
           <div style={{ 

@@ -112,6 +112,7 @@ userroute.post("/confirm-payment", authenticateUser, createPayment);
 userroute.post("/verify", authenticateUser, verifyPayment);
 userroute.post("/initial-status", authenticateUser, updateCoursesToNotStarted);
 userroute.post("/enquiry", sendMessage);
+userroute.post('/verify-payment',paymentStatus)
 
 //PUT Routes
 userroute.put("/profile", authenticateUser, updateProfile);

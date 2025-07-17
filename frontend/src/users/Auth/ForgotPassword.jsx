@@ -287,7 +287,7 @@ const ForgotPassword = () => {
       case 0:
         return "Enter your email and we'll send you an OTP to reset your password.";
       case 1:
-        return "Enter the 6-digit OTP sent to your email.";
+        return "Enter the 6-digit OTP sent to your email.Please Check Your Spam Folder!!";
       case 2:
         return "Create a new secure password for your account.";
       default:

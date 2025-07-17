@@ -175,7 +175,7 @@ const ProfileInfo = () => {
 
     try {
       const res = await sendAdminOtp(email).unwrap();
-      message.success(res.message || "OTP sent successfully");
+      message.success(res.message || "OTP sent successfully To Your Email,Please Check the Spam Folder!");
       setIsForgotModalOpen(false);
       setIsOtpModalOpen(true);
     } catch (err) {

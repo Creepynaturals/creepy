@@ -36,7 +36,6 @@ const createPayment = async (req, res) => {
     };
 
     const order = await razorpay.orders.create(options);
-    console.log(order, 'order-id')
     const coursesArray = courseId.map((id) => ({ course: id }));
 
     const purchase = new Purchase({

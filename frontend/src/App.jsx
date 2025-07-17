@@ -1,6 +1,8 @@
 import AppRoutes from "../../frontend/src/routes";
 import ScrollToTop from "../../frontend/src/users/Global/Scroll";
 import '../../frontend/src/assets/scss/global.scss'
+import { HelmetProvider } from 'react-helmet-async';
+import ErrorBoundary from "./ErrorBoundary";
 
 const gtmId = 'GTM-5KGJ5QQH';
 
@@ -9,8 +11,12 @@ const gtmId = 'GTM-5KGJ5QQH';
 function App() {
   return (
     <>
-      <AppRoutes /> {/* This will now correctly handle all routes */}
-      <ScrollToTop />
+      <ErrorBoundary>
+        <HelmetProvider>
+          <AppRoutes />
+          <ScrollToTop />
+        </HelmetProvider>
+      </ErrorBoundary>
     </>
   );
 }
