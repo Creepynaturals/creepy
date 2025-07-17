@@ -73,27 +73,29 @@ const AppRoutes = () => {
     }
   }, [location]);
 
-  useEffect(() => {
-    if (typeof window.dataLayer !== 'undefined') {
-      window.dataLayer.push({
-        event: 'page_view',
-        page_path: location.pathname + location.search,
-        page_title: document.title
-      });
-    }
+   useEffect(() => {
+    const trackPageView = () => {
+      const pagePath = location.pathname + location.search;
+      const pageTitle = document.title;
 
-    if (typeof window.fbq !== 'undefined') {
-      window.fbq('track', 'PageView');
-    }
+      if (typeof window.dataLayer !== 'undefined') {
+        window.dataLayer.push({
+          event: 'page_view',
+          page_path: pagePath,
+          page_title: pageTitle
+        });
+      }
 
-    if (typeof window.gtag !== 'undefined') {
-      window.gtag('config', 'IsTf9QALLiq04hl6EYjvCfW7TjbuMOUE7EOvxjYKeY4', {
-        page_path: location.pathname + location.search,
-        page_title: document.title
-      });
-    }
+      if (typeof window.fbq !== 'undefined') {
+        window.fbq('track', 'PageView');
+      }
 
-    console.log('Page tracked:', location.pathname);
+
+      console.log('Page tracked:', pagePath);
+    };
+
+    const timer = setTimeout(trackPageView, 100);
+    return () => clearTimeout(timer);
   }, [location]);
 
   return loading ? (
