@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, useLocation, Router } from "react-router-dom";
 import ProtectedAdmin from "../../frontend/src/admin/Global/ProtectedAdmin";
 import LoginPage from "../../frontend/src/admin/Auth/Adminlogin";
 import AdminHome from "../../frontend/src/admin/Pages/Home";
@@ -72,6 +72,8 @@ const AppRoutes = () => {
       setLoading(false);
     }
   }, [location]);
+
+ 
 
   return loading ? (
     <Preloader />

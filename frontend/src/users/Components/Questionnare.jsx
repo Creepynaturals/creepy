@@ -20,18 +20,55 @@ const Questionnare = () => {
   const [updateQA] = useUpdateQaMutation();
   const { data: reviewData } = useGetReviewQuery();
   const [showReviewModal, setShowReviewModal] = useState(false);
-  console.log(courseId, 'courses-id');
+  
+  // Fetch course data including Q&A
+  const { data: courseData, isLoading, error } = useGetCourseByIdQuery(courseId);
 
   useEffect(() => {
-    const courseQuestionnaire = getQuestionnaireForCourse(courseName);
-    setQuestionnaire(courseQuestionnaire);
+    if (courseData) {
+      // Check if course has Q&A data
+      if (courseData.qanda && courseData.qanda.length > 0) {
+        // Filter only active Q&A items and sort by order
+        const activeQuestions = courseData.qanda
+          .filter(qa => qa.isActive)
+          .sort((a, b) => (a.order || 0) - (b.order || 0));
 
-    const initialAnswers = {};
-    courseQuestionnaire.questions.forEach((q) => {
-      initialAnswers[q.id] = null;
-    });
-    setSelectedAnswers(initialAnswers);
-  }, [courseName]);
+        if (activeQuestions.length > 0) {
+          const formattedQuestionnaire = {
+            title: `${courseData.title} - Questionnaire`,
+            questions: activeQuestions.map(qa => ({
+              id: qa._id,
+              question: qa.question,
+              options: qa.options,
+              correctAnswer: qa.correctAnswer
+            }))
+          };
+
+          setQuestionnaire(formattedQuestionnaire);
+
+          // Initialize answers
+          const initialAnswers = {};
+          activeQuestions.forEach((q) => {
+            initialAnswers[q._id] = null;
+          });
+          setSelectedAnswers(initialAnswers);
+        } else {
+          // No active questions, show review modal directly
+          setShowReviewModal(true);
+        }
+      } else {
+        // No Q&A data for this course, show review modal directly
+        setShowReviewModal(true);
+      }
+    }
+  }, [courseData]);
+
+  useEffect(() => {
+    if (error) {
+      message.error("Failed to load course data");
+      navigate(`/course/${courseId}`);
+    }
+  }, [error, navigate, courseId]);
 
   const handleSelect = (questionId, option) => {
     if (!submitted) {
@@ -44,12 +81,12 @@ const Questionnare = () => {
 
   const handleSubmit = async () => {
     const unanswered = Object.values(selectedAnswers).some((val) => val === null);
-    console.log(courseId, 'course-id');
-    console.log(unanswered, 'un-answered');
+    
     if (unanswered) {
       message.warning("Please answer all the questions before submitting.");
       return;
     }
+    
     setSubmitted(true);
 
     try {
@@ -59,26 +96,51 @@ const Questionnare = () => {
         message: "What's next?",
         description: "The review popup will appear in 30 seconds. Please stay on this page to verify your answers!",
         placement: "topRight",
-        duration: 20,
+        duration: 30,
       });
       setTimeout(() => {
         setShowReviewModal(true);
-      }, 30000)
+      }, 30000);
     } catch (err) {
       console.error("QA submit failed:", err);
       message.error(err?.data?.message || "Failed to submit QA");
     }
   };
 
-  // useEffect(() => {
-  //   if (reviewData) {
-  //     navigate(`/course/${courseId}`);
-  //   }
-  // }, [reviewData])
+  // Show loading spinner
+  if (isLoading) {
+    return (
+      <div className="quiz-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
+        <Spin size="large" />
+        <span style={{ marginLeft: '16px' }}>Loading questionnaire...</span>
+      </div>
+    );
+  }
+
+  // If no questions available, only show the review modal
+  if (!questionnaire.questions || questionnaire.questions.length === 0) {
+    return (
+      <div className="quiz-container">
+        {showReviewModal && courseId && (
+          <ReviewModal
+            courseId={courseId}
+            isVisible={showReviewModal}
+            onClose={() => {
+              setShowReviewModal(false);
+              navigate(`/course/${courseId}`);
+            }}
+          />
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="quiz-container">
       <Title level={2}>Complete the Questionnaire!</Title>
+      <div style={{ marginBottom: '20px', color: '#666' }}>
+        Course: {courseName}
+      </div>
 
       {questionnaire.questions.map((q, qIndex) => (
         <div key={q.id} style={{ marginBottom: "30px" }}>
@@ -129,7 +191,10 @@ const Questionnare = () => {
         <ReviewModal
           courseId={courseId}
           isVisible={showReviewModal}
-          onClose={() => setShowReviewModal(false)}
+          onClose={() => {
+            setShowReviewModal(false);
+            navigate(`/course/${courseId}`);
+          }}
         />
       )}
     </div>
