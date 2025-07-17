@@ -994,6 +994,7 @@ const EditCourseModal = ({
               header={
                 <div className="flex items-center gap-2">
                   <QuestionCircleOutlined className="text-blue-500" />
+                  &nbsp;
                   <span>Q&A Section</span>
                   <Tag color="blue" size="small">Optional</Tag>
                 </div>

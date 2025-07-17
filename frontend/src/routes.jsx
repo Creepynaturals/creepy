@@ -73,7 +73,28 @@ const AppRoutes = () => {
     }
   }, [location]);
 
- 
+  useEffect(() => {
+    if (typeof window.dataLayer !== 'undefined') {
+      window.dataLayer.push({
+        event: 'page_view',
+        page_path: location.pathname + location.search,
+        page_title: document.title
+      });
+    }
+
+    if (typeof window.fbq !== 'undefined') {
+      window.fbq('track', 'PageView');
+    }
+
+    if (typeof window.gtag !== 'undefined') {
+      window.gtag('config', 'IsTf9QALLiq04hl6EYjvCfW7TjbuMOUE7EOvxjYKeY4', {
+        page_path: location.pathname + location.search,
+        page_title: document.title
+      });
+    }
+
+    console.log('Page tracked:', location.pathname);
+  }, [location]);
 
   return loading ? (
     <Preloader />
