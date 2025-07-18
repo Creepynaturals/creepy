@@ -23,6 +23,7 @@ const Enquiry = require("../models/enquireyModel");
 const UnverifiedUsers = require('../models/unverifiedUserModel')
 const nodemailer = require("nodemailer");
 const Alumni = require("../models/alumniModel");
+const Cart = require("../models/cartModel"); 
 
 const mailjet = require('node-mailjet').apiConnect(
   process.env.API_KEY,
@@ -435,6 +436,8 @@ const verifyOtp = async (req, res) => {
     });
 
     await newUser.save();
+
+    await Cart.create({ user: newUser._id, courses: [] });
     await UnverifiedUsers.deleteOne({ email });
 
     const token = generateUserToken(res, newUser._id);
