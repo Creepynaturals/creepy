@@ -219,7 +219,6 @@ const AppRoutes = () => {
   ) : (
     
     <Routes>
-       <SEOHead path={location.pathname} />
       <Route path="/" element={<Home />} />
       <Route path="/about" element={<About />} />
       <Route path="/gallery" element={<Gallery />} />
