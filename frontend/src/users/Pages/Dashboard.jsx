@@ -4,6 +4,7 @@ import {
   useAddToCartMutation,
   useGetAllUserCoursesQuery,
   useGetUserCoursesQuery,
+  useGetCartQuery
 } from "../../../../frontend/src/Slices/UserApi";
 import { useNavigate } from "react-router-dom";
 import {
@@ -32,6 +33,8 @@ const { Title, Text } = Typography;
 const Dashboard = () => {
   const navigate = useNavigate();
   const { data, isLoading } = useGetUserCoursesQuery();
+
+  const { refetch } = useGetCartQuery();
   const courses = data?.courses;
   const [addToCart, { isLoading: isAdding }] = useAddToCartMutation();
   const [loadingStates, setLoadingStates] = useState({});
@@ -55,6 +58,7 @@ const Dashboard = () => {
     setLoadingStates((prev) => ({ ...prev, [courseId]: true }));
     try {
       await addToCart({ courseId }).unwrap();
+      await refetch();
       message.success("Course added to cart successfully!");
       navigate("/cart");
     } catch (error) {
