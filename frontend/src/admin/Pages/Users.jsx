@@ -251,7 +251,6 @@ const User = () => {
 
   console.log(users, "user");
 
-  // Memoized base users data for each tab
   const getBaseUsers = useMemo(() => {
     switch (activeTab) {
       case "online":
@@ -279,6 +278,7 @@ const User = () => {
             ?.slice()
             .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)) // Sort by recent first
             .map((completedUser, index) => ({
+
               _id: completedUser.user?._id || `completed-${index}`,
               status: completedUser.status,
               username: completedUser.user?.username || "Unknown",
@@ -289,21 +289,19 @@ const User = () => {
               courseId: completedUser?.course?._id,
               completionDate: completedUser.createdAt,
               createdAt: completedUser.createdAt,
-              duration: completedUser.course.course_duration,
+              duration: completedUser.course?.course_duration || "N/A",
             })) || []
         );
-
-
       default:
         return users;
     }
   }, [activeTab, users, review, completedUsers]);
 
-  // Memoized filtered users
-  const filteredUsers = useMemo(() => {
-    let filtered = [...getBaseUsers]; // Create a copy to avoid mutation
+  console.log(getBaseUsers, 'base-users')
 
-    // Apply search filter
+  const filteredUsers = useMemo(() => {
+    let filtered = [...getBaseUsers];
+
     if (searchText.trim()) {
       const searchLower = searchText.toLowerCase();
       filtered = filtered.filter(
@@ -314,7 +312,6 @@ const User = () => {
       );
     }
 
-    // Apply user type filter (only for "all" tab)
     if (filterUserType !== "all" && activeTab === "all") {
       filtered = filtered.filter((user) => user.user_type === filterUserType);
     }
@@ -330,10 +327,8 @@ const User = () => {
     return filtered;
   }, [getBaseUsers, searchText, filterUserType, activeTab, dateRange]);
 
-  // Get current pagination state for active tab
   const currentPagination = paginationStates[activeTab];
 
-  // Handle pagination change for specific tab
   const handleTableChange = (paginationConfig) => {
     console.log('Pagination changed:', paginationConfig);
     setPaginationStates(prev => ({

@@ -76,6 +76,9 @@ const UserCourseDetails = () => {
 
   const [countdown, setCountdown] = useState(30);
 
+  const [completedVideos, setCompletedVideos] = useState({});
+
+
 
 
   const lessons = course?.lessons || [];
@@ -130,9 +133,9 @@ const UserCourseDetails = () => {
     }
   }, [status?.status]);
 
-   useEffect(() => {
+  useEffect(() => {
     console.log('hey')
-    console.log(course,'course')
+    console.log(course, 'course')
     if (course && courseStatus === 'Completed' && reviewData?.review === null) {
       console.log('hello')
       navigate(`/course/questionnaire/${course._id}`, {
@@ -284,44 +287,118 @@ const UserCourseDetails = () => {
   };
 
 
-  const handleNext = () => {
-    if (
-      currentLesson &&
-      currentLesson.video_url &&
-      currentVideoInLessonIndex < currentLesson.video_url.length - 1
-    ) {
-      setCurrentVideoInLessonIndex((prevIndex) => prevIndex + 1);
-      setTimeout(() => {
-        if (videoRef.current) {
-          videoRef.current.load();
-          videoRef.current.play();
-          setIsPlaying(true);
-        }
-      }, 200);
-    } else if (currentLessonIndex < course.lessons.length - 1) {
-      // If no more videos in current lesson, go to the next lesson
-      setCurrentLessonIndex((prevIndex) => prevIndex + 1);
-      setCurrentVideoInLessonIndex(0); // Reset video index for the new lesson
-      setTimeout(() => {
-        if (videoRef.current) {
-          videoRef.current.load();
-          videoRef.current.play();
-          setIsPlaying(true);
-        }
-      }, 200);
-    }
-  };
+ const handleNext = () => {
+  if (!currentLesson) return;
 
-  const playSelectedLesson = (index) => {
-    setCurrentLessonIndex(index);
-    setTimeout(() => {
-      if (videoRef.current) {
-        videoRef.current.load();
-        videoRef.current.play();
-        setIsPlaying(true);
-      }
-    }, 200);
-  };
+  const lessonId = currentLesson._id;
+  // console.log(lessonId,'id')
+  const isCourseCompleted = courseStatus === "Completed";
+  console.log(courseStatus,'status')
+  const isLessonCompleted = completedLessons[currentLesson._id];
+  console.log(isLessonCompleted,'compl')
+
+  if (isCourseCompleted) {
+    goToNext();
+    return;
+  }
+
+  if (isLessonCompleted) {
+    goToNext();
+    return;
+  }
+
+  const isCurrentVideoCompleted = completedVideos?.[currentLesson._id]?.[currentVideoInLessonIndex];
+
+  if (!isCurrentVideoCompleted && !isLessonCompleted) {
+    message.warning("Please complete the current video before proceeding to the next.");
+    return;
+  }
+
+  goToNext();
+};
+
+const goToNext = () => {
+  if (
+    currentLesson.video_url &&
+    currentVideoInLessonIndex < currentLesson.video_url.length - 1
+  ) {
+    setCurrentVideoInLessonIndex((prevIndex) => prevIndex + 1);
+  } else if (currentLessonIndex < course.lessons.length - 1) {
+    setCurrentLessonIndex((prevIndex) => prevIndex + 1);
+    setCurrentVideoInLessonIndex(0);
+  } else {
+    message.info("You've completed all lessons!");
+    return;
+  }
+
+  setTimeout(() => {
+    if (videoRef.current) {
+      videoRef.current.load();
+      videoRef.current.play();
+      setIsPlaying(true);
+    }
+  }, 200);
+};
+
+
+
+const playSelectedLesson = (lessonIndex, videoIndex = 0) => {
+  const selectedLesson = lessons[lessonIndex];
+  const selectedLessonId = selectedLesson?._id;
+
+  const isSameLesson = lessonIndex === currentLessonIndex;
+  const isCourseCompleted = courseStatus === "Completed";
+  const isLessonCompleted = completedLessons[selectedLessonId];
+
+  // ✅ Allow access if course is completed
+  if (isCourseCompleted) {
+    setCurrentLessonIndex(lessonIndex);
+    setCurrentVideoInLessonIndex(videoIndex);
+    playVideo();
+    return;
+  }
+
+  if (isLessonCompleted) {
+    setCurrentLessonIndex(lessonIndex);
+    setCurrentVideoInLessonIndex(videoIndex);
+    playVideo();
+    return;
+  }
+
+  if (lessonIndex > currentLessonIndex && !completedLessons[currentLesson?._id]) {
+    message.warning("Please complete the current lesson before accessing the next.");
+    return;
+  }
+
+  if (isSameLesson) {
+    if (videoIndex > currentVideoInLessonIndex && !completedLessons[currentLesson?._id] ) {
+      message.warning("Please complete previous videos in this lesson first.");
+      return;
+    }
+
+    setCurrentVideoInLessonIndex(videoIndex);
+    playVideo();
+    return;
+  }
+
+  if (lessonIndex < currentLessonIndex) {
+    setCurrentLessonIndex(lessonIndex);
+    setCurrentVideoInLessonIndex(videoIndex);
+    playVideo();
+  }
+};
+
+const playVideo = () => {
+  setTimeout(() => {
+    if (videoRef.current) {
+      videoRef.current.load();
+      videoRef.current.play();
+      setIsPlaying(true);
+    }
+  }, 200);
+};
+
+
 
   const handleVideoEnd = async () => {
     if (completedLessons[currentLesson._id]) return;
@@ -630,7 +707,8 @@ const UserCourseDetails = () => {
                               <div
                                 key={idx}
                                 style={{ marginBottom: "10px", cursor: 'pointer' }}
-                                onClick={() => playSelectedLesson(index, idx)} // Play specific video in lesson
+                                onClick={() => playSelectedLesson(index, idx)}
+
                               >
                                 <PlayCircleOutlined style={{ marginRight: 8, color: currentLessonIndex === index && currentVideoInLessonIndex === idx ? "blue" : "black" }} />
                                 <Button

@@ -70,6 +70,13 @@ export const userApi = createApi({
         body: otpData,
       }),
     }),
+    verifyPhone: builder.mutation({
+      query: (otpData) => ({
+        url: "/verify-phone",
+        method: "POST",
+        body: otpData,
+      }),
+    }),
     logoutUser: builder.mutation({
       query: () => ({
         url: "/logout",
@@ -362,5 +369,6 @@ export const {
   useViewCourseByIdQuery,
   useDeleteProfileImageMutation,
   useGetLessonStatusesQuery,
-  useGetPaymentStatusQuery
+  useGetPaymentStatusQuery,
+  useVerifyPhoneMutation
 } = userApi;

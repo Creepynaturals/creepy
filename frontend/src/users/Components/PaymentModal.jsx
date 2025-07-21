@@ -11,8 +11,8 @@ const PaymentModal = ({ isModalOpen, closeModal, cart, discountedTotal }) => {
   if (!cart || !cart.courses || cart.courses.length === 0) return null;
   const [loading, setLoading] = useState(false);
   console.log(discountedTotal, 'total')
-  const { userInfo } = useSelector((state)=>state.userAuth)
-  console.log(userInfo,'info')
+  const { userInfo } = useSelector((state) => state.userAuth)
+  console.log(userInfo, 'info')
 
   const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
   const [createPayment] = useCreatePaymentMutation();
@@ -55,6 +55,27 @@ const PaymentModal = ({ isModalOpen, closeModal, cart, discountedTotal }) => {
         description: `Payment for ${cart.courses.length} courses`,
         order_id: razorpayOrderId,
         handler: async function (paymentResponse) {
+          const overlay = document.createElement("div");
+          overlay.setAttribute("id", "verifying-overlay");
+          overlay.style.cssText = `
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0,0,0,0.7);
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+  `;
+          overlay.innerText = "Verifying payment... Please don’t close or refresh.";
+          document.body.appendChild(overlay);
+
+          window.onbeforeunload = () => "Please wait while we complete your payment.";
           try {
             const verificationResponse = await verifyPayment({
               razorpay_order_id: razorpayOrderId,
@@ -75,8 +96,8 @@ const PaymentModal = ({ isModalOpen, closeModal, cart, discountedTotal }) => {
           }
         },
         prefill: {
-          name:userInfo.username,
-          email:userInfo.email,
+          name: userInfo.username,
+          email: userInfo.email,
           contact: userInfo.mobile,
         },
         theme: {
