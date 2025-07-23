@@ -133,17 +133,16 @@ const SEOHead = ({ path }) => {
   const description = seo.description || seoConfig.defaultDescription;
   const keywords = seo.keywords || seoConfig.defaultKeywords;
   const canonicalUrl = `${seoConfig.siteUrl}${path}`;
+  console.log(canonicalUrl,'url')
 
   return (
     <Helmet>
-      {/* Basic Meta Tags */}
       <title>{title}</title>
       <meta name="description" content={description} />
       <meta name="keywords" content={keywords} />
       <meta name="robots" content="index, follow" />
       <link rel="canonical" href={canonicalUrl} />
 
-      {/* Open Graph Tags */}
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:type" content="website" />
@@ -193,6 +192,7 @@ const SEOHead = ({ path }) => {
 const AppRoutes = () => {
   const [loading, setLoading] = useState(false);
   const location = useLocation();
+  console.log(location.pathname,'name-path')
 
 
 
