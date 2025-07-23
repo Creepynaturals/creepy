@@ -62,67 +62,67 @@ const seoConfig = {
 const pagesSEO = {
   "/": {
     title: "Creepy's Natural Care - Master Natural Cosmetics Formulation",
-    description: "Master the art of natural handmade cosmetics formulation. Build your skincare business, become an organic entrepreneur, and create unique organic cosmetics.",
+    description: "Master the art of natural handmade cosmetics formulation. Build your skincare business, become an organic entrepreneur, and create unique organic cosmetics with creepys natural care academy at chennai",
     keywords: "natural cosmetics formulation, organic skincare course, handmade cosmetics, skincare entrepreneur, natural beauty training"
   },
   "/about": {
     title: "About Creepy's Natural Care Academy - Natural Cosmetics Training",
-    description: "Learn about Creepy's Natural Care Academy - A Central Government affiliated vocational service providing international accreditation in natural cosmetics formulation.",
+    description: "Learn about Creepy's Natural Care Academy - A Central Government affiliated vocational service providing international accreditation in natural cosmetics formulation with creepys natural care academy at chennai.",
     keywords: "natural cosmetics academy, organic skincare training, cosmetics formulation course, international accreditation"
   },
   "/courses": {
     title: "Natural Cosmetics Courses - Organic Skincare Training Programs",
-    description: "Explore our comprehensive natural cosmetics formulation courses. Learn to create organic skincare products with international certification.",
+    description: "Explore our comprehensive natural cosmetics formulation courses. Learn to create organic skincare products with international certification with creepys natural care academy at chennai.",
     keywords: "natural cosmetics course, organic skincare training, cosmetics formulation program, skincare certification"
   },
   "/gallery": {
     title: "Gallery - Natural Cosmetics Creations | Creepy's Natural Care",
-    description: "View our gallery of natural cosmetics creations, student work, and organic skincare products made by our academy graduates.",
+    description: "View our gallery of natural cosmetics creations, student work, and organic skincare products made by our academy graduates with creepys natural care academy at chennai.",
     keywords: "natural cosmetics gallery, organic skincare products, handmade cosmetics, student creations"
   },
   "/blog": {
     title: "Natural Cosmetics Blog - Tips, Recipes & Industry Insights",
-    description: "Read our latest blog posts about natural cosmetics formulation, organic skincare tips, industry trends, and entrepreneurship advice.",
+    description: "Read our latest blog posts about natural cosmetics formulation, organic skincare tips, industry trends, and entrepreneurship advice with creepys natural care academy at chennai.",
     keywords: "natural cosmetics blog, organic skincare tips, cosmetics formulation tips, skincare entrepreneur advice"
   },
   "/contact": {
     title: "Contact Us - Creepy's Natural Care Academy",
-    description: "Get in touch with Creepy's Natural Care Academy for natural cosmetics training, course inquiries, and organic skincare education.",
+    description: "Get in touch with Creepy's Natural Care Academy for natural cosmetics training, course inquiries, and organic skincare education with creepys natural care academy at chennai.",
     keywords: "contact natural cosmetics academy, cosmetics training inquiry, organic skincare course contact"
   },
   "/syllabus": {
     title: "Course Syllabus - Natural Cosmetics Formulation Training",
-    description: "View detailed syllabus for our natural cosmetics formulation courses, including organic skincare training modules and certification details.",
+    description: "View detailed syllabus for our natural cosmetics formulation courses, including organic skincare training modules and certification details with creepys natural care academy at chennai.",
     keywords: "natural cosmetics syllabus, organic skincare course curriculum, cosmetics formulation training program"
   },
   "/privacy-policy": {
     title: "Privacy Policy - Creepy's Natural Care Academy",
-    description: "Read our privacy policy to understand how we collect, use, and protect your personal information when you use our natural cosmetics training services.",
+    description: "Read our privacy policy to understand how we collect, use, and protect your personal information when you use our natural cosmetics training services with creepys natural care academy at chennai.",
     keywords: "privacy policy, data protection, natural cosmetics academy privacy, personal information protection"
   },
   "/terms-and-conditions": {
     title: "Terms and Conditions - Creepy's Natural Care Academy",
-    description: "Review our terms and conditions for using Creepy's Natural Care Academy services, natural cosmetics courses, and online training programs.",
+    description: "Review our terms and conditions for using Creepy's Natural Care Academy services, natural cosmetics courses, and online training programs with creepys natural care academy at chennai.",
     keywords: "terms and conditions, natural cosmetics course terms, academy terms of service, training program conditions"
   },
   "/refund-policy": {
     title: "Refund Policy - Creepy's Natural Care Academy",
-    description: "Learn about our refund policy for natural cosmetics courses and training programs at Creepy's Natural Care Academy.",
+    description: "Learn about our refund policy for natural cosmetics courses and training programs at Creepy's Natural Care Academy with creepys natural care academy at chennai.",
     keywords: "refund policy, course refund, natural cosmetics training refund, academy refund terms"
   },
   "/login": {
     title: "Login - Creepy's Natural Care Academy",
-    description: "Login to your Creepy's Natural Care Academy account to access your natural cosmetics courses, certificates, and training materials.",
+    description: "Login to your Creepy's Natural Care Academy account to access your natural cosmetics courses, certificates, and training materials with creepys natural care academy at chennai.",
     keywords: "login, student login, natural cosmetics course access, academy login, skincare training portal"
   },
   "/register": {
     title: "Register - Join Creepy's Natural Care Academy",
-    description: "Create your account at Creepy's Natural Care Academy to start your journey in natural cosmetics formulation and organic skincare entrepreneurship.",
+    description: "Create your account at Creepy's Natural Care Academy to start your journey in natural cosmetics formulation and organic skincare entrepreneurship with creepys natural care academy at chennai.",
     keywords: "register, sign up, natural cosmetics course registration, academy enrollment, skincare training signup"
   },
   "/forgot-password": {
     title: "Forgot Password - Creepy's Natural Care Academy",
-    description: "Reset your password for Creepy's Natural Care Academy account to regain access to your natural cosmetics courses and training materials.",
+    description: "Reset your password for Creepy's Natural Care Academy account to regain access to your natural cosmetics courses and training material with creepys natural care academy at chennai.",
     keywords: "forgot password, password reset, account recovery, natural cosmetics course access"
   }
 };
