@@ -23,7 +23,7 @@ const Enquiry = require("../models/enquireyModel");
 const UnverifiedUsers = require('../models/unverifiedUserModel')
 const nodemailer = require("nodemailer");
 const Alumni = require("../models/alumniModel");
-const Cart = require("../models/cartModel"); 
+const Cart = require("../models/cartModel");
 
 const mailjet = require('node-mailjet').apiConnect(
   process.env.API_KEY,
@@ -170,32 +170,51 @@ const userRegister = async (req, res) => {
       return res.status(400).json({ message: "user already exists with this phone number!" })
     }
 
-    const existingPending = await UnverifiedUsers.findOne({ email });
-    if (existingPending) {
-      console.log('heyy')
-      await UnverifiedUsers.deleteOne({ email });
-    }
-    console.log(existingPending, 'pending')
+    // const existingPending = await UnverifiedUsers.findOne({ email });
+    // if (existingPending) {
+    //   console.log('heyy')
+    //   await UnverifiedUsers.deleteOne({ email });
+    // }
+    // console.log(existingPending, 'pending')
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const otp = `${Math.floor(1000 + Math.random() * 9000)}`;
-    const hashedOtp = await bcrypt.hash(otp, 10);
+    // const otp = `${Math.floor(1000 + Math.random() * 9000)}`;
+    // const hashedOtp = await bcrypt.hash(otp, 10);
 
-    const newPending = new UnverifiedUsers({
+    const newUser = new User({
       username,
       email,
       mobile,
       password: hashedPassword,
-      otp: hashedOtp,
-      expiresAt: Date.now() + 3600000,
+      is_verified: true,
     });
-    console.log(newPending, 'new')
 
-    await newPending.save();
-    await sendOTP(email, otp);
+    await newUser.save();
 
-    return res.status(200).json({
-      message: "OTP sent to your email. Please verify to complete registration.",
+    await Cart.create({ user: newUser._id, courses: [] });
+
+    // await newPending.save();
+    // await sendOTP(email, otp);
+
+    const token = generateUserToken(res, newUser._id);
+    const userData = await User.findById(newUser._id).select("-password").lean();
+
+    const adminNotification = new Notification({
+      recipientType: "Admin",
+      message: `New user registered, ${userData.username} (${userData.email})`,
+      type: "new_user",
+    });
+    await adminNotification.save();
+
+    sendNotificationToAdmins({
+      message: `New user registered: ${userData.username}`,
+      type: "new_user",
+    });
+
+    return res.status(201).json({
+      message: "User verified and registered successfully!",
+      user: userData,
+      token,
     });
   } catch (error) {
     res.status(500).json({ message: "Server Error", error: error.message });
@@ -217,8 +236,8 @@ const userLogin = async (req, res) => {
       return res.status(402).json({ message: "User doesn't exist" });
     }
 
-    if(userExist.is_blocked){
-      return res.status(400).json({message:"Account Blocked!, Please Contact the Support."})
+    if (userExist.is_blocked) {
+      return res.status(400).json({ message: "Account Blocked!, Please Contact the Support." })
     }
 
     if (userExist.isGoogle === true) {

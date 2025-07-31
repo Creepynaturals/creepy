@@ -23,7 +23,7 @@ const upload = multer({
   storage: multerS3({
     s3: s3Client,
     bucket: process.env.DIGITAL_OCEAN_s3_BUCKET_NAME,
-    acl: "public-read",
+    acl: "private",
     contentType: multerS3.AUTO_CONTENT_TYPE,
     key: (req, file, cb) => {
       console.log("🚀 Uploading file with fieldname:", file.fieldname);
@@ -244,12 +244,66 @@ const deleteLessonFromStorage = async (videoUrls) => {
   }
 };
 
+const generateSignedVideoUrl = async (videoKey, expiresIn = 3600) => {
+  try {
+    const command = new GetObjectCommand({
+      Bucket: process.env.DIGITAL_OCEAN_s3_BUCKET_NAME,
+      Key: videoKey,
+    });
+
+    const signedUrl = await getSignedUrl(s3Client, command, {
+      expiresIn, // URL expires in 1 hour by default
+    });
+
+    console.log(signedUrl,'signed')
+
+    return signedUrl;
+  } catch (error) {
+    console.error("Error generating signed URL:", error);
+    throw error;
+  }
+};
+
+const extractKeyFromUrl = (fullUrl) => {
+  try {
+    const url = new URL(fullUrl);
+    console.log(url,'url')
+    const pathname = url.pathname;
+    console.log(pathname,'path')
+    return decodeURIComponent(pathname.substring(1));
+  } catch (error) {
+    console.error("Error extracting key from URL:", error);
+    return null;
+  }
+};
+
+const generateMultipleSignedUrls = async (urls, expiresIn = 3600) => {
+  const signedUrls = await Promise.allSettled(
+    urls.map(async (url) => {
+      if (!url) return null;
+      const key = extractKeyFromUrl(url);
+      if (!key) return null;
+      return await generateSignedVideoUrl(key, expiresIn);
+    })
+  );
+
+  return signedUrls.map((result, index) => {
+    if (result.status === 'fulfilled') {
+      return result.value;
+    } else {
+      console.error(`Error generating signed URL for ${urls[index]}:`, result.reason);
+      return null;
+    }
+  });
+};
+
 
 
 
 module.exports = {
   upload, deleteFileFromStorage, deleteVideoFromStorage, deleteLessonFromStorage, setCourseEditTimeout,
   memoryMonitor,handleMulterError,
+  generateSignedVideoUrl,extractKeyFromUrl,generateMultipleSignedUrls,
   s3Client
 };
 

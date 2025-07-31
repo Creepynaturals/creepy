@@ -42,8 +42,15 @@ const RegisterForm = () => {
       const response = await register(values).unwrap();
       console.log(response, "response")
       setUserEmail(values.email);
-      setOtp(""); 
-      setOtpModalVisible(true);
+      const { username, email, mobile, profileImage, user_type } = response.user;
+      const userData = { username, email, mobile, profileImage, user_type };
+
+      dispatch(setUserCredentials(userData));
+      localStorage.setItem("userInfo", JSON.stringify(userData));
+      setOtp("");
+      message.success("User registered successfully!");
+      setOtpModalVisible(false);
+      navigate("/dashboard");
     } catch (error) {
       console.error("Registration Error:", error);
       message.error(error?.data?.message || "Registration failed");
@@ -76,7 +83,7 @@ const RegisterForm = () => {
 
   const handleOtpChange = (index, value) => {
     if (value.length > 1) return;
-    
+
     if (value && !/^[0-9]$/.test(value)) return;
 
     const newOtp = otp.split('');
@@ -118,7 +125,7 @@ const RegisterForm = () => {
     const paste = e.clipboardData.getData("text");
     const numericPaste = paste.replace(/\D/g, '').slice(0, 4);
     setOtp(numericPaste);
-    
+
     const nextEmptyIndex = Math.min(numericPaste.length, 3);
     const nextInput = document.getElementById(`otp-${nextEmptyIndex}`);
     if (nextInput) {
@@ -315,71 +322,6 @@ const RegisterForm = () => {
         </Col>
       </Row>
       <CustomFooter />
-
-      <Modal
-        title="Verify OTP"
-        open={isOtpModalVisible}
-        onCancel={handleModalCancel}
-        width={400}
-        centered
-        maskClosable={false}
-        destroyOnClose={true}
-        footer={[
-          <Button key="cancel" onClick={handleModalCancel}>
-            Cancel
-          </Button>,
-          <Button
-            key="verify"
-            type="primary"
-            loading={verifying}
-            onClick={handleOtpVerification}
-            disabled={!otp || otp.length !== 4}
-            style={{ backgroundColor: "#006d75", color: "white" }}
-          >
-            Verify OTP
-          </Button>,
-        ]}
-      >
-        <div style={{ padding: "10px 0" }}>
-          <p style={{ marginBottom: "20px", fontSize: "14px", color: "#666"}}>
-            A verification OTP has been sent to your email address,Please Check in Your Spam Folder
-          </p>
-          
-          <div style={{ 
-            display: "flex", 
-            justifyContent: "center", 
-            gap: "8px", 
-            marginBottom: "16px" 
-          }}>
-            {[0, 1, 2, 3].map((index) => (
-              <Input
-                key={index}
-                id={`otp-${index}`}
-                value={otp[index] || ''}
-                onChange={(e) => handleOtpChange(index, e.target.value)}
-                onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                onPaste={index === 0 ? handleOtpPaste : undefined}
-                maxLength={1}
-                inputMode="numeric"
-                autoComplete="off"
-                autoFocus={index === 0}
-                style={{
-                  width: "45px",
-                  height: "45px",
-                  textAlign: "center",
-                  fontSize: "18px",
-                  fontWeight: "bold",
-                  border: otp[index] ? "2px solid #006d75" : "1px solid #d9d9d9",
-                  borderRadius: "6px"
-                }}
-              />
-            ))}
-          </div>
-          <p style={{ fontSize: "14px", color: "#666" }}>
-            The OTP will expire in 5 minutes.
-          </p>
-        </div>
-      </Modal>
     </div>
   );
 };
