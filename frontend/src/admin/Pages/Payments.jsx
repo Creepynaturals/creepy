@@ -46,6 +46,9 @@ const Payments = () => {
   const [searchText, setSearchText] = useState("");
   const [dateRange, setDateRange] = useState([]);
 
+  const [statusModalVisible, setStatusModalVisible] = useState(false);
+  const [selectedPayment, setSelectedPayment] = useState(null);
+
   const handleCourseChange = (courseId) => {
     const selectedCourse = courses?.courses?.find(
       (course) => course._id === courseId
@@ -147,7 +150,7 @@ const Payments = () => {
 
 
   console.log(filteredPayments, "pay");
-  const columns = [
+  const baseColumns = [
     {
       title: "S.No",
       key: "serialNumber",
@@ -231,7 +234,38 @@ const Payments = () => {
       render: (date) =>
         date ? moment(date).format("YYYY-MM-DD HH:mm") : "N/A",
     },
+
   ];
+
+  const changeStatusColumn = {
+    title: "Change Status",
+    key: "changeStatus",
+    align: "center",
+    render: (_, record) => (
+      <Button
+        type="primary"
+        style={{
+          backgroundColor: "#006d75",
+          borderColor: "#006d75",
+        }}
+        onClick={() => {
+          setSelectedPayment(record);
+          setStatusModalVisible(true);
+        }}
+      >
+        Change Status
+      </Button>
+    ),
+  };
+
+  const columns =
+    activeTab === "pending"
+      ? [
+        ...baseColumns.slice(0, 9), 
+        changeStatusColumn,
+        ...baseColumns.slice(9),
+      ]
+      : baseColumns;
 
   return (
     <div style={{ width: "100%", padding: "20px" }}>
@@ -284,6 +318,7 @@ const Payments = () => {
         <TabPane tab="All Payments" key="all" />
         <TabPane tab="Completed" key="completed" />
         <TabPane tab="Failed" key="failed" />
+        <TabPane tab="Pending" key="pending" />
       </Tabs>
 
       {/* Table or Empty Placeholder */}
@@ -414,6 +449,57 @@ const Payments = () => {
           </Row>
         </Form>
       </Modal>
+
+      {/* modal for change status */}
+      <Modal
+        title="Update Payment Status"
+        open={statusModalVisible}
+        onCancel={() => setStatusModalVisible(false)}
+        footer={null}
+      >
+        {selectedPayment ? (
+          console .log(selectedPayment,"selectedPayment"),
+          <div>
+            <Typography><strong>User:</strong> {selectedPayment?.user?.username || "N/A"}</Typography>
+            <Typography><strong>Email:</strong> {selectedPayment?.user?.email || "N/A"}</Typography>
+            <Typography><strong>Amount:</strong> {selectedPayment?.currency} {selectedPayment?.amount}</Typography>
+            <Typography><strong>Booking Type:</strong> {selectedPayment?.bookingType}</Typography>
+            <Typography><strong>Current Status:</strong>
+              {selectedPayment.bookingType === "Online"
+                ? selectedPayment.payment?.status
+                : selectedPayment.offline_payment?.status}
+            </Typography>
+             <Typography><strong>Payment Id:</strong> {selectedPayment?.payment?.razorpayOrderId}</Typography>
+
+            <Typography style={{ marginTop: 16, marginBottom: 16 }}>
+              Are you sure you want to change this payment’s status to
+              <strong style={{ color: "green" }}> Completed</strong>?
+            </Typography>
+
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+              <Button onClick={() => setStatusModalVisible(false)}>
+                Cancel
+              </Button>
+              <Button
+                type="primary"
+                style={{
+                  backgroundColor: "#006d75",
+                  borderColor: "#006d75",
+                }}
+                onClick={() => {
+                  handleStatusChange(selectedPayment._id, "completed");
+                  setStatusModalVisible(false);
+                }}
+              >
+                Confirm
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <p>No payment selected</p>
+        )}
+      </Modal>
+
     </div>
   );
 };
