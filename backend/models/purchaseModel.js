@@ -45,8 +45,8 @@ const purchaseSchema = new mongoose.Schema(
         enum: ["Pending", "Completed", "Failed", "Unpaid"],
         default: "Pending",
       },
-      failureReason:{
-        type:String
+      failureReason: {
+        type: String
       },
     },
     offline_payment: {
@@ -69,6 +69,17 @@ const purchaseSchema = new mongoose.Schema(
     isPaid: {
       type: Boolean,
       default: false,
+    },
+    adminVerified: {
+      type: Boolean,
+      default: false
+    },
+    adminVerifiedBy: {
+      type: String
+    },
+    adminVerifiedAt: {
+      type: Date,
+      default: Date.now,
     },
   },
   { timestamps: true }

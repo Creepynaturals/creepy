@@ -434,15 +434,170 @@ const checkPayment = async (req, res) => {
       return res.status(404).json({ message: "user not found!!" })
     }
 
-    const payment = await Purchase.findOne({ user:userId,isPaid:true})
-    
-    return res.status(200).json({payment})
+    const payment = await Purchase.findOne({ user: userId, isPaid: true })
+
+    return res.status(200).json({ payment })
   }
   catch (error) {
     console.log(error.message)
     return res.status(500).json({ message: error.message })
   }
 }
+
+const changePendingStatus = async (req, res) => {
+  try {
+    const { userEmail } = req.params;
+    const { action, razorpayOrderId } = req.body;
+    
+    const user = await User.findOne({ email: userEmail });
+    if (!user) {
+      return res.status(404).json({ message: 'User not found!' });
+    }
+
+    let purchase;
+    if (razorpayOrderId) {
+      purchase = await Purchase.findOne({ 
+        user: user._id,
+        "payment.razorpayOrderId": razorpayOrderId,
+        "payment.status": "Pending"
+      });
+    } else {
+      purchase = await Purchase.findOne({ 
+        user: user._id,
+        "payment.status": "Pending"
+      }).sort({ createdAt: -1 });
+    }
+
+    if (!purchase) {
+      return res.status(404).json({ message: 'No pending payment found for this user!' });
+    }
+
+    const orderDetails = await razorpay.orders.fetch(purchase.payment.razorpayOrderId);
+    
+    let capturedPayment = null;
+    let paymentUpdateData = {};
+
+    if (orderDetails.payments && orderDetails.payments.length > 0) {
+      for (const paymentInfo of orderDetails.payments) {
+        try {
+          const paymentDetails = await razorpay.payments.fetch(paymentInfo.id);
+          
+          console.log(`Payment ${paymentInfo.id} details:`, {
+            status: paymentDetails.status,
+            captured: paymentDetails.captured,
+            amount: paymentDetails.amount,
+            orderAmount: orderDetails.amount
+          });
+
+          if (paymentDetails.captured && 
+              paymentDetails.status === 'captured' && 
+              paymentDetails.amount === orderDetails.amount) {
+            
+            capturedPayment = paymentDetails;
+            break; 
+          }
+          
+        } catch (paymentError) {
+          console.log(`Error fetching payment ${paymentInfo.id}:`, paymentError.message);
+        }
+      }
+    }
+
+    if (action === 'complete') {
+      if (capturedPayment) {
+        const validUntil = new Date();
+        validUntil.setDate(validUntil.getDate() + 30);
+
+        purchase.courses = purchase.courses.map((course) => ({
+          ...course,
+          validUntil,
+        }));
+
+        purchase.payment.status = "Completed";
+        purchase.payment.razorpayPaymentId = capturedPayment.id;
+        purchase.payment.razorpaySignature = "admin-verified";
+        purchase.payment.method = capturedPayment.method;
+        purchase.isPaid = true;
+        purchase.adminVerified = true;
+        purchase.adminVerifiedBy = req.user?._id || 'system';
+        purchase.adminVerifiedAt = new Date();
+
+        await purchase.save();
+
+        await Cart.updateOne(
+          { user: purchase.user },
+          {
+            $pull: {
+              courses: { course: { $in: purchase.courses.map((c) => c.course) } },
+            },
+          }
+        );
+
+        const userNotification = new Notification({
+          recipient: purchase.user,
+          recipientType: "User",
+          message: `Your payment has been verified and course access has been granted.`,
+          type: "Payment Verified",
+        });
+        await userNotification.save();
+
+        return res.status(200).json({
+          success: true,
+          message: 'Payment status updated to completed successfully!',
+          data: {
+            purchaseId: purchase._id,
+            razorpayOrderId: purchase.payment.razorpayOrderId,
+            razorpayPaymentId: capturedPayment.id,
+            amount: capturedPayment.amount / 100,
+            method: capturedPayment.method,
+            capturedAt: new Date(capturedPayment.created_at * 1000)
+          }
+        });
+
+      } else {
+        return res.status(400).json({
+          success: false,
+          message: 'No captured payment found for this order. Payment may not have been completed.',
+          data: {
+            orderStatus: orderDetails.status,
+            orderAmount: orderDetails.amount / 100,
+            amountPaid: orderDetails.amount_paid / 100,
+            amountDue: orderDetails.amount_due / 100
+          }
+        });
+      }
+
+    } else if (action === 'fail') {
+      purchase.payment.status = "Failed";
+      purchase.adminVerified = true;
+      purchase.adminVerifiedBy = req.user?._id || 'system';
+      purchase.adminVerifiedAt = new Date();
+      
+      await purchase.save();
+
+      return res.status(200).json({
+        success: true,
+        message: 'Payment status updated to failed.',
+        data: {
+          purchaseId: purchase._id,
+          razorpayOrderId: purchase.payment.razorpayOrderId,
+          orderStatus: orderDetails.status
+        }
+      });
+
+    } else {
+      return res.status(400).json({ message: 'Invalid action. Use "complete" or "fail".' });
+    }
+
+  } catch (error) {
+    console.log('Error in changePendingStatus:', error.message);
+    return res.status(500).json({ 
+      success: false,
+      message: 'Internal server error',
+      error: error.message 
+    });
+  }
+};
 
 module.exports = {
   createPayment,
@@ -452,5 +607,6 @@ module.exports = {
   offlineBookings,
   downloadPayments,
   paymentStatus,
-  checkPayment
+  checkPayment,
+  changePendingStatus
 };

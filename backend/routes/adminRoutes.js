@@ -65,6 +65,7 @@ const {
   getAllpayments,
   offlineBookings,
   downloadPayments,
+  changePendingStatus
 } = require("../controllers/paymentController");
 
 const authenticateAdmin = require("../middlewares/adminMiddleware");
@@ -230,5 +231,6 @@ adminroute.delete('/alumni', authenticateAdmin, deleteAlumni)
 adminroute.delete('/offline-courses/:id', authenticateAdmin, deleteOffline)
 
 adminroute.patch('/markread/:id', authenticateAdmin, markRead)
+adminroute.patch('/payment-status/:userEmail',authenticateAdmin,changePendingStatus)
 
 module.exports = adminroute;
