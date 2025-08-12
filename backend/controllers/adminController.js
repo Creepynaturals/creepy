@@ -218,7 +218,7 @@ const deleteAdminImage = async (req, res) => {
 
 const getAllReviews = async (req, res) => {
   try {
-    const review = await Review.find({}).sort({ createdAt:-1 })
+    const review = await Review.find({}).sort({ createdAt: -1 })
       .populate("user")
       .populate({
         path: "course",
@@ -600,14 +600,14 @@ const manageUsers = async (req, res) => {
       return res.status(400).json({ message: "User not found" });
     }
 
-    const isBlocking = !user.is_blocked; 
+    const isBlocking = !user.is_blocked;
 
     const updateFields = {
       is_blocked: isBlocking,
     };
 
     if (isBlocking) {
-      updateFields.activeDevice = ""; 
+      updateFields.activeDevice = "";
     }
 
     const updatedUser = await User.findByIdAndUpdate(id, updateFields, {
@@ -1007,6 +1007,10 @@ const verifyOTPAndResetPassword = async (req, res) => {
     return res.status(500).json({ message: "Error processing your request" });
   }
 };
+
+
+
+
 
 module.exports = {
   adminLogin,
