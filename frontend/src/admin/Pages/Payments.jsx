@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Table,
   Button,
@@ -16,6 +16,7 @@ import {
   Tabs,
   Grid,
   Input as AntInput,
+  Alert
 } from "antd";
 import { DownloadOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
 import {
@@ -50,9 +51,10 @@ const Payments = () => {
   const [statusModalVisible, setStatusModalVisible] = useState(false);
   const [selectedPayment, setSelectedPayment] = useState(null);
   const [selectedAction, setSelectedAction] = useState("complete");
-  const [payments, setPayments] = useState([]); 
+  const [payments, setPayments] = useState([]);
 
   const [changePaymentStatus, { isLoadingpay }] = useChangePaymentStatusMutation();
+  const [alert, setAlert] = useState({ type: "", message: "" });
 
   const handleConfirmStatusChange = async () => {
     try {
@@ -62,12 +64,15 @@ const Payments = () => {
         razorpayOrderId: selectedPayment?.payment?.razorpayOrderId
       }).unwrap();
 
-     
+
       setPayments(prev => prev.filter(p => p._id !== selectedPayment._id));
 
       setStatusModalVisible(false);
+      setAlert({ type: "success", message: "Payment status updated successfully" });
     } catch (err) {
+      setAlert({ type: "error", message: "Payment may not have been completed" });
       console.error("Failed to update status:", err);
+      setStatusModalVisible(false);
     }
   };
 
@@ -289,6 +294,14 @@ const Payments = () => {
         ...baseColumns.slice(9),
       ]
       : baseColumns;
+
+  useEffect(() => {
+    if (alert.message) {
+      const timer = setTimeout(() => setAlert({ type: "", message: "" }), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [alert]);
+
 
   return (
     <div style={{ width: "100%", padding: "20px" }}>
@@ -521,6 +534,26 @@ const Payments = () => {
           <p>No payment selected</p>
         )}
       </Modal>
+
+      {/* alert message */}
+      <div>
+        {alert.message && (
+          <Alert
+            message={alert.message}
+            type={alert.type}
+            showIcon
+            closable
+            onClose={() => setAlert({ type: "", message: "" })}
+            style={{
+              width: 400,
+              position: "fixed",
+              top: 70,
+              right: 20,
+              zIndex: 1000
+            }}
+          />
+        )}
+      </div>
 
     </div>
   );
