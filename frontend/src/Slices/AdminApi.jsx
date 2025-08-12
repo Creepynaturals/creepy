@@ -8,7 +8,7 @@ const baseUrl =
 
 const axiosInstance = axios.create({
   baseURL: baseUrl,
-   withCredentials: true, 
+  withCredentials: true,
 });
 
 export const adminApi = createApi({
@@ -512,6 +512,15 @@ export const adminApi = createApi({
         method: 'GET',
       }),
     }),
+
+    changePaymentStatus: builder.mutation({
+      query: ({ userEmail, action }) => ({
+        url: `/payment-status/${userEmail}`,
+        method: "PATCH",
+        body: { action }, // must be "complete" or "fail"
+      }),
+    }),
+
   }),
 });
 
@@ -585,6 +594,7 @@ export const {
   useDeleteAdminImageMutation,
   useSendAdminOtpMutation,
   useVerifyOtpAndResetPasswordMutation,
-  useGetCategoriesForParentSelectionQuery
+  useGetCategoriesForParentSelectionQuery,
+  useChangePaymentStatusMutation
 
 } = adminApi;

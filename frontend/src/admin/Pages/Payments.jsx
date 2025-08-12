@@ -23,6 +23,7 @@ import {
   useOfflineBookingsMutation,
   useGetAllPaymentsQuery,
   useManagedownloadCsvMutation,
+  useChangePaymentStatusMutation
 } from "../../../../frontend/src/Slices/AdminApi";
 import moment from "moment";
 import PaymentStatusCards from "../../../../frontend/src/admin/Components/PaymentStatusCard";
@@ -48,6 +49,27 @@ const Payments = () => {
 
   const [statusModalVisible, setStatusModalVisible] = useState(false);
   const [selectedPayment, setSelectedPayment] = useState(null);
+  const [selectedAction, setSelectedAction] = useState("complete");
+  const [payments, setPayments] = useState([]); 
+
+  const [changePaymentStatus, { isLoadingpay }] = useChangePaymentStatusMutation();
+
+  const handleConfirmStatusChange = async () => {
+    try {
+      await changePaymentStatus({
+        userEmail: selectedPayment?.user?.email,
+        action: selectedAction,
+      }).unwrap();
+
+     
+      setPayments(prev => prev.filter(p => p._id !== selectedPayment._id));
+
+      setStatusModalVisible(false);
+    } catch (err) {
+      console.error("Failed to update status:", err);
+    }
+  };
+
 
   const handleCourseChange = (courseId) => {
     const selectedCourse = courses?.courses?.find(
@@ -261,7 +283,7 @@ const Payments = () => {
   const columns =
     activeTab === "pending"
       ? [
-        ...baseColumns.slice(0, 9), 
+        ...baseColumns.slice(0, 9),
         changeStatusColumn,
         ...baseColumns.slice(9),
       ]
@@ -458,7 +480,7 @@ const Payments = () => {
         footer={null}
       >
         {selectedPayment ? (
-          console .log(selectedPayment,"selectedPayment"),
+          console.log(selectedPayment, "selectedPayment"),
           <div>
             <Typography><strong>User:</strong> {selectedPayment?.user?.username || "N/A"}</Typography>
             <Typography><strong>Email:</strong> {selectedPayment?.user?.email || "N/A"}</Typography>
@@ -469,7 +491,7 @@ const Payments = () => {
                 ? selectedPayment.payment?.status
                 : selectedPayment.offline_payment?.status}
             </Typography>
-             <Typography><strong>Payment Id:</strong> {selectedPayment?.payment?.razorpayOrderId}</Typography>
+            <Typography><strong>Payment Id:</strong> {selectedPayment?.payment?.razorpayOrderId}</Typography>
 
             <Typography style={{ marginTop: 16, marginBottom: 16 }}>
               Are you sure you want to change this payment’s status to
@@ -481,15 +503,14 @@ const Payments = () => {
                 Cancel
               </Button>
               <Button
-                type="primary"
-                style={{
-                  backgroundColor: "#006d75",
-                  borderColor: "#006d75",
+                variant="contained"
+                sx={{
+                  backgroundColor: selectedAction === "complete" ? "#2e7d32" : "#d32f2f",
+                  "&:hover": {
+                    backgroundColor: selectedAction === "complete" ? "#1b5e20" : "#b71c1c",
+                  },
                 }}
-                onClick={() => {
-                  handleStatusChange(selectedPayment._id, "completed");
-                  setStatusModalVisible(false);
-                }}
+                onClick={handleConfirmStatusChange}
               >
                 Confirm
               </Button>
