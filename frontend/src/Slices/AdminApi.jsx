@@ -514,11 +514,12 @@ export const adminApi = createApi({
     }),
 
     changePaymentStatus: builder.mutation({
-      query: ({ userEmail, action }) => ({
+      query: ({ userEmail, action, razorpayOrderId }) => ({
         url: `/payment-status/${userEmail}`,
         method: "PATCH",
-        body: { action }, // must be "complete" or "fail"
+        body: { action, razorpayOrderId },
       }),
+      invalidatesTags: ["Payments"],
     }),
 
   }),

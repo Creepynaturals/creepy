@@ -59,6 +59,7 @@ const Payments = () => {
       await changePaymentStatus({
         userEmail: selectedPayment?.user?.email,
         action: selectedAction,
+        razorpayOrderId: selectedPayment?.payment?.razorpayOrderId
       }).unwrap();
 
      
