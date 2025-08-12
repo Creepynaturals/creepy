@@ -448,7 +448,10 @@ const changePendingStatus = async (req, res) => {
   try {
     const { userEmail } = req.params;
     const { action, razorpayOrderId } = req.body;
-    
+    if (!razorpayOrderId || !action) {
+      return res.status(400).json({ message: "missing order id or razorpayOrderId" })
+    }
+
     const user = await User.findOne({ email: userEmail });
     if (!user) {
       return res.status(404).json({ message: 'User not found!' });
@@ -456,13 +459,13 @@ const changePendingStatus = async (req, res) => {
 
     let purchase;
     if (razorpayOrderId) {
-      purchase = await Purchase.findOne({ 
+      purchase = await Purchase.findOne({
         user: user._id,
         "payment.razorpayOrderId": razorpayOrderId,
         "payment.status": "Pending"
       });
     } else {
-      purchase = await Purchase.findOne({ 
+      purchase = await Purchase.findOne({
         user: user._id,
         "payment.status": "Pending"
       }).sort({ createdAt: -1 });
@@ -473,7 +476,7 @@ const changePendingStatus = async (req, res) => {
     }
 
     const orderDetails = await razorpay.orders.fetch(purchase.payment.razorpayOrderId);
-    
+
     let capturedPayment = null;
     let paymentUpdateData = {};
 
@@ -481,7 +484,7 @@ const changePendingStatus = async (req, res) => {
       for (const paymentInfo of orderDetails.payments) {
         try {
           const paymentDetails = await razorpay.payments.fetch(paymentInfo.id);
-          
+
           console.log(`Payment ${paymentInfo.id} details:`, {
             status: paymentDetails.status,
             captured: paymentDetails.captured,
@@ -489,14 +492,14 @@ const changePendingStatus = async (req, res) => {
             orderAmount: orderDetails.amount
           });
 
-          if (paymentDetails.captured && 
-              paymentDetails.status === 'captured' && 
-              paymentDetails.amount === orderDetails.amount) {
-            
+          if (paymentDetails.captured &&
+            paymentDetails.status === 'captured' &&
+            paymentDetails.amount === orderDetails.amount) {
+
             capturedPayment = paymentDetails;
-            break; 
+            break;
           }
-          
+
         } catch (paymentError) {
           console.log(`Error fetching payment ${paymentInfo.id}:`, paymentError.message);
         }
@@ -572,7 +575,7 @@ const changePendingStatus = async (req, res) => {
       purchase.adminVerified = true;
       purchase.adminVerifiedBy = req.user?._id || 'system';
       purchase.adminVerifiedAt = new Date();
-      
+
       await purchase.save();
 
       return res.status(200).json({
@@ -591,10 +594,10 @@ const changePendingStatus = async (req, res) => {
 
   } catch (error) {
     console.log('Error in changePendingStatus:', error.message);
-    return res.status(500).json({ 
+    return res.status(500).json({
       success: false,
       message: 'Internal server error',
-      error: error.message 
+      error: error.message
     });
   }
 };
