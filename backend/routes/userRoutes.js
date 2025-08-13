@@ -21,7 +21,7 @@ const {
   forgotPassword,
   markRead,
   getAllAlumni,
-  deleteProfileImage
+  deleteProfileImage,
 } = require("../controllers/userController");
 
 const { getAllCategory } = require("../controllers/categoryController");
@@ -46,7 +46,9 @@ const {
   getOffline,
   viewCourse,
   getCourseWithProgress,
-  getLessonStatuses
+  getLessonStatuses,
+  markVideoAsCompleted,
+  getVideoProgress
 } = require("../controllers/courseController");
 const { getCoupon } = require("../controllers/couponController");
 
@@ -96,6 +98,7 @@ userroute.get('/courses/:courseId', viewCourse)
 userroute.get('/lesson-status/:courseId',authenticateUser,getLessonStatuses)
 userroute.get('/lesson-progress/:courseId',authenticateAdmin,getCourseWithProgress)
 userroute.get('/check-payment',authenticateUser,checkPayment)
+userroute.get('/course-video/:courseId',getVideoProgress)
 
 // POST Routes
 userroute.post("/register", userRegister);
@@ -113,6 +116,7 @@ userroute.post("/verify", authenticateUser, verifyPayment);
 userroute.post("/initial-status", authenticateUser, updateCoursesToNotStarted);
 userroute.post("/enquiry", sendMessage);
 userroute.post('/verify-payment',paymentStatus)
+userroute.post('/course-video',markVideoAsCompleted)
 
 //PUT Routes
 userroute.put("/profile", authenticateUser, updateProfile);

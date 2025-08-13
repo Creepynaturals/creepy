@@ -39,6 +39,25 @@ const courseProgressSchema = new mongoose.Schema(
                     enum: ["not_started", "ongoing", "completed"],
                     default: "not_started",
                 },
+                videoProgress: {
+                    currentVideoIndex: {
+                        type: Number,
+                        default: 0
+                    },
+                    totalVideos: {
+                        type: Number,
+                        default: 0
+                    },
+                    completedVideos: {
+                        type: Map,
+                        of: {
+                            completed: { type: Boolean, default: false },
+                            completedAt: { type: Date, default: null },
+                            watchTime: { type: Number, default: 0 }
+                        },
+                        default: new Map()
+                    }
+                }
 
             }
         ],

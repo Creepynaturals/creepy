@@ -382,7 +382,7 @@ const listCourses = async (req, res) => {
 
 const editCourse = async (req, res) => {
   try {
-    req.setTimeout(600000); 
+    req.setTimeout(600000);
     res.setTimeout(600000);
 
     console.log('=== COURSE EDIT DEBUG START ===');
@@ -396,7 +396,7 @@ const editCourse = async (req, res) => {
     }
 
     const { courseId } = req.params;
-    console.log(req.body,'body')
+    console.log(req.body, 'body')
 
     const { course_title, course_description, price, category, lessons, duration, qanda } = req.body;
 
@@ -420,7 +420,7 @@ const editCourse = async (req, res) => {
     }
 
 
-    if (req.files?.course_pdfs?.length > 0) { 
+    if (req.files?.course_pdfs?.length > 0) {
       const newPdfUrls = req.files.course_pdfs.map(file => file.location);
 
       if (!Array.isArray(course.course_pdf)) {
@@ -434,12 +434,12 @@ const editCourse = async (req, res) => {
       });
     }
 
-    console.log(qanda,'qanda')
+    console.log(qanda, 'qanda')
 
     if (qanda) {
       try {
         const parsedQandA = Array.isArray(qanda) ? qanda : JSON.parse(qanda || '[]');
-        console.log(parsedQandA,'parsedQandA')
+        console.log(parsedQandA, 'parsedQandA')
         console.log('Parsed Q&A for update:', parsedQandA.length);
 
         course.qanda = parsedQandA.map((qaItem, index) => {
@@ -455,7 +455,7 @@ const editCourse = async (req, res) => {
           }
 
           const trimmedOptions = qaItem.options.map(option => {
-            if ( option.trim() === '') {
+            if (option.trim() === '') {
               throw new Error(`Q&A item ${index + 1}: option cannot be empty or invalid type.`);
             }
             return option.trim();
@@ -468,7 +468,7 @@ const editCourse = async (req, res) => {
 
           return {
             question: qaItem.question.trim(),
-            options: trimmedOptions,             
+            options: trimmedOptions,
             correctAnswer: trimmedCorrectAnswer,
             isActive: qaItem.isActive !== undefined ? qaItem.isActive : true,
             order: qaItem.order !== undefined ? qaItem.order : (index + 1)
@@ -950,7 +950,7 @@ const markLessonAsCompleted = async (req, res) => {
 
   for (let attempt = 0; attempt < maxRetries; attempt++) {
     try {
-      const { userId, courseId, lessonId, action } = req.body;
+      const { userId, courseId, lessonId, action, totalVideos } = req.body;
 
       let courseProgress = await CourseProgress.findOne({
         user: userId,
@@ -968,6 +968,7 @@ const markLessonAsCompleted = async (req, res) => {
 
       const course = await Course.findById(courseId);
 
+      // Remove duplicate lessons
       const uniqueLessons = [];
       const seenLessons = new Set();
 
@@ -994,7 +995,8 @@ const markLessonAsCompleted = async (req, res) => {
           startedAt: null,
           videoProgress: {
             currentVideoIndex: 0,
-            watchedVideos: []
+            totalVideos: totalVideos || 0,
+            completedVideos: new Map()
           }
         };
         courseProgress.completedLessons.push(lessonProgress);
@@ -1044,16 +1046,17 @@ const markLessonAsCompleted = async (req, res) => {
           completedLessons: courseProgress.completedLessons.filter(
             lesson => lesson.status === "completed"
           ).length,
-          totalLessons: course?.lessons?.length || 0
+          totalLessons: course?.lessons?.length || 0,
+          videoProgress: lessonProgress.videoProgress
         }
       });
 
-      return; // Success, exit the retry loop
+      return;
 
     } catch (error) {
       if (error.name === 'VersionError' && attempt < maxRetries - 1) {
         console.log(`Retry attempt ${attempt + 1} due to version conflict`);
-        await new Promise(resolve => setTimeout(resolve, 100)); // Wait 100ms before retry
+        await new Promise(resolve => setTimeout(resolve, 100));
         continue;
       }
 
@@ -1095,6 +1098,159 @@ const checkCourseStatus = async (req, res) => {
       .json({ message: "Internal server error", error: error.message });
   }
 };
+
+const markVideoAsCompleted = async (req, res) => {
+  const maxRetries = 3;
+
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    try {
+      const { userId, courseId, lessonId, videoIndex, watchTime } = req.body;
+
+      // Validation
+      if (!userId || !courseId || !lessonId || videoIndex === undefined) {
+        return res.status(400).json({ message: "Missing required fields" });
+      }
+
+      let courseProgress = await CourseProgress.findOne({
+        user: userId,
+        course: courseId
+      });
+
+      if (!courseProgress) {
+        courseProgress = new CourseProgress({
+          user: userId,
+          course: courseId,
+          completedLessons: [],
+          status: "Not Started"
+        });
+      }
+
+      // Find or create lesson progress
+      let lessonProgress = courseProgress.completedLessons.find(
+        lesson => lesson.lessonId.toString() === lessonId.toString()
+      );
+
+      if (!lessonProgress) {
+        lessonProgress = {
+          lessonId: lessonId,
+          status: "not_started",
+          watched: false,
+          watchedAt: null,
+          startedAt: null,
+          videoProgress: {
+            currentVideoIndex: 0,
+            totalVideos: 0,
+            completedVideos: new Map()
+          }
+        };
+        courseProgress.completedLessons.push(lessonProgress);
+      }
+
+      const now = new Date();
+
+      if (!lessonProgress.videoProgress) {
+        lessonProgress.videoProgress = {
+          currentVideoIndex: 0,
+          totalVideos: 0,
+          completedVideos: new Map()
+        };
+      }
+
+      lessonProgress.videoProgress.completedVideos.set(videoIndex.toString(), {
+        completed: true,
+        completedAt: now,
+        watchTime: watchTime || 0
+      });
+
+      if (videoIndex >= lessonProgress.videoProgress.currentVideoIndex) {
+        lessonProgress.videoProgress.currentVideoIndex = videoIndex + 1;
+      }
+
+      if (lessonProgress.status === "not_started") {
+        lessonProgress.status = "ongoing";
+        lessonProgress.startedAt = now;
+      }
+
+      if (courseProgress.status === "Not Started") {
+        courseProgress.status = "Ongoing";
+      }
+
+      await courseProgress.save();
+
+      res.json({
+        message: "Video marked as completed successfully",
+        progress: {
+          lessonId: lessonId,
+          videoIndex: videoIndex,
+          currentVideoIndex: lessonProgress.videoProgress.currentVideoIndex,
+          completedVideos: Object.fromEntries(lessonProgress.videoProgress.completedVideos),
+          lessonStatus: lessonProgress.status
+        }
+      });
+
+      return;
+
+    } catch (error) {
+      if (error.name === 'VersionError' && attempt < maxRetries - 1) {
+        console.log(`Retry attempt ${attempt + 1} due to version conflict`);
+        await new Promise(resolve => setTimeout(resolve, 100));
+        continue;
+      }
+
+      console.error("Error marking video as completed:", error);
+      res.status(500).json({ message: "Internal server error" });
+      return;
+    }
+  }
+};
+
+const getVideoProgress = async (req, res) => {
+  try {
+    const { courseId } = req.params;
+    const { userId } = req.query;
+
+    const courseProgress = await CourseProgress.findOne({
+      user: userId,
+      course: courseId
+    }).populate('course');
+    console.log(courseProgress, 'progr')
+
+    if (!courseProgress) {
+      return res.json({
+        completedVideos: {},
+        totalCompletedVideos: 0
+      });
+    }
+
+    const completedVideos = {};
+    let totalCompletedVideos = 0;
+
+    courseProgress.completedLessons.forEach(lesson => {
+      if (lesson.videoProgress && lesson.videoProgress.completedVideos) {
+        completedVideos[lesson.lessonId.toString()] = {};
+
+        for (const [videoIndex, videoData] of lesson.videoProgress.completedVideos) {
+          if (videoData.completed) {
+            completedVideos[lesson.lessonId.toString()][videoIndex] = true;
+            totalCompletedVideos++;
+          }
+        }
+      }
+    });
+
+    res.json({
+      completedVideos,
+      totalCompletedVideos,
+      courseStatus: courseProgress.status
+    });
+
+  } catch (error) {
+    console.error("Error fetching video progress:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+
 
 const updateCoursesToNotStarted = async (req, res) => {
   try {
@@ -1514,5 +1670,7 @@ module.exports = {
   deleteCoursePdf,
   deleteLessons,
   getLessonStatuses,
-  getCourseWithProgress
+  getCourseWithProgress,
+  getVideoProgress,
+  markVideoAsCompleted
 };

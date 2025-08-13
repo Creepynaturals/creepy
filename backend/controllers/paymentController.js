@@ -483,7 +483,7 @@ const changePendingStatus = async (req, res) => {
     let capturedPayment = null;
     let paymentUpdateData = {};
 
-    if (orderDetails ) {
+    if (orderDetails) {
       if (action === 'complete') {
         if (orderDetails.status === 'paid') {
           const validUntil = new Date();

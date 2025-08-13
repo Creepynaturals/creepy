@@ -312,6 +312,10 @@ export const userApi = createApi({
       query: ({ courseId, userId }) =>
         `/lesson-status/${courseId}?`,
     }),
+    getVideoStatuses: builder.query({
+      query: ({ userId,courseId }) =>
+        `/course-video/${courseId}?userId=${userId}`,
+    }),
     deleteProfileImage: builder.mutation({
       query: (profileImageUrl) => ({
         url: '/delete-profile',
@@ -319,6 +323,13 @@ export const userApi = createApi({
         body: { profileImageUrl },
       }),
       invalidatesTags: ['User'], // or ['Admin'] if it's admin profile
+    }),
+    markVideoAsCompleted: builder.mutation({
+      query: (data) => ({
+        url: "/course-video",
+        method: "POST",
+        body: data,
+      }),
     }),
   }),
 });
@@ -370,5 +381,7 @@ export const {
   useDeleteProfileImageMutation,
   useGetLessonStatusesQuery,
   useGetPaymentStatusQuery,
-  useVerifyPhoneMutation
+  useVerifyPhoneMutation,
+  useGetVideoStatusesQuery,
+  useMarkVideoAsCompletedMutation
 } = userApi;

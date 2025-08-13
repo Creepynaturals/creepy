@@ -26,7 +26,9 @@ import {
   useGetCourseByIdQuery,
   useMarkLessonAsCompletedMutation,
   useGetCourseStatusQuery,
-  useGetReviewQuery
+  useGetReviewQuery,
+  useMarkVideoAsCompletedMutation,
+  useGetVideoStatusesQuery,
 } from "../../../../frontend/src/Slices/UserApi"; // Import mutation
 import { useSelector } from "react-redux";
 
@@ -43,9 +45,11 @@ const UserCourseDetails = () => {
   console.log(showReview, 'review')
 
   const { data: userData } = useGetAllUserCoursesQuery();
+  console.log(userData,'data-user')
   const user_id = userData?.purchases?.length
     ? userData.purchases[0].user
     : null;
+  const userId = userData?.purchases[0]?.user._id
   const { userInfo } = useSelector((state) => state.userAuth);
   const user_type = userInfo?.user_type || "online";
 
@@ -55,8 +59,16 @@ const UserCourseDetails = () => {
   const { data: reviewData } = useGetReviewQuery(courseId);
 
   console.log(data, "daaa");
+  const [markVideoCompleted] = useMarkVideoAsCompletedMutation();
   const [markLessonCompleted] = useMarkLessonAsCompletedMutation();
   const course = data?.course;
+
+  const { data: videoProgressData, isLoading: videoProgressLoading } = useGetVideoStatusesQuery(
+    { userId:userId,courseId },
+    { skip: !userId|| !courseId }
+  );
+
+  console.log(user_id,'idddd')
 
   console.log(course, "courses");
 
@@ -128,6 +140,13 @@ const UserCourseDetails = () => {
   };
 
   useEffect(() => {
+    if (videoProgressData) {
+      setCompletedVideos(videoProgressData.completedVideos || {});
+    }
+  }, [videoProgressData]);
+  console.log(completedVideos,'videos-completed')
+
+  useEffect(() => {
     if (status?.status) {
       setCourseStatus(status.status);
     }
@@ -150,9 +169,32 @@ const UserCourseDetails = () => {
 
     const handleVideoEnded = async () => {
       console.log("Video ended event triggered");
-      setIsPlaying(false); // Update state when video ends
+      setIsPlaying(false);
 
-      // Check if there are more videos in the current lesson
+      try {
+        await markVideoCompleted({
+          userId: user_id,
+          courseId,
+          lessonId: currentLesson._id,
+          videoIndex: currentVideoInLessonIndex,
+          watchTime: Math.floor(video.duration)
+        }).unwrap();
+
+        setCompletedVideos(prev => ({
+          ...prev,
+          [currentLesson._id]: {
+            ...prev[currentLesson._id],
+            [currentVideoInLessonIndex]: true
+          }
+        }));
+
+        console.log(`Video ${currentVideoInLessonIndex} marked as completed`);
+
+      } catch (error) {
+        console.error("Error marking video as completed:", error);
+        message.error("Failed to save video progress");
+      }
+
       if (
         currentLesson &&
         currentVideoInLessonIndex < currentLesson.video_url.length - 1
@@ -166,7 +208,6 @@ const UserCourseDetails = () => {
           }
         }, 200);
       } else {
-        // All videos in the current lesson are completed
         if (completedLessons[currentLesson._id]) return;
 
         try {
@@ -175,6 +216,7 @@ const UserCourseDetails = () => {
             courseId,
             lessonId: currentLesson._id,
             action: "complete",
+            totalVideos: currentLesson.video_url.length
           }).unwrap();
 
           message.success("Lesson marked as completed!");
@@ -193,7 +235,6 @@ const UserCourseDetails = () => {
       }
     };
 
-    // Event listeners to update isPlaying state
     const handlePlay = () => setIsPlaying(true);
     const handlePause = () => setIsPlaying(false);
 
@@ -209,12 +250,13 @@ const UserCourseDetails = () => {
   }, [
     currentLessonIndex,
     currentLesson?._id,
-    currentVideoInLessonIndex, // Add to dependency array
+    currentVideoInLessonIndex,
     completedLessons,
     markLessonCompleted,
+    markVideoCompleted,
     courseId,
     user_id,
-    currentLesson?.video_url?.length, // Add to dependency array
+    currentLesson?.video_url?.length,
   ]);
 
 
@@ -222,9 +264,12 @@ const UserCourseDetails = () => {
     const video = videoRef.current;
     if (!video) return;
 
-    // Reset isPlaying state and current video in lesson index when current lesson changes
+    // ✅ FIXED: Don't always reset to video 0 when lesson changes
+    // Only reset if user hasn't manually selected a specific video
     setIsPlaying(false); // Assume video is paused when a new lesson is loaded
-    setCurrentVideoInLessonIndex(0); // Reset video index for new lesson
+
+    // ✅ REMOVED: setCurrentVideoInLessonIndex(0); 
+    // This was causing issues when users selected specific videos
 
     const handleTimeUpdate = () => {
       if (video.duration - video.currentTime < 0.5 && video.duration > 0) {
@@ -244,11 +289,6 @@ const UserCourseDetails = () => {
     };
   }, [currentLessonIndex]);
 
-
-
-
-
-  console.log(course, "course");
 
   if (isLoading) return <Spin size="large" />;
 
@@ -341,7 +381,6 @@ const UserCourseDetails = () => {
   };
 
 
-
   const playSelectedLesson = (lessonIndex, videoIndex = 0) => {
     const selectedLesson = lessons[lessonIndex];
     const selectedLessonId = selectedLesson?._id;
@@ -358,6 +397,7 @@ const UserCourseDetails = () => {
       return;
     }
 
+    // ✅ Allow access if lesson is completed
     if (isLessonCompleted) {
       setCurrentLessonIndex(lessonIndex);
       setCurrentVideoInLessonIndex(videoIndex);
@@ -365,27 +405,76 @@ const UserCourseDetails = () => {
       return;
     }
 
+    // Check if user is trying to access a lesson ahead of current progress
     if (lessonIndex > currentLessonIndex && !completedLessons[currentLesson?._id]) {
       message.warning("Please complete the current lesson before accessing the next.");
       return;
     }
 
+    // Handle same lesson video selection
     if (isSameLesson) {
-      if (videoIndex > currentVideoInLessonIndex && !completedLessons[currentLesson?._id]) {
-        message.warning("Please complete previous videos in this lesson first.");
+      if (videoIndex <= currentVideoInLessonIndex) {
+        setCurrentVideoInLessonIndex(videoIndex);
+        playVideo();
         return;
       }
 
+      // Check if trying to access a video ahead of current progress
+      if (videoIndex > currentVideoInLessonIndex) {
+        const isVideoCompleted = completedVideos?.[selectedLessonId]?.[videoIndex];
+
+        if (isVideoCompleted) {
+          setCurrentVideoInLessonIndex(videoIndex);
+          playVideo();
+          return;
+        }
+
+        const isPreviousVideoCompleted = videoIndex === 0 || completedVideos?.[selectedLessonId]?.[videoIndex - 1] ||
+          (videoIndex - 1) < currentVideoInLessonIndex;
+        console.log(isPreviousVideoCompleted,'prev-video')
+
+        if (!isPreviousVideoCompleted) {
+          message.warning("Please complete the previous video first.");
+          return;
+        }
+
+        // ✅ Allow access to the next video in sequence
+        setCurrentVideoInLessonIndex(videoIndex);
+        playVideo();
+        return;
+      }
+    }
+
+    // Allow access to previous lessons
+    if (lessonIndex < currentLessonIndex) {
+      setCurrentLessonIndex(lessonIndex);
       setCurrentVideoInLessonIndex(videoIndex);
       playVideo();
       return;
     }
 
-    if (lessonIndex < currentLessonIndex) {
-      setCurrentLessonIndex(lessonIndex);
-      setCurrentVideoInLessonIndex(videoIndex);
-      playVideo();
+    // ✅ Handle access to future lessons (only first video if previous lesson is completed)
+    if (lessonIndex === currentLessonIndex + 1 && completedLessons[currentLesson?._id]) {
+      if (videoIndex === 0) {
+        setCurrentLessonIndex(lessonIndex);
+        setCurrentVideoInLessonIndex(videoIndex);
+        playVideo();
+        return;
+      } else {
+        message.warning("Please start with the first video of this lesson.");
+        return;
+      }
     }
+
+    console.warn("Access denied for lesson/video:", {
+      lessonIndex,
+      videoIndex,
+      currentLessonIndex,
+      currentVideoInLessonIndex,
+      isCourseCompleted,
+      isLessonCompleted,
+      completedVideos: completedVideos?.[selectedLessonId]
+    });
   };
 
   const playVideo = () => {
@@ -399,31 +488,6 @@ const UserCourseDetails = () => {
   };
 
 
-
-  const handleVideoEnd = async () => {
-    if (completedLessons[currentLesson._id]) return;
-
-    try {
-      const response = await markLessonCompleted({
-        userId: user_id,
-        courseId,
-        lessonId: currentLesson._id,
-        action: "complete",
-      }).unwrap();
-
-      message.success("Lesson marked as completed!");
-      setCompletedLessons((prev) => ({
-        ...prev,
-        [currentLesson._id]: true,
-      }));
-
-      setCourseStatus(response.progress.status);
-    } catch (error) {
-      message.error(
-        error.data?.message || "Failed to mark lesson as completed!"
-      );
-    }
-  };
 
   const handleVideoPlay = async () => {
     setIsPlaying(true);
@@ -491,6 +555,32 @@ const UserCourseDetails = () => {
       expired: now > expiryDate,
     };
   };
+
+  const handleVideoEnd = async () => {
+    if (completedLessons[currentLesson._id]) return;
+
+    try {
+      const response = await markLessonCompleted({
+        userId: user_id,
+        courseId,
+        lessonId: currentLesson._id,
+        action: "complete",
+      }).unwrap();
+
+      message.success("Lesson marked as completed!");
+      setCompletedLessons((prev) => ({
+        ...prev,
+        [currentLesson._id]: true,
+      }));
+
+      setCourseStatus(response.progress.status);
+    } catch (error) {
+      message.error(
+        error.data?.message || "Failed to mark lesson as completed!"
+      );
+    }
+  };
+
 
 
   return (
