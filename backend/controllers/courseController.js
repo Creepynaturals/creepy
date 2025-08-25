@@ -239,6 +239,8 @@ const addCourse = async (req, res) => {
         ...oldVideos
       ].filter(Boolean);
 
+      
+
       console.log(`Combined videos for lesson ${index}:`, combinedVideos);
 
       let lessonDuration = lesson.duration || "0";
