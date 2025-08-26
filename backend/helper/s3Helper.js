@@ -23,7 +23,7 @@ const upload = multer({
   storage: multerS3({
     s3: s3Client,
     bucket: process.env.DIGITAL_OCEAN_s3_BUCKET_NAME,
-    acl: "private",
+    acl: "public-read",
     contentType: multerS3.AUTO_CONTENT_TYPE,
     key: (req, file, cb) => {
       console.log("🚀 Uploading file with fieldname:", file.fieldname);
@@ -255,7 +255,7 @@ const generateSignedVideoUrl = async (videoKey, expiresIn = 3600) => {
       expiresIn, // URL expires in 1 hour by default
     });
 
-    console.log(signedUrl,'signed')
+    console.log(signedUrl, 'signed')
 
     return signedUrl;
   } catch (error) {
@@ -267,9 +267,9 @@ const generateSignedVideoUrl = async (videoKey, expiresIn = 3600) => {
 const extractKeyFromUrl = (fullUrl) => {
   try {
     const url = new URL(fullUrl);
-    console.log(url,'url')
+    console.log(url, 'url')
     const pathname = url.pathname;
-    console.log(pathname,'path')
+    console.log(pathname, 'path')
     return decodeURIComponent(pathname.substring(1));
   } catch (error) {
     console.error("Error extracting key from URL:", error);
@@ -302,8 +302,8 @@ const generateMultipleSignedUrls = async (urls, expiresIn = 3600) => {
 
 module.exports = {
   upload, deleteFileFromStorage, deleteVideoFromStorage, deleteLessonFromStorage, setCourseEditTimeout,
-  memoryMonitor,handleMulterError,
-  generateSignedVideoUrl,extractKeyFromUrl,generateMultipleSignedUrls,
+  memoryMonitor, handleMulterError,
+  generateSignedVideoUrl, extractKeyFromUrl, generateMultipleSignedUrls,
   s3Client
 };
 
