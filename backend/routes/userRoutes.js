@@ -48,7 +48,8 @@ const {
   getCourseWithProgress,
   getLessonStatuses,
   markVideoAsCompleted,
-  getVideoProgress
+  getVideoProgress,
+  getWorkshopCourses
 } = require("../controllers/courseController");
 const { getCoupon } = require("../controllers/couponController");
 
@@ -95,10 +96,11 @@ userroute.get("/about", getAboutContent);
 userroute.get('/alumni', getAllAlumni);
 userroute.get('/offline', getOffline)
 userroute.get('/courses/:courseId', viewCourse)
-userroute.get('/lesson-status/:courseId',authenticateUser,getLessonStatuses)
-userroute.get('/lesson-progress/:courseId',authenticateAdmin,getCourseWithProgress)
-userroute.get('/check-payment',authenticateUser,checkPayment)
-userroute.get('/course-video/:courseId',getVideoProgress)
+userroute.get('/lesson-status/:courseId', authenticateUser, getLessonStatuses)
+userroute.get('/lesson-progress/:courseId', authenticateAdmin, getCourseWithProgress)
+userroute.get('/check-payment', authenticateUser, checkPayment)
+userroute.get('/course-video/:courseId', getVideoProgress)
+userroute.get('/workshops', getWorkshopCourses)
 
 // POST Routes
 userroute.post("/register", userRegister);
@@ -115,14 +117,14 @@ userroute.post("/confirm-payment", authenticateUser, createPayment);
 userroute.post("/verify", authenticateUser, verifyPayment);
 userroute.post("/initial-status", authenticateUser, updateCoursesToNotStarted);
 userroute.post("/enquiry", sendMessage);
-userroute.post('/verify-payment',paymentStatus)
-userroute.post('/course-video',markVideoAsCompleted)
+userroute.post('/verify-payment', paymentStatus)
+userroute.post('/course-video', markVideoAsCompleted)
 
 //PUT Routes
 userroute.put("/profile", authenticateUser, updateProfile);
 userroute.put("/remove/:courseId", authenticateUser, removeFromCart);
 userroute.put("/update-qa", authenticateUser, updateQA);
-userroute.put('/delete-profile',authenticateUser,deleteProfileImage)
+userroute.put('/delete-profile', authenticateUser, deleteProfileImage)
 
 userroute.patch('/markread/:id', authenticateUser, markRead)
 

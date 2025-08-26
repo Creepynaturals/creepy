@@ -290,6 +290,12 @@ export const userApi = createApi({
         method: "GET",
       }),
     }),
+    getAllWorkshops: builder.query({
+      query: () => ({
+        url: `/workshops`,
+        method: "GET",
+      }),
+    }),
     getUserHeroSection: builder.query({
       query: () => "/home",
     }),
@@ -299,6 +305,7 @@ export const userApi = createApi({
     getUserAboutContent: builder.query({
       query: () => "/about",
     }),
+
     markNotificationAsRead: builder.mutation({
       query: (id) => ({
         url: `markread/${id}`,
@@ -313,7 +320,7 @@ export const userApi = createApi({
         `/lesson-status/${courseId}?`,
     }),
     getVideoStatuses: builder.query({
-      query: ({ userId,courseId }) =>
+      query: ({ userId, courseId }) =>
         `/course-video/${courseId}?userId=${userId}`,
     }),
     deleteProfileImage: builder.mutation({
@@ -331,6 +338,7 @@ export const userApi = createApi({
         body: data,
       }),
     }),
+
   }),
 });
 
@@ -383,5 +391,6 @@ export const {
   useGetPaymentStatusQuery,
   useVerifyPhoneMutation,
   useGetVideoStatusesQuery,
-  useMarkVideoAsCompletedMutation
+  useMarkVideoAsCompletedMutation,
+  useGetAllWorkshopsQuery
 } = userApi;

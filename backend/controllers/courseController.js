@@ -173,6 +173,7 @@ const addCourse = async (req, res) => {
 
     const {
       course_title,
+      course_type,
       course_description,
       price,
       course_duration,
@@ -239,7 +240,7 @@ const addCourse = async (req, res) => {
         ...oldVideos
       ].filter(Boolean);
 
-      
+
 
       console.log(`Combined videos for lesson ${index}:`, combinedVideos);
 
@@ -339,6 +340,7 @@ const addCourse = async (req, res) => {
       course_image: req.files.course_image[0].location,
       course_pdf: coursePdfUrls,
       course_type: 'Online',
+      type: course_type,
       qanda: processedQandA
     });
 
@@ -1640,6 +1642,21 @@ const getCourseWithProgress = async (req, res) => {
   }
 };
 
+const getWorkshopCourses = async (req, res) => {
+  console.log('hey-workshops')
+  try {
+    const workshops = await Course.find({ type: 'workshop' }).populate('category','name')
+    if (!workshops) {
+      return res.status(404).json({ message: "workshops not found!" })
+    }
+    return res.status(200).json({ workshops })
+  }
+  catch (error) {
+    console.log(error.message)
+    return res.status(500).json({ message: error.message })
+  }
+}
+
 
 
 
@@ -1674,5 +1691,6 @@ module.exports = {
   getLessonStatuses,
   getCourseWithProgress,
   getVideoProgress,
-  markVideoAsCompleted
+  markVideoAsCompleted,
+  getWorkshopCourses
 };

@@ -580,6 +580,53 @@ const changePendingStatus = async (req, res) => {
   }
 };
 
+const createWorkshopPayment = async (req, res) => {
+  try {
+    const { courseId, amount, currency } = req.body;
+    const userId = req.user._id;
+
+    if (!userId || !courseId || !amount) {
+      return res.status(400).json({ error: "Missing required fields" });
+    }
+
+    if (!Array.isArray(courseId)) {
+      return res.status(400).json({ message: "courseId must be an array" });
+    }
+
+    const options = {
+      amount: amount * 100,
+      currency: "INR",
+      receipt: `receipt_${Date.now()}`,
+      payment_capture: 1
+
+    };
+
+    const order = await razorpay.orders.create(options);
+    const coursesArray = courseId.map((id) => ({ course: id }));
+
+    const purchase = new Purchase({
+      user: userId,
+      courses: coursesArray,
+      bookingType: "Online",
+      amount,
+      currency,
+      payment: {
+        razorpayOrderId: order.id,
+        status: "Pending",
+      },
+    });
+
+    await purchase.save();
+
+    res
+      .status(200)
+      .json({ message: "Payment verified successfully!", purchase });
+  } catch (error) {
+    console.log("Error creating payment:", error.message);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+};
+
 module.exports = {
   createPayment,
   verifyPayment,

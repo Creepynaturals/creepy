@@ -46,6 +46,7 @@ import SyllabusDescription from "../../frontend/src/users/Pages/SyllabusDescript
 import TermsandCondition from "./users/Pages/TermsandCondition";
 import PrivacyPolicy from "./users/Pages/PrivacyPolicy";
 import RefundPolicy from "./users/Pages/RefundPolicy";
+import Workshop from "./users/Pages/Workshop";
 
 
 const seoConfig = {
@@ -133,7 +134,7 @@ const SEOHead = ({ path }) => {
   const description = seo.description || seoConfig.defaultDescription;
   const keywords = seo.keywords || seoConfig.defaultKeywords;
   const canonicalUrl = `${seoConfig.siteUrl}${path}`;
-  console.log(canonicalUrl,'url')
+  console.log(canonicalUrl, 'url')
 
   return (
     <Helmet>
@@ -192,7 +193,7 @@ const SEOHead = ({ path }) => {
 const AppRoutes = () => {
   const [loading, setLoading] = useState(false);
   const location = useLocation();
-  console.log(location.pathname,'name-path')
+  console.log(location.pathname, 'name-path')
 
 
 
@@ -206,7 +207,8 @@ const AppRoutes = () => {
     "/syllabus",
     "/terms-and-conditions",
     "/privacy-policy",
-    "/refund-policy"
+    "/refund-policy",
+    "/workshop"
   ];
 
   useEffect(() => {
@@ -260,6 +262,7 @@ const AppRoutes = () => {
         <Route path="/syllabus" element={<Syllabus />} />
         <Route path="/blog/:id" element={<BlogDetail />} />
         <Route path="/courses" element={<Course />} />
+        <Route path="/workshop" element={<Workshop />} />
         <Route path="/course-details/:id" element={<CourseDescription />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/login" element={<LoginForm />} />

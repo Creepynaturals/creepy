@@ -497,6 +497,7 @@ const CourseModal = ({
       formData.append("category", values.category);
       formData.append("price", values.price);
       formData.append("course_duration", values.duration);
+      formData.append("course_type", values.course_type);
 
       if (courseImage && courseImage.length > 0) {
         formData.append("course_image", courseImage[0].originFileObj || courseImage[0]);
@@ -585,6 +586,11 @@ const CourseModal = ({
     }
   };
 
+  const typeValues = [
+    { label: "course", value: 'course' },
+    { label: "workshop", value: 'workshop' }
+  ]
+
   return (
     <>
       {/* Course Details Modal */}
@@ -636,6 +642,17 @@ const CourseModal = ({
             ]}
           >
             <Input placeholder="Enter course name" maxLength={60} showCount />
+          </Form.Item>
+          <Form.Item
+            label="Course Type"
+            name="course_type"
+            rules={[{ required: true, message: "Please select course type" }]}
+          >
+            <Select placeholder="Select course type"
+              options={typeValues}
+              defaultValue="course"
+            />
+
           </Form.Item>
 
           <Form.Item
@@ -1157,7 +1174,7 @@ const CourseModal = ({
                             </Select>
                           </Form.Item>
 
-                         
+
                         </div>
                       </Card>
                     ))}

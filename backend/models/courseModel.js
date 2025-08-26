@@ -67,12 +67,12 @@ const courseModel = mongoose.Schema({
                 type: String,
                 required: true,
             },
-            options: { 
+            options: {
                 type: [String],
                 required: true,
                 validate: {
                     validator: function (v) {
-                        return v && v.length > 1; 
+                        return v && v.length > 1;
                     },
                     message: 'A question must have at least two options.',
                 },
@@ -107,6 +107,11 @@ const courseModel = mongoose.Schema({
     }],
     certficates: {
         type: String
+    },
+    type: {
+        type: String,
+        enum: ['course', 'workshop'],
+        default: 'course'
     },
     keyPoints: [{
         type: String
