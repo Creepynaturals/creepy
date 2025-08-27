@@ -106,6 +106,22 @@ export const userApi = createApi({
         credentials: "include",
       }),
     }),
+    createWorkshopPayment: builder.mutation({
+      query: (paymentData) => ({
+        url: "/workshop-payment",
+        method: "POST",
+        body: paymentData,
+        credentials: "include",
+      }),
+    }),
+    verifyWorkshopPayment: builder.mutation({
+      query: (paymentData) => ({
+        url: "/verify-workshop",
+        method: "POST",
+        body: paymentData,
+        credentials: "include",
+      }),
+    }),
     getCart: builder.query({
       query: () => ({
         url: "/cart",
@@ -392,5 +408,7 @@ export const {
   useVerifyPhoneMutation,
   useGetVideoStatusesQuery,
   useMarkVideoAsCompletedMutation,
-  useGetAllWorkshopsQuery
+  useGetAllWorkshopsQuery,
+  useCreateWorkshopPaymentMutation,
+  useVerifyWorkshopPaymentMutation
 } = userApi;

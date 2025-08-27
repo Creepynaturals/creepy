@@ -115,7 +115,7 @@ const courseModel = mongoose.Schema({
     },
     keyPoints: [{
         type: String
-    }]
+    }],
 }, { timestamps: true });
 
 const Course = mongoose.model('Course', courseModel);

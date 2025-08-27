@@ -18,24 +18,45 @@ import {
     CloseCircleOutlined,
     EyeOutlined,
     ShoppingCartOutlined,
+    PayCircleOutlined,
 } from "@ant-design/icons";
+
 import { motion } from "framer-motion";
 
 import Header from "../../../../frontend/src/users/Global/Header";
+import WorkShopPayment from "../Components/WorkshopPayment";
 import CustomFooter from "../../../../frontend/src/users/Global/Footer";
 import { useGetAllWorkshopsQuery } from "../../../../frontend/src/Slices/UserApi"
+
 const { Option } = Select;
 
-
 const Workshop = () => {
-
     const { data, isLoading, error } = useGetAllWorkshopsQuery();
     const [isLoaded, setIsLoaded] = useState(false);
 
-    console.log(data, 'workshop-data')
-    const workshops = data?.workshops
-    console.log(workshops, 'workshops')
+    console.log(data, 'workshop-data');
+    const workshops = data?.workshops || []; 
+    console.log(workshops, 'workshops');
+
     const [searchTerm, setSearchTerm] = useState("");
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [paidWorkshop,setPaidWorkshop] = useState([]);
+
+
+    useEffect(() => {
+        if (workshops && workshops.length > 0) {
+            setIsLoaded(true);
+        }
+    }, [workshops]);
+
+    const handleViewCourseDetails = (courseId) => {
+        console.log('Viewing course details for:', courseId);
+    };
+
+    const handleConfirmPayment = (course) => {
+      setIsModalOpen(true)
+      setPaidWorkshop(course)
+    };
 
     const headerVariants = {
         hidden: { opacity: 0, y: -50 },
@@ -86,6 +107,9 @@ const Workshop = () => {
         },
     };
 
+    if (error) {
+        console.error('Workshop API Error:', error);
+    }
 
     return (
         <>
@@ -150,45 +174,7 @@ const Workshop = () => {
                             maxWidth: "350px",
                         }}
                     >
-                        {/* <Input
-                            placeholder="Search Workshops..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            style={{
-                                border: "none",
-                                flex: 1,
-                                padding: "10px 15px",
-                                fontSize: "16px",
-                                outline: "none",
-                                paddingRight: "35px",
-                            }}
-                        /> */}
-                        {/* 
-                        {searchTerm && (
-                            <CloseCircleOutlined
-                                onClick={() => setSearchTerm("")}
-                                style={{
-                                    position: "absolute",
-                                    right: "50px",
-                                    fontSize: "18px",
-                                    color: "#006d75",
-                                    cursor: "pointer",
-                                }}
-                            />
-                        )}
-
-                        <Button
-                            type="primary"
-                            shape="circle"
-                            icon={<SearchOutlined />}
-                            style={{
-                                background: "#006d75",
-                                border: "none",
-                                marginRight: "5px",
-                                width: "40px",
-                                height: "40px",
-                            }}
-                        /> */}
+                        {/* Search functionality commented out */}
                     </div>
                 </motion.div>
 
@@ -198,7 +184,6 @@ const Workshop = () => {
                         gutter={[16, 16]}
                         style={{ marginBottom: "20px" }}
                     >
-
                         <Col xs={24} sm={16} md={12} lg={4}>
                             <Button
                                 type="primary"
@@ -208,29 +193,29 @@ const Workshop = () => {
                                     backgroundColor: "#006d75",
                                     border: "none",
                                 }}
-                                href={
-                                    "/Creepys Program Catalog.pdf"
-                                }
+                                href={"/Creepys Program Catalog.pdf"}
                             >
                                 Offline Course Download PDF
                             </Button>
                         </Col>
                     </Row>
 
-
                     {isLoading ? (
                         <div style={{ textAlign: "center", padding: "50px" }}>
                             <Spin size="large" />
                         </div>
                     ) : error ? (
-                        <Empty description="Failed to load Course" />
-                    ) : workshops.length === 0 ? (
+                        <div style={{ textAlign: "center", padding: "50px" }}>
+                            <Empty description="Failed to load Workshops" />
+                            <p>Error: {error?.message || 'Unknown error occurred'}</p>
+                        </div>
+                    ) : !workshops || workshops.length === 0 ? (
                         <Empty description="No Workshops found" />
                     ) : (
                         <motion.div
                             variants={containerVariants}
                             initial="hidden"
-                            animate={isLoaded ? "visible" : "hidden"}
+                            animate="visible" // Changed from conditional to always visible
                         >
                             <Row gutter={[24, 24]} justify="center">
                                 {workshops.map((course, index) => (
@@ -245,6 +230,7 @@ const Workshop = () => {
                                                         src={course.course_image}
                                                         style={{ height: "180px", objectFit: "cover" }}
                                                         preview={false}
+                                                        fallback="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMIAAADDCAYAAADQvc6UAAABRWlDQ1BJQ0MgUHJvZmlsZQAAKJFjYGASSSwoyGFhYGDIzSspCnJ3UoiIjFJgf8LAwSDCIMogwMCcmFxc4BgQ4ANUwgCjUcG3awyMIPqyLsis7PPOq3QdDFcvjV3jOD1boQVTPQrgSkktTgbSf4A4LbmgqISBgTEFyFYuLykAsTuAbJEioKOA7DkgdjqEvQHEToKwj4DVhAQ5A9k3gGyB5IxEoBmML4BsnSQk8XQkNtReEOBxcfXxUQg1Mjc0dyHgXNJBSWpFCYh2zi+oLMpMzyhRcASGUqqCZ16yno6CkYGRAQMDKMwhqj/fAIcloxgHQqxAjIHBEugw5sUIsSQpBobtQPdLciLEVJYzMPBHMDBsayhILEqEO4DxG0txmrERhM29nYGBddr//5/DGRjYNRkY/l7////39v///y4Dmn+LgeHANwDrkl1AuO+pmgAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAwqADAAQAAAABAAAAwwAAAAD9b/HnAAAHlklEQVR4Ae3dP3Ik1RnG4W+FgYxN...truncated"
                                                     />
                                                 }
                                                 style={{
@@ -273,7 +259,7 @@ const Workshop = () => {
                                                     <Typography.Text
                                                         style={{ fontSize: "14px", color: "#888" }}
                                                     >
-                                                        <strong>Category:</strong> {course.category?.name}
+                                                        <strong>Category:</strong> {course.category?.name || 'N/A'}
                                                     </Typography.Text>
                                                     <Typography.Text
                                                         style={{ display: "block", marginTop: "10px" }}
@@ -293,7 +279,7 @@ const Workshop = () => {
                                                         <strong style={{ color: "#006d75" }}>
                                                             Lessons:
                                                         </strong>{" "}
-                                                        {course.lessons?.length}
+                                                        {course.lessons?.length || 0}
                                                     </Typography.Text>
                                                 </div>
                                                 <Space
@@ -312,11 +298,11 @@ const Workshop = () => {
                                                         block
                                                         onClick={() => handleViewCourseDetails(course._id)}
                                                     >
-                                                        View Course Details
+                                                        View Workshop Details
                                                     </Button>
                                                     <Button
                                                         type="primary"
-                                                        icon={<ShoppingCartOutlined />}
+                                                        icon={<PayCircleOutlined />}
                                                         style={{
                                                             backgroundColor: "#006d75",
                                                             color: "white",
@@ -324,9 +310,9 @@ const Workshop = () => {
                                                             borderRadius: "18px",
                                                         }}
                                                         block
-                                                        onClick={() => handleAddToCart(course)}
+                                                        onClick={() => handleConfirmPayment(course)}
                                                     >
-                                                        Add to Cart
+                                                        Confirm Payment
                                                     </Button>
                                                 </Space>
                                             </Card>
@@ -339,6 +325,12 @@ const Workshop = () => {
                 </div>
             </div>
 
+            <WorkShopPayment
+                isModalOpen={isModalOpen}
+                closeModal={() => setIsModalOpen(false)}
+                item={paidWorkshop}
+            />
+
             <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -347,7 +339,7 @@ const Workshop = () => {
                 <CustomFooter />
             </motion.div>
         </>
-    )
-}
+    );
+};
 
-export default Workshop
+export default Workshop;

@@ -4,8 +4,10 @@ const purchaseSchema = new mongoose.Schema(
   {
     user: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
+      ref: 'User',
+      required: function () {
+        return !this.guestDetails;
+      }
     },
     courses: [
       {
@@ -80,6 +82,14 @@ const purchaseSchema = new mongoose.Schema(
     adminVerifiedAt: {
       type: Date,
       default: Date.now,
+    },
+    guestDetails: {
+      email: String,
+    },
+    course_type:{
+      type:String,
+      enum:['course','workshop'],
+      default:'course'
     },
   },
   { timestamps: true }

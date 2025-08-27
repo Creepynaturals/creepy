@@ -188,20 +188,29 @@ const Payments = () => {
     },
     {
       title: "User Name",
-      dataIndex: ["user", "username"],
+      dataIndex: ["user", "username"], // still keeps sorting/filtering aligned
       key: "username",
       align: "center",
-
-      render: (username) => username || "N/A",
+      render: (_, record) => {
+        if (record.guestDetails) {
+          return record.guestDetails.name || "Guest";
+        }
+        return record.user?.username || "N/A";
+      },
     },
     {
       title: "Email",
       dataIndex: ["user", "email"],
       key: "email",
       align: "center",
-
-      render: (email) => email || "N/A",
+      render: (_, record) => {
+        if (record.guestDetails) {
+          return record.guestDetails.email || "N/A";
+        }
+        return record.user?.email || "N/A";
+      },
     },
+
     {
       title: "Amount",
       dataIndex: "amount",
@@ -214,6 +223,12 @@ const Payments = () => {
       title: "Booking Type",
       dataIndex: "bookingType",
       key: "bookingType",
+      align: "center",
+    },
+    {
+      title: "Course Type",
+      dataIndex: "course_type",
+      key: "course_type",
       align: "center",
     },
     {

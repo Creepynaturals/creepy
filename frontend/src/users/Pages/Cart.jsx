@@ -379,7 +379,7 @@ const Cart = () => {
         closeModal={() => setIsModalOpen(false)}
         cart={{ courses: cartItems }}
         discountedTotal={discountedTotal}
-         refetch={ refetch}
+        refetch={ refetch}
       />
     </Row>
   );

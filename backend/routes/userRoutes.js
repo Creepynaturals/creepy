@@ -31,7 +31,9 @@ const {
   createPayment,
   verifyPayment,
   checkPayment,
-  paymentStatus
+  paymentStatus,
+  createWorkshopPayment,
+  verifyWorkshopPayment,
 } = require("../controllers/paymentController");
 
 const {
@@ -119,6 +121,8 @@ userroute.post("/initial-status", authenticateUser, updateCoursesToNotStarted);
 userroute.post("/enquiry", sendMessage);
 userroute.post('/verify-payment', paymentStatus)
 userroute.post('/course-video', markVideoAsCompleted)
+userroute.post('/workshop-payment',createWorkshopPayment)
+userroute.post('/verify-workshop',verifyWorkshopPayment)
 
 //PUT Routes
 userroute.put("/profile", authenticateUser, updateProfile);
