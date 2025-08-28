@@ -20,6 +20,7 @@ import {
     ShoppingCartOutlined,
     PayCircleOutlined,
 } from "@ant-design/icons";
+import { useNavigate } from "react-router-dom";
 
 import { motion } from "framer-motion";
 
@@ -32,15 +33,16 @@ const { Option } = Select;
 
 const Workshop = () => {
     const { data, isLoading, error } = useGetAllWorkshopsQuery();
+    const navigate = useNavigate();
     const [isLoaded, setIsLoaded] = useState(false);
 
     console.log(data, 'workshop-data');
-    const workshops = data?.workshops || []; 
+    const workshops = data?.workshops || [];
     console.log(workshops, 'workshops');
 
     const [searchTerm, setSearchTerm] = useState("");
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [paidWorkshop,setPaidWorkshop] = useState([]);
+    const [paidWorkshop, setPaidWorkshop] = useState([]);
 
 
     useEffect(() => {
@@ -50,12 +52,12 @@ const Workshop = () => {
     }, [workshops]);
 
     const handleViewCourseDetails = (courseId) => {
-        console.log('Viewing course details for:', courseId);
+        navigate(`/workshop-details/${courseId}`);
     };
 
     const handleConfirmPayment = (course) => {
-      setIsModalOpen(true)
-      setPaidWorkshop(course)
+        setIsModalOpen(true)
+        setPaidWorkshop(course)
     };
 
     const headerVariants = {
@@ -174,7 +176,6 @@ const Workshop = () => {
                             maxWidth: "350px",
                         }}
                     >
-                        {/* Search functionality commented out */}
                     </div>
                 </motion.div>
 
@@ -193,13 +194,14 @@ const Workshop = () => {
                                     backgroundColor: "#006d75",
                                     border: "none",
                                 }}
-                                href={"/Creepys Program Catalog.pdf"}
+                                href={
+                                    "/Creepys Program Catalog.pdf"
+                                }
                             >
                                 Offline Course Download PDF
                             </Button>
                         </Col>
                     </Row>
-
                     {isLoading ? (
                         <div style={{ textAlign: "center", padding: "50px" }}>
                             <Spin size="large" />

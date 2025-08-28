@@ -51,7 +51,8 @@ const {
   getLessonStatuses,
   markVideoAsCompleted,
   getVideoProgress,
-  getWorkshopCourses
+  getWorkshopCourses,
+  viewWorkshop
 } = require("../controllers/courseController");
 const { getCoupon } = require("../controllers/couponController");
 
@@ -103,6 +104,7 @@ userroute.get('/lesson-progress/:courseId', authenticateAdmin, getCourseWithProg
 userroute.get('/check-payment', authenticateUser, checkPayment)
 userroute.get('/course-video/:courseId', getVideoProgress)
 userroute.get('/workshops', getWorkshopCourses)
+userroute.get('/workshop/:courseId',viewWorkshop)
 
 // POST Routes
 userroute.post("/register", userRegister);

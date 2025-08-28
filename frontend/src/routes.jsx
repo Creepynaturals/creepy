@@ -47,6 +47,7 @@ import TermsandCondition from "./users/Pages/TermsandCondition";
 import PrivacyPolicy from "./users/Pages/PrivacyPolicy";
 import RefundPolicy from "./users/Pages/RefundPolicy";
 import Workshop from "./users/Pages/Workshop";
+import WorkshopDescription from "./users/Pages/WorkshopDescription";
 
 
 const seoConfig = {
@@ -264,6 +265,7 @@ const AppRoutes = () => {
         <Route path="/courses" element={<Course />} />
         <Route path="/workshop" element={<Workshop />} />
         <Route path="/course-details/:id" element={<CourseDescription />} />
+        <Route path='/workshop-details/:id' element={<WorkshopDescription/>} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/login" element={<LoginForm />} />
         <Route path="/register" element={<RegisterForm />} />

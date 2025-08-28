@@ -153,6 +153,12 @@ export const userApi = createApi({
         method: "GET",
       }),
     }),
+     getWorkshopById: builder.query({
+      query: (courseId) => ({
+        url: `/workshop/${courseId}`,
+        method: "GET",
+      }),
+    }),
     viewCourseById: builder.query({
       query: (courseId) => ({
         url: `/courses/${courseId}`,
@@ -410,5 +416,6 @@ export const {
   useMarkVideoAsCompletedMutation,
   useGetAllWorkshopsQuery,
   useCreateWorkshopPaymentMutation,
-  useVerifyWorkshopPaymentMutation
+  useVerifyWorkshopPaymentMutation,
+  useGetWorkshopByIdQuery
 } = userApi;
