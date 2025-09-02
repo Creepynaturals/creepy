@@ -194,12 +194,11 @@ const Workshop = () => {
                                     backgroundColor: "#006d75",
                                     border: "none",
                                 }}
-                                href={
-                                    "/Creepys Program Catalog.pdf"
-                                }
+                                onClick={() => window.open("/Creepys Program Catalog.pdf", "_blank")}
                             >
                                 Offline Course Download PDF
                             </Button>
+
                         </Col>
                     </Row>
                     {isLoading ? (

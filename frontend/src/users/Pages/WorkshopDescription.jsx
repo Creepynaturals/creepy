@@ -32,6 +32,7 @@ import {
     BulbOutlined,
     StarFilled,
     ArrowLeftOutlined,
+    PayCircleOutlined
 } from "@ant-design/icons";
 import { useParams, useNavigate } from "react-router-dom";
 import Header from "../../../../frontend/src/users/Global/Header";
@@ -42,6 +43,7 @@ import {
     useGetAllWorkshopsQuery,
     useGetWorkshopByIdQuery
 } from "../../../../frontend/src/Slices/UserApi";
+import WorkShopPayment from "../Components/WorkshopPayment";
 import { motion } from "framer-motion";
 
 const { TabPane } = Tabs;
@@ -54,6 +56,8 @@ const WorkshopDescription = () => {
     const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState("1");
     const { data: Courses } = useGetAllWorkshopsQuery();
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [paidWorkshop, setPaidWorkshop] = useState([]);
 
     const {
         data: courseData,
@@ -62,6 +66,11 @@ const WorkshopDescription = () => {
     } = useGetWorkshopByIdQuery(id);
 
     const course = courseData?.course || {};
+
+    const handleConfirmPayment = (course) => {
+        setIsModalOpen(true)
+        setPaidWorkshop(course)
+    };
 
     const fadeIn = {
         hidden: { opacity: 0 },
@@ -269,6 +278,21 @@ const WorkshopDescription = () => {
                                             >
                                                 ₹{course.price || 0}
                                             </Typography.Title>
+                                            <Button
+                                                type="primary"
+                                                icon={<PayCircleOutlined />}
+                                                style={{
+                                                    backgroundColor: "#006d75",
+                                                    color: "white",
+                                                    border: "none",
+                                                    borderRadius: "18px",
+                                                    marginBottom: '10px'
+                                                }}
+                                                block
+                                                onClick={() => handleConfirmPayment(course)}
+                                            >
+                                                Confirm Payment
+                                            </Button>
 
                                             <Space direction="vertical" style={{ width: "100%" }}>
 
@@ -554,22 +578,28 @@ const WorkshopDescription = () => {
                                         >
                                             <List
                                                 itemLayout="vertical"
-                                                dataSource={[...course.lessons, { isPdf: true }]}
+                                                dataSource={[
+                                                    ...course.lessons,
+                                                    ...(course.course_pdf?.length > 0
+                                                        ? [{ isPdf: true, pdfUrl: course.course_pdf[0], title: "Download PDF" }]
+                                                        : []),
+                                                ]}
                                                 renderItem={(item) => {
                                                     if (item.isPdf) {
                                                         return (
                                                             <List.Item style={{ padding: "10px 0" }}>
-                                                                <FilePdfOutlined style={{ fontSize: "18px", marginRight: "10px", color: "#ff4d4f" }} />
+                                                                <FilePdfOutlined
+                                                                    style={{ fontSize: "18px", marginRight: "10px", color: "#ff4d4f" }}
+                                                                />
                                                                 <Typography.Text
                                                                     style={{ marginLeft: "10px", color: "#1890ff", cursor: "pointer" }}
                                                                     onClick={() => window.open(item.pdfUrl, "_blank")}
                                                                 >
-                                                                    {item.title || "Download PDF"}
+                                                                    {item.title}
                                                                 </Typography.Text>
                                                             </List.Item>
                                                         );
                                                     }
-
                                                     return (
                                                         <List.Item
                                                             style={{
@@ -624,6 +654,11 @@ const WorkshopDescription = () => {
                     </Tabs>
                 </motion.div>
             </div>
+            <WorkShopPayment
+                isModalOpen={isModalOpen}
+                closeModal={() => setIsModalOpen(false)}
+                item={paidWorkshop}
+            />
             <CustomFooter />
         </>
     );
