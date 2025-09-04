@@ -126,6 +126,7 @@ const EditCourseModal = ({
         price: courseData?.price,
         duration: courseData?.course_duration,
         category: courseData?.category?._id || null,
+        course_type: courseData?.type || null
       });
 
       if (courseData.course_image) {
@@ -248,6 +249,8 @@ const EditCourseModal = ({
       const formData = new FormData();
       formData.append("course_title", values.course_title);
       formData.append("course_description", values.course_description);
+      formData.append("course_type", values.course_type);
+
       formData.append("price", values.price);
       formData.append("category", values.category);
       formData.append("duration", values.duration);
@@ -683,6 +686,18 @@ const EditCourseModal = ({
               >
                 <Input placeholder="Enter course title" />
               </Form.Item>
+
+              <Form.Item
+                label="Course Type"
+                name="course_type"
+                rules={[{ required: true, message: "Please select a course type" }]}
+              >
+                <Select placeholder="Select type">
+                  <Select.Option value="course">Course</Select.Option>
+                  <Select.Option value="workshop">Workshop</Select.Option>
+                </Select>
+              </Form.Item>
+
 
               <Form.Item
                 name="category"

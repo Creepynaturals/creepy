@@ -650,7 +650,6 @@ const CourseModal = ({
           >
             <Select placeholder="Select course type"
               options={typeValues}
-              defaultValue="course"
             />
 
           </Form.Item>

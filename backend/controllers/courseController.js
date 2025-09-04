@@ -402,7 +402,7 @@ const editCourse = async (req, res) => {
     const { courseId } = req.params;
     console.log(req.body, 'body')
 
-    const { course_title, course_description, price, category, lessons, duration, qanda } = req.body;
+    const { course_title, course_description, price, category, lessons, duration, qanda, course_type } = req.body;
 
     const course = await Course.findById(courseId)
     console.log(course, 'course')
@@ -418,6 +418,7 @@ const editCourse = async (req, res) => {
     course.price = price || course.price;
     course.course_description = course_description || course.course_description;
     course.course_duration = duration || course.course_duration;
+    course.type = course_type || course.course_type;
 
     if (req.files?.course_image?.length > 0) {
       course.course_image = req.files.course_image[0].location;
