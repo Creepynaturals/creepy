@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Form,
@@ -9,6 +9,7 @@ import {
   Row,
   Col,
   message,
+  Alert
 } from "antd";
 import { LockOutlined, MailOutlined, GoogleOutlined } from "@ant-design/icons";
 import { useGoogleLogin } from "@react-oauth/google";
@@ -28,6 +29,8 @@ const LoginForm = () => {
   const dispatch = useDispatch();
   const [login, { isLoading }] = useLoginUserMutation();
   const [googleSignin] = useGoogleLoginMutation();
+  const [forceLoginPrompt, setForceLoginPrompt] = useState(false);
+  const [lastTriedValues, setLastTriedValues] = useState(null);
 
   useEffect(() => {
     const storedUser = localStorage.getItem("userInfo");
@@ -48,13 +51,12 @@ const LoginForm = () => {
       localStorage.setItem("userInfo", JSON.stringify(userData));
       navigate("/dashboard");
     } catch (error) {
-      console.error("Login Failed:", error);
-      const errorMessage =
-        error?.data?.message ||
-        error?.error ||
-        "Login failed. Please try again.";
-
-      message.error(errorMessage);
+      if (error?.data?.requiresForceLogin) {
+        setForceLoginPrompt(true);
+        setLastTriedValues(values);
+      } else {
+        message.error(error?.data?.message || "Login failed");
+      }
     }
   };
 
@@ -229,6 +231,39 @@ const LoginForm = () => {
               </span>
             </Text>
           </Form>
+          {forceLoginPrompt && (
+            <div style={{ marginTop: "15px" }}>
+              <Alert
+                message="You're already logged in on another device."
+                description="If this was you, you can continue by forcing login. Otherwise, change your password for safety."
+                type="info"
+                showIcon
+              />
+
+              <Button
+                type="primary"
+                block
+                style={{ marginTop: "10px", backgroundColor: "#006d75" }}
+                onClick={async () => {
+                  try {
+                    const response = await login({ ...lastTriedValues, forceLogin: true }).unwrap();
+                    const { username, email, mobile, profileImage, user_type } =
+                      response.user;
+
+                    const userData = { username, email, mobile, profileImage, user_type };
+                    dispatch(setUserCredentials(userData));
+                    localStorage.setItem("userInfo", JSON.stringify(userData));
+                    navigate("/dashboard");
+                    
+                  } catch {
+                    message.error("Force login failed. Please try again.");
+                  }
+                }}
+              >
+                Force Login
+              </Button>
+            </div>
+          )}
         </div>
       </div>
 

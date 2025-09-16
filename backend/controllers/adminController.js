@@ -183,7 +183,6 @@ const getProfile = async (req, res) => {
   }
 };
 
-
 const deleteAdminImage = async (req, res) => {
   try {
     const adminId = req.admin._id;
