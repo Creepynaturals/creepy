@@ -56,6 +56,7 @@ const forgotPassword = async (req, res) => {
     }
 
     const otp = generateOTP();
+    console.log(otp,'sended-otp')
     const otpExpiry = Date.now() + 600000;
     const hashedOTP = await bcrypt.hash(otp, 10);
 

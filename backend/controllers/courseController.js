@@ -51,6 +51,7 @@ const viewCoursesUser = async (req, res) => {
     }
 
     const accessibleLessons = await getAccessibleLessons(userId, courseId);
+    console.log(accessibleLessons, 'lessons')
 
     if (accessibleLessons.length === 0) {
       return res
@@ -914,15 +915,16 @@ const getPurchasedCourses = async (req, res) => {
     }
 
     if (user.user_type === "offline") {
-      const access = await CourseAccess.findOne({ user: userId }).populate("course");
-      if (!access || !access.course) {
+      const access = await CourseAccess.find({ user: userId }).populate("course");
+      console.log(access, 'access-course')
+      if (access.length === 0) {
         return res.status(404).json({ message: "Accessible course not found!" });
       }
 
       return res.status(200).json({
         purchases: [
           {
-            courses: [{ course: access.course }],
+            courses: access.map((a) => ({ course: a.course })),
             user,
           },
         ],
@@ -1672,6 +1674,8 @@ const viewWorkshop = async (req, res) => {
     return res.status(500).json({ message: error.message })
   }
 }
+
+
 
 
 

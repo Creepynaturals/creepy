@@ -36,15 +36,15 @@ const GrantAccessModal = ({ open, onCancel, user }) => {
     }
   }, [open]);
 
-  useEffect(() => {
-    if (grantedLessonsData?.accessRecord?.grantedLessons) {
-      setGrantedLessonIds(
-        grantedLessonsData.accessRecord.grantedLessons.map(
-          (lesson) => lesson.lessonId
-        )
-      );
-    }
-  }, [grantedLessonsData]);
+  // useEffect(() => {
+  //   if (grantedLessonsData?.accessRecord?.grantedLessons) {
+  //     setGrantedLessonIds(
+  //       grantedLessonsData.accessRecord.grantedLessons.map(
+  //         (lesson) => lesson.lessonId
+  //       )
+  //     );
+  //   }
+  // }, [grantedLessonsData]);
 
   const handleCourseChange = (courseId) => {
     setSelectedCourse(courseId);
@@ -118,19 +118,13 @@ const GrantAccessModal = ({ open, onCancel, user }) => {
           >
             <Select placeholder="Select a course" onChange={handleCourseChange}>
               {coursesData?.courses.map((course) => {
-                // Only check if granted lessons data is loaded
-                const allLessonsGranted = !grantedLessonsLoading && grantedLessonIds
-                  ? course.lessons.every(lesson => grantedLessonIds.includes(lesson._id))
-                  : false;
-
+               
                 return (
                   <Option
                     key={course._id}
                     value={course._id}
-                    disabled={allLessonsGranted}
                   >
                     {course.course_title}
-                    {allLessonsGranted && " (All Lessons Already Granted)"}
                   </Option>
                 );
               })}
@@ -156,11 +150,10 @@ const GrantAccessModal = ({ open, onCancel, user }) => {
                     <Option
                       key={lesson._id}
                       value={lesson._id}
-                      disabled={grantedLessonIds.includes(lesson._id)}
+                      
                     >
                       {lesson.title || lesson._id}{" "}
-                      {grantedLessonIds.includes(lesson._id) &&
-                        "(Already Granted)"}
+                     
                     </Option>
                   ))}
               </Select>

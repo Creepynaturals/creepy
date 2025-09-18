@@ -3,6 +3,7 @@ const CourseAccess = require("../models/accessModel");
 const getAccessibleLessons = async (userId, courseId) => {
     try {
         const accessRecord = await CourseAccess.findOne({ user: userId, course: courseId });
+        console.log(accessRecord,'recprs')
 
         if (!accessRecord) {
             return []; 
