@@ -1,11 +1,30 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { setBlockedUser, Userlogout } from "../../../frontend/src/Slices/UserSlice";
 import { message } from "antd";
+import axios from "axios";
+import store from "../Store";
 
 const baseUrl =
   import.meta.env.MODE === "development"
     ? "http://localhost:5001/api/users"
     : import.meta.env.VITE_BACKEND_URL;
+
+
+const logoutHandler = async (api) => {
+  const state = api.getState(); // dynamically read state
+  const userInfo = state.userAuth?.userInfo;
+  const isLoggedIn = !!userInfo;
+  try {
+    await axios.post(`${baseUrl}/logout`, {}, { withCredentials: true });
+  } catch (err) {
+    console.error("Logout API failed:", err);
+  } finally {
+    api?.dispatch(Userlogout());
+    localStorage.removeItem("userInfo");
+    sessionStorage.clear();
+    window.location.href = "/login";
+  }
+};
 
 const baseQueryWithErrorHandling = fetchBaseQuery({
   baseUrl,
@@ -37,6 +56,13 @@ const baseQueryWithReauth = async (args, api, extraOptions) => {
 
       return result;
     }
+
+    if (status === 401 && isLoggedIn) {
+      message.error("Session expired. Please log in again.");
+      await logoutHandler(api);
+      return result;
+    }
+
   }
 
   return result;
@@ -153,7 +179,7 @@ export const userApi = createApi({
         method: "GET",
       }),
     }),
-     getWorkshopById: builder.query({
+    getWorkshopById: builder.query({
       query: (courseId) => ({
         url: `/workshop/${courseId}`,
         method: "GET",
