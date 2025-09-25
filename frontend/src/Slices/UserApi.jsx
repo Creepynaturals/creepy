@@ -11,9 +11,6 @@ const baseUrl =
 
 
 const logoutHandler = async (api) => {
-  const state = api.getState(); // dynamically read state
-  const userInfo = state.userAuth?.userInfo;
-  const isLoggedIn = !!userInfo;
   try {
     await axios.post(`${baseUrl}/logout`, {}, { withCredentials: true });
   } catch (err) {
@@ -33,6 +30,9 @@ const baseQueryWithErrorHandling = fetchBaseQuery({
 
 const baseQueryWithReauth = async (args, api, extraOptions) => {
   let result = await baseQueryWithErrorHandling(args, api, extraOptions);
+  const state = api.getState();
+  const userInfo = state.userAuth?.userInfo;
+  const isLoggedIn = !!userInfo;
 
   if (result.error) {
     const { status, data } = result.error;
