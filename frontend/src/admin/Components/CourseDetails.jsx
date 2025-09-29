@@ -62,16 +62,26 @@ const CourseDetails = () => {
   const currentVideos = getCurrentLessonVideos();
   const currentVideoUrl = currentVideos[currentVideoIndex];
 
-  const formatVideoUrl = (video) => {
-    if (!video) return '';
+  const formatVideoUrl = (urlData) => {
+    console.log(urlData, 'data-url')
+    if (!urlData) return '';
 
-    const url = typeof video === 'string' ? video : video.url;
+    if (typeof urlData === 'object' && urlData.url) {
+      const url = urlData.url;
+      if (typeof url === 'string' && !url.startsWith('http://') && !url.startsWith('https://')) {
+        return `https://${url}`;
+      }
+      return url;
+    }
 
-    if (!url) return '';
+    if (typeof urlData === 'string') {
+      if (!urlData.startsWith('http://') && !urlData.startsWith('https://')) {
+        return `https://${urlData}`;
+      }
+      return urlData;
+    }
 
-    return url.startsWith('http')
-      ? url
-      : `https://${url.replace(/^https?:\/\//, '')}`;
+    return '';
   };
 
 
@@ -236,26 +246,27 @@ const CourseDetails = () => {
                     poster={course.course_image}
                     onPlay={handleVideoPlay}
                     onPause={handleVideoPause}
+                    crossOrigin="anonymous"
                     style={{
                       width: "100%",
                       height: "100%",
                       objectFit: "cover",
                     }}
                   >
-                    {/* Video source */}
                     <source
-                      src={formatVideoUrl(currentVideoUrl?.url || currentVideoUrl)}
+                      src={formatVideoUrl(
+                        typeof currentVideoUrl === 'object' ? currentVideoUrl.url : currentVideoUrl
+                      )}
                       type="video/mp4"
                     />
 
-                    {/* English subtitles / CC */}
-                    {currentVideoUrl?.vtt && (
+                    {currentVideoUrl?.vtt && typeof currentVideoUrl === 'object' && (
                       <track
                         src={formatVideoUrl(currentVideoUrl.vtt)}
-                        kind="subtitles"     // or 'captions' if you want CC
+                        kind="captions"        
                         srcLang="en"
                         label="English"
-                        default               // enables captions by default
+                        default                
                       />
                     )}
 
@@ -355,10 +366,17 @@ const CourseDetails = () => {
           <Card title="Course Lessons" className="course-content-card">
             <Collapse accordion>
               {course.lessons.map((lesson, index) => {
+                // When processing lessons
                 const lessonVideos = Array.isArray(lesson.video_url)
-                  ? lesson.video_url.filter(url => url)
+                  ? lesson.video_url.filter(url => url).map(url => {
+                    // Normalize to always return object format
+                    if (typeof url === 'string') {
+                      return { url: url, vtt: null, title: null };
+                    }
+                    return url;
+                  })
                   : lesson.video_url
-                    ? [lesson.video_url]
+                    ? [typeof lesson.video_url === 'string' ? { url: lesson.video_url, vtt: null, title: null } : lesson.video_url]
                     : [];
 
                 return (
