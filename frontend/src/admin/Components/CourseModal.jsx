@@ -167,6 +167,7 @@ const CourseModal = ({
         duration: 0,
         videos: [],
         attachments: [],
+        vtts: [],
       },
     ]);
   };
@@ -548,6 +549,28 @@ const CourseModal = ({
           });
         }
 
+        if (lesson.vtts && lesson.vtts.length > 0) {
+          console.log(lesson.vtts,'vtts')
+          lesson.vtts.forEach((vtt, vttIndex) => {
+            let fileObj = vtt.originFileObj || vtt;
+
+            formData.append(
+              "lesson_vtts",
+              fileObj,
+              `lesson_${index}_video_${vttIndex}.vtt`
+            );
+
+            if (vtt.displayName || vtt.name) {
+              formData.append(
+                `lesson_vtt_names[${index}][${vttIndex}]`,
+                vtt.displayName || vtt.name
+              );
+            }
+          });
+        }
+
+
+
         if (lesson.attachments && lesson.attachments.length > 0) {
           lesson.attachments.forEach((attachment, pdfIndex) => {
             if (attachment.originFileObj) {
@@ -576,6 +599,8 @@ const CourseModal = ({
 
       });
 
+      console.log(formData, 'form-data')
+
       const response = await addCourse(formData).unwrap();
       message.success("Course created successfully!");
       resetForm();
@@ -590,6 +615,26 @@ const CourseModal = ({
     { label: "course", value: 'course' },
     { label: "workshop", value: 'workshop' }
   ]
+
+  const handleVttUpload = (lessonIndex, info) => {
+    const files = info.fileList.map((f) => ({
+      uid: f.uid,
+      name: f.name,
+      displayName: f.name,
+      originFileObj: f.originFileObj,
+    }));
+
+    const updatedLessons = [...lessons];
+    updatedLessons[lessonIndex].vtts = files;
+    setLessons(updatedLessons);
+  };
+
+  const removeVtt = (lessonIndex, uid) => {
+    const updatedLessons = [...lessons];
+    updatedLessons[lessonIndex].vtts = updatedLessons[lessonIndex].vtts.filter((f) => f.uid !== uid);
+    setLessons(updatedLessons);
+  };
+
 
   return (
     <>
@@ -933,6 +978,53 @@ const CourseModal = ({
                         </div>
                       )}
                     </Form.Item>
+                    <Form.Item label="Subtitle Files (.vtt)">
+                      <Upload
+                        accept=".vtt"
+                        beforeUpload={() => false}
+                        onChange={(info) => handleVttUpload(index, info)}
+                        multiple
+                        fileList={lesson.vtts?.map((file) => ({
+                          uid: file.uid || file.name,
+                          name: file.displayName || file.name,
+                          status: 'done',
+                        })) || []}
+                      >
+                        <Button icon={<UploadOutlined />}>
+                          Upload Subtitles
+                        </Button>
+                      </Upload>
+
+                      {lesson.vtts && lesson.vtts.length > 0 && (
+                        <div style={{ marginTop: '16px' }}>
+                          <h4>Uploaded VTT Files:</h4>
+                          <List
+                            size="small"
+                            dataSource={lesson.vtts}
+                            renderItem={(file, fileIndex) => (
+                              <List.Item key={file.uid}>
+                                <Card size="small" style={{ width: '100%' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                    <span>{file.displayName || file.name}</span>
+                                    <Space>
+                                      <Tooltip title="Remove VTT">
+                                        <Button
+                                          size="small"
+                                          danger
+                                          icon={<DeleteOutlined />}
+                                          onClick={() => removeVtt(index, file.uid)}
+                                        />
+                                      </Tooltip>
+                                    </Space>
+                                  </div>
+                                </Card>
+                              </List.Item>
+                            )}
+                          />
+                        </div>
+                      )}
+                    </Form.Item>
+
 
                     <Form.Item label="PDF Attachments">
                       <Upload

@@ -223,8 +223,21 @@ const addCourse = async (req, res) => {
 
 
     const processedLessons = parsedLessons.map((lesson, index) => {
-      const newVideos = videoMap[index] || [];
-      console.log(`Processing lesson ${index} with videos:`, newVideos);
+      const newVideos = videoMap[index] || []; // array of video file URLs
+      const vttFiles = req.files?.lesson_vtts || []; // <-- assume you upload vtt files also
+      console.log(vttFiles,'vtt')
+
+      // Map vtt files by lesson + video
+      const vttMap = {};
+      vttFiles.forEach((file) => {
+        const match = file.originalname.match(/lesson_(\d+)_video_(\d+)\.vtt/);
+        if (match) {
+          const lessonIndex = parseInt(match[1]);
+          const videoIndex = parseInt(match[2]);
+          if (!vttMap[lessonIndex]) vttMap[lessonIndex] = {};
+          vttMap[lessonIndex][videoIndex] = file.location; // s3 url for vtt
+        }
+      });
 
       const existingVideoUrls = [];
       if (lesson.video_urls) {
@@ -233,17 +246,27 @@ const addCourse = async (req, res) => {
         });
       }
 
-      const oldVideos = Array.isArray(lesson.video_url) ? lesson.video_url : (lesson.video_url ? [lesson.video_url] : []);
+      const oldVideos = Array.isArray(lesson.video_url)
+        ? lesson.video_url
+        : (lesson.video_url ? [lesson.video_url] : []);
 
+      // Merge everything → but turn into objects
       const combinedVideos = [
         ...newVideos,
         ...existingVideoUrls,
         ...oldVideos
-      ].filter(Boolean);
-
-
-
-      console.log(`Combined videos for lesson ${index}:`, combinedVideos);
+      ]
+        .filter(Boolean)
+        .map((video, vidIndex) => {
+          // If it's already object, keep as is
+          if (typeof video === "object" && video.url) return video;
+          // Else wrap into { url, vtt }
+          return {
+            url: video,
+            vtt: vttMap[index]?.[vidIndex] || null,
+            title: `Lesson ${index + 1} Video ${vidIndex + 1}`
+          };
+        });
 
       let lessonDuration = lesson.duration || "0";
       if (typeof lessonDuration === 'string' && lessonDuration.includes(":")) {

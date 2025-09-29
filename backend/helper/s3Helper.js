@@ -26,6 +26,7 @@ const upload = multer({
     acl: "public-read",
     contentType: multerS3.AUTO_CONTENT_TYPE,
     key: (req, file, cb) => {
+      console.log(file,'file')
       console.log("🚀 Uploading file with fieldname:", file.fieldname);
       console.log("📂 Original filename:", file.originalname);
       let folder = "uploads";
@@ -55,13 +56,14 @@ const upload = multer({
         folder = "lms-pdfs";
       } else if (file.fieldname === "credentialsImage") {
         folder = "about-images";
+      } else if (file.fieldname === "lesson_vtts") {
+        folder = "lms-vtts";
       } else if (
         file.fieldname === "policyPdf" ||
         file.fieldname === "founderProfilePdf"
       ) {
         folder = "about-pdfs";
       }
-
       cb(null, `${folder}/${Date.now()}_${file.originalname}`);
     },
   }),
@@ -83,6 +85,7 @@ const upload = multer({
   { name: "credentialsImage", maxCount: 1 },
   { name: "policyPdf", maxCount: 1 },
   { name: "founderProfilePdf", maxCount: 1 },
+  { name: "lesson_vtts", maxCount: 100 },
 ]);
 
 const handleMulterError = (error, req, res, next) => {

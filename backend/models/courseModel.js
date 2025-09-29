@@ -36,9 +36,11 @@ const courseModel = mongoose.Schema({
                 type: String,
             },
             video_url:
-                [{
-                    type: String,
-                }],
+                [
+                    {
+                         type: mongoose.Schema.Types.Mixed,
+                    }
+                ],
             duration:
             {
                 type: Number,

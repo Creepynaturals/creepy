@@ -62,11 +62,18 @@ const CourseDetails = () => {
   const currentVideos = getCurrentLessonVideos();
   const currentVideoUrl = currentVideos[currentVideoIndex];
 
-  // Format video URL
-  const formatVideoUrl = (url) => {
+  const formatVideoUrl = (video) => {
+    if (!video) return '';
+
+    const url = typeof video === 'string' ? video : video.url;
+
     if (!url) return '';
-    return url.startsWith('http') ? url : `https://${url.replace(/^https?:\/\//, '')}`;
+
+    return url.startsWith('http')
+      ? url
+      : `https://${url.replace(/^https?:\/\//, '')}`;
   };
+
 
 
 
@@ -235,12 +242,27 @@ const CourseDetails = () => {
                       objectFit: "cover",
                     }}
                   >
+                    {/* Video source */}
                     <source
-                      src={formatVideoUrl(currentVideoUrl)}
+                      src={formatVideoUrl(currentVideoUrl?.url || currentVideoUrl)}
                       type="video/mp4"
                     />
+
+                    {/* English subtitles / CC */}
+                    {currentVideoUrl?.vtt && (
+                      <track
+                        src={`http://localhost:5001/api/proxy/vtt/${course._id}/${currentLessonIndex}/${currentVideoIndex}`}
+                        kind="subtitles"
+                        srcLang="en"
+                        label="English"
+                        default
+                      />
+                    )}
+
+
                     Your browser does not support the video tag.
                   </video>
+
                 </div>
 
                 {/* Video Controls */}
