@@ -251,14 +251,13 @@ const CourseDetails = () => {
                     {/* English subtitles / CC */}
                     {currentVideoUrl?.vtt && (
                       <track
-                        src={`http://localhost:5001/api/proxy/vtt/${course._id}/${currentLessonIndex}/${currentVideoIndex}`}
-                        kind="subtitles"
+                        src={formatVideoUrl(currentVideoUrl.vtt)}
+                        kind="subtitles"     // or 'captions' if you want CC
                         srcLang="en"
                         label="English"
-                        default
+                        default               // enables captions by default
                       />
                     )}
-
 
                     Your browser does not support the video tag.
                   </video>
