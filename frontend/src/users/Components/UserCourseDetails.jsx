@@ -45,7 +45,7 @@ const UserCourseDetails = () => {
   console.log(showReview, 'review')
 
   const { data: userData } = useGetAllUserCoursesQuery();
-  console.log(userData,'data-user')
+  console.log(userData, 'data-user')
   const user_id = userData?.purchases?.length
     ? userData.purchases[0].user
     : null;
@@ -64,11 +64,11 @@ const UserCourseDetails = () => {
   const course = data?.course;
 
   const { data: videoProgressData, isLoading: videoProgressLoading } = useGetVideoStatusesQuery(
-    { userId:userId,courseId },
-    { skip: !userId|| !courseId }
+    { userId: userId, courseId },
+    { skip: !userId || !courseId }
   );
 
-  console.log(user_id,'idddd')
+  console.log(user_id, 'idddd')
 
   console.log(course, "courses");
 
@@ -95,7 +95,15 @@ const UserCourseDetails = () => {
 
   const lessons = course?.lessons || [];
   const currentLesson = lessons[currentLessonIndex];
-  const currentVideoUrl = currentLesson?.video_url?.[currentVideoInLessonIndex];
+  const rawVideo = currentLesson?.video_url?.[currentVideoInLessonIndex];
+  const currentVideoUrl = typeof rawVideo === 'string'
+    ? rawVideo
+    : rawVideo?.video_url;
+
+  const currentVttUrl = typeof rawVideo === 'string'
+    ? null
+    : rawVideo?.vtt_url;
+    console.log(currentVttUrl,'vtt url')
 
   const [selectedPdf, setSelectedPdf] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -144,7 +152,7 @@ const UserCourseDetails = () => {
       setCompletedVideos(videoProgressData.completedVideos || {});
     }
   }, [videoProgressData]);
-  console.log(completedVideos,'videos-completed')
+  console.log(completedVideos, 'videos-completed')
 
   useEffect(() => {
     if (status?.status) {
@@ -263,9 +271,6 @@ const UserCourseDetails = () => {
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-
-    // ✅ FIXED: Don't always reset to video 0 when lesson changes
-    // Only reset if user hasn't manually selected a specific video
     setIsPlaying(false); // Assume video is paused when a new lesson is loaded
 
     // ✅ REMOVED: setCurrentVideoInLessonIndex(0); 
@@ -294,7 +299,6 @@ const UserCourseDetails = () => {
 
 
   const handlePrevious = () => {
-    // If there's a previous video in the current lesson, play that
     if (currentVideoInLessonIndex > 0) {
       setCurrentVideoInLessonIndex((prevIndex) => prevIndex - 1);
       setTimeout(() => {
@@ -305,7 +309,6 @@ const UserCourseDetails = () => {
         }
       }, 200);
     } else if (currentLessonIndex > 0) {
-      // If no previous video in current lesson, go to the last video of the previous lesson
       setCurrentLessonIndex((prevIndex) => {
         const newIndex = prevIndex - 1;
         const previousLesson = lessons[newIndex];
@@ -397,7 +400,6 @@ const UserCourseDetails = () => {
       return;
     }
 
-    // ✅ Allow access if lesson is completed
     if (isLessonCompleted) {
       setCurrentLessonIndex(lessonIndex);
       setCurrentVideoInLessonIndex(videoIndex);
@@ -405,13 +407,11 @@ const UserCourseDetails = () => {
       return;
     }
 
-    // Check if user is trying to access a lesson ahead of current progress
     if (lessonIndex > currentLessonIndex && !completedLessons[currentLesson?._id]) {
       message.warning("Please complete the current lesson before accessing the next.");
       return;
     }
 
-    // Handle same lesson video selection
     if (isSameLesson) {
       if (videoIndex <= currentVideoInLessonIndex) {
         setCurrentVideoInLessonIndex(videoIndex);
@@ -419,7 +419,6 @@ const UserCourseDetails = () => {
         return;
       }
 
-      // Check if trying to access a video ahead of current progress
       if (videoIndex > currentVideoInLessonIndex) {
         const isVideoCompleted = completedVideos?.[selectedLessonId]?.[videoIndex];
 
@@ -431,21 +430,19 @@ const UserCourseDetails = () => {
 
         const isPreviousVideoCompleted = videoIndex === 0 || completedVideos?.[selectedLessonId]?.[videoIndex - 1] ||
           (videoIndex - 1) < currentVideoInLessonIndex;
-        console.log(isPreviousVideoCompleted,'prev-video')
+        console.log(isPreviousVideoCompleted, 'prev-video')
 
         if (!isPreviousVideoCompleted) {
           message.warning("Please complete the previous video first.");
           return;
         }
 
-        // ✅ Allow access to the next video in sequence
         setCurrentVideoInLessonIndex(videoIndex);
         playVideo();
         return;
       }
     }
 
-    // Allow access to previous lessons
     if (lessonIndex < currentLessonIndex) {
       setCurrentLessonIndex(lessonIndex);
       setCurrentVideoInLessonIndex(videoIndex);
@@ -453,7 +450,6 @@ const UserCourseDetails = () => {
       return;
     }
 
-    // ✅ Handle access to future lessons (only first video if previous lesson is completed)
     if (lessonIndex === currentLessonIndex + 1 && completedLessons[currentLesson?._id]) {
       if (videoIndex === 0) {
         setCurrentLessonIndex(lessonIndex);
@@ -491,7 +487,6 @@ const UserCourseDetails = () => {
 
   const handleVideoPlay = async () => {
     setIsPlaying(true);
-    // Only mark lesson as started if it's not already completed
     if (
       currentLesson &&
       currentLesson._id &&
@@ -608,6 +603,7 @@ const UserCourseDetails = () => {
                       height="350px"
                       controls
                       controlsList="nodownload"
+                      crossOrigin="anonymous"
                       poster={course.course_image}
                       style={{ objectFit: "cover" }}
                       onContextMenu={(e) => e.preventDefault()}
@@ -630,6 +626,18 @@ const UserCourseDetails = () => {
                         type="video/mp4"
                       />
                       Your browser does not support the video tag.
+
+                      {currentVttUrl && (
+                        
+                        <track
+                          src={`${currentVttUrl}`}
+                          kind="captions"
+                          srcLang="en"
+                          label="English"
+                          default
+                        />
+                      )}
+
                     </video>
 
                     <div

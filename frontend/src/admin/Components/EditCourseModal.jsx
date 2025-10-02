@@ -19,7 +19,8 @@ import {
   Popconfirm,
   Switch,
   Tag,
-  Empty
+  Empty,
+  Alert
 } from "antd";
 import {
   PlusOutlined,
@@ -29,6 +30,7 @@ import {
   PlayCircleOutlined,
   FilePdfOutlined,
   PaperClipOutlined,
+  InfoCircleOutlined,
   QuestionCircleOutlined
 } from "@ant-design/icons";
 import {
@@ -61,6 +63,7 @@ const EditCourseModal = ({
   const [deleteAttachment] = useDeleteAttachmentFromLessonMutation();
   const [deletePdf] = useDeleteCoursePdfMutation();
   const [qanda, setQanda] = useState([]);
+  const [vttFiles, setVttFiles] = useState({});
 
   const truncateFileName = (fileName, maxLength = 25) => {
     if (!fileName || fileName.length <= maxLength) return fileName;
@@ -181,7 +184,26 @@ const EditCourseModal = ({
           name: att.pdf_url ? att.pdf_url.split("/").pop() : att.name,
           status: "done",
           isExisting: true
-        })) || []
+        })) || [],
+        vtts: (lesson.video_url || []).map((urlObj, i) => {
+          // Check if there is already a VTT for this video
+          const vttUrl = (Array.isArray(lesson.video_url) && typeof lesson.video_url[i] === 'object')
+            ? lesson.video_url[i].vtt_url
+            : null;
+
+          if (vttUrl) {
+            return {
+              uid: `existing-vtt-${index}-${i}`,
+              name: vttUrl.split("/").pop(),
+              displayName: vttUrl.split("/").pop(),
+              status: "done",
+              url: vttUrl,
+              isExisting: true,
+              videoIndex: i
+            };
+          }
+          return null; // No VTT for this video
+        }).filter(Boolean) // Remove nulls
       }));
 
       setLessons(initializedLessons);
@@ -229,6 +251,51 @@ const EditCourseModal = ({
     );
   };
 
+  const handleVttUpload = (lessonIndex, info) => {
+    const { fileList } = info;
+    const updatedLessons = [...lessons];
+    const lesson = updatedLessons[lessonIndex];
+
+    // Map fileList to track new vs existing
+    lesson.vtts = fileList.map((file, idx) => {
+      if (file.originFileObj) {
+        // New upload
+        return {
+          uid: file.uid,
+          name: file.name,
+          displayName: file.name,
+          originFileObj: file.originFileObj,
+          status: 'done',
+          videoIndex: idx,
+          isReplacement: true, // replacing or new
+        };
+      } else if (file.url) {
+        // Existing VTT
+        return {
+          uid: file.uid,
+          name: file.name,
+          displayName: file.name,
+          url: file.url,
+          status: 'done',
+          videoIndex: idx,
+          isExisting: true,
+        };
+      }
+      return null;
+    }).filter(Boolean);
+
+    setLessons(updatedLessons);
+  };
+
+
+
+  const removeVtt = (lessonIndex, uid) => {
+    const updatedLessons = [...lessons];
+    updatedLessons[lessonIndex].vtts = updatedLessons[lessonIndex].vtts.filter(f => f.uid !== uid);
+    setLessons(updatedLessons);
+  };
+
+
 
   const handleSubmit = async () => {
     try {
@@ -250,7 +317,6 @@ const EditCourseModal = ({
       formData.append("course_title", values.course_title);
       formData.append("course_description", values.course_description);
       formData.append("course_type", values.course_type);
-
       formData.append("price", values.price);
       formData.append("category", values.category);
       formData.append("duration", values.duration);
@@ -290,6 +356,7 @@ const EditCourseModal = ({
       } else {
         console.log('No course PDFs to upload');
       }
+
       lessons.forEach((lesson, index) => {
         formData.append(
           `lessons[${index}][title]`,
@@ -308,23 +375,52 @@ const EditCourseModal = ({
 
         // Handle videos for this specific lesson
         if (lesson.videos && lesson.videos.length > 0) {
+          let newVideoCount = 0;
+
           lesson.videos.forEach((video, videoIndex) => {
             // Handle new video files
             if (video.originFileObj) {
               formData.append("lesson_videos", video.originFileObj, `lesson_${index}_${video.originFileObj.name}`);
+              newVideoCount++;
             } else if (video instanceof File) {
               formData.append("lesson_videos", video, `lesson_${index}_${video.name}`);
+              newVideoCount++;
             }
 
-            // Handle existing video URLs (preserve existing videos)
+            // Handle existing video URLs - CRITICAL: send the URL string, not the object
             if (video.url && video.isExisting) {
-              formData.append(`lessons[${index}][video_urls][${videoIndex}]`, video.url);
+              // Extract the actual URL string if it's an object
+              const videoUrl = typeof video.url === 'object' ? video.url.video_url : video.url;
+              formData.append(`lessons[${index}][video_urls][${videoIndex}]`, videoUrl);
+              console.log(`Preserving existing video ${videoIndex}:`, videoUrl);
             }
 
             // Add video display names
             if (video.displayName || video.name) {
               formData.append(`lesson_video_names[${index}][${videoIndex}]`, video.displayName || video.name);
             }
+          });
+
+          console.log(`Lesson ${index}: ${newVideoCount} new videos, ${lesson.videos.length - newVideoCount} existing videos`);
+        }
+
+        // Handle VTT files for this specific lesson
+        // Only append new files
+        if (lesson.vtts && lesson.vtts.length > 0) {
+          lesson.vtts.forEach((vtt, vttIndex) => {
+            if (vtt.originFileObj instanceof File) {
+              formData.append(
+                "lesson_vtts",
+                vtt.originFileObj,
+                `lesson_${index}_video_${vttIndex}.vtt`
+              );
+            }
+
+            // Always send displayName
+            formData.append(
+              `lesson_vtt_names[${index}][${vttIndex}]`,
+              vtt.displayName || vtt.name
+            );
           });
         }
 
@@ -359,8 +455,13 @@ const EditCourseModal = ({
             }
           });
         }
-
       });
+
+      // Debug: Log what's being sent
+      console.log('FormData contents:');
+      for (let [key, value] of formData.entries()) {
+        console.log(key, ':', value instanceof File ? `File: ${value.name}` : value);
+      }
 
       const response = await updateCourse({
         courseId: courseData._id,
@@ -927,6 +1028,70 @@ const EditCourseModal = ({
                           </div>
                         )}
                       </Form.Item>
+
+                      <Form.Item label="Subtitle Files (.vtt)">
+                        <Upload
+                          accept=".vtt"
+                          beforeUpload={() => false} // prevent auto upload
+                          onChange={(info) => handleVttUpload(index, info)}
+                          multiple
+                          fileList={lesson.vtts?.map(file => ({
+                            uid: file.uid || file.name,
+                            name: file.displayName || file.name,
+                            status: 'done',
+                            originFileObj: file.originFileObj || file, // keep the File object
+                            isExisting: file.isExisting || false,     // mark if it's already uploaded
+                          })) || []}
+                        >
+                          <Button icon={<UploadOutlined />}>
+                            Upload Subtitle (.vtt)
+                          </Button>
+                        </Upload>
+
+                        {lesson.vtts && lesson.vtts.length > 0 && (
+                          <div style={{ marginTop: '16px' }}>
+                            <h4>Uploaded VTT Files:</h4>
+                            <List
+                              size="small"
+                              dataSource={lesson.vtts}
+                              renderItem={(file, fileIndex) => (
+                                <List.Item key={file.uid}>
+                                  <Card size="small" style={{ width: '100%' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                      <Space direction="vertical" size={0}>
+                                        <span><strong>{file.name}</strong></span>
+                                        <span style={{ fontSize: 12, color: '#666' }}>
+                                          For Video {fileIndex + 1} {file.isReplacement && '(Replacement)'}
+                                        </span>
+                                      </Space>
+                                      <Space>
+                                        <Tooltip title="Remove VTT">
+                                          <Button
+                                            size="small"
+                                            danger
+                                            icon={<DeleteOutlined />}
+                                            onClick={() => removeVtt(index, file.uid)}
+                                          />
+                                        </Tooltip>
+                                      </Space>
+                                    </div>
+                                  </Card>
+                                </List.Item>
+                              )}
+                            />
+                          </div>
+                        )}
+
+                        {lesson.videos && lesson.videos.length > 0 && (
+                          <Alert
+                            style={{ marginTop: 8 }}
+                            message={`This lesson has ${lesson.videos.length} video(s). Upload VTT files in the same order.`}
+                            type="info"
+                            showIcon
+                          />
+                        )}
+                      </Form.Item>
+
 
                       <Form.Item label="PDF Attachment (Single file only)">
                         <Upload

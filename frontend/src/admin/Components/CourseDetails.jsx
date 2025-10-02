@@ -47,10 +47,12 @@ const CourseDetails = () => {
     return <Empty description="Failed to load Course" />;
 
   const currentLesson = course.lessons[currentLessonIndex];
+  console.log(currentLesson,'lesson-current')
 
   // Get current lesson's videos (handle both array and string formats)
   const getCurrentLessonVideos = () => {
     if (!currentLesson.video_url) return [];
+    console.log(currentLesson.video_url,'video-url')
 
     if (Array.isArray(currentLesson.video_url)) {
       return currentLesson.video_url.filter(url => url); // Filter out empty URLs
@@ -61,13 +63,15 @@ const CourseDetails = () => {
 
   const currentVideos = getCurrentLessonVideos();
   const currentVideoUrl = currentVideos[currentVideoIndex];
+  console.log(currentVideoUrl, 'url-video')
 
   const formatVideoUrl = (urlData) => {
     console.log(urlData, 'data-url')
     if (!urlData) return '';
 
-    if (typeof urlData === 'object' && urlData.url) {
-      const url = urlData.url;
+    if (typeof urlData === 'object' && urlData.video_url) {
+      const url = urlData.video_url;
+      console.log(url, 'urllll')
       if (typeof url === 'string' && !url.startsWith('http://') && !url.startsWith('https://')) {
         return `https://${url}`;
       }
@@ -89,9 +93,7 @@ const CourseDetails = () => {
 
 
   const handlePrevious = () => {
-    // Check if we're not at the first video of current lesson
     if (currentVideoIndex > 0) {
-      // Move to previous video in current lesson
       setCurrentVideoIndex(prevIndex => prevIndex - 1);
       setIsPlaying(false);
       setTimeout(() => {
@@ -100,11 +102,9 @@ const CourseDetails = () => {
         }
       }, 100);
     } else if (currentLessonIndex > 0) {
-      // Move to previous lesson (last video of that lesson)
       const prevLessonIndex = currentLessonIndex - 1;
       const prevLesson = course.lessons[prevLessonIndex];
 
-      // Get videos of previous lesson
       const prevLessonVideos = Array.isArray(prevLesson.video_url)
         ? prevLesson.video_url.filter(url => url)
         : prevLesson.video_url
@@ -112,7 +112,6 @@ const CourseDetails = () => {
           : [];
 
       setCurrentLessonIndex(prevLessonIndex);
-      // Set to last video of previous lesson
       setCurrentVideoIndex(Math.max(0, prevLessonVideos.length - 1));
     }
   };
@@ -254,21 +253,20 @@ const CourseDetails = () => {
                     }}
                   >
                     <source
-                      src={formatVideoUrl(
-                        typeof currentVideoUrl === 'object' ? currentVideoUrl.url : currentVideoUrl
-                      )}
+                      src={formatVideoUrl(currentVideoUrl)}
                       type="video/mp4"
                     />
 
-                    {currentVideoUrl?.vtt && typeof currentVideoUrl === 'object' && (
+                    {currentVideoUrl?.vtt_url && typeof currentVideoUrl === 'object' && (
                       <track
-                        src={formatVideoUrl(currentVideoUrl.vtt)}
-                        kind="captions"        
+                        src={formatVideoUrl(currentVideoUrl.vtt_url)}
+                        kind="captions"
                         srcLang="en"
                         label="English"
-                        default                
+                        default
                       />
                     )}
+
 
                     Your browser does not support the video tag.
                   </video>
