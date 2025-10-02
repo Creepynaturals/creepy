@@ -13,7 +13,7 @@ const accessSchema = new mongoose.Schema({
     },
     accessType: {
         type: String,
-        enum: ["Temporary", "Permanent"],
+        enum: ["Temporary", "Permanent"],    
         required: true,
     },
     grantedLessons: [
